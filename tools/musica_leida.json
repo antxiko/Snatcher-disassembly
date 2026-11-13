@@ -1,0 +1,710 @@
+{
+"1_0002": {
+"bytes": 571,
+"leidos": 571,
+"sin_leer": [],
+"cuadros": 3106,
+"vuelta": 1546,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_023F": {
+"bytes": 996,
+"leidos": 996,
+"sin_leer": [],
+"cuadros": 3956,
+"vuelta": 1540,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_0625": {
+"bytes": 1043,
+"leidos": 1043,
+"sin_leer": [],
+"cuadros": 3487,
+"vuelta": 415,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_0A3A": {
+"bytes": 888,
+"leidos": 888,
+"sin_leer": [],
+"cuadros": 3807,
+"vuelta": 1887,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_0DB4": {
+"bytes": 440,
+"leidos": 440,
+"sin_leer": [],
+"cuadros": 721,
+"vuelta": null,
+"acaba": true,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_0F6E": {
+"bytes": 720,
+"leidos": 720,
+"sin_leer": [],
+"cuadros": 4565,
+"vuelta": 1877,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_1240": {
+"bytes": 562,
+"leidos": 556,
+"sin_leer": [
+80,
+146,
+246,
+384,
+526,
+561
+],
+"cuadros": 2031,
+"vuelta": 911,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_1474": {
+"bytes": 564,
+"leidos": 558,
+"sin_leer": [
+79,
+150,
+246,
+379,
+522,
+563
+],
+"cuadros": 2073,
+"vuelta": 953,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_16AA": {
+"bytes": 496,
+"leidos": 490,
+"sin_leer": [
+33,
+127,
+307,
+402,
+447,
+495
+],
+"cuadros": 2146,
+"vuelta": 226,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_189C": {
+"bytes": 1127,
+"leidos": 1121,
+"sin_leer": [
+113,
+213,
+408,
+583,
+893,
+1126
+],
+"cuadros": 2829,
+"vuelta": 1079,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_1D05": {
+"bytes": 644,
+"leidos": 644,
+"sin_leer": [],
+"cuadros": 1858,
+"vuelta": null,
+"acaba": true,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_1F8B": {
+"bytes": 310,
+"leidos": 304,
+"sin_leer": [
+47,
+90,
+116,
+149,
+210,
+309
+],
+"cuadros": 1598,
+"vuelta": 190,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_20C3": {
+"bytes": 604,
+"leidos": 600,
+"sin_leer": [
+120,
+354,
+530,
+573
+],
+"cuadros": 2425,
+"vuelta": 889,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_2321": {
+"bytes": 925,
+"leidos": 925,
+"sin_leer": [],
+"cuadros": 2137,
+"vuelta": 121,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+],
+"estado_entero": true
+},
+"1_26C0": {
+"bytes": 129,
+"leidos": 129,
+"sin_leer": [],
+"cuadros": 519,
+"vuelta": 87,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_2743": {
+"bytes": 257,
+"leidos": 257,
+"sin_leer": [],
+"cuadros": 1585,
+"vuelta": 241,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_2846": {
+"bytes": 157,
+"leidos": 157,
+"sin_leer": [],
+"cuadros": 1121,
+"vuelta": 225,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_28E5": {
+"bytes": 2017,
+"leidos": 2009,
+"sin_leer": [
+186,
+446,
+710,
+871,
+1337,
+1590,
+1787,
+2016
+],
+"cuadros": 14400,
+"vuelta": null,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_30C8": {
+"bytes": 182,
+"leidos": 182,
+"sin_leer": [],
+"cuadros": 757,
+"vuelta": 181,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_3180": {
+"bytes": 1370,
+"leidos": 1363,
+"sin_leer": [
+209,
+372,
+591,
+858,
+1075,
+1133,
+1369
+],
+"cuadros": 4481,
+"vuelta": 1921,
+"acaba": false,
+"discos": [
+1,
+2,
+3
+]
+},
+"1_36DC": {
+"bytes": 938,
+"leidos": 938,
+"sin_leer": [],
+"cuadros": 5377,
+"vuelta": 2305,
+"acaba": false,
+"discos": [
+1
+]
+},
+"1_3A88": {
+"bytes": 1506,
+"leidos": 1506,
+"sin_leer": [],
+"cuadros": 8380,
+"vuelta": 4060,
+"acaba": false,
+"discos": [
+1
+]
+},
+"1_406C": {
+"bytes": 2363,
+"leidos": 2363,
+"sin_leer": [],
+"cuadros": 6191,
+"vuelta": 3503,
+"acaba": false,
+"discos": [
+1
+]
+},
+"1_49A9": {
+"bytes": 357,
+"leidos": 357,
+"sin_leer": [],
+"cuadros": 239,
+"vuelta": 15,
+"acaba": false,
+"discos": [
+1
+]
+},
+"1_4B10": {
+"bytes": 1495,
+"leidos": 1495,
+"sin_leer": [],
+"cuadros": 5395,
+"vuelta": 2323,
+"acaba": false,
+"discos": [
+1
+]
+},
+"1_50E9": {
+"bytes": 345,
+"leidos": 345,
+"sin_leer": [],
+"cuadros": 14400,
+"vuelta": null,
+"acaba": false,
+"discos": [
+1
+]
+},
+"1_5244": {
+"bytes": 1304,
+"leidos": 1304,
+"sin_leer": [],
+"cuadros": 803,
+"vuelta": null,
+"acaba": true,
+"discos": [
+1
+]
+},
+"2_36DC": {
+"bytes": 803,
+"leidos": 796,
+"sin_leer": [
+62,
+81,
+159,
+260,
+468,
+675,
+802
+],
+"cuadros": 2065,
+"vuelta": 1553,
+"acaba": false,
+"discos": [
+2
+]
+},
+"2_3A01": {
+"bytes": 712,
+"leidos": 712,
+"sin_leer": [],
+"cuadros": 5121,
+"vuelta": 2561,
+"acaba": false,
+"discos": [
+2
+]
+},
+"2_3CCB": {
+"bytes": 547,
+"leidos": 541,
+"sin_leer": [
+23,
+60,
+168,
+289,
+447,
+546
+],
+"cuadros": 4609,
+"vuelta": 1537,
+"acaba": false,
+"discos": [
+2
+]
+},
+"2_3EF0": {
+"bytes": 1565,
+"leidos": 1536,
+"sin_leer": [
+493,
+494,
+495,
+496,
+497,
+498,
+499,
+500,
+501,
+502,
+503,
+504,
+505,
+506,
+507,
+508,
+509,
+510,
+511,
+512,
+513,
+514,
+515,
+516,
+517,
+518,
+519,
+520,
+521
+],
+"cuadros": 14400,
+"vuelta": 10702,
+"acaba": false,
+"discos": [
+2
+],
+"estado_entero": true
+},
+"2_450F": {
+"bytes": 1377,
+"leidos": 1377,
+"sin_leer": [],
+"cuadros": 9793,
+"vuelta": 3265,
+"acaba": false,
+"discos": [
+2
+]
+},
+"2_4A72": {
+"bytes": 235,
+"leidos": 229,
+"sin_leer": [
+119,
+137,
+164,
+189,
+212,
+234
+],
+"cuadros": 14400,
+"vuelta": null,
+"acaba": false,
+"discos": [
+2
+]
+},
+"2_4B5F": {
+"bytes": 168,
+"leidos": 168,
+"sin_leer": [],
+"cuadros": 14400,
+"vuelta": null,
+"acaba": false,
+"discos": [
+2
+]
+},
+"2_4C09": {
+"bytes": 234,
+"leidos": 234,
+"sin_leer": [],
+"cuadros": 14400,
+"vuelta": null,
+"acaba": false,
+"discos": [
+2
+]
+},
+"2_4CF5": {
+"bytes": 220,
+"leidos": 220,
+"sin_leer": [],
+"cuadros": 27,
+"vuelta": 3,
+"acaba": false,
+"discos": [
+2
+]
+},
+"2_4DD3": {
+"bytes": 1727,
+"leidos": 1727,
+"sin_leer": [],
+"cuadros": 5456,
+"vuelta": 4496,
+"acaba": false,
+"discos": [
+2
+]
+},
+"2_54B4": {
+"bytes": 439,
+"leidos": 439,
+"sin_leer": [],
+"cuadros": 1681,
+"vuelta": 145,
+"acaba": false,
+"discos": [
+2
+]
+},
+"3_36DC": {
+"bytes": 153,
+"leidos": 153,
+"sin_leer": [],
+"cuadros": 209,
+"vuelta": null,
+"acaba": true,
+"discos": [
+3
+]
+},
+"3_3777": {
+"bytes": 643,
+"leidos": 639,
+"sin_leer": [
+114,
+189,
+407,
+642
+],
+"cuadros": 2892,
+"vuelta": 204,
+"acaba": false,
+"discos": [
+3
+]
+},
+"3_39FC": {
+"bytes": 582,
+"leidos": 582,
+"sin_leer": [],
+"cuadros": 4537,
+"vuelta": 2233,
+"acaba": false,
+"discos": [
+3
+]
+},
+"3_3C44": {
+"bytes": 701,
+"leidos": 683,
+"sin_leer": [
+89,
+109,
+124,
+160,
+188,
+218,
+251,
+292,
+329,
+346,
+408,
+442,
+457,
+510,
+568,
+597,
+632,
+700
+],
+"cuadros": 4537,
+"vuelta": 2233,
+"acaba": false,
+"discos": [
+3
+]
+},
+"3_3F03": {
+"bytes": 842,
+"leidos": 842,
+"sin_leer": [],
+"cuadros": 1234,
+"vuelta": 82,
+"acaba": false,
+"discos": [
+3
+]
+},
+"3_424F": {
+"bytes": 561,
+"leidos": 561,
+"sin_leer": [],
+"cuadros": 4801,
+"vuelta": 2401,
+"acaba": false,
+"discos": [
+3
+]
+},
+"3_4482": {
+"bytes": 706,
+"leidos": 706,
+"sin_leer": [],
+"cuadros": 3687,
+"vuelta": 1767,
+"acaba": false,
+"discos": [
+3
+]
+},
+"3_4746": {
+"bytes": 1814,
+"leidos": 1814,
+"sin_leer": [],
+"cuadros": 5513,
+"vuelta": 1929,
+"acaba": false,
+"discos": [
+3
+]
+},
+"3_4E5E": {
+"bytes": 133,
+"leidos": 133,
+"sin_leer": [],
+"cuadros": 580,
+"vuelta": 68,
+"acaba": false,
+"discos": [
+3
+]
+},
+"3_4EE5": {
+"bytes": 477,
+"leidos": 473,
+"sin_leer": [
+171,
+259,
+388,
+476
+],
+"cuadros": 14400,
+"vuelta": null,
+"acaba": false,
+"discos": [
+3
+]
+}
+}

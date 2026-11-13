@@ -41,6 +41,15 @@ la VRAM (pagina 1) franja a franja. Dos formas, segun +4 del registro (0x9804):
      plano; se acaba cuando el plano 8 (o el 4, si el 8 esta lleno) llega a su 0 al empezar una
      franja. Cada nibble pasa por 0xD200 + nibble antes de la VRAM.
 
+MUSICAS (ficheros 3E-40, f0D 0x8052): una palabra 0x0000 y una cadena de registros: 2 bytes de largo
+(sin contarse) y los datos, que el controlador copia a su RAM libre (0xA520 en adelante). Los datos:
++0 que canales usa (bit 7 el 1 ... bit 0 el 8), +1 la prioridad, y una palabra por canal usado con el
+desplazamiento de su flujo (cabecera de 0x12). Cada flujo: bytes de 0xD0 a 0xFE son ordenes (tabla de
+f0D 0x8E37: octava, tempo, envolventes, vibrato, portamento, llamadas, repeticiones...), 0xFF acaba
+el canal y lo demas son notas segun el modo del canal (f0D 0x86FD). La cobertura se mide EJECUTANDO
+el controlador (tools/musica_leida.py: los bytes de cada musica que lee al tocarla hasta que da la
+vuelta o se calla), en tools/musica_leida.json.
+
 COTEJO (2026-11-14, tools/snatcher_run.py ejecutando f05 0x440D; tools/sonda_dibujo.py): el dibujo
 d2 0x2AE (forma 2) y el d2 0x2CD (forma 1, con patrones en los colores 1 y 2) dan, descomprimidos
 aqui, la misma pagina 0 que el motor en TODOS los pixeles salvo las casillas donde el motor pone
@@ -281,6 +290,12 @@ def mide():
             out["inicios"].setdefault(gf, set()).add(gp)
             if (alto is not None and len(fr) != alto) or resto:
                 out["raros"].append((d + 1, p, "escena" if alto is not None else "objeto", len(fr), alto, resto))
+    import musicas
+    out["musica"] = {}
+    for d in range(3):
+        regs = musicas.registros(d)
+        fin = regs[-1][0] + 2 + len(regs[-1][1])
+        out["musica"][0x3E + d] = (len(regs), fin, len(guion.fichero(0x3E + d)))
     for gf in sorted(usados):
         out["graficos"][gf] = (len(usados[gf]), len(guion.fichero(gf)), usados[gf])
     return out
@@ -294,6 +309,9 @@ def resumen():
     print("REGISTROS (20-22)")
     for f, (n, ne, fin, largo) in m["registros"].items():
         print("  f%02X: %d registros (%d escenas, %d objetos), hasta 0x%X de 0x%X" % (f, n, ne, n - ne, fin, largo))
+    print("MUSICAS (3E-40)")
+    for f, (n, fin, largo) in m["musica"].items():
+        print("  f%02X: %d musicas encadenadas desde 2, hasta 0x%X de 0x%X" % (f, n, fin, largo))
     print("GRAFICOS (23-3A): bytes que descomprime algun registro")
     for f, (n, largo, _) in m["graficos"].items():
         print("  f%02X: %d de %d" % (f, n, largo))
@@ -311,6 +329,9 @@ def tramos_sobrantes(m=None):
         if fin < largo:
             out.append((f, fin, largo))
     for f, (n, ne, fin, largo) in m["registros"].items():
+        if fin < largo:
+            out.append((f, fin, largo))
+    for f, (n, fin, largo) in m["musica"].items():
         if fin < largo:
             out.append((f, fin, largo))
     for f, (n, largo, usados) in m["graficos"].items():

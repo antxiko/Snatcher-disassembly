@@ -229,4 +229,27 @@ class Datos(unittest.TestCase):
         """Fuera de listas, registros y graficos: cabeceras del empaquetador y restos medidos."""
         tot = sum(e - a for f, a, e in self.f.tramos_sobrantes(self.m))
         cab = sum(e - a for f, a, e in self.f.tramos_sobrantes(self.m) if self.f.es_cabecera(f, a, e, self.m))
-        self.assertEqual((tot, cab), (1174 + 12798 + 872 + 1259, 1174))
+        self.assertEqual((tot, cab), (1174 + 62205 + 872 + 9565, 1174))
+
+
+class Musica(unittest.TestCase):
+    def test_el_controlador_lee_cada_musica_entera(self):
+        """tools/musica_leida.json (el controlador ejecutado): las 48 musicas distintas, y de cada una
+        los bytes que no lee al tocarla (ninguno salvo las medidas en SIN_LEER)."""
+        import json
+        import musicas
+        p = os.path.join(RAIZ, "tools", "musica_leida.json")
+        if not os.path.exists(p):
+            self.skipTest("falta tools/musica_leida.py todas")
+        r = json.load(open(p))
+        self.assertEqual(set(r), {"%d_%04X" % (d + 1, pos) for d, pos, datos, discos in musicas.lista()})
+        datos = {"%d_%04X" % (d + 1, pos): x for d, pos, x, discos in musicas.lista()}
+        raros = {}
+        for k, v in r.items():
+            self.assertEqual(v["bytes"] - v["leidos"], len(v["sin_leer"]), k)
+            otros = [i for i in v["sin_leer"] if datos[k][i] != 0xFF]
+            if otros:
+                raros[k] = (otros[0], otros[-1])
+        # sin leer: los 0xFF de fin de canal que van detras de un salto atras, y un tramo de 29
+        # bytes de 2_3EF0 detras de una llamada (0xF9) de la que no se vuelve
+        self.assertEqual(raros, {"2_3EF0": (493, 521)})
