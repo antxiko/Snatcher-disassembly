@@ -178,3 +178,55 @@ class Listados(unittest.TestCase):
                                  capture_output=True, text=True, check=True).stdout
             i, c = map(int, re.search(r"(\d+) instrucciones, (\d+) comentarios", out).groups())
             self.assertGreaterEqual(c * 100, 40 * i, "%s: %d de %d" % (m, c, i))
+
+
+class Datos(unittest.TestCase):
+    """Los formatos de tools/formatos.py recorren los ficheros de datos byte a byte."""
+
+    @classmethod
+    def setUpClass(cls):
+        import formatos
+        cls.f = formatos
+        cls.m = formatos.mide()
+
+    def test_listas_de_escena_encadenadas(self):
+        """14-16: listas de ordenes una tras otra desde 0; cada dibujo del guion es una lista que
+        acaba donde acaba una de la cadena (algunos empiezan a mitad de otra: comparten la cola)."""
+        import guion
+        import dibujos
+        self.assertEqual({f: v[0] for f, v in self.m["listas"].items()}, {0x14: 125, 0x15: 143, 0x16: 137})
+        dentro = 0
+        for d, pos in dibujos.lista():
+            b = guion.fichero(0x14 + d)
+            ls, fin = self.f.lista_cadena(b)
+            r = self.f.lista(b, pos)
+            self.assertIsNotNone(r, (d, hex(pos)))
+            self.assertIn(r[1], {e for a, e, o in ls}, (d, hex(pos)))
+            dentro += pos not in {a for a, e, o in ls}
+        self.assertEqual(dentro, 2)
+
+    def test_registros_encadenados_y_referenciados(self):
+        """20-22: registros con su largo desde 0; todo registro que nombra una lista es uno de ellos."""
+        import guion
+        self.assertEqual({f: v[:2] for f, v in self.m["registros"].items()},
+                         {0x20: (156, 54), 0x21: (187, 46), 0x22: (192, 54)})
+        for d in range(3):
+            regs, fin = self.f.cadena20(guion.fichero(0x20 + d))
+            inicios = {p for p, n in regs}
+            for a, b, ords in self.f.lista_cadena(guion.fichero(0x14 + d))[0]:
+                for o, par in ords:
+                    if o in self.f.ESCENA + self.f.OBJETO:
+                        self.assertIn(par[0] | par[1] << 8, inicios, (d, hex(a), hex(o)))
+
+    def test_graficos_se_descomprimen(self):
+        """Los 535 registros descomprimen sus graficos con el alto que piden, salvo 13 medidos."""
+        raros = {(d, p) for d, p, *_ in self.m["raros"]}
+        self.assertEqual(raros, {(1, 0x0E9E), (1, 0x0F0A), (1, 0x3026), (1, 0x3053), (2, 0x0EEE),
+                                 (2, 0x0F5A), (2, 0x3076), (2, 0x30A3), (3, 0x0E9E), (3, 0x0F0A),
+                                 (3, 0x2A68), (3, 0x2A9D), (3, 0x572F)})
+
+    def test_lo_que_sobra(self):
+        """Fuera de listas, registros y graficos: cabeceras del empaquetador y restos medidos."""
+        tot = sum(e - a for f, a, e in self.f.tramos_sobrantes(self.m))
+        cab = sum(e - a for f, a, e in self.f.tramos_sobrantes(self.m) if self.f.es_cabecera(f, a, e, self.m))
+        self.assertEqual((tot, cab), (1174 + 12798 + 872 + 1259, 1174))
