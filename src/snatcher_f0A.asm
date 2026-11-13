@@ -58,11 +58,11 @@ DATA_leido_8055:
 ; ===== CREDITOS: musica de 0x4200, pantalla, y todo lo demas por la interrupcion =====
 ; ----------------------------------------------------------------------
 creditos:		; arranque
-	ld a,001h		;8056
+	ld a,001h		;8056   ; 0xDBC8 = 1
 	ld (0dbc8h),a		;8058
-	ld hl,04200h		;805b
+	ld hl,04200h		;805b   ; la musica de los creditos, en 0x4200 (fichero 41), al controlador
 	call 0c815h		;805e
-	call 0cd0ah		;8061
+	call 0cd0ah		;8061   ; sprites apagados y la pantalla borrada con el VDP
 	ld hl,00000h		;8064
 	ld bc,00000h		;8067
 	ld a,000h		;806a
@@ -71,31 +71,31 @@ creditos:		; arranque
 	di			;8071
 	xor a			;8072
 	ld (0dba3h),a		;8073
-	ld (0c657h),a		;8076
+	ld (0c657h),a		;8076   ; 0 en el codigo del cargador (0xC657)
 	inc a			;8079
 	ld (0db12h),a		;807a
-	inc a			;807d
+	inc a			;807d   ; 0xDB73 = 2: la interrupcion llama 0x819A
 	ld (0db73h),a		;807e
-	ld a,0ffh		;8081
+	ld a,0ffh		;8081   ; 0xDB72: la linea del desplazamiento vertical (R23), empieza en 0xFF
 	ld (0db72h),a		;8083
 	ei			;8086
-L_8087:
-	jr L_8087		;8087
-L_8089:
-	ld a,(0db72h)		;8089
+creditos_espera:		; todo lo hace la interrupcion
+	jr creditos_espera		;8087
+creditos_linea:		; cada 8 lineas de desplazamiento saca otra fila de texto (0x80AC); cada linea pinta una fila de pixeles (0x8133)
+	ld a,(0db72h)		;8089   ; fila de pixeles = 0xDB72 & 7
 	and 007h		;808c
-	jr nz,L_8094		;808e
-	call descomprime		;8090
+	jr nz,creditos_pinta		;808e
+	call descomprime		;8090   ; la 0: una fila de texto nueva
 	xor a			;8093
-L_8094:
-	jp L_8133		;8094
-L_8097:
-	exx			;8097
+creditos_pinta:		; A = fila de pixeles de la linea de texto
+	jp pinta_fila		;8094
+descomprime_byte:		; coge el byte siguiente del texto comprimido (DE'): 0 = se acabaron los creditos
+	exx			;8097   ; DE': el texto comprimido
 	ld a,(de)			;8098
 	exx			;8099
 	or a			;809a
-	jr nz,L_80C8		;809b
-	di			;809d
+	jr nz,descomprime_tramo		;809b
+	di			;809d   ; fin: H.TIMI otra vez, 0xDB0F = 1 y aqui se queda para siempre
 	ld a,0c3h		;809e
 	ld (0fd9ah),a		;80a0
 	ld a,001h		;80a3
@@ -106,68 +106,68 @@ L_80A9:
 descomprime:		; coroutina con su propia pila (0xD400): saca 0x50 bytes del texto comprimido de 0x8530 en 0x8000
 	ld a,(08055h)		;80ac
 	or a			;80af
-	jp nz,L_80FE		;80b0
-	inc a			;80b3
+	jp nz,descomprime_sigue		;80b0
+	inc a			;80b3   ; la primera vez: pila propia en 0xD400 y el texto en 0x8530
 	ld (08055h),a		;80b4
-	ld (08051h),sp		;80b7
+	ld (08051h),sp		;80b7   ; guarda la pila de quien llama
 	ld sp,0d400h		;80bb
 	exx			;80be
 	ld de,08530h		;80bf
 	exx			;80c2
-	ld hl,08000h		;80c3
+	ld hl,08000h		;80c3   ; la fila de texto: 0x50 bytes en 0x8000
 	ld c,050h		;80c6
-L_80C8:
-	exx			;80c8
+descomprime_tramo:		; byte positivo = N literales; con el bit 7 = repetir el siguiente N veces
+	exx			;80c8   ; A = el byte de control
 	ld a,(de)			;80c9
 	inc de			;80ca
 	exx			;80cb
 	or a			;80cc
-	jr z,L_8097		;80cd
-	jp m,L_80E1		;80cf
-	ld b,a			;80d2
+	jr z,descomprime_byte		;80cd
+	jp m,L_80E1		;80cf   ; bit 7: repeticion
+	ld b,a			;80d2   ; B = cuantos
 	exx			;80d3
 	ld a,(de)			;80d4
 	inc de			;80d5
 	exx			;80d6
-L_80D7:
+descomprime_copia:		; N bytes copiados tal cual
 	ld (hl),a			;80d7
 	inc hl			;80d8
-	dec c			;80d9
-	call z,L_80F2		;80da
-	djnz L_80D7		;80dd
-	jr L_80C8		;80df
+	dec c			;80d9   ; 0x50 bytes: fila llena, a devolver (0x80F2)
+	call z,descomprime_entrega		;80da
+	djnz descomprime_copia		;80dd
+	jr descomprime_tramo		;80df
 L_80E1:
 	res 7,a		;80e1
 	ld b,a			;80e3
-L_80E4:
+descomprime_repite:		; el mismo byte N veces
 	exx			;80e4
-	ld a,(de)			;80e5
+	ld a,(de)			;80e5   ; el byte a repetir
 	inc de			;80e6
 	exx			;80e7
 	ld (hl),a			;80e8
 	inc hl			;80e9
-	dec c			;80ea
-	call z,L_80F2		;80eb
-	djnz L_80E4		;80ee
-	jr L_80C8		;80f0
-L_80F2:
-	call L_810F		;80f2
-	ld (08053h),sp		;80f5
-	ld sp,(08051h)		;80f9
+	dec c			;80ea   ; fila llena?
+	call z,descomprime_entrega		;80eb
+	djnz descomprime_repite		;80ee
+	jr descomprime_tramo		;80f0
+descomprime_entrega:		; guarda los registros y su pila, y vuelve a quien pidio la fila
+	call guarda_registros		;80f2
+	ld (08053h),sp		;80f5   ; su pila, para seguir despues
+	ld sp,(08051h)		;80f9   ; la pila de quien llamo
 	ret			;80fd
-L_80FE:
-	ld (08051h),sp		;80fe
+descomprime_sigue:		; vuelve a su pila y a sus registros, y sigue donde lo dejo
+	ld (08051h),sp		;80fe   ; guarda la pila de quien llama
 	ld sp,(08053h)		;8102
-	call L_8121		;8106
-	ld hl,08000h		;8109
+	call saca_registros		;8106   ; sus registros
+	ld hl,08000h		;8109   ; fila nueva desde 0x8000
 	ld c,050h		;810c
 	ret			;810e
-L_810F:
-	ex (sp),hl			;810f
+guarda_registros:		; empuja todos los registros (la direccion de vuelta va con ex (sp),hl)
+	ex (sp),hl			;810f   ; la vuelta, a HL; HL, a la pila
 	push de			;8110
 	push bc			;8111
 	push af			;8112
-	exx			;8113
+	exx			;8113   ; los registros alternativos
 	ex af,af'			;8114
 	push hl			;8115
 	push de			;8116
@@ -175,15 +175,15 @@ L_810F:
 	push af			;8118
 	push ix		;8119
 	push iy		;811b
-	exx			;811d
+	exx			;811d   ; y HL', y vuelve por HL
 	push hl			;811e
 	exx			;811f
 	ret			;8120
-L_8121:
-	exx			;8121
+saca_registros:		; saca todos los registros de 0x810F
+	exx			;8121   ; HL'
 	pop hl			;8122
 	exx			;8123
-	pop iy		;8124
+	pop iy		;8124   ; IY, IX, AF, BC, DE, HL
 	pop ix		;8126
 	pop af			;8128
 	pop bc			;8129
@@ -196,92 +196,92 @@ L_8121:
 	pop de			;8130
 	ex (sp),hl			;8131
 	ret			;8132
-L_8133:
+pinta_fila:		; la fila de pixeles A de las 64 letras de 0x8008, en la VRAM (0xDB72 - 0x20) * 0x80
 	push af			;8133
-	ld a,(0db72h)		;8134
+	ld a,(0db72h)		;8134   ; la linea de la VRAM: (0xDB72 - 0x20) * 0x80 bytes
 	sub 020h		;8137
 	ld h,a			;8139
 	ld l,000h		;813a
 	srl h		;813c
 	rr l		;813e
 L_8140:
-	call L_8234		;8140
+	call vram_escritura_f0A		;8140   ; direccion de escritura del VDP
 L_8143:
-	ld a,(00007h)		;8143
+	ld a,(00007h)		;8143   ; C = puerto de datos del VDP
 	ld c,a			;8146
 	exx			;8147
 	pop af			;8148
 	ld c,a			;8149
-	ld b,040h		;814a
-	ld hl,08000h		;814c
+	ld b,040h		;814a   ; 64 letras
+	ld hl,08000h		;814c   ; desde 0x8008 (los 8 primeros bytes no se pintan)
 	ld de,00008h		;814f
 	add hl,de			;8152
-L_8153:
+pinta_letra:		; la fila de una letra: su byte de la fuente (0x8188) y 4 bytes de pixeles (0x8165)
 	ld a,(hl)			;8153
 	inc hl			;8154
 	push hl			;8155
 	push bc			;8156
 	push de			;8157
-	call L_8188		;8158
+	call fuente_byte		;8158   ; el byte de la fuente
 	pop de			;815b
 	ld d,a			;815c
-	call L_8165		;815d
+	call pinta_8		;815d   ; 8 pixeles = 4 bytes
 	pop bc			;8160
 	pop hl			;8161
-	djnz L_8153		;8162
+	djnz pinta_letra		;8162
 	ret			;8164
-L_8165:
-	call L_816E		;8165
-	call L_816E		;8168
-	call L_816E		;816b
-L_816E:
-	call L_8176		;816e
-	exx			;8171
+pinta_8:		; 4 parejas de pixeles de D al VDP
+	call pinta_2		;8165   ; tres parejas...
+	call pinta_2		;8168
+	call pinta_2		;816b
+pinta_2:		; una pareja de pixeles (0x8176) al VDP
+	call pareja		;816e
+	exx			;8171   ; al puerto de datos
 	out (c),a		;8172
 	exx			;8174
 	ret			;8175
-L_8176:
+pareja:		; dos bits de D -> un byte de dos pixeles de 4 bits del color C
 	xor a			;8176
-	rl d		;8177
+	rl d		;8177   ; el bit de la izquierda...
 	rla			;8179
 	rla			;817a
 	rla			;817b
 	rla			;817c
-	rl d		;817d
+	rl d		;817d   ; ...y el de la derecha
 	rla			;817f
-	ld c,a			;8180
+	ld c,a			;8180   ; cada bit, el color en su nibble
 	rl c		;8181
 	or c			;8183
 	rl c		;8184
 	or c			;8186
 	ret			;8187
-L_8188:
-	sub 020h		;8188
+fuente_byte:		; A = letra (0x20-): el byte de su fila C en la fuente de 8x8 de 0x8258
+	sub 020h		;8188   ; (letra - 0x20) * 8
 	ld h,000h		;818a
 	ld l,a			;818c
 	add hl,hl			;818d
 	add hl,hl			;818e
 	add hl,hl			;818f
-	ld b,000h		;8190
+	ld b,000h		;8190   ; + fila
 	add hl,bc			;8192
-	ld bc,08258h		;8193
+	ld bc,08258h		;8193   ; + 0x8258
 	add hl,bc			;8196
 	ld a,d			;8197
 	ld a,(hl)			;8198
 	ret			;8199
 creditos_cuadro:		; la llama la interrupcion del cargador (0xC075) mientras 0xDB73 no es 0
-	ld a,001h		;819a
+	ld a,001h		;819a   ; 0xDB0F = 1 mientras se trabaja
 	ld (0db0fh),a		;819c
-	ld hl,0dba3h		;819f
+	ld hl,0dba3h		;819f   ; cada 6 cuadros (0xDBA3)...
 	inc (hl)			;81a2
 	ld a,(hl)			;81a3
 	sub 006h		;81a4
 	jr nz,L_81C7		;81a6
 	ld (hl),a			;81a8
-	ld hl,0db72h		;81a9
+	ld hl,0db72h		;81a9   ; ...una linea mas de desplazamiento
 	inc (hl)			;81ac
-	call L_820B		;81ad
-	ld a,(00007h)		;81b0
+	call vdp_espera_f0A		;81ad   ; espera al VDP
+	ld a,(00007h)		;81b0   ; R23 (desplazamiento vertical) = 0xDB72
 	inc a			;81b3
 	ld c,a			;81b4
 	ld a,017h		;81b5
@@ -292,15 +292,15 @@ creditos_cuadro:		; la llama la interrupcion del cargador (0xC075) mientras 0xDB
 	inc c			;81be
 	ld a,(0db72h)		;81bf
 	out (c),a		;81c2
-	call L_8089		;81c4
+	call creditos_linea		;81c4   ; la fila que toca
 L_81C7:
 	di			;81c7
 	xor a			;81c8
 	ld (0db0fh),a		;81c9
 	nop			;81cc
 	ret			;81cd
-L_81CE:
-	cp 022h		;81ce
+ascii_a_sjis:		; SIN LLAMADA: DE = el codigo Shift-JIS de la letra ASCII A (espacio y comillas 0x8140, coma 0x8143)
+	cp 022h		;81ce   ; comillas y espacio: 0x8140; coma: 0x8143
 	ld de,l8140h		;81d0
 	ret z			;81d3
 	cp 020h		;81d4
@@ -310,22 +310,22 @@ L_81CE:
 	ld de,l8143h		;81dc
 	ret z			;81df
 	push hl			;81e0
-	sub 030h		;81e1
-	jp c,L_8208		;81e3
+	sub 030h		;81e1   ; cifras: 0x824F (el 0 de Shift-JIS) + cifra
+	jp c,ascii_no		;81e3
 	cp 00ah		;81e6
 	jr nc,L_81F0		;81e8
 	ld e,a			;81ea
 	ld hl,l824fh		;81eb
 	jr L_8202		;81ee
 L_81F0:
-	sub 011h		;81f0
+	sub 011h		;81f0   ; letras: 0x8260 (la A de Shift-JIS) + letra
 	cp 020h		;81f2
 	jr c,L_81F8		;81f4
 	sub 020h		;81f6
 L_81F8:
 	cp 01ah		;81f8
 	ccf			;81fa
-	jp c,L_8208		;81fb
+	jp c,ascii_no		;81fb
 	ld e,a			;81fe
 	ld hl,08260h		;81ff
 L_8202:
@@ -334,31 +334,31 @@ L_8202:
 	ex de,hl			;8205
 	pop hl			;8206
 	ret			;8207
-L_8208:
-	inc sp			;8208
+ascii_no:		; no es letra: quita la vuelta de la pila
+	inc sp			;8208   ; sale dos niveles
 	inc sp			;8209
 	ret			;820a
-L_820B:
-	ld a,002h		;820b
-	call L_8215		;820d
+vdp_espera_f0A:		; espera a que el VDP acabe su orden (registro de estado 2, bit 0)
+	ld a,002h		;820b   ; registro de estado 2
+	call vdp_estado_f0A		;820d
 	rra			;8210
-	jp c,L_820B		;8211
+	jp c,vdp_espera_f0A		;8211
 	ret			;8214
-L_8215:
+vdp_estado_f0A:		; lee el registro de estado A del VDP (R15 = A y otra vez a 0)
 	push bc			;8215
 	push hl			;8216
 	ld hl,(00006h)		;8217
 	inc h			;821a
 	inc l			;821b
 	ld c,h			;821c
-	di			;821d
+	di			;821d   ; R15 = A
 	out (c),a		;821e
 	ld a,08fh		;8220
 	out (c),a		;8222
 	ld c,l			;8224
-	in a,(c)		;8225
+	in a,(c)		;8225   ; lee el estado
 	push af			;8227
-	xor a			;8228
+	xor a			;8228   ; R15 = 0
 	ld c,h			;8229
 	out (c),a		;822a
 	ld a,08fh		;822c
@@ -367,12 +367,12 @@ L_8215:
 	pop hl			;8231
 	pop bc			;8232
 	ret			;8233
-L_8234:
+vram_escritura_f0A:		; direccion de escritura del VDP: HL * 2 (R14 = los 3 bits altos)
 	push bc			;8234
 	ld a,(00007h)		;8235
 	inc a			;8238
 	ld c,a			;8239
-	ld a,h			;823a
+	ld a,h			;823a   ; R14 = bits 14-16
 	rlca			;823b
 	rlca			;823c
 	rlca			;823d
@@ -381,15 +381,15 @@ L_8234:
 	out (c),a		;8241
 	ld a,08eh		;8243
 	out (c),a		;8245
-	ld a,l			;8247
+	ld a,l			;8247   ; los 14 bits bajos, con el bit de escribir
 	sla a		;8248
 	out (c),a		;824a
 	ld a,h			;824c
 	rl a		;824d
 L_824F:
-	and 03fh		;824f
+	and 03fh		;824f   ; (0x81EB pone 0x824F en HL: es el codigo Shift-JIS de la cifra 0, no una direccion)
 	or 040h		;8251
-	out (c),a		;8253
+	out (c),a		;8253   ; bits 8-13 con el bit de escribir (0x40)
 	pop bc			;8255
 	ei			;8256
 	ret			;8257

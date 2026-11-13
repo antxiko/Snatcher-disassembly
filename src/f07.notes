@@ -1,7 +1,201 @@
 # Notas de f07: se lee en 0x9000 (cargador 0xC564, 0xDB81 = 1). El motor llama 0x9000
 # (0x466F) y salta a 0x94EE (0x6C59) mientras 0xDB81 no es 0.
-L 0x9000 f07_entrada  motor 0x466F
-L 0x94EE f07_94EE  motor 0x6C59 (con 0xDB81)
+# f07: EL CAMPO DE TIRO (la sala de tiro de la jefatura). Estados en 0x93C4 (uno por cuadro con 0x9255);
+# los disparos son los de f0C (0xBA1E) y los blancos, los objetos de 0x8E00. Al acabar, los resultados van a
+# variables del guion (0x5446).
+L 0x9000 tiro_cada_cuadro  motor 0x466F: el estado 0x93C4 (B se cuenta hacia atras con djnz)
+C 0x9000 estado 1: empieza
+C 0x9006 la lista de casillas de los blancos (0x945F)
+C 0x900C aciertos y fallos a 0
+C 0x901B 0x93CA = nivel (variable 0x1082 del guion)
+L 0x9027 tiro_estado2  sonido 0x940D, cartel de 0x942F y la mano de dibujos (0x92D4); espera 0x20 cuadros
+C 0x9029 peticion de sonido
+C 0x903E espera 0x20 cuadros
+L 0x9046 tiro_estado3  espera (0x925A)
+C 0x9048 espera los cuadros de 0x93C8
+L 0x904B tiro_estado4  0x40 cuadros
+C 0x904D espera 0x40 cuadros
+L 0x9055 tiro_estado5  sonido 0x94B5, cartel de 0x9435, disparos (0xB5A2) a 0
+C 0x9057 peticion de sonido
+C 0x9069 0xB5A2: disparos hechos, a 0
+L 0x9075 tiro_estado6  espera
+C 0x9077 espera
+L 0x907A tiro_blanco  estado 7: sale un blanco; a los 0x30 se acaba (0x924C)
+C 0x907E 0x93CB: blancos que han salido (BCD)
+C 0x9086 cada 6 (0, 6, 0x12, 0x18, 0x24) se elige al azar (R) cual sera el distinto
+L 0x9099 tiro_distinto  0x93CD = 0x93CB + 0-4 al azar
+C 0x909D R: al azar
+L 0x90A7 tiro_distinto2  + el azar, en BCD
+C 0x90A7 suma BCD
+L 0x90AC tiro_tiempo  el tiempo del blanco: el del nivel (0x9441) + 0x10 menos un azar (0x9131), / 2
+C 0x90AC tiempo del nivel
+C 0x90B5 la casilla siguiente de la lista
+C 0x90C1 la mascara de azar del nivel
+C 0x90DF A = 0x27 (blanco normal) o 0x26 (el distinto)
+L 0x90D8 tiro_tiempo_min  si el azar se lo come todo, el tiempo entero
+C 0x90D8 tiempo sin restar
+L 0x90D9 tiro_tiempo2  0x93C8 = tiempo / 2
+C 0x90D9 / 2
+L 0x90F4 tiro_es_distinto  este es el distinto: 0x26
+C 0x90F4 B = 0x26
+L 0x90F5 tiro_cuenta  un blanco mas (BCD)
+C 0x90F5 0x93CB + 1
+L 0x90FB tiro_casilla  busca una casilla libre (0x9123, 0x9118) a partir de C
+C 0x90FC la casilla C (0x9123) y si esta libre (0x9118)
+C 0x9106 ocupada: la siguiente (de 9 a 1)
+L 0x910D tiro_casilla2  C = la casilla siguiente
+C 0x910D sigue buscando
+L 0x9110 tiro_pon  el blanco (A = 0x27 o 0x26) en la casilla (0x61A4)
+C 0x9112 0x61A4: pone el objeto
+L 0x9118 tiro_libre  CF segun este libre la casilla HL (0x61A4 con A = 0x25)
+C 0x911B 0x25: pregunta
+L 0x9123 tiro_casilla_azar  C = C + 0 o 1 al azar; HL = la palabra C de 0x9449
+C 0x9123 R: azar
+C 0x912B 0x9449: las casillas (0xFDC2-0xFDCA)
+L 0x9135 tiro_espera  estado 8: cuenta 0x93C8; al acabar, otra vez el estado 7
+C 0x9137 tiempo del blanco
+C 0x913C al estado anterior: otro blanco
+L 0x9141 tiro_estado9  espera
+C 0x9143 espera
+L 0x9146 tiro_fin_cartel  cartel de 0x943B y 0x20 cuadros
+C 0x9148 el cartel
+C 0x9154 espera 0x20
+L 0x915C tiro_estado_b  espera
+C 0x915E espera
+L 0x9161 tiro_resultado1  el texto de 0x93EF con 0xCF9D y 8 cuadros
+C 0x9163 6 letras de 0x93EF
+C 0x916B espera 8
+L 0x9173 tiro_estado_d  espera
+C 0x9175 espera
+L 0x9178 tiro_resultado2  sonido 0x9B4B y el texto de 0x93CF
+C 0x917A peticion de sonido
+C 0x9180 5 letras de 0x93CF
+L 0x9190 tiro_estado_f  espera
+C 0x9192 espera
+L 0x9195 tiro_disparos  los disparos (0xB5A2) en cifras (0x9262, 0x928C) y su texto
+C 0x9197 0xB5A2 en dos cifras en 0x93D9
+C 0x919A las cifras a Shift-JIS
+C 0x91A5 sonido
+C 0x91AB el texto de 0x93D7
+L 0x91BB tiro_estado_11  espera
+C 0x91BD espera
+L 0x91C0 tiro_aciertos  los aciertos (0x93BC) en cifras y su texto
+C 0x91C2 0x93BC en dos cifras en 0x93E1
+C 0x91D0 sonido
+C 0x91D6 el texto de 0x93DF
+L 0x91E6 tiro_estado_13  espera
+C 0x91E8 espera
+L 0x91EB tiro_otros  0x93BD en cifras y su texto
+C 0x91ED 0x93BD en dos cifras en 0x93E9
+C 0x91FB sonido
+C 0x9201 el texto de 0x93E7
+L 0x9211 tiro_estado_15  espera
+C 0x9213 espera
+L 0x9216 tiro_notas  los resultados a las variables del guion y vuelve al motor (0x69E5)
+C 0x9218 nivel, fallos, nota de los fallos, disparos sobrantes, nota final, 0x93C2, perfecto
+C 0x922D estado 0 y la mira fuera
+C 0x9234 0xDB1D = 1
+L 0x923B tiro_estado_otro  0xDB1D = 0 y la ventana de texto (0x7869, 0x6973)
+C 0x923B 0xDB1D = 0
+C 0x923F la ventana de 0xB600
+L 0x924C tiro_ultimo  los 0x30 blancos: 0x93C8 = 0x80 y dos estados mas
+C 0x924C espera 0x80
+L 0x9255 tiro_siguiente  0x93C4 + 1: el estado siguiente
+C 0x9255 al estado siguiente
+L 0x925A tiro_cuenta_atras  0x93C8 - 1; a 0, el estado siguiente
+C 0x925A cuadros que faltan
+L 0x9262 cifras_disparos  HL = 0x93D9, A = 0xB5A2
+C 0x9262 disparos
+L 0x926A cifras_aciertos  HL = 0x93E1, A = 0x93BC
+C 0x926A aciertos
+L 0x9272 cifras_otros  HL = 0x93E9, A = 0x93BD
+C 0x9272 0x93BD
+L 0x9278 bcd_a_cifras  A (BCD) a dos palabras en (HL): decenas y unidades
+C 0x9278 decenas
+C 0x9284 unidades
+L 0x928C cifra_sjis  la palabra (HL) = 0x824F (el 0 de Shift-JIS) + cifra; la cifra 0x0A da 0x8040
+C 0x928C la cifra
+C 0x9290 0x0A: 0xFDF1, que suma 0x8040
+L 0x9297 cifra_sjis2  0x824F + cifra, guardado al reves en (HL)
+C 0x9298 0x824F es el codigo Shift-JIS del 0
+L 0x92A1 cartel_281  el cartel DE en la casilla 0x0281
+C 0x92A1 casilla 0x0281
+L 0x92A6 cartel_295  el cartel DE en la casilla 0x0295
+C 0x92A6 casilla 0x0295
+L 0x92A9 cartel  dos filas de dos casillas (0x92C3), la segunda 0x20 mas abajo
+C 0x92A9 primera fila
+C 0x92AF segunda fila
+L 0x92C3 cartel_fila  2 casillas con los dibujos de (DE) (0x4255)
+C 0x92C3 2 casillas
+L 0x92C5 cartel_casilla  una casilla (0x4255)
+C 0x92C9 0x4255: el dibujo A en la casilla HL
+L 0x92D4 tiro_mano  13 pasos de 0x947E y 0x94B6 (0x95A0)
+C 0x92D4 13
+L 0x92D6 tiro_mano2  el paso B de las dos tablas
+C 0x92D8 0x947E
+C 0x92E1 0x94B6
+L 0x92EB tiro_ronda  el dibujo de la ronda 0x93CE (tabla 0x9627, 0x95A0)
+C 0x92EE 0x93CE
+L 0x92FB nota_nivel  variable 0x1004 = el nivel
+C 0x92FB 0x93CA
+L 0x9304 nota_fallos  0x93C3 = 0x19 - 0x93BE; 0x1011 = eso; y 0x01CB = 1 si no hay ningun fallo
+C 0x9304 0x19 - 0x93BE
+C 0x9311 0x01CB = 1 si es 0
+L 0x9320 nota_fallos2  variable 0x1012 = 0-5 segun 0x93C3 (0, <3, <8, <0x15, <0x19, 0x19)
+C 0x9320 escalones
+L 0x933D nota_fallos3  0x1012
+C 0x933D a la variable
+L 0x9344 nota_sobran  0x93C1 = disparos - aciertos (BCD); 0x1003 = 0-3 segun eso; 0x0201 = 1 si 0
+C 0x9344 disparos - aciertos
+C 0x9351 escalones: 0, <6, <0x11, el resto
+L 0x9360 nota_sobran2  0x1003 y, si 0, 0x0201 = 1
+C 0x9361 0x1003
+L 0x9372 nota_final  variable 0x1002 = 0-5 segun 0x93BF (y 0x93C1)
+C 0x9372 0x93BF: 4 o mas -> 5
+C 0x938B 0: segun sobren disparos
+L 0x9392 nota_final2  0x1002
+C 0x9392 a la variable
+L 0x9399 nota_93C2  variable 0x01CC = 0x93C2 (lo pone f0C 0x9554)
+C 0x9399 0x93C2
+L 0x93A2 perfecto  0x020C = 1 si 0x93C3 = 0x19, 0x93BF = 5 y 0x93C1 = 5
+C 0x93A2 todos los blancos
+L 0x94EE tiro_impactos  motor 0x6C59: cada disparo en su ultimo paso (+0x16) contra los blancos de 0x8E00 (0x9503)
+C 0x94EE 3 disparos de f0C
+C 0x94F4 +0x16: el ultimo paso
+L 0x94F4 tiro_impactos2  un disparo
+C 0x94FB el siguiente
+L 0x9503 tiro_blancos  los 15 objetos de 0x8E00 con el bit 4 de +0x1D (blanco)
+C 0x9503 15 objetos
+L 0x9509 tiro_blancos2  un objeto
+C 0x950A blanco?
+L 0x951B tiro_toca  si el disparo IX cae en la caja del blanco IY (aun sin tocar, bit 3): lo marca, sonido y cuenta
+C 0x951B ya tocado
+C 0x9520 caja del blanco en pixeles
+C 0x953B horizontal
+C 0x9549 vertical
+C 0x9557 tocado
+C 0x955F aciertos (0x93BC) y fallos (0x93BE); sonido de 0x9939
+C 0x956C +7 = 5: blanco normal; otro: el distinto (0x93BD, 0x93BF, sonido 0x9BFA)
+L 0x957B tiro_cuenta_toque  sonido y +1 (BCD) al contador; el distinto pinta su ronda
+C 0x9586 peticion de sonido
+C 0x9590 contador + 1 en BCD
+C 0x959A el distinto: dibujo de la ronda (0x95BF)
+L 0x95A0 dibujo_tabla  A = indice de la tabla HL (4 bytes: casilla, dibujos): 2 casillas
+C 0x95A0 A * 4
+C 0x95A5 BC = casilla, DE = dibujos
+L 0x95B0 dibujo_casilla  una casilla con 0x4255
+C 0x95B4 0x4255
+C 0x92CC la casilla siguiente
+C 0x92CF el dibujo siguiente
+C 0x9329 menos de 3
+C 0x932E menos de 8
+C 0x9333 menos de 0x15
+C 0x9338 menos de 0x19
+C 0x93A8 0x93BF = 5
+C 0x93AE 0x93C1 = 5
+C 0x93B4 todo: 0x020C = 1
+C 0x95B7 la casilla siguiente
+C 0x95BA el dibujo siguiente
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x9131 0x9135 leido_9131  lo nombran f07@90C4 (4 bytes)
 D 0x93BC 0x93BD leido_93BC  lo nombran f07@900F, f07@926D, f07@9344, f07@955F (1 bytes)

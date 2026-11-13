@@ -5,6 +5,90 @@ L 0x8056 creditos  arranque
 L 0x819A creditos_cuadro  la llama la interrupcion del cargador (0xC075) mientras 0xDB73 no es 0
 L 0x80AC descomprime  coroutina con su propia pila (0xD400): saca 0x50 bytes del texto comprimido de 0x8530 en 0x8000
 D 0x8258 0x8260 fuente_8258  la fuente de 8x8 empieza en 0x8258 (0x8188: (A - 0x20) * 8) (8 bytes)
+C 0x8056 0xDBC8 = 1
+C 0x805B la musica de los creditos, en 0x4200 (fichero 41), al controlador
+C 0x8061 sprites apagados y la pantalla borrada con el VDP
+C 0x8076 0 en el codigo del cargador (0xC657)
+C 0x807D 0xDB73 = 2: la interrupcion llama 0x819A
+C 0x8081 0xDB72: la linea del desplazamiento vertical (R23), empieza en 0xFF
+L 0x8087 creditos_espera  todo lo hace la interrupcion
+L 0x8089 creditos_linea  cada 8 lineas de desplazamiento saca otra fila de texto (0x80AC); cada linea pinta una fila de pixeles (0x8133)
+C 0x8089 fila de pixeles = 0xDB72 & 7
+C 0x8090 la 0: una fila de texto nueva
+L 0x8094 creditos_pinta  A = fila de pixeles de la linea de texto
+L 0x8097 descomprime_byte  coge el byte siguiente del texto comprimido (DE'): 0 = se acabaron los creditos
+C 0x8097 DE': el texto comprimido
+C 0x809D fin: H.TIMI otra vez, 0xDB0F = 1 y aqui se queda para siempre
+C 0x80B3 la primera vez: pila propia en 0xD400 y el texto en 0x8530
+C 0x80B7 guarda la pila de quien llama
+C 0x80C3 la fila de texto: 0x50 bytes en 0x8000
+L 0x80C8 descomprime_tramo  byte positivo = N literales; con el bit 7 = repetir el siguiente N veces
+C 0x80CF bit 7: repeticion
+L 0x80D7 descomprime_copia  N bytes copiados tal cual
+C 0x80D9 0x50 bytes: fila llena, a devolver (0x80F2)
+L 0x80E4 descomprime_repite  el mismo byte N veces
+C 0x80E5 el byte a repetir
+C 0x80EA fila llena?
+L 0x80F2 descomprime_entrega  guarda los registros y su pila, y vuelve a quien pidio la fila
+C 0x80F5 su pila, para seguir despues
+C 0x80F9 la pila de quien llamo
+L 0x80FE descomprime_sigue  vuelve a su pila y a sus registros, y sigue donde lo dejo
+C 0x80FE guarda la pila de quien llama
+C 0x8106 sus registros
+C 0x8109 fila nueva desde 0x8000
+L 0x810F guarda_registros  empuja todos los registros (la direccion de vuelta va con ex (sp),hl)
+C 0x810F la vuelta, a HL; HL, a la pila
+C 0x8113 los registros alternativos
+C 0x811D y HL', y vuelve por HL
+L 0x8121 saca_registros  saca todos los registros de 0x810F
+C 0x8121 HL'
+C 0x8124 IY, IX, AF, BC, DE, HL
+L 0x8133 pinta_fila  la fila de pixeles A de las 64 letras de 0x8008, en la VRAM (0xDB72 - 0x20) * 0x80
+C 0x8134 la linea de la VRAM: (0xDB72 - 0x20) * 0x80 bytes
+C 0x8140 direccion de escritura del VDP
+C 0x8143 C = puerto de datos del VDP
+C 0x814A 64 letras
+C 0x814C desde 0x8008 (los 8 primeros bytes no se pintan)
+L 0x8153 pinta_letra  la fila de una letra: su byte de la fuente (0x8188) y 4 bytes de pixeles (0x8165)
+C 0x8158 el byte de la fuente
+C 0x815D 8 pixeles = 4 bytes
+L 0x8165 pinta_8  4 parejas de pixeles de D al VDP
+C 0x8165 tres parejas...
+L 0x816E pinta_2  una pareja de pixeles (0x8176) al VDP
+C 0x8171 al puerto de datos
+L 0x8176 pareja  dos bits de D -> un byte de dos pixeles de 4 bits del color C
+C 0x8177 el bit de la izquierda...
+C 0x817D ...y el de la derecha
+C 0x8180 cada bit, el color en su nibble
+L 0x8188 fuente_byte  A = letra (0x20-): el byte de su fila C en la fuente de 8x8 de 0x8258
+C 0x8188 (letra - 0x20) * 8
+C 0x8190 + fila
+C 0x8193 + 0x8258
+C 0x819A 0xDB0F = 1 mientras se trabaja
+C 0x819F cada 6 cuadros (0xDBA3)...
+C 0x81A9 ...una linea mas de desplazamiento
+C 0x81AD espera al VDP
+C 0x81B0 R23 (desplazamiento vertical) = 0xDB72
+C 0x81C4 la fila que toca
+C 0x81CE comillas y espacio: 0x8140; coma: 0x8143
+L 0x8208 ascii_no  no es letra: quita la vuelta de la pila
+C 0x8208 sale dos niveles
+L 0x820B vdp_espera_f0A  espera a que el VDP acabe su orden (registro de estado 2, bit 0)
+C 0x820B registro de estado 2
+L 0x8215 vdp_estado_f0A  lee el registro de estado A del VDP (R15 = A y otra vez a 0)
+C 0x821D R15 = A
+C 0x8225 lee el estado
+C 0x8228 R15 = 0
+L 0x8234 vram_escritura_f0A  direccion de escritura del VDP: HL * 2 (R14 = los 3 bits altos)
+C 0x823A R14 = bits 14-16
+C 0x8247 los 14 bits bajos, con el bit de escribir
+C 0x80C8 A = el byte de control
+C 0x80D2 B = cuantos
+C 0x8253 bits 8-13 con el bit de escribir (0x40)
+C 0x824F (0x81EB pone 0x824F en HL: es el codigo Shift-JIS de la cifra 0, no una direccion)
+C 0x81E1 cifras: 0x824F (el 0 de Shift-JIS) + cifra
+C 0x81F0 letras: 0x8260 (la A de Shift-JIS) + letra
+L 0x81CE ascii_a_sjis  SIN LLAMADA: DE = el codigo Shift-JIS de la letra ASCII A (espacio y comillas 0x8140, coma 0x8143)
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x8000 0x8051 leido_8000  lo nombran f0A@80C3, f0A@8109, f0A@814C (81 bytes)
 D 0x8051 0x8053 leido_8051  lo nombran f0A@80B7, f0A@80F9, f0A@80FE (2 bytes)
