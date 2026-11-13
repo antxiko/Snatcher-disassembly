@@ -30,14 +30,14 @@ carga_lista:		; las palabras de la lista (0 se salta, 0xFFxx acaba): cada una, a
 	call 0c27fh		;8011   ; -> f04 bancos_67
 	ld a,d			;8014   ; 0: la siguiente
 	or e			;8015
-	jr z,carga_lista		;8016
+	jr z,carga_lista		;8016   ; 0: la siguiente
 	ld a,d			;8018   ; 0xFFxx: fin
 	inc a			;8019
-	jr z,carga_hace		;801a
+	jr z,carga_hace		;801a   ; 0xFFxx: a cargar las pedidas
 	push hl			;801c
 	call pide_musica		;801d   ; 0x80E3: ya cargada o a pedir
 	pop hl			;8020
-	jr carga_lista		;8021
+	jr carga_lista		;8021   ; la siguiente
 carga_hace:		; junta las cargadas al principio (0x812D), quita las que sobran (0x8180) y carga las pedidas (0x8052)
 	push hl			;8023
 	ld hl,0a520h		;8024   ; desde 0xA520
@@ -64,37 +64,37 @@ carga_musica:		; la musica HL (posicion en el fichero 3E + disco): 2 bytes de la
 	push ix		;8054
 	ld a,03eh		;8056   ; fichero 3E + disco
 	call 0c2b0h		;8058   ; -> f04 banco3_a000
-	call 044f8h		;805b   ; -> f05 fichero_disco
-	call 0c27fh		;805e   ; -> f04 bancos_67
+	call 044f8h		;805b   ; -> f05 fichero_disco | A = 0x3E + el disco
+	call 0c27fh		;805e   ; -> f04 bancos_67 | bancos 6-7 otra vez
 	ld de,0d200h		;8061   ; los 2 bytes del largo a 0xD200
 	ld bc,00002h		;8064
 	push hl			;8067
 	call 0c36ah		;8068   ; -> f04 lee_fichero_sin_timi
 	ld bc,(0d200h)		;806b   ; cabe? (0x80AB)
 	call cabe		;806f
-	pop hl			;8072
+	pop hl			;8072   ; HL = la posicion
 	set 0,(ix+000h)		;8073   ; cargada y no movida
-	res 1,(ix+000h)		;8077
+	res 1,(ix+000h)		;8077   ; bit 1 = 0: no movida
 	push hl			;807b   ; donde va (+4) y lo libre avanza
 	ld hl,(0a001h)		;807c
 	ld (ix+004h),l		;807f
-	ld (ix+005h),h		;8082
+	ld (ix+005h),h		;8082   ; +4/+5 = lo libre (0xA001)
 	add hl,bc			;8085
-	ld (0a001h),hl		;8086
+	ld (0a001h),hl		;8086   ; 0xA001 = lo libre + largo
 	pop hl			;8089
 	ld (ix+006h),c		;808a   ; largo (+6) y numero (+2)
-	ld (ix+007h),b		;808d
+	ld (ix+007h),b		;808d   ; +6/+7 = el largo
 	ld (ix+002h),l		;8090
-	ld (ix+003h),h		;8093
+	ld (ix+003h),h		;8093   ; +2/+3 = la posicion (el numero)
 	inc hl			;8096   ; los datos, detras de la cabecera
 	inc hl			;8097
-	ld a,03eh		;8098
+	ld a,03eh		;8098   ; el fichero otra vez
 	call 0c2b0h		;809a   ; -> f04 banco3_a000
 	call 044f8h		;809d   ; -> f05 fichero_disco
 	call 0c27fh		;80a0   ; -> f04 bancos_67
-	call 0c36ah		;80a3   ; -> f04 lee_fichero_sin_timi
+	call 0c36ah		;80a3   ; -> f04 lee_fichero_sin_timi | los datos (BC bytes) a lo libre: DE lo dejo 0x80AB
 	pop ix		;80a6
-	pop iy		;80a8
+	pop iy		;80a8   ; IX, IY otra vez
 	ret			;80aa
 cabe:		; CF = 0 si BC bytes caben antes de 0xBE00
 	ld de,(0a001h)		;80ab   ; lo libre
@@ -102,8 +102,8 @@ cabe:		; CF = 0 si BC bytes caben antes de 0xBE00
 	and a			;80b2
 	sbc hl,de		;80b3
 	and a			;80b5
-	sbc hl,bc		;80b6
-	ret nc			;80b8
+	sbc hl,bc		;80b6   ; - BC
+	ret nc			;80b8   ; caben: CF = 0
 no_cabe:		; error 1
 	ld a,001h		;80b9   ; error 1 (0xC26C)
 	jp 0c26ch		;80bb   ; -> f04 error
@@ -112,26 +112,26 @@ marca_quedan:		; las musicas: solo queda el bit 2; las peticiones a 0
 marca_quedan2:		; una
 	ld a,(hl)			;80c1   ; bit 2
 	and 004h		;80c2
-	ld (hl),a			;80c4
-	add hl,de			;80c5
-	djnz marca_quedan2		;80c6
+	ld (hl),a			;80c4   ; solo se queda el bit 2
+	add hl,de			;80c5   ; la siguiente (+DE)
+	djnz marca_quedan2		;80c6   ; las B
 	ld hl,0a0e0h		;80c8   ; las 16 peticiones a 0
 	ld de,00004h		;80cb
-	ld b,010h		;80ce
+	ld b,010h		;80ce   ; 16 de 4 bytes
 peticiones_0:		; una
 	ld (hl),000h		;80d0   ; 0
 	add hl,de			;80d2
-	djnz peticiones_0		;80d3
+	djnz peticiones_0		;80d3   ; las 16
 	ret			;80d5
 marca_cargadas:		; las que tienen el bit 2 vuelven a estar cargadas
 	call tabla_musicas		;80d6   ; las 16
 marca_cargadas2:		; una
 	bit 2,(hl)		;80d9   ; bit 2: cargada
 	jr z,marca_cargadas3		;80db
-	set 0,(hl)		;80dd
+	set 0,(hl)		;80dd   ; bit 0 = 1: cargada
 marca_cargadas3:		; la siguiente
 	add hl,de			;80df   ; +10
-	djnz marca_cargadas2		;80e0
+	djnz marca_cargadas2		;80e0   ; las B
 	ret			;80e2
 pide_musica:		; si la musica DE del disco ya esta, se queda; si no, una peticion en 0xA0E0
 	ex de,hl			;80e3   ; HL = el numero
@@ -140,13 +140,13 @@ pide_musica:		; si la musica DE del disco ya esta, se queda; si no, una peticion
 pide_mira:		; misma musica y mismo disco?
 	ld a,(0a004h)		;80eb   ; disco
 	cp (ix+001h)		;80ee
-	jr nz,pide_mira2		;80f1
+	jr nz,pide_mira2		;80f1   ; otro disco
 	ld a,(ix+002h)		;80f3   ; numero
-	cp l			;80f6
+	cp l			;80f6   ; otro numero
 	jr nz,pide_mira2		;80f7
 	ld a,(ix+003h)		;80f9
 	cp h			;80fc
-	jr z,pide_ya		;80fd
+	jr z,pide_ya		;80fd   ; la misma: ya esta
 pide_mira2:		; la siguiente
 	add ix,de		;80ff   ; +10
 	djnz pide_mira		;8101
@@ -155,10 +155,10 @@ pide_mira2:		; la siguiente
 	ld b,010h		;810a
 pide_hueco:		; una peticion
 	bit 0,(iy+000h)		;810c   ; ocupada?
-	jr z,pide_pon		;8110
-	add iy,de		;8112
-	djnz pide_hueco		;8114
-	ret			;8116
+	jr z,pide_pon		;8110   ; libre: aqui
+	add iy,de		;8112   ; la siguiente
+	djnz pide_hueco		;8114   ; las B
+	ret			;8116   ; ninguna libre
 pide_pon:		; la peticion: activa, disco, numero
 	ld (iy+000h),001h		;8117   ; activa
 	ld a,(0a004h)		;811b   ; disco
@@ -175,61 +175,61 @@ junta:		; las musicas cargadas, una detras de otra desde 0xA520 (las que se muev
 junta2:		; una
 	push bc			;8133
 	bit 0,(ix+000h)		;8134   ; cargada?
-	jr z,junta4		;8138
+	jr z,junta4		;8138   ; no: la siguiente
 	ld de,(0a001h)		;813a   ; donde esta - donde deberia
 	ld l,(ix+004h)		;813e
 	ld h,(ix+005h)		;8141
 	and a			;8144
-	sbc hl,de		;8145
-	jr z,junta3		;8147
+	sbc hl,de		;8145   ; HL = donde esta - donde deberia
+	jr z,junta3		;8147   ; ya esta en su sitio
 	ld (ix+008h),l		;8149   ; cuanto se mueve
 	ld (ix+009h),h		;814c
 	ld c,(ix+006h)		;814f   ; se copia
 	ld b,(ix+007h)		;8152
 	ld l,(ix+004h)		;8155
 	ld h,(ix+005h)		;8158
-	ldir		;815b
+	ldir		;815b   ; la musica baja al hueco
 	set 1,(ix+000h)		;815d   ; movida
 	ld hl,(0a001h)		;8161
 	ld (ix+004h),l		;8164
-	ld (ix+005h),h		;8167
+	ld (ix+005h),h		;8167   ; +4/+5 = su sitio nuevo
 junta3:		; lo libre avanza su largo
 	ld hl,(0a001h)		;816a   ; + largo
 	ld c,(ix+006h)		;816d
 	ld b,(ix+007h)		;8170
-	add hl,bc			;8173
-	ld (0a001h),hl		;8174
+	add hl,bc			;8173   ; + el largo
+	ld (0a001h),hl		;8174   ; 0xA001 = lo libre
 junta4:		; la siguiente
 	ld de,0000ah		;8177   ; +10
-	add ix,de		;817a
+	add ix,de		;817a   ; la siguiente
 	pop bc			;817c
-	djnz junta2		;817d
+	djnz junta2		;817d   ; las B
 	ret			;817f
 quita_huecos:		; sube las entradas de la tabla para que no queden huecos (0x81AE corrige su numero en 0xA00F)
 	call tabla_musicas		;8180   ; las 16
 quita_huecos2:		; la primera libre
 	bit 0,(hl)		;8183   ; cargada?
-	jr z,quita_huecos3		;8185
-	add hl,de			;8187
-	djnz quita_huecos2		;8188
-	ret			;818a
+	jr z,quita_huecos3		;8185   ; libre: a subir las de detras
+	add hl,de			;8187   ; la siguiente
+	djnz quita_huecos2		;8188   ; las B
+	ret			;818a   ; ninguna libre
 quita_huecos3:		; la siguiente cargada detras
 	ld a,b			;818b   ; DE = la libre
 	ld c,e			;818c
 	ld b,d			;818d
 	ld e,l			;818e
 	ld d,h			;818f
-	add hl,bc			;8190
+	add hl,bc			;8190   ; HL = la siguiente (+10)
 	ld b,a			;8191
-	dec b			;8192
+	dec b			;8192   ; B = las que quedan
 quita_huecos4:		; una
 	bit 0,(hl)		;8193   ; cargada?
-	jr nz,quita_huecos6		;8195
+	jr nz,quita_huecos6		;8195   ; cargada: a subirla
 	ld a,00ah		;8197   ; +10
-	add a,l			;8199
+	add a,l			;8199   ; +10
 	ld l,a			;819a
-	jr nc,quita_huecos5		;819b
-	inc h			;819d
+	jr nc,quita_huecos5		;819b   ; sin acarreo
+	inc h			;819d   ; con acarreo: H + 1
 quita_huecos5:		; sigue
 	djnz quita_huecos4		;819e   ; siguiente
 	ret			;81a0
@@ -237,36 +237,36 @@ quita_huecos6:		; la sube y la de abajo queda libre
 	call indice_musica		;81a1   ; el indice en 0xA00F
 	push hl			;81a4
 	ld bc,0000ah		;81a5   ; 10 bytes
-	ldir		;81a8
+	ldir		;81a8   ; 10 bytes a la libre
 	pop hl			;81aa
-	ld (hl),b			;81ab
-	jr quita_huecos		;81ac
+	ld (hl),b			;81ab   ; la de abajo libre (B = 0 tras el ldir)
+	jr quita_huecos		;81ac   ; otra vuelta
 indice_musica:		; en 0xA00F, la musica de la entrada HL pasa a la DE
 	push hl			;81ae   ; (HL - 0xA036) / 10 y (DE - 0xA036) / 10
 	push de			;81af
 	ld bc,0a036h		;81b0
 	or a			;81b3
-	sbc hl,bc		;81b4
+	sbc hl,bc		;81b4   ; HL = HL - 0xA036
 	ex de,hl			;81b6
 	or a			;81b7
-	sbc hl,bc		;81b8
-	call entrada_numero		;81ba
+	sbc hl,bc		;81b8   ; DE - 0xA036
+	call entrada_numero		;81ba   ; B = el numero de la entrada HL
 	push bc			;81bd
 	ex de,hl			;81be
-	call entrada_numero		;81bf
+	call entrada_numero		;81bf   ; y el numero de la otra entrada
 	ld hl,0a00fh		;81c2   ; 0xA00F + numero
 	ld c,b			;81c5
 	ld b,000h		;81c6
-	add hl,bc			;81c8
+	add hl,bc			;81c8   ; 0xA00F + el primero
 	ex (sp),hl			;81c9
 	ld c,h			;81ca
 	ld hl,0a00fh		;81cb
-	add hl,bc			;81ce
+	add hl,bc			;81ce   ; 0xA00F + el segundo
 	pop de			;81cf
 	ex de,hl			;81d0
 	ldi		;81d1   ; se copia y la vieja a 0
 	dec hl			;81d3
-	ld (hl),000h		;81d4
+	ld (hl),000h		;81d4   ; la vieja a 0
 	pop de			;81d6
 	pop hl			;81d7
 	ret			;81d8
@@ -278,78 +278,78 @@ entrada_numero2:		; uno
 	ld bc,0000ah		;81dd   ; -10
 	sbc hl,bc		;81e0
 	pop bc			;81e2
-	ret z			;81e3
-	djnz entrada_numero2		;81e4
+	ret z			;81e3   ; Z: es esta
+	djnz entrada_numero2		;81e4   ; la siguiente
 	ret			;81e6
 hueco_tabla:		; IX = la primera entrada libre de las 16 musicas (CF si la hay)
 	call tabla_musicas		;81e7   ; las 16
 hueco_tabla2:		; una
 	bit 0,(hl)		;81ea   ; cargada?
-	jr z,hueco_tabla3		;81ec
-	add hl,de			;81ee
-	djnz hueco_tabla2		;81ef
-	ret			;81f1
+	jr z,hueco_tabla3		;81ec   ; libre: esta
+	add hl,de			;81ee   ; la siguiente
+	djnz hueco_tabla2		;81ef   ; las B
+	ret			;81f1   ; NC: ninguna
 hueco_tabla3:		; esta
 	scf			;81f2   ; CF
 	push hl			;81f3
-	pop ix		;81f4
+	pop ix		;81f4   ; IX = la entrada
 	ret			;81f6
 tabla_musicas:		; HL = 0xA040
 	ld hl,0a040h		;81f7   ; 0xA040
 tabla_paso:		; DE = 10, B = 16
 	ld de,0000ah		;81fa   ; 10 bytes
-	ld b,010h		;81fd
+	ld b,010h		;81fd   ; 16 entradas
 	ret			;81ff
 busca_musica:		; HL = donde esta la musica numero HL (CF si no esta cargada)
 	ld ix,0a040h		;8200   ; las 16
-	ld b,010h		;8204
+	ld b,010h		;8204   ; 16 de 10 bytes
 	ld de,0000ah		;8206
 busca_musica2:		; una
 	ld a,(ix+000h)		;8209   ; cargada?
 	rra			;820c
-	jr nc,busca_musica3		;820d
+	jr nc,busca_musica3		;820d   ; no
 	ld a,(ix+002h)		;820f   ; el numero
 	cp l			;8212
-	jr nz,busca_musica3		;8213
+	jr nz,busca_musica3		;8213   ; no
 	ld a,(ix+003h)		;8215
 	cp h			;8218
-	jr z,busca_musica4		;8219
+	jr z,busca_musica4		;8219   ; si
 busca_musica3:		; la siguiente
 	add ix,de		;821b   ; +10
-	djnz busca_musica2		;821d
-	scf			;821f
+	djnz busca_musica2		;821d   ; las 16
+	scf			;821f   ; no esta: CF
 	ret			;8220
 busca_musica4:		; esta
 	ld l,(ix+004h)		;8221   ; su direccion
 	ld h,(ix+005h)		;8224
-	and a			;8227
+	and a			;8227   ; CF = 0
 	ret			;8228
 sonido_inicio:		; lo llama el inicio del cargador (0xD31F): apaga los canales y el PSG (R7 = 0xBF)
 	ld a,001h		;8229   ; 0xEF01 al despachador (0x82D8)
 	call despacha		;822b
 	ld a,0ffh		;822e   ; 0x9FE0, 0x9FE1 = 0xFF; 0x9FE2... = 1
 	ld hl,09fe0h		;8230
-	ld (hl),a			;8233
+	ld (hl),a			;8233   ; 0x9FE0 = 0xFF
 	inc hl			;8234
-	ld (hl),a			;8235
+	ld (hl),a			;8235   ; 0x9FE1 = 0xFF
 	inc hl			;8236
 	ld de,09fe3h		;8237
-	ld (hl),001h		;823a
+	ld (hl),001h		;823a   ; 0x9FE2 = 1...
 	ld bc,0000eh		;823c
-	ldir		;823f
+	ldir		;823f   ; ...y 0x9FE3-0x9FF0 tambien
 	call scc_escribe		;8241   ; 0x9514 y 0x8565
-	call scc_calla		;8244
+	call scc_calla		;8244   ; el SCC callado
 	ld a,0bfh		;8247   ; PSG R7 = 0xBF
-	ld (09fd8h),a		;8249
+	ld (09fd8h),a		;8249   ; 0x9FD8 = la copia de R7
 	ld e,a			;824c
-	ld a,007h		;824d
+	ld a,007h		;824d   ; R7: ruido apagado, tonos apagados
 	jp 00093h		;824f   ; BIOS WRTPSG - Writes data to PSG-register
 sonido_peticion:		; HL = peticion (0xC88C)
 	call filtro_disco		;8252   ; si se lee del disco, solo algunas
-	ret c			;8255
+	ret c			;8255   ; no pasa
 	push de			;8256
 	ld d,001h		;8257   ; al historial (va al ret)
-	call 0c102h		;8259   ; -> f04 depurador_nada
+	call 0c102h		;8259   ; -> f04 depurador_nada | (0xC102 es un ret)
 	pop de			;825c
 	di			;825d   ; todo guardado
 	push hl			;825e
@@ -363,14 +363,14 @@ sonido_peticion:		; HL = peticion (0xC88C)
 	pop bc			;826a
 	pop de			;826b
 	pop hl			;826c
-	ei			;826d
+	ei			;826d   ; EI
 	ret			;826e
 sonido_826F:		; 0xC8B9
 	call filtro_disco		;826f   ; filtro
-	ret c			;8272
+	ret c			;8272   ; no pasa
 	push de			;8273
 	ld d,002h		;8274   ; al historial
-	call 0c102h		;8276   ; -> f04 depurador_nada
+	call 0c102h		;8276   ; -> f04 depurador_nada | (0xC102 es un ret)
 	pop de			;8279
 	di			;827a
 	push hl			;827b
@@ -384,36 +384,36 @@ sonido_826F:		; 0xC8B9
 	pop bc			;8287
 	pop de			;8288
 	pop hl			;8289
-	ei			;828a
+	ei			;828a   ; EI
 	ret			;828b
 filtro_disco:		; mientras se lee del disco (0xDBC4 bit 0) solo pasan 0x9D4C, 0x9D3E y 0xEF0A-0xEF0E; las demas, CF (0xEF00-04 pasan a 0)
 	or a			;828c
 	ld a,(0dbc4h)		;828d   ; leyendo?
 	bit 0,a		;8290
-	ret z			;8292
+	ret z			;8292   ; no se lee: pasan todas
 	ld bc,09d4ch		;8293   ; 0x9D4C
 	call compara_bc		;8296
-	ret z			;8299
+	ret z			;8299   ; 0x9D4C: pasa
 	ld bc,09d3eh		;829a   ; 0x9D3E
 	call compara_bc		;829d
-	ret z			;82a0
+	ret z			;82a0   ; 0x9D3E: pasa
 	ld a,0efh		;82a1   ; 0xEFxx
 	cp h			;82a3
-	jr nz,filtro_disco2		;82a4
+	jr nz,filtro_disco2		;82a4   ; no es 0xEFxx
 	ld a,l			;82a6   ; 0xEF0A-0xEF0E
 	sub 00ah		;82a7
 	cp 005h		;82a9
-	ret c			;82ab
+	ret c			;82ab   ; 0xEF0A-0xEF0E: pasan
 	ld a,004h		;82ac   ; 0xEF00-04: nada (HL = 0)
 	cp l			;82ae
-	jr c,filtro_disco3		;82af
-	ld hl,00000h		;82b1
+	jr c,filtro_disco3		;82af   ; 0xEF05-0xEF09 y 0xEF0F+: a 0x82BC
+	ld hl,00000h		;82b1   ; HL = 0 (nada) y pasa
 	ret			;82b4
 filtro_disco2:		; 0xDBC4 bit 1: no
 	or a			;82b5   ; bit 1
 	ld a,(0dbc4h)		;82b6
 	bit 1,a		;82b9
-	ret nz			;82bb
+	ret nz			;82bb   ; bit 1: pasa (CF = 0 del or a)
 filtro_disco3:		; se acaba la lectura: 0xDBC4 bit 0 = 0 y 0xEF0B
 	push hl			;82bc
 	push af			;82bd
@@ -421,7 +421,7 @@ filtro_disco3:		; se acaba la lectura: 0xDBC4 bit 0 = 0 y 0xEF0B
 	push bc			;82bf
 	push ix		;82c0
 	ld hl,0dbc4h		;82c2   ; bit 0
-	res 0,(hl)		;82c5
+	res 0,(hl)		;82c5   ; 0xDBC4 bit 0 = 0: ya no se lee
 	call 0c86dh		;82c7   ; -> f04 musica_0xEF0B | 0xC86D
 	pop ix		;82ca
 	pop bc			;82cc
@@ -429,21 +429,21 @@ filtro_disco3:		; se acaba la lectura: 0xDBC4 bit 0 = 0 y 0xEF0B
 	pop af			;82ce
 	pop hl			;82cf
 	or a			;82d0
-	ret			;82d1
+	ret			;82d1   ; CF = 0: pasa
 compara_bc:		; Z si HL = BC
 	ld a,b			;82d2   ; alto
 	cp h			;82d3
-	ret nz			;82d4
+	ret nz			;82d4   ; distinto: NZ
 	ld a,c			;82d5   ; bajo
 	cp l			;82d6
-	ret			;82d7
+	ret			;82d7   ; Z si los dos iguales
 despacha:		; la peticion HL: 0 = parar todo; 0xEFxx = ordenes; otra = musica o sonido
 	ld a,h			;82d8   ; 0x0000: 0x844E
 	cp 000h		;82d9
-	jr nz,despacha_ef		;82db
+	jr nz,despacha_ef		;82db   ; no es 0
 	ld a,l			;82dd
 	cp 000h		;82de
-	jp z,sonido_844E		;82e0
+	jp z,sonido_844E		;82e0   ; 0x0000: parar todo
 despacha_ef:		; 0xEF00-02, 03, 04, 0A, 0B...
 	ld a,h			;82e3   ; 0xEF?
 	cp 0efh		;82e4
@@ -468,133 +468,133 @@ despacha_musica:		; HL = numero de musica: si esta cargada (0x8200), 0x8315 con 
 	push hl			;830f
 	call busca_musica		;8310   ; donde esta
 	pop de			;8313
-	ret c			;8314
+	ret c			;8314   ; no esta cargada: nada
 sonido_toca:		; DE = datos de una musica (0xC815)
 	ld (09ffbh),de		;8315   ; 0x9FFB = donde estan sus datos
 	ld a,h			;8319   ; numero de 0xA400 o mas: prioridad 0x1F; si no, 2 (efectos)
 	cp 0a4h		;831a
-	jr nc,prioridad_alta		;831c
+	jr nc,prioridad_alta		;831c   ; 0xA4xx o mas: prioridad alta
 	ld a,002h		;831e
-	jr musica_empieza		;8320
+	jr musica_empieza		;8320   ; empieza
 prioridad_alta:		; 0x1F
 	ld a,01fh		;8322   ; 0x1F
 musica_empieza:		; la cabecera (0x12 bytes) a 0x9FC2 y cada canal que use (bits de 0x9FC2) con su prioridad (0x83D0)
 	ld (09fc1h),a		;8324   ; 0x9FC1 = prioridad
-	ld (09ff9h),hl		;8327
+	ld (09ff9h),hl		;8327   ; 0x9FF9 = la cabecera
 	ld hl,09fc0h		;832a   ; si se estaba bajando el volumen, se para (0x8D1C)
 	bit 0,(hl)		;832d
-	call nz,L_8D1C		;832f
+	call nz,L_8D1C		;832f   ; bajando: se para
 	ld hl,09fc0h		;8332
 	res 0,(hl)		;8335
-	res 4,(hl)		;8337
+	res 4,(hl)		;8337   ; sin subir
 	ld hl,(09ff9h)		;8339   ; la cabecera
 	ld de,09fc2h		;833c
 	ld bc,00012h		;833f
-	ldir		;8342
+	ldir		;8342   ; 0x12 bytes
 	ld ix,09fc4h		;8344   ; IX = los desplazamientos de cada canal en la cabecera
 	ld hl,09fc2h		;8348   ; bit del canal 1 (0x8430)
 	ld a,(hl)			;834b
-	ld de,(09ffbh)		;834c
-	call bit_canal1		;8350
-	jr z,musica_canal2		;8353
-	inc hl			;8355
+	ld de,(09ffbh)		;834c   ; DE = los datos
+	call bit_canal1		;8350   ; su bit
+	jr z,musica_canal2		;8353   ; no lo usa: el canal 2
+	inc hl			;8355   ; su prioridad en la cabecera
 	ld a,(hl)			;8356   ; la prioridad del canal y el canal 0x9DD9
 	ld hl,09dd9h		;8357
-	call canal_empieza		;835a
-	inc ix		;835d
+	call canal_empieza		;835a   ; empieza
+	inc ix		;835d   ; el desplazamiento del siguiente
 	inc ix		;835f
 musica_canal2:		; canal 2 (0x9E16)
 	call bit_canal_sig		;8361   ; su bit
-	jr z,musica_canal3		;8364
+	jr z,musica_canal3		;8364   ; no lo usa
 	inc hl			;8366
 	ld a,(hl)			;8367
 	ld hl,09e16h		;8368
-	call canal_empieza		;836b
+	call canal_empieza		;836b   ; empieza
 	inc ix		;836e
 	inc ix		;8370
 musica_canal3:		; canal 3 (0x9E53)
 	call bit_canal_sig		;8372   ; su bit
-	jr z,musica_canal4		;8375
+	jr z,musica_canal4		;8375   ; no lo usa
 	inc hl			;8377
 	ld a,(hl)			;8378
 	ld hl,09e53h		;8379
-	call canal_empieza		;837c
+	call canal_empieza		;837c   ; empieza
 	inc ix		;837f
 	inc ix		;8381
 musica_canal4:		; canal 4 (0x9E90)
 	call bit_canal_sig		;8383   ; su bit
-	jr z,musica_canal5		;8386
+	jr z,musica_canal5		;8386   ; no lo usa
 	inc hl			;8388
 	ld a,(hl)			;8389
 	ld hl,09e90h		;838a
-	call canal_empieza		;838d
+	call canal_empieza		;838d   ; empieza
 	inc ix		;8390
 	inc ix		;8392
 musica_canal5:		; canal 5 (0x9ECD)
 	call bit_canal_sig		;8394   ; su bit
-	jr z,musica_canal6		;8397
+	jr z,musica_canal6		;8397   ; no lo usa
 	inc hl			;8399
 	ld a,(hl)			;839a
 	ld hl,09ecdh		;839b
-	call canal_empieza		;839e
+	call canal_empieza		;839e   ; empieza
 	inc ix		;83a1
 	inc ix		;83a3
 musica_canal6:		; canal 6 (0x9F0A)
 	call bit_canal_sig		;83a5   ; su bit
-	jr z,musica_canal7		;83a8
+	jr z,musica_canal7		;83a8   ; no lo usa
 	inc hl			;83aa
 	ld a,(hl)			;83ab
 	ld hl,09f0ah		;83ac
-	call canal_empieza		;83af
+	call canal_empieza		;83af   ; empieza
 	inc ix		;83b2
 	inc ix		;83b4
 musica_canal7:		; canal 7 (0x9F47)
 	call bit_canal_sig		;83b6   ; su bit
-	jr z,musica_canal8		;83b9
+	jr z,musica_canal8		;83b9   ; no lo usa
 	inc hl			;83bb
 	ld a,(hl)			;83bc
 	ld hl,09f47h		;83bd
-	call canal_empieza		;83c0
+	call canal_empieza		;83c0   ; empieza
 	inc ix		;83c3
 	inc ix		;83c5
 musica_canal8:		; canal 8 (0x9F84)
 	call bit_canal_sig		;83c7   ; su bit
-	ret z			;83ca
+	ret z			;83ca   ; no lo usa
 	inc hl			;83cb
 	ld a,(hl)			;83cc
-	ld hl,09f84h		;83cd
+	ld hl,09f84h		;83cd   ; el canal 8
 canal_empieza:		; si la prioridad A es menor que la del canal (HL), no se toca; si no, el canal se prepara para los datos de esta musica
 	ld b,(hl)			;83d0   ; prioridad del canal
 	cp b			;83d1
-	ret c			;83d2
+	ret c			;83d2   ; menor: no se toca
 	call canal_calla		;83d3   ; el canal se calla (0x8DBF)
 	ex de,hl			;83d6
-	ld (de),a			;83d7
+	ld (de),a			;83d7   ; la prioridad del canal...
 	dec de			;83d8
 	ld hl,09fc1h		;83d9   ; la prioridad
 	ld a,(hl)			;83dc
-	ld (de),a			;83dd
+	ld (de),a			;83dd   ; ...y la de la musica delante
 	inc de			;83de
 	inc de			;83df
 	ld hl,(09ff9h)		;83e0   ; los datos del canal: la musica + el desplazamiento de la cabecera
 	ld c,(ix+000h)		;83e3
 	ld b,(ix+001h)		;83e6
-	add hl,bc			;83e9
+	add hl,bc			;83e9   ; HL = la musica + desplazamiento
 	ex de,hl			;83ea
 	ld (hl),e			;83eb
 	inc hl			;83ec
-	ld (hl),d			;83ed
+	ld (hl),d			;83ed   ; el puntero
 	inc hl			;83ee   ; contador a 1
 	ld (hl),001h		;83ef
 	inc hl			;83f1
 	ex de,hl			;83f2
 	ld bc,00028h		;83f3   ; 0x28 bytes a 0
-	call borra_bc		;83f6
+	call borra_bc		;83f6   ; 0x28 bytes a 0
 	ex de,hl			;83f9
 	ld de,(09ffbh)		;83fa   ; el numero de la musica (+0x2E)
 	ld (hl),e			;83fe
 	inc hl			;83ff
-	ld (hl),d			;8400
+	ld (hl),d			;8400   ; +0x2E/+0x2F = el numero
 	inc hl			;8401
 	ex de,hl			;8402
 	call borra_12		;8403   ; 12 bytes mas a 0
@@ -602,7 +602,7 @@ canal_empieza:		; si la prioridad A es menor que la del canal (HL), no se toca; 
 	call registro_musica		;840a   ; el bit del canal en el registro de canales (0x8E03)
 	ld a,(09ffdh)		;840d
 	or (hl)			;8410
-	ld (hl),a			;8411
+	ld (hl),a			;8411   ; el bit del canal, en el registro
 	ex de,hl			;8412
 	set 2,(hl)		;8413   ; bit 2: en marcha
 	ret			;8415
@@ -612,32 +612,32 @@ borra_bc:		; BC bytes a 0 desde DE
 	ld h,d			;8419   ; el primero a 0 y ldir
 	ld l,e			;841a
 	inc de			;841b
-	ld (hl),000h		;841c
-	ldir		;841e
+	ld (hl),000h		;841c   ; el primero a 0
+	ldir		;841e   ; el resto
 	ret			;8420
 canal_calla:		; 0x8DBF con IX = el canal
 	push af			;8421
 	push ix		;8422
 	push hl			;8424
 	pop ix		;8425   ; IX = HL - 1
-	dec ix		;8427
-	call canal_suelta		;8429
+	dec ix		;8427   ; IX = HL - 1
+	call canal_suelta		;8429   ; lo suelta (0x8DBF)
 	pop ix		;842c
 	pop af			;842e
 	ret			;842f
 bit_canal1:		; 0x9FD9 = 1 y 0x9FFD = 0x80: el bit del primer canal
 	ld a,001h		;8430   ; 1
 	ld (09fd9h),a		;8432
-	rrca			;8435
-	ld (09ffdh),a		;8436
+	rrca			;8435   ; A = 0x80
+	ld (09ffdh),a		;8436   ; 0x9FFD = 0x80
 	jr bit_canal		;8439
 bit_canal_sig:		; el bit del canal siguiente (0x9FD9 a la izquierda, 0x9FFD a la derecha)
 	ld a,(09fd9h)		;843b   ; el siguiente
 	rlca			;843e
-	ld (09fd9h),a		;843f
+	ld (09fd9h),a		;843f   ; 0x9FD9 = el bit de la mascara
 	ld a,(09ffdh)		;8442
 	rrca			;8445
-	ld (09ffdh),a		;8446
+	ld (09ffdh),a		;8446   ; 0x9FFD = el bit del registro
 bit_canal:		; Z si la musica no usa este canal
 	ld hl,09fc2h		;8449   ; la mascara de la cabecera
 	and (hl)			;844c
@@ -649,20 +649,20 @@ orden_ef0f:		; 0xEF0F: nada
 	ret			;8454
 sube_volumen:		; 0x9FC0: bit 4 (subiendo), sin 0 ni 7; 0x9FD6 = 0x400
 	ld hl,09fc0h		;8455   ; bits
-	set 4,(hl)		;8458
-	res 0,(hl)		;845a
-	res 7,(hl)		;845c
+	set 4,(hl)		;8458   ; subiendo
+	res 0,(hl)		;845a   ; no bajando
+	res 7,(hl)		;845c   ; sin el bit 7
 	ld hl,00400h		;845e   ; 0x9FD6
 	ld (09fd6h),hl		;8461
 	ret			;8464
 orden_ef0c:		; baja el volumen (si no se estaba bajando ya): bit 7 y, si se estaba bajando, bit 5
 	ld hl,09fc0h		;8465   ; bit 7: ya
 	bit 7,(hl)		;8468
-	ret nz			;846a
-	set 7,(hl)		;846b
+	ret nz			;846a   ; ya se baja: nada
+	set 7,(hl)		;846b   ; bit 7
 	bit 0,(hl)		;846d
-	jr z,baja_908		;846f
-	set 5,(hl)		;8471
+	jr z,baja_908		;846f   ; no se bajaba: 0x908
+	set 5,(hl)		;8471   ; se bajaba: bit 5
 	jr baja_908		;8473
 orden_ef0d:		; bit 7 y baja de golpe
 	set 7,(hl)		;8475   ; bit 7
@@ -682,7 +682,7 @@ baja_volumen:		; 0x9FD4 = la velocidad; bit 0 (bajando), sin el 4; 0x9FD6 = 0
 	ld (09fd4h),hl		;848b   ; la velocidad
 	ld hl,09fc0h		;848e   ; bit 0
 	set 0,(hl)		;8491
-	res 4,(hl)		;8493
+	res 4,(hl)		;8493   ; sin subir
 	ld hl,09fd6h		;8495   ; 0x9FD6 = 0
 	xor a			;8498
 	ld (hl),a			;8499
@@ -691,17 +691,17 @@ baja_volumen:		; 0x9FD4 = la velocidad; bit 0 (bajando), sin el 4; 0x9FD6 = 0
 	ret			;849c
 orden_ef0b:		; sigue despues de la pausa: devuelve los volumenes guardados (0x84BC) y, segun el bit 7, todo callado o subiendo
 	ld hl,09fc0h		;849d   ; sin pausa
-	res 1,(hl)		;84a0
+	res 1,(hl)		;84a0   ; bit 1 = 0: sin pausa
 	bit 5,(hl)		;84a2   ; bit 5: se quitan el 5 y el 7
-	jr z,orden_ef0b2		;84a4
+	jr z,orden_ef0b2		;84a4   ; sin el bit 5
 	res 5,(hl)		;84a6
-	res 7,(hl)		;84a8
+	res 7,(hl)		;84a8   ; bit 7 = 0
 orden_ef0b2:		; bit 7?
 	ld a,(09fc0h)		;84aa   ; bit 7
 	bit 7,a		;84ad
-	jr nz,orden_ef0b3		;84af
+	jr nz,orden_ef0b3		;84af   ; bit 7: a 0x84B7
 	call devuelve_volumenes		;84b1
-	jp sonido_844E		;84b4
+	jp sonido_844E		;84b4   ; y se para todo? (0x844E)
 orden_ef0b3:		; y sube
 	call devuelve_volumenes		;84b7   ; los volumenes
 	jr sube_volumen		;84ba
@@ -710,7 +710,7 @@ devuelve_volumenes:		; los nibbles guardados en 0x9FF2/0x9FF3 a los canales 1-3,
 	ld e,a			;84bf
 	ld a,(09ff2h)		;84c0
 	and 00fh		;84c3
-	or e			;84c5
+	or e			;84c5   ; nibble bajo de 0x9FF2 al canal 1
 	ld (09de5h),a		;84c6
 	ld a,(09e22h)		;84c9   ; canal 2
 	ld e,a			;84cc
@@ -720,43 +720,43 @@ devuelve_volumenes:		; los nibbles guardados en 0x9FF2/0x9FF3 a los canales 1-3,
 	rrca			;84d3
 	rrca			;84d4
 	rrca			;84d5
-	or e			;84d6
+	or e			;84d6   ; nibble alto de 0x9FF2 al canal 2
 	ld (09e22h),a		;84d7
 	ld a,(09e5fh)		;84da   ; canal 3
 	ld e,a			;84dd
 	ld a,(09ff3h)		;84de
 	and 00fh		;84e1
-	or e			;84e3
+	or e			;84e3   ; nibble bajo de 0x9FF3 al canal 3
 	ld (09e5fh),a		;84e4
 	di			;84e7   ; banco 0x80: los registros del SCC
 	call 0c2edh		;84e8   ; -> f04 registros_banco
 	ld a,080h		;84eb
-	ld (0b000h),a		;84ed
+	ld (0b000h),a		;84ed   ; banco 0x80 en 0xA000: los registros del SCC
 	ld a,(09ff1h)		;84f0   ; 0x9FF1 al registro de canales del SCC
 	ld (0b8afh),a		;84f3
 	ld a,007h		;84f6
-	ld (0b000h),a		;84f8
+	ld (0b000h),a		;84f8   ; banco 7 otra vez
 	call 0c2fbh		;84fb   ; -> f04 ram_escribible
 	ld a,0ffh		;84fe   ; 0x9FE0, 0x9FE1 = 0xFF
 	ld hl,09fe0h		;8500
-	ld (hl),a			;8503
+	ld (hl),a			;8503   ; 0x9FE0 = 0xFF
 	inc hl			;8504
-	ld (hl),a			;8505
-	jp scc_escribe		;8506
+	ld (hl),a			;8505   ; 0x9FE1 = 0xFF
+	jp scc_escribe		;8506   ; al SCC
 orden_ef0a:		; pausa: guarda los volumenes de los canales 1-3 (0x9FF2/0x9FF3) y los deja a 0
 	ld hl,09fc0h		;8509   ; bit 1: pausa
 	set 1,(hl)		;850c
-	bit 0,(hl)		;850e
+	bit 0,(hl)		;850e   ; bajando?
 	jr z,orden_ef0a2		;8510
-	res 0,(hl)		;8512
+	res 0,(hl)		;8512   ; deja de bajar
 orden_ef0a2:		; canal 1
 	ld a,(09de5h)		;8514   ; su nibble bajo
 	ld d,a			;8517
 	and 00fh		;8518
-	ld (09ff2h),a		;851a
+	ld (09ff2h),a		;851a   ; 0x9FF2 nibble bajo = el del canal 1
 	ld a,d			;851d
 	and 0f0h		;851e
-	ld (09de5h),a		;8520
+	ld (09de5h),a		;8520   ; el canal 1 sin volumen
 	ld a,(09e22h)		;8523   ; canal 2
 	ld d,a			;8526
 	and 00fh		;8527
@@ -764,41 +764,41 @@ orden_ef0a2:		; canal 1
 	rlca			;852a
 	rlca			;852b
 	rlca			;852c
-	ld e,a			;852d
+	ld e,a			;852d   ; E = el del canal 2, en el nibble alto
 	ld a,(09ff2h)		;852e
 	or e			;8531
-	ld (09ff2h),a		;8532
+	ld (09ff2h),a		;8532   ; 0x9FF2 nibble alto
 	ld a,d			;8535
 	and 0f0h		;8536
-	ld (09e22h),a		;8538
+	ld (09e22h),a		;8538   ; el canal 2 sin volumen
 	ld a,(09e5fh)		;853b   ; canal 3
 	ld d,a			;853e
 	and 00fh		;853f
-	ld (09ff3h),a		;8541
+	ld (09ff3h),a		;8541   ; 0x9FF3 = el del canal 3
 	ld a,d			;8544
 	and 0f0h		;8545
-	ld (09e5fh),a		;8547
+	ld (09e5fh),a		;8547   ; el canal 3 sin volumen
 	ld a,(09de4h)		;854a   ; sin el bit 4 en los tres
 	res 4,a		;854d
-	ld (09de4h),a		;854f
+	ld (09de4h),a		;854f   ; canal 1
 	ld a,(09e21h)		;8552
 	res 4,a		;8555
-	ld (09e21h),a		;8557
+	ld (09e21h),a		;8557   ; canal 2
 	ld a,(09e5eh)		;855a
 	res 4,a		;855d
-	ld (09e5eh),a		;855f
+	ld (09e5eh),a		;855f   ; canal 3
 todo_calla:		; 0x9235 y el SCC callado
 	call L_9235		;8562   ; 0x9235
 scc_calla:		; los registros 0xB8AA-0xB8AF del SCC a 0 (volumenes y canales)
 	di			;8565
 	call 0c2edh		;8566   ; -> f04 registros_banco | banco 0x80
 	ld a,080h		;8569
-	ld (0b000h),a		;856b
+	ld (0b000h),a		;856b   ; banco 0x80 en 0xA000
 	push hl			;856e
 	ld hl,00000h		;856f   ; 0xB8AA-0xB8AF a 0
-	ld (0b8aah),hl		;8572
+	ld (0b8aah),hl		;8572   ; volumen de los canales 1-2? (0xB8AA-0xB8AB)
 	ld (0b8ach),hl		;8575
-	ld (0b8aeh),hl		;8578
+	ld (0b8aeh),hl		;8578   ; 0xB8AE-0xB8AF
 	pop hl			;857b
 	ld a,007h		;857c   ; banco 7 otra vez
 	ld (0b000h),a		;857e
@@ -807,45 +807,45 @@ scc_calla:		; los registros 0xB8AA-0xB8AF del SCC a 0 (volumenes y canales)
 sonido_cada_cuadro:		; desde la interrupcion del cargador (0xC0BA, con los bancos 6-7)
 	ld a,(0dbc0h)		;8585   ; 0xDBC0: cuenta atras
 	or a			;8588
-	jr z,cada_cuadro_musica		;8589
+	jr z,cada_cuadro_musica		;8589   ; a 0: nada
 	dec a			;858b
-	ld (0dbc0h),a		;858c
+	ld (0dbc0h),a		;858c   ; - 1
 cada_cuadro_musica:		; si 0xA000 dice que se movieron musicas, cada canal corrige su puntero (0x85D4)
 	ld a,(0a000h)		;858f   ; 0xA000
 	or a			;8592
-	jp z,musica_cuadro		;8593
+	jp z,musica_cuadro		;8593   ; no: el cuadro de musica
 	xor a			;8596   ; una vez
-	ld (0a000h),a		;8597
+	ld (0a000h),a		;8597   ; 0xA000 = 0
 	ld ix,09dd8h		;859a   ; los 8 canales
-	call canal_reloca		;859e
+	call canal_reloca		;859e   ; canal 1
 	ld ix,09e15h		;85a1
-	call canal_reloca		;85a5
+	call canal_reloca		;85a5   ; canal 2
 	ld ix,09e52h		;85a8
-	call canal_reloca		;85ac
+	call canal_reloca		;85ac   ; canal 3
 	ld ix,09e8fh		;85af
-	call canal_reloca		;85b3
+	call canal_reloca		;85b3   ; canal 4
 	ld ix,09ecch		;85b6
-	call canal_reloca		;85ba
+	call canal_reloca		;85ba   ; canal 5
 	ld ix,09f09h		;85bd
-	call canal_reloca		;85c1
+	call canal_reloca		;85c1   ; canal 6
 	ld ix,09f46h		;85c4
-	call canal_reloca		;85c8
+	call canal_reloca		;85c8   ; canal 7
 	ld ix,09f83h		;85cb
-	call canal_reloca		;85cf
-	jr musica_cuadro		;85d2
+	call canal_reloca		;85cf   ; canal 8
+	jr musica_cuadro		;85d2   ; y el cuadro de musica
 canal_reloca:		; busca la musica del canal (+0x2E/+0x2F) y, si se movio, le resta lo que se movio a su puntero
 	ld hl,0a042h		;85d4   ; las 16 musicas
-	ld de,0000ah		;85d7
+	ld de,0000ah		;85d7   ; 10 bytes cada una
 	ld b,010h		;85da
 canal_reloca2:		; una
 	ld a,(hl)			;85dc   ; el numero
 	cp (ix+02eh)		;85dd
-	jr nz,canal_reloca3		;85e0
+	jr nz,canal_reloca3		;85e0   ; no es esta
 	inc hl			;85e2
 	ld a,(hl)			;85e3
 	dec hl			;85e4
 	cp (ix+02fh)		;85e5
-	jr z,canal_reloca4		;85e8
+	jr z,canal_reloca4		;85e8   ; es esta
 canal_reloca3:		; la siguiente
 	add hl,de			;85ea   ; +10
 	djnz canal_reloca2		;85eb
@@ -854,101 +854,101 @@ canal_reloca4:		; movida?
 	dec hl			;85f0   ; el estado
 	dec hl			;85f1
 	bit 1,(hl)		;85f2
-	ret z			;85f4
+	ret z			;85f4   ; no se movio: nada
 	push hl			;85f5   ; lo que se movio (+8)
 	dec de			;85f6
 	dec de			;85f7
-	add hl,de			;85f8
+	add hl,de			;85f8   ; HL = +8 de la entrada
 	ld a,(ix+002h)		;85f9   ; el puntero (+2/+3) menos eso
 	sub (hl)			;85fc
-	ld (ix+002h),a		;85fd
+	ld (ix+002h),a		;85fd   ; +2 - lo movido (byte bajo)
 	inc hl			;8600
 	ld a,(ix+003h)		;8601   ; el byte alto
 	sbc a,(hl)			;8604
-	ld (ix+003h),a		;8605
+	ld (ix+003h),a		;8605   ; con acarreo
 	dec hl			;8608
 	ld a,(ix+017h)		;8609   ; y el puntero de la repeticion (+0x17/+0x18)
 	sub (hl)			;860c
-	ld (ix+017h),a		;860d
+	ld (ix+017h),a		;860d   ; +0x17 - lo movido
 	inc hl			;8610
 	ld a,(ix+018h)		;8611
 	sbc a,(hl)			;8614
-	ld (ix+018h),a		;8615
+	ld (ix+018h),a		;8615   ; con acarreo
 	dec hl			;8618
 	ld a,(ix+007h)		;8619   ; y el de vuelta (+7/+8)
 	sub (hl)			;861c
-	ld (ix+007h),a		;861d
+	ld (ix+007h),a		;861d   ; +7 - lo movido
 	inc hl			;8620
 	ld a,(ix+008h)		;8621
 	sbc a,(hl)			;8624
-	ld (ix+008h),a		;8625
+	ld (ix+008h),a		;8625   ; con acarreo
 	pop hl			;8628
 	ret			;8629
 musica_cuadro:		; cada cuadro: el PSG R7, la pausa, bajar o subir el volumen y los 8 canales (0x86D1); despues al PSG y al SCC (0x9235)
 	ld a,(09fd8h)		;862a   ; 0x9FD8: el R7 del PSG
-	call psg_r7_pon		;862d
+	call psg_r7_pon		;862d   ; al PSG
 	ld a,(09fc0h)		;8630   ; en pausa: nada
 	bit 1,a		;8633
-	ret nz			;8635
+	ret nz			;8635   ; pausa
 	ld a,(09fc0h)		;8636   ; bajando el volumen
 	bit 0,a		;8639
-	call nz,baja_general		;863b
+	call nz,baja_general		;863b   ; 0x9FC0 bit 0: bajando
 	ld a,(09fc0h)		;863e   ; subiendo
 	bit 4,a		;8641
-	call nz,sube_general		;8643
+	call nz,sube_general		;8643   ; bit 4: subiendo
 	ld a,080h		;8646   ; canal 1: bit 0x80 del registro de canales, bit 1 de la cuenta
-	ld (09ffdh),a		;8648
+	ld (09ffdh),a		;8648   ; 0x9FFD = 0x80
 	ld a,001h		;864b
-	ld (09fd9h),a		;864d
+	ld (09fd9h),a		;864d   ; 0x9FD9 = 1
 	ld ix,09dd8h		;8650
-	call canal_cuadro		;8654
+	call canal_cuadro		;8654   ; el canal 1
 	ld a,040h		;8657   ; canal 2
 	ld (09ffdh),a		;8659
 	ld a,002h		;865c
-	ld (09fd9h),a		;865e
+	ld (09fd9h),a		;865e   ; 0x9FD9 = 2
 	ld ix,09e15h		;8661
-	call canal_cuadro		;8665
+	call canal_cuadro		;8665   ; el canal 2
 	ld a,020h		;8668   ; canal 3
 	ld (09ffdh),a		;866a
 	ld a,004h		;866d
-	ld (09fd9h),a		;866f
+	ld (09fd9h),a		;866f   ; 0x9FD9 = 4
 	ld ix,09e52h		;8672
-	call canal_cuadro		;8676
+	call canal_cuadro		;8676   ; el canal 3
 	ld a,010h		;8679   ; canal 4
 	ld (09ffdh),a		;867b
 	ld a,008h		;867e
-	ld (09fd9h),a		;8680
+	ld (09fd9h),a		;8680   ; 0x9FD9 = 8
 	ld ix,09e8fh		;8683
-	call canal_cuadro		;8687
+	call canal_cuadro		;8687   ; el canal 4
 	ld a,008h		;868a   ; canal 5
 	ld (09ffdh),a		;868c
 	ld a,010h		;868f
-	ld (09fd9h),a		;8691
+	ld (09fd9h),a		;8691   ; 0x9FD9 = 0x10
 	ld ix,09ecch		;8694
-	call canal_cuadro		;8698
+	call canal_cuadro		;8698   ; el canal 5
 	ld a,004h		;869b   ; canal 6
 	ld (09ffdh),a		;869d
 	ld a,020h		;86a0
-	ld (09fd9h),a		;86a2
+	ld (09fd9h),a		;86a2   ; 0x9FD9 = 0x20
 	ld ix,09f09h		;86a5
-	call canal_cuadro		;86a9
+	call canal_cuadro		;86a9   ; el canal 6
 	ld a,002h		;86ac   ; canal 7
 	ld (09ffdh),a		;86ae
 	ld a,040h		;86b1
-	ld (09fd9h),a		;86b3
+	ld (09fd9h),a		;86b3   ; 0x9FD9 = 0x40
 	ld ix,09f46h		;86b6
-	call canal_cuadro		;86ba
+	call canal_cuadro		;86ba   ; el canal 7
 	ld a,001h		;86bd   ; canal 8
 	ld (09ffdh),a		;86bf
 	ld a,080h		;86c2
-	ld (09fd9h),a		;86c4
+	ld (09fd9h),a		;86c4   ; 0x9FD9 = 0x80
 	ld ix,09f83h		;86c7
-	call canal_cuadro		;86cb
+	call canal_cuadro		;86cb   ; el canal 8
 	jp L_9235		;86ce   ; a los chips
 canal_cuadro:		; si el canal esta en marcha, 0x86D9
 	ld a,(ix+000h)		;86d1   ; +0: en marcha
 	or a			;86d4
-	call nz,canal_paso		;86d5
+	call nz,canal_paso		;86d5   ; en marcha: un paso
 	ret			;86d8
 canal_paso:		; cuenta atras de la nota (+4, con +0x2C para las largas); al acabar, lee la siguiente; si no, los efectos (0x88EF)
 	dec (ix+004h)		;86d9   ; +4: cuadros de la nota
@@ -972,30 +972,30 @@ canal_byte:		; 0xFF = fin (0x8D73); 0xD0 o mas = orden (0x8E1C); menos = nota se
 	cp 0ffh		;86fe
 	jp z,canal_fin		;8700
 	cp 0d0h		;8703   ; 0xD0-0xFE: orden
-	jr c,canal_nota		;8705
-	call orden_datos		;8707
-	inc hl			;870a
-	jp canal_byte		;870b
+	jr c,canal_nota		;8705   ; menos de 0xD0: nota
+	call orden_datos		;8707   ; la orden
+	inc hl			;870a   ; el byte siguiente
+	jp canal_byte		;870b   ; y otra vez
 canal_nota:		; segun +9: bit 0 nota de tono, bit 1 nota de ruido/volumen, bits 2-4 bateria
 	bit 0,(ix+009h)		;870e   ; bit 0
-	jp nz,nota_tono		;8712
+	jp nz,nota_tono		;8712   ; bit 0: tono
 	bit 1,(ix+009h)		;8715   ; bit 1
-	jp nz,nota_ruido		;8719
+	jp nz,nota_ruido		;8719   ; bit 1: ruido / volumen
 	ld a,(ix+009h)		;871c   ; bits 2-4
 	and 01ch		;871f
-	jp nz,nota_bateria		;8721
-	ret			;8724
+	jp nz,nota_bateria		;8721   ; bateria
+	ret			;8724   ; ningun modo: nada
 nota_tono:		; nibble bajo = duracion (* +0x14, el tempo); nibble alto = tono (0-0x0B, 0x0C o mas silencio)
 	ld a,(hl)			;8725   ; la duracion
 	and 00fh		;8726
-	ld b,a			;8728
+	ld b,a			;8728   ; B = la duracion
 	ld a,(ix+014h)		;8729   ; el tempo (+0x14)
-	jr z,nota_tono4		;872c
-	ld e,a			;872e
+	jr z,nota_tono4		;872c   ; duracion 0: el tempo tal cual
+	ld e,a			;872e   ; E = el tempo
 nota_tono2:		; duracion * tempo (con +0x2C de acarreo)
 	add a,e			;872f   ; suma
-	jr nc,nota_tono3		;8730
-	inc (ix+02ch)		;8732
+	jr nc,nota_tono3		;8730   ; sin acarreo
+	inc (ix+02ch)		;8732   ; acarreo a +0x2C
 nota_tono3:		; el siguiente
 	djnz nota_tono2		;8735   ; B veces
 nota_tono4:		; +4 = cuadros; el tono
@@ -1014,13 +1014,13 @@ nota_tono4:		; +4 = cuadros; el tono
 	ld hl,0878dh		;874d   ; el periodo del tono de 0x878D
 	ld e,a			;8750
 	ld d,000h		;8751
-	add hl,de			;8753
-	ld l,(hl)			;8754
+	add hl,de			;8753   ; la entrada del tono
+	ld l,(hl)			;8754   ; L = el periodo
 	ld h,000h		;8755
 	ld a,(ix+016h)		;8757   ; desplazado +0x16 veces (la octava)
 	or a			;875a
-	jr z,nota_periodo		;875b
-	ld b,a			;875d
+	jr z,nota_periodo		;875b   ; octava 0: tal cual
+	ld b,a			;875d   ; B = cuantas veces
 nota_octava:		; * 2
 	add hl,hl			;875e   ; * 2
 	djnz nota_octava		;875f
@@ -1036,10 +1036,10 @@ nota_periodo:		; +0x10/+0x11 = periodo; +0x12 = volumen (+0x15, bajado si se est
 	and 0f0h		;8778
 	ld (ix+00dh),a		;877a
 	set 1,(ix+00dh)		;877d
-	jp nota_suena		;8781   ; a sonar (0x885F)
+	jp nota_suena0		;8781   ; a sonar (0x885F)
 nota_silencio:		; +0x0D sin nota
 	ld a,(ix+00dh)		;8784   ; el nibble bajo a 0
-	and 0f0h		;8787
+	and 0f0h		;8787   ; nibble bajo a 0
 	ld (ix+00dh),a		;8789
 	ret			;878c
 
@@ -1057,29 +1057,29 @@ DATA_leido_878D:
 nota_ruido:		; notas del modo 2: segun +0x0D, volumen y periodo del byte o de dos
 	ld a,(ix+00dh)		;879a   ; +0x0D bits 0-1
 	and 003h		;879d
-	jr z,nota_duracion		;879f
+	jr z,nota_duracion		;879f   ; 0: solo la duracion
 	cp 001h		;87a1
-	jr z,nota_ruido4		;87a3
+	jr z,nota_ruido4		;87a3   ; 1: solo volumen
 	ld a,(hl)			;87a5   ; el byte
 	bit 6,(ix+00eh)		;87a6   ; +0x0E bit 6: solo periodo
-	jr nz,nota_ruido2		;87aa
+	jr nz,nota_ruido2		;87aa   ; bit 6: solo periodo
 	bit 5,(ix+00eh)		;87ac   ; bit 5: periodo de 4 bits
-	jr nz,nota_ruido3		;87b0
+	jr nz,nota_ruido3		;87b0   ; bit 5: periodo de 4 bits
 	and 0f0h		;87b2   ; nibble alto = volumen, el resto y el byte siguiente = periodo
-	ld b,a			;87b4
+	ld b,a			;87b4   ; B = volumen * 16
 	xor (hl)			;87b5
-	ld d,a			;87b6
+	ld d,a			;87b6   ; D = el nibble bajo: parte alta del periodo
 	inc hl			;87b7
 	ld a,(hl)			;87b8
-	ld (ix+010h),a		;87b9
-	ld (ix+011h),d		;87bc
+	ld (ix+010h),a		;87b9   ; +0x10 = el byte siguiente (bajo)
+	ld (ix+011h),d		;87bc   ; +0x11 = el nibble (alto)
 	ld a,b			;87bf
 	rrca			;87c0
 	rrca			;87c1
 	rrca			;87c2
 	rrca			;87c3
-	ld b,a			;87c4
-	jr nota_volumen		;87c5
+	ld b,a			;87c4   ; B = el volumen (0-15)
+	jr nota_volumen		;87c5   ; a ponerlo
 nota_ruido2:		; periodo de un byte
 	ld (ix+010h),a		;87c7   ; +0x10
 	jr nota_volumen3		;87ca
@@ -1089,80 +1089,80 @@ nota_ruido3:		; volumen y periodo de 4 bits
 	rrca			;87cf
 	rrca			;87d0
 	rrca			;87d1
-	ld b,a			;87d2
+	ld b,a			;87d2   ; B = el volumen
 	ld a,(hl)			;87d3   ; periodo
 	and 00fh		;87d4
-	ld (ix+011h),a		;87d6
-	jr nota_volumen		;87d9
+	ld (ix+011h),a		;87d6   ; +0x11 = el periodo
+	jr nota_volumen		;87d9   ; a ponerlo
 nota_ruido4:		; solo volumen
 	ld a,(hl)			;87db   ; nibble bajo
 	and 00fh		;87dc
-	ld b,a			;87de
+	ld b,a			;87de   ; B = el volumen
 nota_volumen:		; canales 1-3 con +0x0D bit 2: volumen 0x10 (envolvente)
 	ld a,(09fd9h)		;87df   ; canal del PSG?
 	cp 008h		;87e2
-	jr nc,nota_volumen2		;87e4
+	jr nc,nota_volumen2		;87e4   ; SCC (0x9FD9 >= 8): tal cual
 	bit 2,(ix+00dh)		;87e6
-	jr z,nota_volumen2		;87ea
+	jr z,nota_volumen2		;87ea   ; sin envolvente: tal cual
 	ld b,010h		;87ec
 nota_volumen2:		; + 2
 	inc b			;87ee   ; +2
 	inc b			;87ef
-	ld (ix+012h),b		;87f0
+	ld (ix+012h),b		;87f0   ; +0x12 = el volumen
 nota_volumen3:		; bajando o subiendo, y a sonar
 	ld e,(ix+012h)		;87f3   ; +0x12
 	ld a,(09fc0h)		;87f6
 	and 011h		;87f9
-	call nz,volumen_general		;87fb
-	ld (ix+012h),e		;87fe
-	call nota_suena		;8801   ; a sonar
+	call nz,volumen_general		;87fb   ; bajando o subiendo: lo corrige
+	ld (ix+012h),e		;87fe   ; corregido
+	call nota_suena0		;8801   ; a sonar
 nota_duracion:		; la duracion (+0x13) a +4
 	bit 7,(ix+009h)		;8804   ; sin bit 7
-	ret nz			;8808
+	ret nz			;8808   ; bit 7: ya esta
 	call puntero_sig		;8809
 	ld a,(ix+013h)		;880c   ; +0x13
-	ld (ix+004h),a		;880f
+	ld (ix+004h),a		;880f   ; +4 = la duracion
 	ret			;8812
 nota_bateria:		; modo bateria: la duracion (0x8725) y la secuencia del golpe de la tabla (0x9B5A o 0x9C37 segun +0x29)
 	set 7,(ix+009h)		;8813   ; bit 7: solo duracion
-	call nota_tono		;8817
-	ld b,a			;881a
+	call nota_tono		;8817   ; la duracion
+	ld b,a			;881a   ; B = el golpe
 	call bateria_tabla		;881b   ; la tabla
 	ld a,b			;881e   ; la entrada del golpe
 	add a,a			;881f
 	ld e,a			;8820
 	ld d,000h		;8821
-	add hl,de			;8823
+	add hl,de			;8823   ; HL = la tabla + golpe * 2
 	ld e,(hl)			;8824
 	inc hl			;8825
 	ld d,(hl)			;8826
-	ex de,hl			;8827
+	ex de,hl			;8827   ; HL = la secuencia
 	ld a,(hl)			;8828   ; el primer byte
 nota_bateria2:		; la secuencia como datos del canal; vuelve con +0x17/+0x18
 	set 1,(ix+009h)		;8829   ; bit 1
 	call canal_byte		;882d   ; lee
-	res 1,(ix+009h)		;8830
-	res 7,(ix+009h)		;8834
+	res 1,(ix+009h)		;8830   ; sin el modo
+	res 7,(ix+009h)		;8834   ; ni el bit 7
 	ld a,(ix+013h)		;8838   ; la duracion de la secuencia
-	ld (ix+019h),a		;883b
+	ld (ix+019h),a		;883b   ; +0x19 = cuadros
 	inc hl			;883e   ; +0x17/+0x18: por donde seguir
 	ld (ix+017h),l		;883f
 	ld (ix+018h),h		;8842
-	set 0,(ix+00eh)		;8845
+	set 0,(ix+00eh)		;8845   ; +0x0E bit 0: secuencia en marcha
 	ret			;8849
 bateria_tabla:		; HL = 0x9B5A (+0x29 = 1) o 0x9C37
 	ld a,(ix+029h)		;884a   ; +0x29
 	cp 001h		;884d
 	ld hl,09b5ah		;884f
-	ret z			;8852
-	ld hl,09c37h		;8853
+	ret z			;8852   ; 1: 0x9B5A
+	ld hl,09c37h		;8853   ; si no: 0x9C37
 	ret			;8856
 puntero_sig:		; HL + 1 a +2/+3
 	inc hl			;8857   ; +1
 	ld (ix+002h),l		;8858
-	ld (ix+003h),h		;885b
+	ld (ix+003h),h		;885b   ; +2/+3 = HL
 	ret			;885e
-nota_suena:		; efectos a 0, el volumen de la nota en +0x0C y, para los canales del SCC, la forma de onda
+nota_suena0:		; la nota empieza a sonar: contadores de efectos a 0 y el volumen
 	call periodo_pon		;885f   ; 0x8965
 	res 4,(ix+00eh)		;8862   ; bits de los efectos a 0
 	bit 4,(ix+03ch)		;8866
@@ -1170,49 +1170,49 @@ nota_suena:		; efectos a 0, el volumen de la nota en +0x0C y, para los canales d
 	set 6,(ix+03ch)		;886c
 L_8870:
 	res 5,(ix+03ch)		;8870
-	ld a,(ix+00fh)		;8874
+	ld a,(ix+00fh)		;8874   ; +0x0F sin los bits 3 y 5
 	and 0d7h		;8877
 	ld (ix+00fh),a		;8879
 	xor a			;887c   ; contadores a 0
 	ld (ix+01dh),a		;887d
 	ld (ix+01eh),a		;8880
-	ld (ix+031h),a		;8883
-	ld (ix+033h),a		;8886
-	res 6,(ix+030h)		;8889
-	res 7,(ix+030h)		;888d
-	res 7,(ix+00dh)		;8891
-	res 5,(ix+030h)		;8895
-	res 3,(ix+030h)		;8899
-	ld (ix+01fh),a		;889d
-	ld (ix+020h),a		;88a0
+	ld (ix+031h),a		;8883   ; +0x31
+	ld (ix+033h),a		;8886   ; +0x33
+	res 6,(ix+030h)		;8889   ; +0x30 sin los bits 6...
+	res 7,(ix+030h)		;888d   ; ...7...
+	res 7,(ix+00dh)		;8891   ; +0x0D sin el bit 7
+	res 5,(ix+030h)		;8895   ; +0x30 sin el 5...
+	res 3,(ix+030h)		;8899   ; ...y el 3
+	ld (ix+01fh),a		;889d   ; +0x1F
+	ld (ix+020h),a		;88a0   ; +0x20
 	set 2,(ix+00fh)		;88a3   ; +0x0F bit 2
 	ld a,(ix+012h)		;88a7   ; el volumen
 	bit 7,(ix+00eh)		;88aa   ; +0x0E bit 7: menos +0x15
 	jr z,nota_suena2		;88ae
 	ld e,(ix+015h)		;88b0
-	sub e			;88b3
-	call m,cero		;88b4
+	sub e			;88b3   ; volumen - +0x15
+	call m,cero		;88b4   ; negativo: 0
 nota_suena2:		; +0x0C = volumen
 	ld (ix+00ch),a		;88b7   ; +0x0C
-	set 1,(ix+030h)		;88ba
+	set 1,(ix+030h)		;88ba   ; +0x30 bit 1
 	ld a,(09fd9h)		;88be   ; canal del PSG con envolvente: nada mas
 	cp 008h		;88c1
-	jr nc,nota_suena3		;88c3
+	jr nc,nota_suena3		;88c3   ; SCC: sigue
 	bit 2,(ix+00dh)		;88c5
-	ret nz			;88c9
+	ret nz			;88c9   ; PSG con envolvente: nada
 nota_suena3:		; +0x30 bit 0: sin cambio de onda
 	bit 0,(ix+030h)		;88ca   ; +0x30 bit 0
-	jr z,nota_suena4		;88ce
+	jr z,nota_suena4		;88ce   ; bit 0 a 0: a 0x88DD
 	res 2,(ix+030h)		;88d0
-	res 1,(ix+030h)		;88d4
-	res 2,(ix+00fh)		;88d8
+	res 1,(ix+030h)		;88d4   ; sin los bits 1...
+	res 2,(ix+00fh)		;88d8   ; ...ni el 2 de +0x0F
 	ret			;88dc
 nota_suena4:		; +0x0F bit 1: volumen de +0x25
 	bit 1,(ix+00fh)		;88dd   ; bit 1
-	ret z			;88e1
+	ret z			;88e1   ; no: nada
 	ld a,(ix+025h)		;88e2   ; +0x25
 	ld (ix+00ch),a		;88e5
-	res 2,(ix+00fh)		;88e8
+	res 2,(ix+00fh)		;88e8   ; +0x0F sin el bit 2
 	ret			;88ec
 cero:		; A = 0
 	xor a			;88ed   ; 0
@@ -1232,105 +1232,105 @@ canal_efectos:		; mientras suena: vibrato, envolventes, portamento...
 	call nz,barrido		;8916
 	ld a,(09fc0h)		;8919   ; bajando el volumen general: cada 0x9FD4+1 cuadros, el canal uno menos
 	bit 0,a		;891c
-	ret z			;891e
+	ret z			;891e   ; no baja: nada
 	ld a,(ix+009h)		;891f
 	bit 1,a		;8922
-	ret nz			;8924
+	ret nz			;8924   ; modo ruido: nada
 	ld a,(09fd4h)		;8925
 	ld b,a			;8928
-	inc b			;8929
+	inc b			;8929   ; B = 0x9FD4 + 1
 	inc (ix+02dh)		;892a   ; +0x2D: cuenta
 	ld a,(ix+02dh)		;892d
 	cp b			;8930
-	ret nz			;8931
+	ret nz			;8931   ; aun no
 	xor a			;8932
-	ld (ix+02dh),a		;8933
+	ld (ix+02dh),a		;8933   ; +0x2D = 0
 	dec (ix+00ch)		;8936   ; volumen - 1 (sin bajar de 0)
-	ret p			;8939
-	ld (ix+00ch),a		;893a
+	ret p			;8939   ; 0 o mas: vale
+	ld (ix+00ch),a		;893a   ; negativo: 0
 	ret			;893d
 bateria_paso:		; la secuencia del golpe: el byte siguiente o, con 0xFF, se acaba
 	dec (ix+019h)		;893e   ; +0x19: cuadros
-	ret nz			;8941
+	ret nz			;8941   ; aun no
 	ld l,(ix+017h)		;8942   ; por donde iba
 	ld h,(ix+018h)		;8945
-	ld a,(hl)			;8948
+	ld a,(hl)			;8948   ; el byte
 	cp 0ffh		;8949   ; 0xFF: fin del golpe
 	jr z,bateria_fin		;894b
-	set 7,(ix+009h)		;894d
-	jp nota_bateria2		;8951
+	set 7,(ix+009h)		;894d   ; bit 7: solo duracion
+	jp nota_bateria2		;8951   ; lo lee
 bateria_fin:		; sin golpe y en silencio
 	res 0,(ix+00eh)		;8954   ; +0x0E bit 0
 	xor a			;8958
-	ld (ix+00ch),a		;8959
+	ld (ix+00ch),a		;8959   ; volumen 0
 	ld a,(ix+00dh)		;895c   ; sin nota
 	and 0f0h		;895f
-	ld (ix+00dh),a		;8961
+	ld (ix+00dh),a		;8961   ; sin nota
 	ret			;8964
 periodo_pon:		; +0x0A/+0x0B = periodo (+0x10/+0x11) + desafinado (+0x26 con +0x0E bit 1)
 	ld e,(ix+010h)		;8965   ; periodo
 	ld d,(ix+011h)		;8968
 	bit 1,(ix+00eh)		;896b   ; desafinado?
-	jr z,periodo_pon2		;896f
+	jr z,periodo_pon2		;896f   ; no
 	ld a,(ix+026h)		;8971
-	add a,e			;8974
+	add a,e			;8974   ; + desafinado
 	ld e,a			;8975
-	jr nc,periodo_pon2		;8976
-	inc d			;8978
+	jr nc,periodo_pon2		;8976   ; sin acarreo
+	inc d			;8978   ; acarreo
 periodo_pon2:		; +0x0A/+0x0B
 	ld (ix+00ah),e		;8979   ; al canal
-	ld (ix+00bh),d		;897c
+	ld (ix+00bh),d		;897c   ; +0x0B
 	ret			;897f
 vibrato:		; cada +0x1B cuadros (la primera vez +0x1A) el periodo sube y baja +0x1C
 	inc (ix+01eh)		;8980   ; +0x1E: cuenta
 	ld a,(ix+01eh)		;8983
 	ld b,(ix+00eh)		;8986   ; +0x0E bit 4: ya empezo
-	bit 4,b		;8989
+	bit 4,b		;8989   ; bit 4: ya empezo
 	jr nz,vibrato2		;898b
 	bit 3,b		;898d
-	jr z,vibrato2		;898f
+	jr z,vibrato2		;898f   ; sin espera (bit 3 a 0)
 	cp (ix+01ah)		;8991   ; la espera inicial (+0x1A)
-	ret nz			;8994
-	ld (ix+01eh),000h		;8995
-	set 4,(ix+00eh)		;8999
+	ret nz			;8994   ; aun no
+	ld (ix+01eh),000h		;8995   ; +0x1E = 0
+	set 4,(ix+00eh)		;8999   ; empezado
 	jr vibrato3		;899d
 vibrato2:		; el ritmo (+0x1B)
 	cp (ix+01bh)		;899f   ; +0x1B
 	ret nz			;89a2
 vibrato3:		; una vez arriba, otra abajo (+0x1D alterna)
 	ld e,(ix+00ah)		;89a3   ; periodo
-	ld d,(ix+00bh)		;89a6
+	ld d,(ix+00bh)		;89a6   ; DE = el periodo
 	ld b,(ix+01ch)		;89a9   ; +0x1C: cuanto
 	ld a,(ix+01dh)		;89ac   ; +0x1D se invierte
 	cpl			;89af
-	ld (ix+01dh),a		;89b0
+	ld (ix+01dh),a		;89b0   ; +0x1D = el contrario
 	and a			;89b3
 	ld a,e			;89b4
-	jr nz,vibrato_baja		;89b5
+	jr nz,vibrato_baja		;89b5   ; tocaba bajar
 	add a,b			;89b7   ; sube
 	ld e,a			;89b8
-	jr nc,vibrato4		;89b9
-	inc d			;89bb
-	jr vibrato4		;89bc
+	jr nc,vibrato4		;89b9   ; sin acarreo
+	inc d			;89bb   ; con acarreo
+	jr vibrato4		;89bc   ; al canal
 vibrato_baja:		; baja
 	sub b			;89be   ; resta
 	ld e,a			;89bf
-	jr nc,vibrato4		;89c0
-	dec d			;89c2
+	jr nc,vibrato4		;89c0   ; sin acarreo
+	dec d			;89c2   ; con acarreo
 vibrato4:		; al canal
 	ld (ix+00ah),e		;89c3   ; periodo
 	ld (ix+00bh),d		;89c6
-	ld (ix+01eh),000h		;89c9
+	ld (ix+01eh),000h		;89c9   ; +0x1E = 0: otra espera
 	ret			;89cd
 envolvente:		; el volumen de la nota segun la envolvente (0x89E1), salvo en el PSG con envolvente por hardware
 	ld a,(09fd9h)		;89ce   ; canal del PSG?
 	cp 008h		;89d1
-	jr nc,envolvente2		;89d3
+	jr nc,envolvente2		;89d3   ; SCC: si
 	bit 2,(ix+00dh)		;89d5
-	ret nz			;89d9
+	ret nz			;89d9   ; PSG con envolvente: no
 envolvente2:		; +0x0C
 	call envolvente_paso		;89da   ; el volumen
-	ld (ix+00ch),e		;89dd
+	ld (ix+00ch),e		;89dd   ; +0x0C = el volumen
 	ret			;89e0
 envolvente_paso:		; E = volumen: ataque, caida, sostenido, segunda caida y final segun los bits de +0x0F y +0x30
 	ld e,(ix+00ch)		;89e1   ; volumen y cuenta (+0x1F)
@@ -1338,56 +1338,56 @@ envolvente_paso:		; E = volumen: ataque, caida, sostenido, segunda caida y final
 	ld b,(ix+01fh)		;89e7
 	ld a,(ix+02ch)		;89ea   ; nota larga: sin final
 	or a			;89ed
-	jr nz,envolvente_fase		;89ee
+	jr nz,envolvente_fase		;89ee   ; nota larga
 	ld a,(ix+024h)		;89f0   ; al llegar a +0x24 cuadros del final, al final (0x8ADE)
 	cp (ix+004h)		;89f3
-	call nc,envolvente_al_final		;89f6
+	call nc,envolvente_al_final		;89f6   ; quedan +0x24 cuadros o menos: al final
 envolvente_fase:		; segun la fase: final, sostenido, caida, ataque...
 	bit 5,(ix+00fh)		;89f9   ; +0x0F bit 5: final
-	jp nz,envolvente_final		;89fd
+	jp nz,envolvente_final		;89fd   ; final
 	bit 3,(ix+00fh)		;8a00   ; bit 3
-	jr nz,envolvente_sostiene		;8a04
+	jr nz,envolvente_sostiene		;8a04   ; sostenido
 	bit 2,(ix+00fh)		;8a06   ; bit 2
-	jr nz,envolvente_cae		;8a0a
+	jr nz,envolvente_cae		;8a0a   ; caida
 	bit 1,(ix+030h)		;8a0c   ; +0x30 bit 1
-	jr nz,envolvente_ataque		;8a10
+	jr nz,envolvente_ataque		;8a10   ; ataque
 	bit 2,(ix+030h)		;8a12   ; +0x30 bit 2
-	jr nz,envolvente_sube		;8a16
+	jr nz,envolvente_sube		;8a16   ; subida
 	ld a,(ix+035h)		;8a18   ; volumen - +0x35, sin bajar de +0x34
 	ld d,a			;8a1b
 	ld a,e			;8a1c
 	sub d			;8a1d
-	jr c,envolvente_min		;8a1e
+	jr c,envolvente_min		;8a1e   ; por debajo de 0: el minimo
 	cp (ix+034h)		;8a20
-	jr nc,envolvente_cuenta		;8a23
+	jr nc,envolvente_cuenta		;8a23   ; por encima de +0x34: vale
 envolvente_min:		; +0x34
 	ld a,(ix+034h)		;8a25   ; el minimo
 envolvente_cuenta:		; a +0x25 cuadros, la fase siguiente
 	ld e,a			;8a28   ; cuadros
 	ld a,b			;8a29
 	cp (ix+025h)		;8a2a
-	ret nz			;8a2d
-	set 2,(ix+030h)		;8a2e
+	ret nz			;8a2d   ; aun no
+	set 2,(ix+030h)		;8a2e   ; +0x30 bit 2: fase de subida
 	ret			;8a32
 envolvente_sube:		; sube hasta +0x12 - +0x36
 	ld a,(ix+012h)		;8a33   ; el tope
 	sub (ix+036h)		;8a36
-	ld c,a			;8a39
+	ld c,a			;8a39   ; C = el tope
 	ld a,e			;8a3a   ; + 1
 	inc a			;8a3b
 	ld e,a			;8a3c
 	cp c			;8a3d
-	ret c			;8a3e
-	set 2,(ix+00fh)		;8a3f
+	ret c			;8a3e   ; no ha llegado
+	set 2,(ix+00fh)		;8a3f   ; llego: caida
 	ld (ix+01fh),000h		;8a43
-	ld e,c			;8a47
+	ld e,c			;8a47   ; E = el tope
 	ret			;8a48
 envolvente_ataque:		; sube hasta +0x12
 	ld a,e			;8a49   ; + 1
 	inc a			;8a4a
 	ld e,a			;8a4b
 	cp (ix+012h)		;8a4c
-	ret c			;8a4f
+	ret c			;8a4f   ; no ha llegado
 	set 2,(ix+00fh)		;8a50   ; llego: fase siguiente
 	ld e,(ix+012h)		;8a54
 	ld (ix+01fh),000h		;8a57
@@ -1395,10 +1395,10 @@ envolvente_ataque:		; sube hasta +0x12
 envolvente_cae:		; baja de uno en uno hasta +0x34 durante +0x21 cuadros
 	ld a,e			;8a5c   ; - 1
 	dec a			;8a5d
-	jp m,envolvente_cae_min		;8a5e
+	jp m,envolvente_cae_min		;8a5e   ; por debajo de 0
 	cp (ix+034h)		;8a61
-	jr c,envolvente_cae_min		;8a64
-	ld e,a			;8a66
+	jr c,envolvente_cae_min		;8a64   ; por debajo de +0x34
+	ld e,a			;8a66   ; E = el volumen
 	jr envolvente_cae2		;8a67
 envolvente_cae_min:		; +0x34
 	ld a,(ix+034h)		;8a69   ; el minimo
@@ -1406,28 +1406,28 @@ envolvente_cae_min:		; +0x34
 envolvente_cae2:		; a +0x21 cuadros, fase siguiente
 	ld a,b			;8a6d   ; cuadros
 	cp (ix+021h)		;8a6e
-	ret c			;8a71
+	ret c			;8a71   ; aun no
 	ld (ix+01fh),000h		;8a72
-	set 3,(ix+00fh)		;8a76
+	set 3,(ix+00fh)		;8a76   ; sostenido
 	ret			;8a7a
 envolvente_sostiene:		; cada +0x22 cuadros uno menos, +0x23 veces
 	bit 4,(ix+00fh)		;8a7b   ; bit 4
 	jr nz,envolvente_sostiene2		;8a7f
 	ld a,b			;8a81   ; +0x22
 	cp (ix+022h)		;8a82
-	ret nz			;8a85
+	ret nz			;8a85   ; aun no
 	ld a,e			;8a86   ; - 1
 	dec a			;8a87
 	jp m,envolvente_sos_min		;8a88
 	cp (ix+034h)		;8a8b
-	jr c,envolvente_sos_min		;8a8e
+	jr c,envolvente_sos_min		;8a8e   ; por debajo de +0x34
 	ld e,a			;8a90
 	inc (ix+020h)		;8a91   ; veces
 	ld a,(ix+020h)		;8a94
 	cp (ix+023h)		;8a97
-	ld (ix+01fh),000h		;8a9a
-	ret nz			;8a9e
-	set 5,(ix+00fh)		;8a9f
+	ld (ix+01fh),000h		;8a9a   ; otra espera
+	ret nz			;8a9e   ; no ha acabado
+	set 5,(ix+00fh)		;8a9f   ; final
 	ret			;8aa3
 envolvente_sos_min:		; +0x34
 	ld a,(ix+034h)		;8aa4   ; el minimo
@@ -1438,30 +1438,30 @@ envolvente_sostiene2:		; baja +0x22 de golpe
 	ld d,a			;8aac
 	ld a,e			;8aad
 	sub d			;8aae
-	jr c,envolvente_sos_min2		;8aaf
+	jr c,envolvente_sos_min2		;8aaf   ; por debajo de 0
 	cp (ix+034h)		;8ab1
-	jr nc,envolvente_sostiene3		;8ab4
+	jr nc,envolvente_sostiene3		;8ab4   ; por encima de +0x34: vale
 envolvente_sos_min2:		; +0x34
 	ld a,(ix+034h)		;8ab6   ; el minimo
 envolvente_sostiene3:		; a +0x23 cuadros, el final
 	ld e,a			;8ab9   ; cuadros
 	ld a,b			;8aba
 	cp (ix+023h)		;8abb
-	ret nz			;8abe
-	set 5,(ix+00fh)		;8abf
+	ret nz			;8abe   ; aun no
+	set 5,(ix+00fh)		;8abf   ; final
 	ret			;8ac3
 envolvente_final:		; en los +0x24 ultimos cuadros, de uno en uno hasta +0x34
 	ld a,(ix+024h)		;8ac4   ; +0x24
 	cp (ix+004h)		;8ac7
-	jr nc,envolvente_final2		;8aca
-	ret			;8acc
+	jr nc,envolvente_final2		;8aca   ; quedan menos: baja
+	ret			;8acc   ; aun no
 envolvente_final2:		; - 1
 	ld a,e			;8acd   ; - 1
 	dec a			;8ace
-	jp m,envolvente_final_min		;8acf
+	jp m,envolvente_final_min		;8acf   ; por debajo de 0
 	cp (ix+034h)		;8ad2
-	jr c,envolvente_final_min		;8ad5
-	jr envolvente_final3		;8ad7
+	jr c,envolvente_final_min		;8ad5   ; por debajo de +0x34
+	jr envolvente_final3		;8ad7   ; vale
 envolvente_final_min:		; +0x34
 	ld a,(ix+034h)		;8ad9   ; el minimo
 envolvente_final3:		; E
@@ -1483,33 +1483,33 @@ portamento:		; con +0x3C bit 6: el periodo va hacia la nota en +0x3A pasos de +0
 portamento_atras:		; un paso
 	ld d,000h		;8afe   ; + +0x39
 	ld e,(ix+039h)		;8b00
-	add hl,de			;8b03
-	jp nc,portamento_atras2		;8b04
-	sbc hl,de		;8b07
+	add hl,de			;8b03   ; HL + paso
+	jp nc,portamento_atras2		;8b04   ; sin acarreo
+	sbc hl,de		;8b07   ; con acarreo: deshace
 portamento_atras2:		; el siguiente
 	djnz portamento_atras		;8b09   ; B veces
 	jp portamento_empieza		;8b0b
 portamento_paso:		; el periodo - +0x39 (minimo 1); al acabar los pasos, 0x8B78
 	ld a,(ix+00ah)		;8b0e   ; resta
 	ld d,(ix+00bh)		;8b11
-	sbc a,(ix+039h)		;8b14
+	sbc a,(ix+039h)		;8b14   ; periodo - paso
 	ld e,a			;8b17
-	jp nc,portamento_paso3		;8b18
+	jp nc,portamento_paso3		;8b18   ; sin acarreo
 	ld a,d			;8b1b
 	or a			;8b1c
-	jr nz,portamento_paso2		;8b1d
-	ld de,00001h		;8b1f
+	jr nz,portamento_paso2		;8b1d   ; por debajo de 0x100: sigue
+	ld de,00001h		;8b1f   ; 1 como minimo
 	jr portamento_paso3		;8b22
 portamento_paso2:		; - 0x100
 	dec d			;8b24   ; D - 1
 portamento_paso3:		; al canal y un paso menos
 	ld (ix+00ah),e		;8b25   ; periodo
-	ld (ix+00bh),d		;8b28
+	ld (ix+00bh),d		;8b28   ; +0x0B
 	dec (ix+03ah)		;8b2b   ; pasos
 	ld a,(ix+03ah)		;8b2e
 	or a			;8b31
-	ret nz			;8b32
-	jp portamento_fin		;8b33
+	ret nz			;8b32   ; quedan
+	jp portamento_fin		;8b33   ; se acabo
 portamento_baja:		; hacia abajo
 	bit 5,(ix+03ch)		;8b36   ; ya empezo?
 	jp nz,portamento_baja_paso		;8b3a
@@ -1519,43 +1519,43 @@ portamento_baja:		; hacia abajo
 portamento_baja2:		; un paso
 	ld d,000h		;8b46   ; - +0x39
 	ld e,(ix+039h)		;8b48
-	sbc hl,de		;8b4b
-	jp nc,portamento_baja3		;8b4d
-	add hl,de			;8b50
+	sbc hl,de		;8b4b   ; HL - paso
+	jp nc,portamento_baja3		;8b4d   ; sin acarreo
+	add hl,de			;8b50   ; con acarreo: deshace
 portamento_baja3:		; el siguiente
 	djnz portamento_baja2		;8b51   ; B veces
 portamento_empieza:		; el periodo de salida y bit 5
 	ld (ix+00ah),l		;8b53   ; periodo
-	ld (ix+00bh),h		;8b56
+	ld (ix+00bh),h		;8b56   ; +0x0B
 	set 5,(ix+03ch)		;8b59
-	ret			;8b5d
+	ret			;8b5d   ; +0x3C bit 5: en marcha
 portamento_baja_paso:		; + +0x39 y un paso menos
 	ld l,(ix+00ah)		;8b5e   ; periodo
 	ld h,(ix+00bh)		;8b61
 	ld d,000h		;8b64
 	ld e,(ix+039h)		;8b66
-	add hl,de			;8b69
+	add hl,de			;8b69   ; + paso
 	ld (ix+00ah),l		;8b6a
-	ld (ix+00bh),h		;8b6d
+	ld (ix+00bh),h		;8b6d   ; al canal
 	dec (ix+03ah)		;8b70   ; pasos
 	ld a,(ix+03ah)		;8b73
 	or a			;8b76
-	ret nz			;8b77
+	ret nz			;8b77   ; quedan
 portamento_fin:		; sin portamento, la nota y los pasos otra vez (+0x3B)
 	res 6,(ix+03ch)		;8b78   ; bit 6
 	ld e,(ix+010h)		;8b7c   ; el periodo de la nota
-	ld d,(ix+011h)		;8b7f
+	ld d,(ix+011h)		;8b7f   ; DE = el periodo de la nota
 	ld (ix+00ah),e		;8b82
-	ld (ix+00bh),d		;8b85
+	ld (ix+00bh),d		;8b85   ; al canal
 	ld a,(ix+03bh)		;8b88   ; +0x3B -> +0x3A
 	ld (ix+03ah),a		;8b8b
 	ret			;8b8e
 envolvente_b:		; la otra envolvente (+0x0F bit 6), salvo PSG con envolvente
 	ld a,(09fd9h)		;8b8f   ; canal del PSG?
 	cp 008h		;8b92
-	jr nc,envolvente_b2		;8b94
+	jr nc,envolvente_b2		;8b94   ; SCC: si
 	bit 2,(ix+00dh)		;8b96
-	ret nz			;8b9a
+	ret nz			;8b9a   ; PSG con envolvente: no
 envolvente_b2:		; +0x0C
 	call envolvente_b_paso		;8b9b   ; volumen
 	ld (ix+00ch),e		;8b9e
@@ -1565,10 +1565,10 @@ envolvente_b_paso:		; fases como la otra, con un sostenido que baja en fraccione
 	inc (ix+01fh)		;8ba5
 	ld b,(ix+01fh)		;8ba8
 	bit 3,(ix+00fh)		;8bab   ; bit 3
-	jr nz,envolvente_b_sos		;8baf
+	jr nz,envolvente_b_sos		;8baf   ; sostenido fino
 	bit 2,(ix+00fh)		;8bb1
-	jp nz,envolvente_cae		;8bb5
-	jp envolvente_ataque		;8bb8
+	jp nz,envolvente_cae		;8bb5   ; caida, como la otra
+	jp envolvente_ataque		;8bb8   ; ataque, como la otra
 envolvente_b_sos:		; sostenido fino
 	bit 3,(ix+030h)		;8bbb   ; +0x30 bit 3: nada
 	ret nz			;8bbf
@@ -1576,15 +1576,15 @@ envolvente_b_sos:		; sostenido fino
 	jp nz,envolvente_b_final		;8bc4
 	ld a,(ix+023h)		;8bc7   ; +0x23 y la fraccion (+0x37)
 	ld d,a			;8bca
-	bit 5,(ix+030h)		;8bcb
+	bit 5,(ix+030h)		;8bcb   ; +0x30 bit 5: ya empezado
 	ld a,(ix+037h)		;8bcf
-	jr nz,envolvente_b_resta		;8bd2
+	jr nz,envolvente_b_resta		;8bd2   ; ya: a restar
 	set 5,(ix+030h)		;8bd4   ; la primera vez: volumen - +0x38 (minimo +0x34) en +0x20, y la fraccion = volumen * 16
 	ld a,e			;8bd8
 	sub (ix+038h)		;8bd9
-	jr c,envolvente_b_min		;8bdc
+	jr c,envolvente_b_min		;8bdc   ; por debajo de 0
 	cp (ix+034h)		;8bde
-	jr nc,envolvente_b2b		;8be1
+	jr nc,envolvente_b2b		;8be1   ; por encima de +0x34: vale
 envolvente_b_min:		; +0x34
 	ld a,(ix+034h)		;8be3   ; el minimo
 envolvente_b2b:		; +0x20 y fraccion
@@ -1596,7 +1596,7 @@ envolvente_b2b:		; +0x20 y fraccion
 	rlca			;8bed
 envolvente_b_resta:		; fraccion - +0x23
 	sub d			;8bee   ; resta
-	jp c,envolvente_b_tope		;8bef
+	jp c,envolvente_b_tope		;8bef   ; por debajo de 0: el minimo
 	ld (ix+037h),a		;8bf2   ; guarda
 	rrca			;8bf5   ; el volumen es la fraccion / 16
 	rrca			;8bf6
@@ -1604,18 +1604,18 @@ envolvente_b_resta:		; fraccion - +0x23
 	rrca			;8bf8
 	and 00fh		;8bf9
 	cp (ix+034h)		;8bfb
-	jp c,envolvente_b_tope		;8bfe
+	jp c,envolvente_b_tope		;8bfe   ; por debajo de +0x34: el minimo
 	ld a,(ix+037h)		;8c01   ; redondeo
 	bit 3,a		;8c04
-	jr z,envolvente_b_vol		;8c06
-	add a,010h		;8c08
+	jr z,envolvente_b_vol		;8c06   ; bit 3 a 0: sin redondeo
+	add a,010h		;8c08   ; + medio
 envolvente_b_vol:		; fraccion / 16
 	rrca			;8c0a   ; los 4 bits altos
 	rrca			;8c0b
 	rrca			;8c0c
 	rrca			;8c0d
 	and 00fh		;8c0e
-	ld e,a			;8c10
+	ld e,a			;8c10   ; E = el volumen
 	cp (ix+034h)		;8c11   ; llego al minimo: +0x30 bit 4
 	jr nz,envolvente_b_fin		;8c14
 envolvente_b_min2:		; +0x30 bit 4
@@ -1623,10 +1623,10 @@ envolvente_b_min2:		; +0x30 bit 4
 envolvente_b_fin:		; a +0x22 cuadros, el final
 	ld a,b			;8c1a   ; cuadros
 	cp (ix+022h)		;8c1b
-	ret nz			;8c1e
+	ret nz			;8c1e   ; aun no
 	set 5,(ix+00fh)		;8c1f   ; final
-	res 5,(ix+030h)		;8c23
-	ld (ix+01fh),000h		;8c27
+	res 5,(ix+030h)		;8c23   ; +0x30 sin el bit 5
+	ld (ix+01fh),000h		;8c27   ; cuenta a 0
 	ret			;8c2b
 envolvente_b_tope:		; el minimo
 	ld a,(ix+034h)		;8c2c   ; fraccion = minimo * 16
@@ -1634,22 +1634,22 @@ envolvente_b_tope:		; el minimo
 	rlca			;8c30
 	rlca			;8c31
 	rlca			;8c32
-	ld (ix+037h),a		;8c33
+	ld (ix+037h),a		;8c33   ; +0x37 = minimo * 16
 	ld a,(ix+034h)		;8c36
-	ld e,a			;8c39
+	ld e,a			;8c39   ; E = el minimo
 	jr envolvente_b_min2		;8c3a
 envolvente_b_final:		; el final fino: la fraccion sube +0x24 cada cuadro hasta 0x0F
 	ld a,(ix+024h)		;8c3c   ; +0x24
 	ld d,a			;8c3f
 	bit 5,(ix+030h)		;8c40
-	ld a,(ix+037h)		;8c44
-	jr nz,envolvente_b_final3		;8c47
+	ld a,(ix+037h)		;8c44   ; A = la fraccion
+	jr nz,envolvente_b_final3		;8c47   ; ya empezado
 	set 5,(ix+030h)		;8c49   ; la primera vez
 	ld a,e			;8c4d
 	bit 4,(ix+030h)		;8c4e   ; ya en el minimo: si pasa de +0x20, se para
-	jr z,envolvente_b_final2		;8c52
+	jr z,envolvente_b_final2		;8c52   ; no estaba en el minimo
 	cp (ix+020h)		;8c54
-	jr nc,envolvente_b_para		;8c57
+	jr nc,envolvente_b_para		;8c57   ; ya paso: se para
 envolvente_b_final2:		; * 16
 	rlca			;8c59   ; fraccion
 	rlca			;8c5a
@@ -1657,36 +1657,36 @@ envolvente_b_final2:		; * 16
 	rlca			;8c5c
 envolvente_b_final3:		; + paso
 	add a,d			;8c5d   ; suma
-	ld (ix+037h),a		;8c5e
-	jp c,envolvente_b_maximo		;8c61
+	ld (ix+037h),a		;8c5e   ; +0x37 = fraccion + paso
+	jp c,envolvente_b_maximo		;8c61   ; acarreo: el maximo
 	bit 3,a		;8c64   ; redondeo
-	jr z,envolvente_b_final4		;8c66
-	add a,010h		;8c68
-	jr c,envolvente_b_maximo		;8c6a
+	jr z,envolvente_b_final4		;8c66   ; sin redondeo
+	add a,010h		;8c68   ; + medio
+	jr c,envolvente_b_maximo		;8c6a   ; acarreo: el maximo
 envolvente_b_final4:		; / 16
 	rrca			;8c6c   ; los 4 bits altos
 	rrca			;8c6d
 	rrca			;8c6e
 	rrca			;8c6f
-	and 00fh		;8c70
+	and 00fh		;8c70   ; el volumen
 envolvente_b_final5:		; E y si se acaba
 	ld e,a			;8c72   ; E
 	bit 4,(ix+030h)		;8c73
-	jr z,envolvente_b_final6		;8c77
+	jr z,envolvente_b_final6		;8c77   ; no estaba en el minimo
 	cp (ix+020h)		;8c79
-	jr nc,envolvente_b_otra		;8c7c
+	jr nc,envolvente_b_otra		;8c7c   ; llego a +0x20: a la otra fase
 envolvente_b_final6:		; a +0x22 cuadros
 	ld a,b			;8c7e   ; cuadros
 	cp (ix+022h)		;8c7f
-	ret nz			;8c82
+	ret nz			;8c82   ; aun no
 envolvente_b_otra:		; vuelve a la fase de antes
 	res 5,(ix+00fh)		;8c83   ; bits 5
-	res 5,(ix+030h)		;8c87
-	ld (ix+01fh),000h		;8c8b
+	res 5,(ix+030h)		;8c87   ; +0x30 sin el bit 5
+	ld (ix+01fh),000h		;8c8b   ; cuenta a 0
 	ret			;8c8f
 envolvente_b_maximo:		; 0x0F
 	ld (ix+037h),0f0h		;8c90   ; tope
-	ld a,00fh		;8c94
+	ld a,00fh		;8c94   ; volumen 15
 	jr envolvente_b_final5		;8c96
 envolvente_b_para:		; +0x30 bit 3
 	set 3,(ix+030h)		;8c98   ; bit 3
@@ -1695,10 +1695,10 @@ barrido:		; +0x0D bit 6: +0x31 crece (+0x32 por cuadro, en 1/16) entre 0x10 y 0x
 	bit 7,(ix+030h)		;8c9e   ; +0x30 bit 7: parado
 	ret nz			;8ca2
 	bit 7,(ix+00dh)		;8ca3   ; la primera vez: +0x33 = 0x10
-	jr nz,barrido2		;8ca7
+	jr nz,barrido2		;8ca7   ; ya empezado
 	ld (ix+033h),010h		;8ca9
-	res 6,(ix+030h)		;8cad
-	set 7,(ix+00dh)		;8cb1
+	res 6,(ix+030h)		;8cad   ; +0x30 sin el bit 6
+	set 7,(ix+00dh)		;8cb1   ; +0x0D bit 7: empezado
 barrido2:		; +0x33 + +0x32
 	ld e,(ix+032h)		;8cb5   ; el paso
 	ld a,(ix+033h)		;8cb8
@@ -1707,50 +1707,50 @@ barrido2:		; +0x33 + +0x32
 	set 6,(ix+030h)		;8cbe   ; acarreo: +0x30 bit 6
 barrido3:		; /16
 	ld (ix+033h),a		;8cc2   ; guarda
-	and 0f0h		;8cc5
+	and 0f0h		;8cc5   ; los 4 bits altos...
 	rrca			;8cc7
 	rrca			;8cc8
 	rrca			;8cc9
-	rrca			;8cca
+	rrca			;8cca   ; ...a los bajos
 	bit 6,(ix+030h)		;8ccb   ; acarreo?
-	jr z,barrido5		;8ccf
+	jr z,barrido5		;8ccf   ; sin acarreo
 	bit 4,(ix+031h)		;8cd1   ; +0x31 bit 4
-	jr z,barrido4		;8cd5
-	res 6,(ix+030h)		;8cd7
-	and 00fh		;8cdb
+	jr z,barrido4		;8cd5   ; bit 4 a 0
+	res 6,(ix+030h)		;8cd7   ; +0x30 sin el bit 6
+	and 00fh		;8cdb   ; de 0 a 0x0F
 	jr barrido5		;8cdd
 barrido4:		; + 0x10
 	add a,010h		;8cdf   ; + 0x10
 barrido5:		; +0x31 sin pasar de 0x1F
 	ld (ix+031h),a		;8ce1   ; guarda
 	cp 020h		;8ce4   ; 0x20 o mas: & 0x1F
-	ret c			;8ce6
+	ret c			;8ce6   ; menos de 0x20: vale
 	and 01fh		;8ce7
-	ld (ix+031h),a		;8ce9
+	ld (ix+031h),a		;8ce9   ; & 0x1F
 	ret			;8cec
 baja_general:		; cada 0x9FD4 cuadros, 0x9FD7 + 1; al llegar a 0x9FD5 se acaba la bajada (y segun los bits 5 y 7, callar o pausar)
 	ld de,09fd4h		;8ced   ; la velocidad
 	ld a,(de)			;8cf0
-	ld b,a			;8cf1
+	ld b,a			;8cf1   ; B = 0x9FD4: cuadros por paso
 	inc de			;8cf2
 	ld a,(de)			;8cf3
-	ld c,a			;8cf4
+	ld c,a			;8cf4   ; C = 0x9FD5: pasos
 	ld hl,09fd6h		;8cf5   ; 0x9FD6: cuadros
 	inc (hl)			;8cf8
 	ld a,(hl)			;8cf9
 	cp b			;8cfa
-	ret nz			;8cfb
-	ld (hl),000h		;8cfc
+	ret nz			;8cfb   ; aun no
+	ld (hl),000h		;8cfc   ; 0x9FD6 = 0
 	inc hl			;8cfe   ; 0x9FD7: cuanto se ha bajado
 	inc (hl)			;8cff
 	ld a,(hl)			;8d00
 	cp c			;8d01
-	ret nz			;8d02
+	ret nz			;8d02   ; aun no
 	ld hl,09fc0h		;8d03   ; fin de la bajada
-	res 0,(hl)		;8d06
+	res 0,(hl)		;8d06   ; sin bajar
 	xor a			;8d08
 	ld hl,09fd6h		;8d09
-	ld (hl),a			;8d0c
+	ld (hl),a			;8d0c   ; 0x9FD6 = 0
 	inc hl			;8d0d
 	ld (hl),a			;8d0e
 	ld a,(09fc0h)		;8d0f   ; bit 5: todo callado
@@ -1857,28 +1857,28 @@ canal_suelta:		; quita el canal de su musica (0x8DC9) guardando HL, DE, BC
 	ret			;8dc8
 canal_suelta2:		; el bit del canal fuera del registro de su musica; si ya no le quedan canales, la musica deja de "quedarse"
 	call musica_del_canal		;8dc9   ; su musica
-	ret c			;8dcc
+	ret c			;8dcc   ; no la tiene: nada
 	ld a,(09ffdh)		;8dcd   ; el bit
 	cpl			;8dd0
 	and (hl)			;8dd1
-	ld (hl),a			;8dd2
-	ret nz			;8dd3
+	ld (hl),a			;8dd2   ; sin el bit del canal
+	ret nz			;8dd3   ; le quedan canales: nada mas
 	ex de,hl			;8dd4   ; sin canales: bit 2 a 0
 	res 2,(hl)		;8dd5
 	ret			;8dd7
 musica_del_canal:		; HL = el registro de canales de la musica del canal (0xA00F + n), DE = su entrada; CF si no esta
 	ld hl,0a042h		;8dd8   ; las 16
-	ld de,0000ah		;8ddb
+	ld de,0000ah		;8ddb   ; 16 de 10 bytes
 	ld b,010h		;8dde
 musica_del_canal2:		; compara
 	ld a,(hl)			;8de0   ; el numero
 	cp (ix+02eh)		;8de1
-	jr nz,musica_del_canal3		;8de4
+	jr nz,musica_del_canal3		;8de4   ; no
 	inc hl			;8de6
 	ld a,(hl)			;8de7
 	dec hl			;8de8
 	cp (ix+02fh)		;8de9
-	jr z,musica_si		;8dec
+	jr z,musica_si		;8dec   ; si
 musica_del_canal3:		; la siguiente
 	add hl,de			;8dee   ; +10
 	djnz musica_del_canal2		;8def
@@ -1886,36 +1886,36 @@ musica_no:		; CF
 	ld de,0a00fh		;8df1   ; 0xA00F
 	ld h,d			;8df4
 	ld l,e			;8df5
-	scf			;8df6
+	scf			;8df6   ; CF: no esta
 	ret			;8df7
 musica_si:		; 0xA00F + n
 	ld de,0a00fh		;8df8   ; n
 	ld c,b			;8dfb
 	ld b,000h		;8dfc
 	ex de,hl			;8dfe   ; HL = 0xA00F + n, DE = la entrada
-	add hl,bc			;8dff
+	add hl,bc			;8dff   ; HL = 0xA00F + n
 	dec de			;8e00
 	dec de			;8e01
-	ret			;8e02
+	ret			;8e02   ; DE = la entrada (- 2)
 registro_musica:		; lo mismo con el numero DE
 	ld hl,0a042h		;8e03   ; las 16
 	ld b,010h		;8e06
 registro_musica2:		; compara
 	ld a,(hl)			;8e08   ; bajo
 	cp e			;8e09
-	jr nz,registro_musica3		;8e0a
+	jr nz,registro_musica3		;8e0a   ; no
 	inc hl			;8e0c
 	ld a,(hl)			;8e0d
 	dec hl			;8e0e
 	cp d			;8e0f
-	jr z,musica_si		;8e10
+	jr z,musica_si		;8e10   ; si
 registro_musica3:		; la siguiente
 	push bc			;8e12
 	ld bc,0000ah		;8e13   ; +10
-	add hl,bc			;8e16
+	add hl,bc			;8e16   ; la siguiente
 	pop bc			;8e17
-	djnz registro_musica2		;8e18
-	jr musica_no		;8e1a
+	djnz registro_musica2		;8e18   ; las B
+	jr musica_no		;8e1a   ; ninguna
 orden_datos:		; 0xD0-0xDF: 0-15; 0xE0-0xFE: 16-46 (la tabla de 0x8E37)
 	cp 0e0h		;8e1c   ; 0xE0?
 	jp c,orden_datos2		;8e1e
@@ -1934,7 +1934,7 @@ L_8E29:
 	add a,a			;8e2d   ; A * 2
 	ld e,a			;8e2e
 	ld d,000h		;8e2f
-	add hl,de			;8e31
+	add hl,de			;8e31   ; la palabra A de 0x8E37
 	ld e,(hl)			;8e32
 	inc hl			;8e33
 	ld d,(hl)			;8e34
@@ -1963,21 +1963,21 @@ orden_d0:		; 0xD0-0xD5: octava = nibble bajo (+0x16 y +0x29)
 	ld a,(hl)			;8e96   ; la octava
 	and 00fh		;8e97
 	ld (ix+016h),a		;8e99
-	ld (ix+029h),a		;8e9c
+	ld (ix+029h),a		;8e9c   ; y en +0x29 (la tabla de la bateria)
 	ret			;8e9f
 orden_d6:		; 0xD6 a b: portamento hacia arriba, paso a, b pasos
 	pop hl			;8ea0
 	ld a,(ix+03ch)		;8ea1   ; +0x3C bits 4 y 6
 	or 050h		;8ea4
 	ld (ix+03ch),a		;8ea6
-	res 7,(ix+03ch)		;8ea9
+	res 7,(ix+03ch)		;8ea9   ; sin el bit 7: hacia arriba
 	inc hl			;8ead   ; paso
 	ld a,(hl)			;8eae
-	ld (ix+039h),a		;8eaf
+	ld (ix+039h),a		;8eaf   ; +0x39 = el paso
 	inc hl			;8eb2   ; pasos
 	ld a,(hl)			;8eb3
-	ld (ix+03ah),a		;8eb4
-	ld (ix+03bh),a		;8eb7
+	ld (ix+03ah),a		;8eb4   ; +0x3A = pasos
+	ld (ix+03bh),a		;8eb7   ; +0x3B = los mismos, para volver a empezar
 	ret			;8eba
 orden_d7:		; 0xD7 a b: portamento hacia abajo
 	pop hl			;8ebb
@@ -1986,11 +1986,11 @@ orden_d7:		; 0xD7 a b: portamento hacia abajo
 	ld (ix+03ch),a		;8ec1
 	inc hl			;8ec4   ; paso
 	ld a,(hl)			;8ec5
-	ld (ix+039h),a		;8ec6
+	ld (ix+039h),a		;8ec6   ; +0x39
 	inc hl			;8ec9   ; pasos
 	ld a,(hl)			;8eca
-	ld (ix+03ah),a		;8ecb
-	ld (ix+03bh),a		;8ece
+	ld (ix+03ah),a		;8ecb   ; +0x3A
+	ld (ix+03bh),a		;8ece   ; +0x3B
 	ret			;8ed1
 orden_d8:		; 0xD8: sin portamento
 	pop hl			;8ed2
@@ -2001,7 +2001,7 @@ orden_d8:		; 0xD8: sin portamento
 orden_db:		; 0xDB a: volumen minimo = a
 	pop hl			;8edc
 	inc hl			;8edd   ; a
-	ld a,(hl)			;8ede
+	ld a,(hl)			;8ede   ; a
 	jr orden_minimo		;8edf
 orden_dc:		; 0xDC: volumen minimo 0
 	pop hl			;8ee1
@@ -2014,15 +2014,15 @@ orden_dd:		; 0xDD a ...: envolvente (nibble alto de a < 8: con caida)
 	inc hl			;8ee8   ; +0x0F solo el bit 7
 	ld a,(ix+00fh)		;8ee9
 	and 080h		;8eec
-	ld (ix+00fh),a		;8eee
+	ld (ix+00fh),a		;8eee   ; solo el bit 7
 	ld a,(hl)			;8ef1   ; nibble alto
 	and 0f0h		;8ef2
 	rrca			;8ef4
 	rrca			;8ef5
 	rrca			;8ef6
-	rrca			;8ef7
+	rrca			;8ef7   ; A = el nibble alto
 	cp 008h		;8ef8
-	jp nc,L_8F01		;8efa
+	jp nc,L_8F01		;8efa   ; 8 o mas: sin caida
 	set 2,(ix+00fh)		;8efd
 L_8F01:
 	res 3,a		;8f01   ; cuadros de ataque (+0x21): nibble + 1
