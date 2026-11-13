@@ -30,94 +30,94 @@ enaslt:		; HL = pagina, A = slot (como la BIOS 0x0024)
 	call slot_mascaras		;4001   ; mascaras del slot (0x4021)
 	jp m,enaslt_exp		;4004   ; slot expandido: 0x400E
 	in a,(0a8h)		;4007   ; el slot primario de la pagina
-	and c			;4009
-	or b			;400a
-	out (0a8h),a		;400b
+	and c			;4009   ; sin los bits de la pagina
+	or b			;400a   ; con el slot
+	out (0a8h),a		;400b   ; a la vez
 	ret			;400d
 enaslt_exp:		; slot expandido: el subslot (0x4046), apuntado en 0xFCC5 + slot, y despues el primario
 	push hl			;400e
 	call subslot		;400f   ; el subslot
 	ld c,a			;4012
-	ld b,000h		;4013
+	ld b,000h		;4013   ; BC = el slot
 	ld a,l			;4015
 	and h			;4016
-	or d			;4017
+	or d			;4017   ; los bits del subslot en su sitio
 	ld hl,0fcc5h		;4018   ; SLTTBL (0xFCC5 + slot)
 	add hl,bc			;401b
-	ld (hl),a			;401c
+	ld (hl),a			;401c   ; SLTTBL + slot = el registro nuevo
 	pop hl			;401d
 	ld a,c			;401e   ; y el primario
 	jr enaslt		;401f
 slot_mascaras:		; A = slot, H = pagina: E = bits de la pagina, C = su mascara, B = el slot en su sitio; signo = expandido
-	di			;4021
+	di			;4021   ; DI
 	push af			;4022
 	ld a,h			;4023   ; pagina = H / 0x40
 	rlca			;4024
 	rlca			;4025
-	and 003h		;4026
+	and 003h		;4026   ; 0-3
 	ld e,a			;4028
-	ld a,0c0h		;4029
+	ld a,0c0h		;4029   ; la mascara de la pagina 0 (0xC0 rotada)
 slot_mascaras2:		; E = 0x03 << (pagina * 2)
 	rlca			;402b   ; dos bits por pagina
 	rlca			;402c
 	dec e			;402d
-	jp p,slot_mascaras2		;402e
-	ld e,a			;4031
+	jp p,slot_mascaras2		;402e   ; hasta la pagina
+	ld e,a			;4031   ; E = los bits de la pagina
 	cpl			;4032
-	ld c,a			;4033
+	ld c,a			;4033   ; C = su contrario
 	pop af			;4034
 	push af			;4035   ; slot primario
 	and 003h		;4036
 	inc a			;4038
-	ld b,a			;4039
-	ld a,0abh		;403a
+	ld b,a			;4039   ; B = slot + 1
+	ld a,0abh		;403a   ; 0xAB + 0x55 = 0x00: empieza en 0
 slot_mascaras3:		; D = slot repetido en las 4 paginas (0x55 * slot)
 	add a,055h		;403c   ; + 0x55
-	djnz slot_mascaras3		;403e
+	djnz slot_mascaras3		;403e   ; slot + 1 veces
 	ld d,a			;4040
 	and e			;4041
-	ld b,a			;4042
+	ld b,a			;4042   ; B = el slot en los bits de la pagina
 	pop af			;4043
-	and a			;4044
+	and a			;4044   ; S = bit 7 del slot (expandido)
 	ret			;4045
 subslot:		; el registro de subslots (0xFFFF) del slot A: la pagina 3 al slot, cambia los bits y la devuelve
 	push af			;4046
 	ld a,d			;4047   ; la pagina 3 del slot pedido
 	and 0c0h		;4048
-	ld c,a			;404a
+	ld c,a			;404a   ; C = los bits de la pagina 3 del slot
 	pop af			;404b
 	push af			;404c
 	ld d,a			;404d
 	in a,(0a8h)		;404e
-	ld b,a			;4050
+	ld b,a			;4050   ; B = como estaba
 	and 03fh		;4051
 	or c			;4053
-	out (0a8h),a		;4054
+	out (0a8h),a		;4054   ; la pagina 3 al slot
 	ld a,d			;4056   ; el subslot
 	rrca			;4057
 	rrca			;4058
 	and 003h		;4059
-	ld d,a			;405b
+	ld d,a			;405b   ; D = el subslot
 	ld a,0abh		;405c
 subslot2:		; repetido en las 4 paginas
 	add a,055h		;405e   ; + 0x55
 	dec d			;4060
-	jp p,subslot2		;4061
+	jp p,subslot2		;4061   ; subslot + 1 veces
 	and e			;4064
-	ld d,a			;4065
+	ld d,a			;4065   ; D = el subslot en los bits de la pagina
 	ld a,e			;4066
 	cpl			;4067
-	ld h,a			;4068
+	ld h,a			;4068   ; H = la mascara contraria
 	ld a,(0ffffh)		;4069   ; 0xFFFF se lee invertido
 	cpl			;406c
-	ld l,a			;406d
+	ld l,a			;406d   ; L = los subslots de ahora
 	and h			;406e
-	or d			;406f
-	ld (0ffffh),a		;4070
+	or d			;406f   ; con el nuevo
+	ld (0ffffh),a		;4070   ; escrito
 	ld a,b			;4073   ; la pagina 3 como estaba
 	out (0a8h),a		;4074
 	pop af			;4076
-	and 003h		;4077
+	and 003h		;4077   ; A = el slot primario
 	ret			;4079
 
 ; ----------------------------------------------------------------------
@@ -145,7 +145,7 @@ estado_0:		; lee el fichero 06 en 0x8000 y lo llama
 	call 0cccfh		;408e   ; -> f04 pantalla_negra | pantalla negra
 	ld a,006h		;4091   ; f06 en 0x8000
 	ld hl,00000h		;4093
-	ld bc,00600h		;4096
+	ld bc,00600h		;4096   ; 0x600 bytes
 	ld de,08000h		;4099
 	call 0c373h		;409c   ; -> f04 lee_fichero_sin_timi2
 	call 08000h		;409f   ; -> f06 f06_entrada
@@ -157,7 +157,7 @@ estado_1:		; f06 cada cuadro hasta que 0xDB7A = 1
 	call 0806dh		;40a7   ; -> f06 f06_cada_cuadro | 0x806D
 	ld a,(0db7ah)		;40aa
 	or a			;40ad
-	ret z			;40ae
+	ret z			;40ae   ; aun no
 	jr estado_sig		;40af
 estado_2:		; pasa al 3 (saltandose el depurador)
 	jr estado_sig		;40b1   ; al siguiente
@@ -169,8 +169,8 @@ carga_depurador:		; MUERTO: fichero 44 al banco 8 (la tabla da 0x40B1, jr 0x40A2
 	call 0c2fbh		;40bc   ; -> f04 ram_escribible
 	ld a,044h		;40bf   ; fichero 44
 	ld bc,01200h		;40c1
-	ld hl,00000h		;40c4
-	ld de,08000h		;40c7
+	ld hl,00000h		;40c4   ; desde el principio
+	ld de,08000h		;40c7   ; a 0x8000
 	call 0c373h		;40ca   ; -> f04 lee_fichero_sin_timi2
 	call 0c2edh		;40cd   ; -> f04 registros_banco | banco 2 otra vez
 	ld a,002h		;40d0
@@ -185,7 +185,7 @@ estado_3:		; prepara el juego (0x450F) y al estado 4
 	nop			;40dd
 	nop			;40de
 	call juego_prepara		;40df   ; 0x450F
-	jr estado_sig		;40e2
+	jr estado_sig		;40e2   ; y al estado 4
 borra:		; pone a 0 BC bytes desde HL
 	xor a			;40e4   ; A = 0
 rellena:		; BC bytes de A desde HL
@@ -193,7 +193,7 @@ rellena:		; BC bytes de A desde HL
 	ld e,l			;40e6
 	inc de			;40e7
 	ld (hl),a			;40e8
-	ldir		;40e9
+	ldir		;40e9   ; todo del primero
 	ret			;40eb
 azar_guarda:		; 0xB51C = la semilla del azar (0xDB13)
 	ld de,(0db13h)		;40ec   ; 0xDB13
@@ -206,41 +206,41 @@ azar_repon:		; la semilla otra vez desde 0xB51C
 azar_mod:		; A = azar (0x4136) modulo A+1
 	push af			;40fe   ; 0x4136
 	call azar_r		;40ff
-	jr modulo		;4102
+	jr modulo		;4102   ; A modulo A + 1
 azar_mod2:		; A = azar (0x4110) modulo A+1
 	push af			;4104   ; 0x4110
 	call azar		;4105
 modulo:		; A modulo B
 	pop bc			;4108   ; B = el maximo + 1
 	inc b			;4109
-	ret z			;410a
+	ret z			;410a   ; B = 0: tal cual
 modulo2:		; resta
 	sub b			;410b   ; hasta que no se pueda
 	jr nc,modulo2		;410c
-	add a,b			;410e
+	add a,b			;410e   ; A = el resto
 	ret			;410f
 azar:		; 0xDB13 = f(0xDB13) (desplazamientos, xor y + 0x95ED + 1); A = H xor L
 	push hl			;4110
 	push de			;4111
 	ld hl,(0db13h)		;4112   ; HL * 8
-	adc hl,hl		;4115
-	adc hl,hl		;4117
-	adc hl,hl		;4119
+	adc hl,hl		;4115   ; *2
+	adc hl,hl		;4117   ; *4
+	adc hl,hl		;4119   ; *8
 	ld de,(0db13h)		;411b
 	ld a,h			;411f   ; mezcla con las mascaras 0xB3 y 0x5A
 	and 0b3h		;4120
-	xor d			;4122
+	xor d			;4122   ; D = (H & 0xB3) ^ D
 	ld d,a			;4123
 	ld a,l			;4124
 	and 05ah		;4125
 	xor e			;4127
-	ld e,a			;4128
+	ld e,a			;4128   ; E = (L & 0x5A) ^ E
 	ld hl,095edh		;4129   ; + 0x95EE
 	add hl,de			;412c
 	inc hl			;412d
-	ld (0db13h),hl		;412e
+	ld (0db13h),hl		;412e   ; la semilla nueva
 	ld a,h			;4131
-	xor l			;4132
+	xor l			;4132   ; A = H ^ L
 	pop de			;4133
 	pop hl			;4134
 	ret			;4135
@@ -252,24 +252,24 @@ azar_r:		; azar mezclado con el registro R
 	rra			;413d
 	rra			;413e
 	rra			;413f
-	xor b			;4140
-	add a,b			;4141
+	xor b			;4140   ; ^ el azar
+	add a,b			;4141   ; + el azar
 	pop bc			;4142
 	ret			;4143
 tabla_de:		; DE = la palabra A de la tabla DE
 	ld l,a			;4144   ; A * 2
 	ld h,000h		;4145
 	add hl,hl			;4147
-	add hl,de			;4148
+	add hl,de			;4148   ; HL = DE + A * 2
 	ld e,(hl)			;4149
 	inc hl			;414a
 	ld d,(hl)			;414b
 	ret			;414c
 tabla_palabra:		; HL = la palabra A de la tabla HL
 	add a,a			;414d
-	add a,l			;414e
-	jr nc,tabla_palabra2		;414f
-	inc h			;4151
+	add a,l			;414e   ; HL + A * 2
+	jr nc,tabla_palabra2		;414f   ; sin acarreo
+	inc h			;4151   ; con acarreo
 tabla_palabra2:		; la palabra
 	ld l,a			;4152   ; (HL)
 	ld a,(hl)			;4153
@@ -282,113 +282,113 @@ salta_tabla:		; A = indice; la tabla de saltos va detras del call (pop hl)
 	pop hl			;4159   ; HL = la tabla (la vuelta del call)
 	add a,l			;415a
 	ld l,a			;415b
-	jr nc,salta_tabla2		;415c
-	inc h			;415e
+	jr nc,salta_tabla2		;415c   ; sin acarreo
+	inc h			;415e   ; con acarreo
 salta_tabla2:		; el destino
 	ld e,(hl)			;415f   ; la palabra
 	inc hl			;4160
 	ld d,(hl)			;4161
 	ex de,hl			;4162
-	jp (hl)			;4163
+	jp (hl)			;4163   ; salta
 salta_tabla_guarda:		; igual, guardando los registros
 	ex (sp),hl			;4164   ; HL a la pila, la vuelta a HL
 	push de			;4165
 	ld e,a			;4166
 	ld d,000h		;4167
-	ex de,hl			;4169
+	ex de,hl			;4169   ; HL = A
 	add hl,hl			;416a   ; la palabra A de la tabla
 	add hl,de			;416b
 	ld e,(hl)			;416c
 	inc hl			;416d
 	ld d,(hl)			;416e
 	ex de,hl			;416f
-	pop de			;4170
+	pop de			;4170   ; DE otra vez
 	ex (sp),hl			;4171   ; el destino queda en la pila: ret salta
 	ret			;4172
 suma_hl_a:		; HL += A
 	add a,l			;4173
 	ld l,a			;4174
-	ret nc			;4175
-	inc h			;4176
+	ret nc			;4175   ; sin acarreo
+	inc h			;4176   ; con acarreo
 	ret			;4177
 suma_de_a:		; DE += A
 	add a,e			;4178
 	ld e,a			;4179
-	ret nc			;417a
-	inc d			;417b
+	ret nc			;417a   ; sin acarreo
+	inc d			;417b   ; con acarreo
 	ret			;417c
 compara_debc:		; Z si DE = BC
 	ld a,d			;417d   ; alto
 	cp b			;417e
-	ret nz			;417f
+	ret nz			;417f   ; distinto
 	ld a,e			;4180
 	cp c			;4181
-	ret			;4182
-L_4183:
+	ret			;4182   ; Z si iguales
+compara_hlde:		; Z si HL = DE
 	ld a,h			;4183   ; alto
 	cp d			;4184
-	ret nz			;4185
+	ret nz			;4185   ; distinto
 	ld a,l			;4186
 	cp e			;4187
-	ret			;4188
+	ret			;4188   ; Z si iguales
 por_40:		; HL = E * 0x28 + D (fila * 40 + columna)
 	push de			;4189
 	ld a,e			;418a   ; E * 0x28
 	call por_28		;418b
 	pop de			;418e
-	ld e,d			;418f
+	ld e,d			;418f   ; DE = D (la columna)
 	ld d,000h		;4190
-	add hl,de			;4192
+	add hl,de			;4192   ; + columna
 	ret			;4193
 por_28:		; HL = A * 0x28
 	ld h,000h		;4194   ; A * 5 * 8
 	ld e,a			;4196
 	ld l,a			;4197
-	ld d,h			;4198
+	ld d,h			;4198   ; DE = A
 	add hl,hl			;4199
 	add hl,hl			;419a
-	add hl,de			;419b
+	add hl,de			;419b   ; HL = A * 5
 	add hl,hl			;419c   ; * 16
 	add hl,hl			;419d
 	add hl,hl			;419e
 	add hl,hl			;419f
-	ret			;41a0
+	ret			;41a0   ; * 8 (los tres add de arriba: *2 *4 *8)
 multiplica:		; HL = H * E (8 bits por 8 bits)
 	ld d,000h		;41a1   ; desplaza y suma
-	ld l,d			;41a3
-	add hl,hl			;41a4
+	ld l,d			;41a3   ; HL = H * 256
+	add hl,hl			;41a4   ; bit 7
 	jr nc,multiplica2		;41a5
-	add hl,de			;41a7
+	add hl,de			;41a7   ; + E
 multiplica2:		; bit 6
 	add hl,hl			;41a8   ; *2
 	jr nc,multiplica3		;41a9
-	add hl,de			;41ab
+	add hl,de			;41ab   ; + E
 multiplica3:		; bit 5
 	add hl,hl			;41ac   ; *2
 	jr nc,multiplica4		;41ad
-	add hl,de			;41af
+	add hl,de			;41af   ; + E
 multiplica4:		; bit 4
 	add hl,hl			;41b0   ; *2
 	jr nc,multiplica5		;41b1
-	add hl,de			;41b3
+	add hl,de			;41b3   ; + E
 multiplica5:		; bit 3
 	add hl,hl			;41b4   ; *2
 	jr nc,multiplica6		;41b5
-	add hl,de			;41b7
+	add hl,de			;41b7   ; + E
 multiplica6:		; bit 2
 	add hl,hl			;41b8   ; *2
 	jr nc,multiplica7		;41b9
-	add hl,de			;41bb
+	add hl,de			;41bb   ; + E
 multiplica7:		; bit 1
 	add hl,hl			;41bc   ; *2
 	jr nc,multiplica8		;41bd
-	add hl,de			;41bf
+	add hl,de			;41bf   ; + E
 multiplica8:		; bit 0
 	add hl,hl			;41c0   ; *2
-	jr nc,L_41C4		;41c1
-	add hl,de			;41c3
-L_41C4:
-	ret			;41c4
+	jr nc,multiplica_fin		;41c1
+	add hl,de			;41c3   ; + E
+multiplica_fin:		; HL = H * E
+	ret			;41c4   ; HL = el producto
 
 ; ----------------------------------------------------------------------
 ; DATOS relleno_41C5: 0x33 repetido; nadie lo lee (4 bytes)
@@ -407,70 +407,70 @@ sale_dos:		; quita dos direcciones de vuelta de la pila
 sale_uno:		; quita una direccion de vuelta de la pila
 	inc sp			;41cb   ; una
 	inc sp			;41cc
-	ret			;41cd
+	ret			;41cd   ; salta a la de mas arriba
 negativo:		; HL = -HL
 	ld a,h			;41ce   ; complemento a 2
 	cpl			;41cf
 	ld h,a			;41d0
 	ld a,l			;41d1
-	cpl			;41d2
+	cpl			;41d2   ; bajo
 	ld l,a			;41d3
-	inc hl			;41d4
+	inc hl			;41d4   ; + 1
 	ret			;41d5
 lee_dos:		; DE y BC de (HL)
 	ld e,(hl)			;41d6   ; DE
 	inc hl			;41d7
 	ld d,(hl)			;41d8
-	inc hl			;41d9
+	inc hl			;41d9   ; HL a BC
 lee_bc:		; BC de (HL)
 	ld c,(hl)			;41da   ; BC
 	inc hl			;41db
 	ld b,(hl)			;41dc
-	inc hl			;41dd
+	inc hl			;41dd   ; HL detras
 	ret			;41de
 lee_bc_de:		; BC y DE de (HL)
 	ld c,(hl)			;41df   ; BC
 	inc hl			;41e0
 	ld b,(hl)			;41e1
-	inc hl			;41e2
+	inc hl			;41e2   ; HL a DE
 lee_palabra:		; DE = la palabra de (HL), HL += 2. Tambien es la orden 0x7C/0x7E del guion (salta un parametro)
-	ld e,(hl)			;41e3
+	ld e,(hl)			;41e3   ; E
 	inc hl			;41e4
-	ld d,(hl)			;41e5
+	ld d,(hl)			;41e5   ; D
 	inc hl			;41e6
-	ret			;41e7
-casilla_a_trabajo:		; la casilla A de la pagina de dibujos a (0x40, 0) de la de trabajo (8x8)
+	ret			;41e7   ; HL detras de la palabra
+casilla_a_trabajo:		; la casilla A de la pagina de dibujos a X 0, Y 0x40 de la de trabajo (8x8)
 	ld de,00040h		;41e8   ; destino
-	ld l,a			;41eb
+	ld l,a			;41eb   ; L = la casilla
 	ld h,000h		;41ec
 	call casilla_xy		;41ee   ; la casilla
 	ld a,l			;41f1
 	add a,040h		;41f2
-	ld l,a			;41f4
+	ld l,a			;41f4   ; SY + 0x40: de la parte baja de la pagina de dibujos
 	ld bc,00808h		;41f5   ; 8x8, operacion 3
 	ld a,003h		;41f8
-	jp 0cdf6h		;41fa   ; -> f04 vdp_copia
+	jp 0cdf6h		;41fa   ; -> f04 vdp_copia | de la pagina 1 a la 1
 casilla_a_recuadro:		; la casilla A a la casilla HL del recuadro (8x8)
 	ld c,a			;41fd
 	call casilla_xy2		;41fe   ; el destino en el recuadro
 	ld a,c			;4201
-	ld l,a			;4202
+	ld l,a			;4202   ; L = la casilla
 	call en_recuadro		;4203
 	ld h,000h		;4206   ; el origen
 	call casilla_xy		;4208
 	ld a,l			;420b
 	add a,040h		;420c
-	ld l,a			;420e
+	ld l,a			;420e   ; SY + 0x40
 	ld bc,00808h		;420f   ; 8x8
-	ld a,001h		;4212
+	ld a,001h		;4212   ; de la pagina 1 a la 0
 	jp 0cdf6h		;4214   ; -> f04 vdp_copia
-trabajo_a_recuadro:		; (0x40, 0) de la pagina de trabajo a la casilla HL del recuadro
+trabajo_a_recuadro:		; X 0, Y 0x40 de la pagina de trabajo a la casilla HL del recuadro
 	call casilla_xy2		;4217   ; el destino
 	call en_recuadro		;421a
 	ex de,hl			;421d
 	ld de,00040h		;421e
 	ld bc,00808h		;4221   ; 8x8
-	ld a,002h		;4224
+	ld a,002h		;4224   ; de la pagina 0 a la 1
 	jp 0cdf6h		;4226   ; -> f04 vdp_copia
 casilla_a_recuadro2:		; como 0x41FD con la operacion 2
 	ld c,a			;4229
@@ -478,72 +478,72 @@ casilla_a_recuadro2:		; como 0x41FD con la operacion 2
 	ld a,c			;422d
 	ld l,a			;422e
 	ld h,000h		;422f
-	call casilla_xy		;4231
+	call casilla_xy		;4231   ; la casilla
 	ld a,l			;4234
 	add a,040h		;4235
-	ld l,a			;4237
+	ld l,a			;4237   ; SY + 0x40
 	call en_recuadro		;4238
 	ex de,hl			;423b
 	ld bc,00808h		;423c   ; 8x8
-	ld a,002h		;423f
+	ld a,002h		;423f   ; de la pagina 1 a la 1
 	jp 0cdf6h		;4241   ; -> f04 vdp_copia
-casilla_lmmm:		; la casilla A a (0x40, 0) con LMMM (operacion 0x38)
+casilla_lmmm:		; la casilla A a X 0, Y 0x40 con LMMM (operacion 0x38)
 	ld de,00040h		;4244   ; destino
-	ld l,a			;4247
+	ld l,a			;4247   ; L = la casilla
 	ld h,000h		;4248
 	call casilla_xy		;424a
 	ld bc,00808h		;424d   ; 8x8
-	ld a,038h		;4250
+	ld a,038h		;4250   ; operacion 0x38
 	jp 0cea0h		;4252   ; -> f04 vdp_copia2
 casilla_lmmm2:		; la casilla A a la casilla HL del recuadro con LMMM (0x28)
 	ld c,a			;4255
 	call casilla_xy2		;4256   ; destino
 	ld a,c			;4259
-	ld l,a			;425a
+	ld l,a			;425a   ; L = la casilla
 	call en_recuadro		;425b
 	ld h,000h		;425e
-	call casilla_xy		;4260
+	call casilla_xy		;4260   ; el origen
 	ld bc,00808h		;4263   ; 8x8
-	ld a,028h		;4266
+	ld a,028h		;4266   ; operacion 0x28
 	jp 0cea0h		;4268   ; -> f04 vdp_copia2
 casilla_mezcla:		; la casilla A con la de 0x5A41 (de la pagina 0 o de la 0x80) en (0,0)
 	ld l,a			;426b   ; la casilla A a (0, 0)
 	ld h,000h		;426c
 	call casilla_xy		;426e
-	ld de,00000h		;4271
+	ld de,00000h		;4271   ; a X 0, Y 0
 	ld bc,00808h		;4274
-	ld a,003h		;4277
+	ld a,003h		;4277   ; de la pagina 1 a la 1
 	call 0cdf6h		;4279   ; -> f04 vdp_copia
 	ld a,(05a41h)		;427c   ; la casilla de 0x5A41
 	and 00fh		;427f
-	ld l,0ech		;4281
+	ld l,0ech		;4281   ; SY = 0xEC
 	add a,a			;4283
 	add a,a			;4284
 	add a,a			;4285
-	ld h,a			;4286
+	ld h,a			;4286   ; SX = (casilla & 0x0F) * 8
 	ld a,(05a3bh)		;4287   ; 0x5A3B: de la otra mitad
 	and a			;428a
-	jr z,casilla_mezcla2		;428b
+	jr z,casilla_mezcla2		;428b   ; 0: la primera mitad
 	ld a,080h		;428d
 	add a,h			;428f
-	ld h,a			;4290
+	ld h,a			;4290   ; SX + 0x80
 casilla_mezcla2:		; LMMM con la operacion 0x11
 	ld de,00000h		;4291   ; a (0, 0)
 	ld bc,00808h		;4294
-	ld a,011h		;4297
+	ld a,011h		;4297   ; operacion 0x11
 	jp 0cea0h		;4299   ; -> f04 vdp_copia2
-trabajo_lmmm:		; (0x40, 0) a (0, 0) con LMMM 0x38
+trabajo_lmmm:		; X 0, Y 0x40 a X 0, Y 0 con LMMM 0x38
 	ld de,00040h		;429c   ; origen
-	ld hl,00000h		;429f
+	ld hl,00000h		;429f   ; a X 0, Y 0
 	ld bc,00808h		;42a2
-	ld a,038h		;42a5
+	ld a,038h		;42a5   ; operacion 0x38
 	jp 0cea0h		;42a7   ; -> f04 vdp_copia2
-trabajo_a_recuadro2:		; (0x40, 0) a la casilla HL del recuadro
+trabajo_a_recuadro2:		; X 0, Y 0x40 a la casilla HL del recuadro
 	call casilla_xy2		;42aa   ; destino
 	call en_recuadro		;42ad
-	ld hl,00040h		;42b0
+	ld hl,00040h		;42b0   ; desde X 0, Y 0x40
 	ld bc,00808h		;42b3   ; 8x8
-	ld a,001h		;42b6
+	ld a,001h		;42b6   ; de la pagina 1 a la 0
 	jp 0cdf6h		;42b8   ; -> f04 vdp_copia
 casilla_xy:		; HL = casilla (fila en H*8+.. columna 0-31): H = columna * 8, L = fila * 8
 	ld a,l			;42bb   ; columna
@@ -555,10 +555,10 @@ casilla_xy:		; HL = casilla (fila en H*8+.. columna 0-31): H = columna * 8, L = 
 	rr l		;42c3
 	rr h		;42c5
 	rr l		;42c7
-	ld h,a			;42c9
+	ld h,a			;42c9   ; H = columna * 8
 	ld a,l			;42ca
 	and 0f8h		;42cb
-	ld l,a			;42cd
+	ld l,a			;42cd   ; L = fila * 8
 	ret			;42ce
 casilla_xy2:		; DE = la posicion de la casilla HL (fila desde 1)
 	ld a,l			;42cf   ; columna * 8
@@ -566,7 +566,7 @@ casilla_xy2:		; DE = la posicion de la casilla HL (fila desde 1)
 	add a,a			;42d2
 	add a,a			;42d3
 	add a,a			;42d4
-	ld d,a			;42d5
+	ld d,a			;42d5   ; D = columna * 8
 	dec h			;42d6   ; fila - 1
 	rr h		;42d7
 	rr l		;42d9
@@ -574,22 +574,22 @@ casilla_xy2:		; DE = la posicion de la casilla HL (fila desde 1)
 	rr l		;42dd
 	ld a,l			;42df
 	and 0f8h		;42e0
-	ld e,a			;42e2
+	ld e,a			;42e2   ; E = (fila - 1) * 8
 	ret			;42e3
 en_recuadro:		; DE + la esquina del recuadro (0xB586/0xB587) + el desplazamiento (0xDB7E)
 	ld bc,(0db7eh)		;42e4   ; el desplazamiento
-	ld a,(0b586h)		;42e8   ; x
+	ld a,(0b586h)		;42e8   ; la fila (0xB586) * 8: la Y
 	add a,a			;42eb
 	add a,a			;42ec
 	add a,a			;42ed
 	add a,e			;42ee
-	add a,c			;42ef
+	add a,c			;42ef   ; + el desplazamiento (C)
 	ld e,a			;42f0
-	ld a,(0b587h)		;42f1   ; y
+	ld a,(0b587h)		;42f1   ; la columna (0xB587) * 4: la X (en parejas)
 	add a,a			;42f4
 	add a,a			;42f5
 	add a,d			;42f6
-	add a,b			;42f7
+	add a,b			;42f7   ; + el desplazamiento (B)
 	ld d,a			;42f8
 	ret			;42f9
 transicion_a_paso:		; un paso de la transicion de tipo A (1-4): copia una franja de 4 pixeles del borde (0xCDF6)
@@ -601,47 +601,47 @@ transicion_a_paso:		; un paso de la transicion de tipo A (1-4): copia una franja
 	jr z,trans_a2		;4300
 	dec a			;4302
 	jr z,trans_a3		;4303
-	ld a,e			;4305   ; borde derecho, 4 menos
+	ld a,e			;4305   ; tipo 4: borde de abajo: DY = y + alto - 1...
 	add a,c			;4306
 	ld e,a			;4307
 	dec e			;4308
 	ld a,e			;4309
 	sub 004h		;430a
-	ld l,a			;430c
+	ld l,a			;430c   ; ...SY = eso - 4
 	ld a,c			;430d
 	sub 004h		;430e
-	ld c,a			;4310
-	ld a,008h		;4311
+	ld c,a			;4310   ; alto - 4
+	ld a,008h		;4311   ; hacia arriba (DIY)
 	jp 0cdf6h		;4313   ; -> f04 vdp_copia
-trans_a1:		; tipo 1: borde izquierdo
-	ld a,l			;4316   ; x + 4
+trans_a1:		; tipo 1: borde de arriba (SY + 4, alto - 4)
+	ld a,l			;4316   ; SY + 4
 	add a,004h		;4317
 	ld l,a			;4319
 	ld a,c			;431a
 	sub 004h		;431b
-	ld c,a			;431d
+	ld c,a			;431d   ; alto - 4
 	ld a,000h		;431e
 	jp 0cdf6h		;4320   ; -> f04 vdp_copia
-trans_a2:		; tipo 2: borde de abajo
-	ld a,d			;4323   ; y + alto - 1
+trans_a2:		; tipo 2: borde derecho (DX + ancho - 1, ancho - 4)
+	ld a,d			;4323   ; DX + ancho - 1
 	add a,b			;4324
 	ld d,a			;4325
 	dec d			;4326
 	ld a,d			;4327
 	sub 004h		;4328
-	ld h,a			;432a
+	ld h,a			;432a   ; SX = eso - 4
 	ld a,b			;432b   ; ancho - 4
 	sub 004h		;432c
 	ld b,a			;432e
 	ld a,004h		;432f   ; copia del VDP, operacion 4
 	jp 0cdf6h		;4331   ; -> f04 vdp_copia
-trans_a3:		; tipo 3: borde de arriba
-	ld a,h			;4334   ; y + 4
+trans_a3:		; tipo 3: borde izquierdo (SX + 4, ancho - 4)
+	ld a,h			;4334   ; SX + 4
 	add a,004h		;4335
 	ld h,a			;4337
 	ld a,b			;4338
 	sub 004h		;4339
-	ld b,a			;433b
+	ld b,a			;433b   ; ancho - 4
 	ld a,000h		;433c
 	jp 0cdf6h		;433e   ; -> f04 vdp_copia
 transicion_b_paso:		; otra franja de 4 pixeles segun el tipo y el avance 0xB58A
@@ -658,14 +658,14 @@ transicion_b_paso:		; otra franja de 4 pixeles segun el tipo y el avance 0xB58A
 	jr z,trans_b2		;434c
 	dec a			;434e
 	jr z,trans_b3		;434f
-	ld a,(0b58ah)		;4351   ; tipo 4: x = 0xB58A + L + E
+	ld a,(0b58ah)		;4351   ; tipo 4: SY = 0xB58A + L*8 + E
 	add a,l			;4354
 	ld l,e			;4355
 	add a,l			;4356
 	ld l,a			;4357
 	ld h,d			;4358
-	ld c,004h		;4359
-	ld (0d202h),hl		;435b
+	ld c,004h		;4359   ; 4 lineas
+	ld (0d202h),hl		;435b   ; 0xD202 = el origen
 	ld a,001h		;435e
 	jp 0cdf6h		;4360   ; -> f04 vdp_copia
 trans_b1:		; tipo 1
@@ -675,22 +675,22 @@ trans_b1:		; tipo 1
 	add a,l			;4368
 	ld l,a			;4369
 	ld h,d			;436a
-	ld a,e			;436b   ; ancho - 4
+	ld a,e			;436b   ; alto: E + C - 4
 	add a,c			;436c
 	sub 004h		;436d
 	ld e,a			;436f
-	ld c,004h		;4370
+	ld c,004h		;4370   ; 4 lineas
 	ld (0d202h),hl		;4372   ; 0xD202
 	ld a,001h		;4375
 	jp 0cdf6h		;4377   ; -> f04 vdp_copia
 trans_b2:		; tipo 2
-	ld a,(0b58ah)		;437a   ; avance
+	ld a,(0b58ah)		;437a   ; SX = 0xB58A + L*8 + D
 	add a,l			;437d
 	ld h,d			;437e
 	add a,h			;437f
 	ld h,a			;4380
 	ld l,e			;4381
-	ld b,004h		;4382
+	ld b,004h		;4382   ; 4 parejas
 	ld (0d202h),hl		;4384
 	ld a,001h		;4387
 	jp 0cdf6h		;4389   ; -> f04 vdp_copia
@@ -701,11 +701,11 @@ trans_b3:		; tipo 3
 	add a,h			;4391
 	ld h,a			;4392
 	ld l,e			;4393
-	ld a,d			;4394   ; alto - 4
+	ld a,d			;4394   ; ancho: D + B - 4
 	add a,b			;4395
 	sub 004h		;4396
 	ld d,a			;4398
-	ld b,004h		;4399
+	ld b,004h		;4399   ; 4 parejas
 	ld (0d202h),hl		;439b   ; 0xD202
 	ld a,001h		;439e
 	jp 0cdf6h		;43a0   ; -> f04 vdp_copia
@@ -716,43 +716,43 @@ transicion_c_paso:		; la franja que se guarda en 0xD200 para 0xD1E4 (segun el ti
 	jr z,trans_c2		;43a7
 	dec a			;43a9
 	jr z,trans_c3		;43aa
-	ld h,d			;43ac   ; tipo 4: x = 0x78
+	ld h,d			;43ac   ; tipo 4: DY = 0x78, SY = abajo - 4
 	ld a,e			;43ad
 	add a,c			;43ae
 	sub 004h		;43af
 	ld l,a			;43b1
 	ld e,078h		;43b2
-	ld c,004h		;43b4
-	ld (0d200h),de		;43b6
+	ld c,004h		;43b4   ; 4 lineas
+	ld (0d200h),de		;43b6   ; 0xD200 = el destino, 0xD204 = el tamano
 	ld (0d204h),bc		;43ba
 	ld a,002h		;43be
 	jp 0cdf6h		;43c0   ; -> f04 vdp_copia
 trans_c1:		; tipo 1
 	ld h,d			;43c3   ; HL = DE
 	ld l,e			;43c4
-	ld e,078h		;43c5
-	ld c,004h		;43c7
+	ld e,078h		;43c5   ; DY = 0x78
+	ld c,004h		;43c7   ; 4 lineas
 	ld (0d200h),de		;43c9
 	ld (0d204h),bc		;43cd
 	ld a,002h		;43d1
 	jp 0cdf6h		;43d3   ; -> f04 vdp_copia
 trans_c2:		; tipo 2
-	ld l,e			;43d6   ; y = 0xF8
+	ld l,e			;43d6   ; DX = 0xF8 (parejas), SX = derecha - 4
 	ld a,d			;43d7
 	add a,b			;43d8
 	sub 004h		;43d9
 	ld h,a			;43db
 	ld d,0f8h		;43dc
-	ld b,004h		;43de
+	ld b,004h		;43de   ; 4 parejas
 	ld (0d200h),de		;43e0   ; origen y tamano para 0xD1E4
 	ld (0d204h),bc		;43e4
 	ld a,002h		;43e8
 	jp 0cdf6h		;43ea   ; -> f04 vdp_copia
 trans_c3:		; tipo 3
-	ld l,e			;43ed   ; y = 0xF8
+	ld l,e			;43ed   ; DX = 0xF8 (parejas)
 	ld h,d			;43ee
 	ld d,0f8h		;43ef
-	ld b,004h		;43f1
+	ld b,004h		;43f1   ; 4 parejas
 	ld (0d200h),de		;43f3
 	ld (0d204h),bc		;43f7
 	ld a,002h		;43fb
@@ -760,60 +760,60 @@ trans_c3:		; tipo 3
 escena_pedida:		; NC si hay escena que cargar: 0xB536 = su posicion (0x4E2B)
 	call texto_pendiente		;4400   ; 0x71CD: algo pendiente
 	scf			;4403
-	ret nz			;4404
+	ret nz			;4404   ; no: CF
 	call L_4E2B		;4405   ; 0x4E2B: la posicion
-	ld (0b536h),hl		;4408
+	ld (0b536h),hl		;4408   ; 0xB536 = la posicion
 	or a			;440b
-	ret			;440c
+	ret			;440c   ; NC
 escena_carga:		; si 0xB536 tiene una escena: el registro del fichero 14 (0x60 bytes en 0xB6A0) y f08 desde la VRAM para pintarla
 	ld a,(0db1eh)		;440d   ; 0xDB1E: no
 	or a			;4410
-	ret nz			;4411
+	ret nz			;4411   ; no
 	ld hl,(0b536h)		;4412   ; 0xB536: la escena
 	ld a,h			;4415
 	or l			;4416
-	ret z			;4417
+	ret z			;4417   ; ninguna
 	ld (0b538h),hl		;4418   ; 0xB538 = la escena
 	push hl			;441b
 	call vida_llena		;441c   ; 0x6CA7
 	pop hl			;441f
 	call 0c275h		;4420   ; -> f04 bancos_45 | 0x1F0 bytes de 0x8000 (cache) a 0xBE00
-	call 0c2b0h		;4423   ; -> f04 banco3_a000
+	call 0c2b0h		;4423   ; -> f04 banco3_a000 | y el 3 en 0xA000
 	push hl			;4426
 	ld hl,08000h		;4427
 	ld de,0be00h		;442a
 	ld bc,001f0h		;442d
-	ldir		;4430
+	ldir		;4430   ; 0xBE00 = la cache de 0x8000
 	pop hl			;4432
-	call 0c289h		;4433   ; -> f04 bancos_normal
+	call 0c289h		;4433   ; -> f04 bancos_normal | bancos normales
 	xor a			;4436   ; esta en la cache grande?
 	ld (0dbb9h),a		;4437
 	ld a,014h		;443a
-	call fichero_disco		;443c
+	call fichero_disco		;443c   ; el fichero 14 + disco
 	push hl			;443f
-	call L_6B6A		;4440
-	jr z,L_444E		;4443
+	call L_6B6A		;4440   ; esta en la cache?
+	jr z,escena_pinta		;4443   ; si
 	ld hl,0dbb9h		;4445   ; no: musica fuera
 	inc (hl)			;4448
 	call 0c81eh		;4449   ; -> f04 musica_fuera
-	jr L_444E		;444c
-L_444E:
+	jr escena_pinta		;444c
+escena_pinta:		; 0x60 bytes del registro (fichero 14) en 0xB6A0 y f08 (de la VRAM) lo pinta; la cache y el motor de vuelta
 	pop hl			;444e
 	xor a			;444f
-	ld (0dbaah),a		;4450
+	ld (0dbaah),a		;4450   ; 0xDBAA = 0
 	ld a,014h		;4453   ; 0x60 bytes del fichero 14 + disco en 0xB6A0
 	call fichero_disco		;4455
 	ld de,0b6a0h		;4458
 	ld bc,00060h		;445b
-	call lee_con_cache2		;445e
+	call lee_con_cache2		;445e   ; por la cache
 	ld hl,0c000h		;4461   ; f08 de la VRAM 0x18000 a 0x7000
 	ld de,07000h		;4464
-	ld bc,01000h		;4467
+	ld bc,01000h		;4467   ; 0x1000 bytes
 	call 0cc1eh		;446a   ; -> f04 vram_a_ram
 	call 0c275h		;446d   ; -> f04 bancos_45 | los bancos 4-5 (0x8200) a la VRAM 0x18000 mientras
 	ld de,0c000h		;4470
 	ld hl,08200h		;4473
-	ld bc,00e00h		;4476
+	ld bc,00e00h		;4476   ; 0xE00 bytes
 	call 0cc3ch		;4479   ; -> f04 ram_a_vram
 	call 0c289h		;447c   ; -> f04 bancos_normal
 	ld hl,0b6a0h		;447f   ; f08 pinta la escena
@@ -823,25 +823,25 @@ L_444E:
 	ld hl,0be00h		;448b
 	ld de,08000h		;448e
 	ld bc,001f0h		;4491
-	ldir		;4494
+	ldir		;4494   ; la cache de vuelta a 0x8000
 	ld hl,0c000h		;4496   ; los bancos 4-5 de la VRAM
 	ld de,08200h		;4499
-	ld bc,00e00h		;449c
+	ld bc,00e00h		;449c   ; 0xE00 bytes
 	call 0cc1eh		;449f   ; -> f04 vram_a_ram
 	call 0c289h		;44a2   ; -> f04 bancos_normal
 	ld de,0c000h		;44a5   ; f08 (cambiado) otra vez a la VRAM
 	ld hl,07000h		;44a8
-	ld bc,01000h		;44ab
+	ld bc,01000h		;44ab   ; 0x1000 bytes
 	call 0cc3ch		;44ae   ; -> f04 ram_a_vram
 	ld hl,0c800h		;44b1   ; la parte alta del motor de la VRAM 0x19000
 	ld de,07000h		;44b4
-	ld bc,01000h		;44b7
+	ld bc,01000h		;44b7   ; 0x1000 bytes
 	call 0cc1eh		;44ba   ; -> f04 vram_a_ram
 	ld a,(0dbaah)		;44bd   ; 0xDBAA: hay que releer la cache
 	and a			;44c0
 	call nz,0cbebh		;44c1   ; -> f04 cache_lee
 	ld hl,00000h		;44c4   ; escena hecha
-	ld (0b536h),hl		;44c7
+	ld (0b536h),hl		;44c7   ; 0xB536 = 0
 	call texto_602		;44ca   ; 0x71E1
 	ld a,(0dba9h)		;44cd   ; 0xDBA9 a 0; con musica pedida (0xDBB2) o fuera (0xDBB9), 0xC85D
 	push hl			;44d0
@@ -850,30 +850,30 @@ L_444E:
 	ld hl,0dbb2h		;44d6
 	bit 0,(hl)		;44d9
 	pop hl			;44db
-	jp nz,0c85dh		;44dc   ; -> f04 tras_guion4
+	jp nz,0c85dh		;44dc   ; -> f04 tras_guion4 | con musica pedida
 	push hl			;44df
 	ld hl,0dbb9h		;44e0
 	bit 0,(hl)		;44e3
 	pop hl			;44e5
-	ret z			;44e6
+	ret z			;44e6   ; ni pedida ni fuera: nada
 	jp 0c85dh		;44e7   ; -> f04 tras_guion4
 fichero_texto:		; A = 0x0E + disco, y + 3 (el 0x11) si la posicion HL es impar
 	call fichero_disco		;44ea
 	bit 0,l		;44ed   ; impar: el 0x11
 	ret z			;44ef
-	add a,003h		;44f0
+	add a,003h		;44f0   ; + 3
 	ret			;44f2
 fichero_disco7:		; si A tiene el bit 7, le suma el disco (0x44F8)
 	bit 7,a		;44f3
 	ret z			;44f5
-	res 7,a		;44f6
+	res 7,a		;44f6   ; sin el bit 7
 fichero_disco:		; A += el disco metido (0xB701); si no es el que pide el guion (0xB700), lo vuelve a mirar
 	push hl			;44f8
 	push af			;44f9
 	ld hl,0b701h		;44fa   ; 0xB701: el metido; 0xB700: el que pide el guion
 	ld a,(0b700h)		;44fd
 	cp (hl)			;4500
-	call nz,disco_metido		;4501
+	call nz,disco_metido		;4501   ; distinto: a mirar
 	pop af			;4504
 	add a,(hl)			;4505   ; + disco
 	pop hl			;4506
@@ -882,7 +882,7 @@ disco_metido:		; 0xC301 y lo apunta en 0xB701
 	push hl			;4508
 	call 0c301h		;4509   ; -> f04 disco_metido | el numero del disco
 	pop hl			;450c
-	ld (hl),a			;450d
+	ld (hl),a			;450d   ; 0xB701 = el disco
 	ret			;450e
 juego_prepara:		; estado 3: el guion inicial (0x4582), objetos, colores, 0xB800 y 0x9800 a 0, la semilla 0x1091 y la paleta
 	call guion_inicial		;450f   ; el guion
@@ -896,22 +896,22 @@ juego_prepara:		; estado 3: el guion inicial (0x4582), objetos, colores, 0xB800 
 f0c_sonido:		; con f0C (0xDBB7) y 0xB881 bit 3, su 0x9402
 	ld a,(0dbb7h)		;4527   ; f0C cargado?
 	or a			;452a
-	ret z			;452b
+	ret z			;452b   ; no: nada
 	ld a,(0b881h)		;452c   ; 0xB881 bit 3
 	bit 3,a		;452f
-	ret z			;4531
+	ret z			;4531   ; bit 3 a 0: nada
 	jp 09402h		;4532   ; -> f0C f0C_9402
 borra_9800:		; 0x800 bytes a 0 en 0x9800
 	ld hl,09800h		;4535   ; 0x9800
 	ld de,09801h		;4538
 	ld bc,007ffh		;453b
 	ld (hl),000h		;453e
-	ldir		;4540
+	ldir		;4540   ; 0x7FF bytes mas
 	ret			;4542
 borra_b800:		; 0x200 bytes a 0 en 0xB800
 	ld hl,0b800h		;4543   ; 0xB800
 	ld bc,001ffh		;4546
-	jp borra		;4549
+	jp borra		;4549   ; a 0
 estado_4:		; EL JUEGO, cada 2 cuadros: objetos, escena, mira, sonido, guion, texto, trozos de 0x9400
 	call objetos_hijos		;454c   ; 0x66C0
 	call escena_carga		;454f   ; la escena pedida
@@ -935,28 +935,28 @@ estado_4b:		; f0C y 0x6C36
 f45_cuadro:		; con 0xDBBE bit 7, f45 0x940A
 	ld hl,0dbbeh		;4579   ; bit 7
 	bit 7,(hl)		;457c
-	ret z			;457e
+	ret z			;457e   ; sin el bit: nada
 	jp 0940ah		;457f   ; -> f45 f45_mira
 guion_inicial:		; 0xB702 = 0xA700; si no hay escena (0xB540), la primera: segun el disco, de la cabecera del fichero 17
 	ld hl,0a700h		;4582   ; 0xB702: lo primero libre de 0xA700
 	ld (0b702h),hl		;4585
 	call b515_0		;4588   ; 0x4844, 0x48D3, 0x4783
-	call menu_borra		;458b
-	call guion_a000		;458e
+	call menu_borra		;458b   ; el menu vacio
+	call guion_a000		;458e   ; 0xB524 = 0xA000
 	ld de,0ff00h		;4591   ; 0xA200 = 0xFF00 (vacio)
 	ld (0a200h),de		;4594
 	ld de,(0b540h)		;4598   ; 0xB540: ya hay escena
 	ld a,d			;459c
 	or e			;459d
-	ret nz			;459e
+	ret nz			;459e   ; ninguna: la del disco
 	call escena_de_disco		;459f
-	ld (0b540h),hl		;45a2
+	ld (0b540h),hl		;45a2   ; 0xB540 = la primera escena
 	ret			;45a5
 escena_de_disco:		; el disco metido; los textos a la VRAM; la tecla; y la palabra 0 de los 0x40 bytes del principio del fichero 17 + disco
 	push hl			;45a6
 	call 0c301h		;45a7   ; -> f04 disco_metido | que disco hay
 	ld (0b701h),a		;45aa
-	ld (0b700h),a		;45ad
+	ld (0b700h),a		;45ad   ; los dos iguales
 	call 0c5e2h		;45b0   ; -> f04 textos_a_vram | 0x6000 bytes de texto a la VRAM
 	call 0c143h		;45b3   ; -> f04 tecla
 	pop hl			;45b6
@@ -968,14 +968,14 @@ escena_de_disco:		; el disco metido; los textos a la VRAM; la tecla; y la palabr
 	nop			;45bc
 	xor a			;45bd
 	push af			;45be
-	ld hl,00000h		;45bf
-	ld de,0d300h		;45c2
+	ld hl,00000h		;45bf   ; desde el principio
+	ld de,0d300h		;45c2   ; a 0xD300
 	ld bc,00040h		;45c5   ; 0x40 bytes del fichero 17 + disco a 0xD300
 	ld a,(0b701h)		;45c8
 	add a,017h		;45cb
-	call 0c36ah		;45cd   ; -> f04 lee_fichero_sin_timi
+	call 0c36ah		;45cd   ; -> f04 lee_fichero_sin_timi | lee
 	ld hl,0d300h		;45d0   ; la palabra 0
-	pop af			;45d3
+	pop af			;45d3   ; A = 0: la palabra 0
 	jp tabla_palabra		;45d4
 guion_cuadro:		; el guion de cada cuadro: teclas, f07, escenas pedidas, ordenes de 0xA700...
 	call bits_fd_pasa		;45d7   ; 0x5497
@@ -983,67 +983,67 @@ guion_cuadro:		; el guion de cada cuadro: teclas, f07, escenas pedidas, ordenes 
 	or a			;45dd
 	call nz,f07_cuadro		;45de
 	call escena_nueva		;45e1   ; escena nueva?
-	call guion_paso		;45e4
-	call guion_otra		;45e7
-	call guion_1a		;45ea
+	call guion_paso		;45e4   ; un paso del guion
+	call guion_otra		;45e7   ; algo nuevo?
+	call guion_1a		;45ea   ; un registro 1A?
 	call escena_nueva		;45ed
 	call texto_pendiente		;45f0   ; algo pendiente: nada
-	ret nz			;45f3
+	ret nz			;45f3   ; si
 	ld hl,(0a700h)		;45f4   ; ordenes en 0xA700
 	ld a,h			;45f7
 	or l			;45f8
-	ret nz			;45f9
+	ret nz			;45f9   ; hay: nada mas
 	ld a,(0b532h)		;45fa   ; 0xB532
 	or a			;45fd
-	ret nz			;45fe
+	ret nz			;45fe   ; distinto de 0: nada
 	call 0c149h		;45ff   ; -> f04 tecla_pulsada | la tecla
-	call menu_cuadro		;4602
+	call menu_cuadro		;4602   ; el menu
 	call guion_otra		;4605
 	ld a,(0b741h)		;4608   ; 0xB741: 0x5645
 	or a			;460b
 	call nz,guion_5645		;460c
-	call guion_1a		;460f
-	jp escena_nueva		;4612
+	call guion_1a		;460f   ; un registro 1A?
+	jp escena_nueva		;4612   ; y la escena nueva
 guion_5645:		; 0x5645
 	jp cursor		;4615   ; 0x5645
 guion_otra:		; si hay algo (0x462C), 0xB508 = 0 y, si 0xB522 = 1, 0xB516 = 0
 	call guion_algo		;4618   ; 0x462C
-	ret z			;461b
+	ret z			;461b   ; nada: vuelve
 	xor a			;461c
-	ld (0b508h),a		;461d
+	ld (0b508h),a		;461d   ; 0xB508 = 0
 	call uno		;4620   ; 0x4669
-	ret z			;4623
+	ret z			;4623   ; 0xB522 distinto de 1: nada mas
 	xor a			;4624
 	ld d,a			;4625
 	ld e,a			;4626
-	ld (0b516h),de		;4627
+	ld (0b516h),de		;4627   ; 0xB516 = 0
 	ret			;462b
 guion_algo:		; NZ si hay escena (0xB536, 0xB51F), escena nueva (0xB540) o guion 0xB522
 	ld a,(0b51fh)		;462c   ; 0xB51F y 0xB536
 	ld de,(0b536h)		;462f
 	or d			;4633
 	or e			;4634
-	ld (0b50ch),a		;4635
+	ld (0b50ch),a		;4635   ; 0xB50C = 0xB51F | 0xB536
 guion_algo2:		; 0xB540 o 0xB522
 	ld de,(0b540h)		;4638   ; 0xB540
 	ld a,d			;463c
 	or e			;463d
-	ld de,(0b522h)		;463e
+	ld de,(0b522h)		;463e   ; y 0xB522
 	or d			;4642
 	or e			;4643
-	ret			;4644
+	ret			;4644   ; NZ si alguna
 guion_1a:		; si 0xB522 trae un registro del fichero 1A (mas de 1): 0xA200 vacio, 0xB516 = el y se lee (0x72DA)
 	ld de,(0b522h)		;4645   ; 0xB522
 	ld a,d			;4649
 	or e			;464a
-	ret z			;464b
+	ret z			;464b   ; 0: nada
 	call uno		;464c   ; 1: no se lee
-	jr z,guion_1a2		;464f
-	ex de,hl			;4651
+	jr z,guion_1a2		;464f   ; 1: solo a 0
+	ex de,hl			;4651   ; HL = el registro
 	ld de,0ff00h		;4652   ; 0xA200 = 0xFF00
 	ld (0a200h),de		;4655
-	ld (0b516h),hl		;4659
-	call L_72DA		;465c
+	ld (0b516h),hl		;4659   ; 0xB516 = el
+	call L_72DA		;465c   ; se lee (0x72DA)
 guion_1a2:		; 0x48D3
 	call menu_borra		;465f   ; 0x48D3
 guion_1a_fin:		; 0xB522 = 0
@@ -1053,19 +1053,19 @@ guion_1a_fin:		; 0xB522 = 0
 uno:		; Z si DE = 1
 	ld a,d			;4669   ; D = 0 y E = 1?
 	or a			;466a
-	ret nz			;466b
+	ret nz			;466b   ; D distinto de 0: NZ
 	ld a,e			;466c
 	dec a			;466d
-	ret			;466e
+	ret			;466e   ; Z si E = 1
 f07_cuadro:		; f07 (0x9000); si 0xDB1D, se acaba: 0xDB81, 0xB5D9 a 0 y 0xB5AE = 1
 	call 09000h		;466f   ; -> f07 tiro_cada_cuadro | f07
 	ld a,(0db1dh)		;4672   ; 0xDB1D: acabo
 	or a			;4675
-	jp z,sale_uno		;4676
+	jp z,sale_uno		;4676   ; sigue: vuelve un nivel mas arriba
 	xor a			;4679   ; fuera
 	ld (0db81h),a		;467a
 	ld (0b5d9h),a		;467d
-	inc a			;4680
+	inc a			;4680   ; A = 1
 	ld (0b5aeh),a		;4681
 	ret			;4684
 escena_nueva:		; si 0xB540 trae una: 0xB528 = ella, 0xA000 vacio, su registro del fichero 17 (0x72CC) y 0x476C
@@ -1084,57 +1084,57 @@ escena_hecha:		; 0xB540 = 0
 	ret			;46a1
 ordenes_a700:		; ejecuta las ordenes de 0xA700 (0x5009) y quita lo ejecutado del bufer
 	ld bc,0a702h		;46a2   ; 0xB56A: limite
-	ld (0b56ah),bc		;46a5
+	ld (0b56ah),bc		;46a5   ; 0xB56A = 0xA702
 	call texto_pendiente		;46a9   ; pendiente: nada
-	ret nz			;46ac
+	ret nz			;46ac   ; pendiente: nada
 	ld a,004h		;46ad   ; 0xB514 = 4
 	ld (0b514h),a		;46af
 	ld a,000h		;46b2
-	ld (0b50dh),a		;46b4
+	ld (0b50dh),a		;46b4   ; 0xB50D = 0
 	ld hl,0a700h		;46b7   ; las ordenes
-	call guion		;46ba
+	call guion		;46ba   ; ejecuta (0x5009)
 	ld a,(0b526h)		;46bd   ; 0xB526 bit 2: se quedan
 	bit 2,a		;46c0
-	ret nz			;46c2
+	ret nz			;46c2   ; se quedan: nada mas
 	push hl			;46c3
 	ld de,0a700h		;46c4   ; cuantos bytes se ejecutaron
 	or a			;46c7
 	sbc hl,de		;46c8
-	ld d,h			;46ca
+	ld d,h			;46ca   ; DE = los bytes ejecutados
 	ld e,l			;46cb
-	ex (sp),hl			;46cc
+	ex (sp),hl			;46cc   ; HL = donde se quedo; los bytes en la pila
 	push hl			;46cd
 	ld hl,00200h		;46ce   ; pasa de 0x200: error 0x25
 	or a			;46d1
-	sbc hl,de		;46d2
+	sbc hl,de		;46d2   ; 0x200 - ejecutados
 	ld a,025h		;46d4
-	call c,0c26ch		;46d6   ; -> f04 error
-	call z,0c26ch		;46d9   ; -> f04 error
+	call c,0c26ch		;46d6   ; -> f04 error | menos: error
+	call z,0c26ch		;46d9   ; -> f04 error | justo 0x200: error
 	ld b,h			;46dc
-	ld c,l			;46dd
+	ld c,l			;46dd   ; BC = lo que queda
 	pop hl			;46de   ; lo que queda al principio
 	ld de,0a700h		;46df
-	ldir		;46e2
+	ldir		;46e2   ; lo que queda, al principio
 	pop bc			;46e4
 	push bc			;46e5   ; y lo de detras a 0
 	ld h,d			;46e6
 	ld l,e			;46e7
 	inc de			;46e8
-	dec bc			;46e9
+	dec bc			;46e9   ; los ejecutados - 1...
 	ld (hl),000h		;46ea
-	ldir		;46ec
+	ldir		;46ec   ; ...a 0
 	pop de			;46ee
 	ld hl,(0b702h)		;46ef   ; 0xB702 - lo ejecutado
 	or a			;46f2
 	sbc hl,de		;46f3
-	ld (0b702h),hl		;46f5
+	ld (0b702h),hl		;46f5   ; 0xB702 = el final nuevo
 	ret			;46f8
 L_46F9:
 	call salto_saltar		;46f9   ; 0x474E
 L_46FC:
 	call guardar_mira		;46fc   ; 0x4725: copiar la orden al bufer?
-	jr c,salta_2		;46ff
-	jr guardar_orden2		;4701
+	jr c,salta_2		;46ff   ; CF: no se copia
+	jr guardar_orden2		;4701   ; se copia
 guardar_orden4:		; 0x474E y copia 4 palabras de la orden al bufer de 0xA700
 	call salto_saltar		;4703   ; 0x474E
 L_4706:
@@ -1144,8 +1144,8 @@ L_4706:
 	ldi		;470d
 guardar_orden2:		; 2 palabras
 	ldi		;470f   ; 4 bytes mas
-	ldi		;4711
-	jr guardar_orden_fin		;4713
+	ldi		;4711   ; dos bytes mas: el parametro
+	jr guardar_orden_fin		;4713   ; y al final
 guardar_orden0:		; 0x474E y solo la palabra de la orden
 	call salto_saltar		;4715   ; 0x474E
 L_4718:
@@ -1157,43 +1157,43 @@ guardar_orden_fin:		; 0xB702 = el final del bufer; vuelve dos niveles
 guardar_mira:		; CF si no hay que copiar: en el modo 4 (ejecutando el bufer) se ejecuta; si no, se copia la palabra al bufer de 0xA700 (0x4734)
 	ld a,(0b514h)		;4725   ; modo 4: ejecutar
 	cp 004h		;4728
-	jp z,sale_uno		;472a
+	jp z,sale_uno		;472a   ; modo 4: se ejecuta
 	ld a,(0b50dh)		;472d   ; 0xB50D distinto de 0: CF
 	cp 000h		;4730
 	scf			;4732
-	ret nz			;4733
+	ret nz			;4733   ; NZ: CF, no se copia
 guardar_palabra:		; copia la orden (HL-2) al bufer 0xB702; si pasa de 0xA8FC, error 0x21
 	ld de,(0b702h)		;4734   ; el final del bufer
-	ld a,e			;4738
+	ld a,e			;4738   ; (A = E, sin uso)
 	push hl			;4739
 	ld hl,0a8fch		;473a
 	or a			;473d
-	sbc hl,de		;473e
+	sbc hl,de		;473e   ; 0xA8FC - el final
 	pop hl			;4740
 	ld a,021h		;4741   ; error 0x21: bufer lleno
 	jp c,0c26ch		;4743   ; -> f04 error
 	dec hl			;4746   ; la palabra de la orden
 	dec hl			;4747
-	ldi		;4748
+	ldi		;4748   ; los 2 bytes de la palabra
 	ldi		;474a
-	or a			;474c
+	or a			;474c   ; CF = 0
 	ret			;474d
 salto_saltar:		; en el modo 1 con 0xB561 y sin 0xB53D, la vuelta salta 3 bytes mas y CF
 	ld a,(0b514h)		;474e   ; modo 1?
 	cp 001h		;4751
-	ret nz			;4753
+	ret nz			;4753   ; no: nada
 	ld a,(0b53dh)		;4754   ; 0xB53D
 	or a			;4757
-	ret nz			;4758
+	ret nz			;4758   ; 0xB53D: nada
 	ld a,(0b561h)		;4759   ; 0xB561
 	or a			;475c
-	ret z			;475d
+	ret z			;475d   ; 0xB561 = 0: nada
 	ex (sp),hl			;475e   ; la vuelta + 3
 	inc hl			;475f
 	inc hl			;4760
 	inc hl			;4761
 	ex (sp),hl			;4762
-	scf			;4763
+	scf			;4763   ; CF
 	ret			;4764
 salta_4:		; HL + 4 y vuelve dos niveles
 	inc hl			;4765   ; +2
@@ -1201,13 +1201,13 @@ salta_4:		; HL + 4 y vuelve dos niveles
 salta_2:		; HL + 2 y vuelve dos niveles
 	inc hl			;4767   ; +2
 	inc hl			;4768
-	jp sale_uno		;4769
+	jp sale_uno		;4769   ; vuelve dos niveles
 escena_empieza:		; 0x47F2, 0x6C31, la escena hecha, 0xB881/0xB870/0xB871 a 0 y el guion de 0xA000 (0x4783)
 	ld a,(0b53dh)		;476c   ; 0xB53D = 0: 0x47F2
 	or a			;476f
 	call z,guion_cuenta		;4770
 	call b56e_0		;4773   ; 0x6C31
-	call escena_hecha		;4776
+	call escena_hecha		;4776   ; 0xB540 = 0
 	xor a			;4779   ; a 0
 	ld (0b881h),a		;477a
 	ld (0b870h),a		;477d
@@ -1215,43 +1215,43 @@ escena_empieza:		; 0x47F2, 0x6C31, la escena hecha, 0xB881/0xB870/0xB871 a 0 y e
 guion_a000:		; 0xB524 = 0xA000 (el guion de la escena), 0x4830 y 0x4844
 	ld hl,0a000h		;4783   ; por donde va el guion
 	ld (0b524h),hl		;4786
-	call guion_escena_var		;4789
-	jp b515_0		;478c
+	call guion_escena_var		;4789   ; 0x4830
+	jp b515_0		;478c   ; y 0xB515 = 0
 guion_paso:		; cada cuadro: si hay ordenes en 0xA700, esas; si no, modo 1 y el guion de 0xA000 (0x47FC)
 	ld (0b51ah),sp		;478f   ; la pila, para salir de golpe
 	xor a			;4793
-	ld (0b526h),a		;4794
+	ld (0b526h),a		;4794   ; 0xB526 = 0
 	ld hl,(0a700h)		;4797   ; 0xA700
 	ld a,h			;479a
 	or l			;479b
-	jp nz,ordenes_a700		;479c
+	jp nz,ordenes_a700		;479c   ; hay: esas
 	ld a,001h		;479f   ; modo 1
-	ld (0b514h),a		;47a1
+	ld (0b514h),a		;47a1   ; 0xB514 = 1
 	ld a,000h		;47a4
-	ld (0b50dh),a		;47a6
+	ld (0b50dh),a		;47a6   ; 0xB50D = 0
 	ld a,(0b510h)		;47a9   ; variable 0x1009 = 0xB510
 	ld de,01009h		;47ac
-	call pon_variable		;47af
-	jp guion_escena		;47b2
+	call pon_variable		;47af   ; variable 0x1009 = 0xB510
+	jp guion_escena		;47b2   ; y el guion de la escena (0x47FC)
 guion_salto:		; 0xB56C bit 7: 0x47D9; si no, si se ha llegado a 0xB560, se acaba el salto
 	ld a,(0b56ch)		;47b5   ; bit 7
 	bit 7,a		;47b8
-	jr nz,guion_salto2		;47ba
+	jr nz,guion_salto2		;47ba   ; bit 7: 0x47D9
 	ld bc,(0b53ch)		;47bc   ; 0xB53C
 	ld a,b			;47c0
 	or c			;47c1
-	ret nz			;47c2
+	ret nz			;47c2   ; 0xB53C distinto de 0: nada
 	ld hl,(0b524h)		;47c3   ; 0xB524 >= 0xB560?
 	ld de,(0b560h)		;47c6
 	or a			;47ca
 	sbc hl,de		;47cb
-	ret c			;47cd
+	ret c			;47cd   ; aun no ha llegado
 guion_salto_fin:		; 0xB560 y 0xB56C a 0
 	xor a			;47ce   ; a 0
 	ld d,a			;47cf
 	ld e,a			;47d0
-	ld (0b560h),de		;47d1
-	ld (0b56ch),a		;47d5
+	ld (0b560h),de		;47d1   ; 0xB560 = 0
+	ld (0b56ch),a		;47d5   ; 0xB56C = 0
 	ret			;47d8
 guion_salto2:		; la lectura acabo: 0xEF0B, 0x4D19 con 0xDBC5 y el guion sigue en 0xB560
 	ld hl,0dbc4h		;47d9   ; 0xDBC4 bit 0
@@ -1265,9 +1265,9 @@ guion_salto2:		; la lectura acabo: 0xEF0B, 0x4D19 con 0xDBC5 y el guion sigue en
 guion_cuenta:		; 0xB56C - 1 (0 lo para)
 	ld hl,0b56ch		;47f2   ; 0xB56C
 	ld a,(hl)			;47f5
-	sub 001h		;47f6
-	jr c,guion_salto_fin		;47f8
-	ld (hl),a			;47fa
+	sub 001h		;47f6   ; - 1
+	jr c,guion_salto_fin		;47f8   ; era 0: se acaba
+	ld (hl),a			;47fa   ; guardado
 	ret			;47fb
 guion_escena:		; ejecuta el guion de 0xB524 (limite 0xA002) hasta una palabra que no sea orden, o hasta que 0xB526 bit 0 lo pare
 	ld bc,0a002h		;47fc   ; el limite
@@ -1280,31 +1280,31 @@ guion_escena2:		; una orden
 	call guion		;480d   ; ejecuta
 	ld a,(0b526h)		;4810   ; 0xB526 bit 0: espera
 	bit 0,a		;4813
-	jr nz,guion_espera		;4815
-	pop bc			;4817
+	jr nz,guion_espera		;4815   ; espera: se queda aqui
+	pop bc			;4817   ; quita la HL de antes
 	ld (0b524h),hl		;4818   ; avanza
 	call es_orden		;481b   ; la siguiente es orden?
-	jr c,guion_escena2		;481e
-	ld (0b524h),hl		;4820
+	jr c,guion_escena2		;481e   ; si: otra
+	ld (0b524h),hl		;4820   ; no: se queda ahi
 	ret			;4823
 guion_espera:		; bit 0 -> bit 4: se sigue en el cuadro siguiente
 	pop hl			;4824   ; donde se quedo
 	ld (0b524h),hl		;4825
-	res 0,a		;4828
-	set 4,a		;482a
+	res 0,a		;4828   ; sin el bit 0...
+	set 4,a		;482a   ; ...con el 4
 	ld (0b526h),a		;482c
 	ret			;482f
 guion_escena_var:		; si 0xA000 no es 0xFFxx, 0x54C3 (salvo 0xFF81); variable 0x1001 = 0
 	ld bc,(0a000h)		;4830   ; 0xA000
 	inc b			;4834
-	jr nz,L_483D		;4835
+	jr nz,L_483D		;4835   ; no es 0xFFxx: 0x483D
 	ld a,081h		;4837
 	cp c			;4839
-	call nz,guarda_estado		;483a
+	call nz,guarda_estado		;483a   ; 0xFFxx distinta de 0xFF81: guarda el estado
 L_483D:
 	ld de,01001h		;483d   ; variable 0x1001 = 0
 	xor a			;4840
-	jp pon_variable		;4841
+	jp pon_variable		;4841   ; a 0
 b515_0:		; 0xB515 = 0
 	xor a			;4844   ; 0
 	ld (0b515h),a		;4845
@@ -1319,42 +1319,42 @@ guion_tablas2:		; una
 	or a			;4855
 	push hl			;4856
 	push bc			;4857
-	call nz,guion_tabla		;4858
+	call nz,guion_tabla		;4858   ; activa: la ejecuta
 	pop bc			;485b
 	pop hl			;485c
 	inc hl			;485d   ; siguiente
 	inc hl			;485e
 	inc hl			;485f
 	inc c			;4860
-	djnz guion_tablas2		;4861
+	djnz guion_tablas2		;4861   ; las B
 	ret			;4863
 guion_tabla:		; la lista C: su limite de 0x4CE3 y sus ordenes hasta la 0x00
 	ld l,c			;4864   ; 0x4CE3 + C * 2
 	ld h,000h		;4865
 	add hl,hl			;4867
 	ld de,04ce3h		;4868
-	add hl,de			;486b
+	add hl,de			;486b   ; HL = 0x4CE3 + C * 2
 	ld a,(hl)			;486c
 	inc hl			;486d
 	ld l,(hl)			;486e
 	ld h,a			;486f
 	ld (0b56ah),hl		;4870   ; el limite
-	ld l,000h		;4873
+	ld l,000h		;4873   ; HL = byte alto * 0x100: el principio de la lista
 guion_tabla2:		; una orden
 	call guion		;4875   ; ejecuta
-	call es_orden		;4878
-	jr c,guion_tabla2		;487b
+	call es_orden		;4878   ; lo siguiente es orden?
+	jr c,guion_tabla2		;487b   ; si: otra
 	cp 000h		;487d   ; hasta la 0x00
-	jr nz,guion_tabla2		;487f
+	jr nz,guion_tabla2		;487f   ; hasta la 0x00
 	ret			;4881
 b508:		; si 0xB508: 0x7441, 0x71F9 y a 0
 	ld a,(0b508h)		;4882   ; 0xB508
 	or a			;4885
-	ret z			;4886
+	ret z			;4886   ; 0: nada
 	call menu_lista		;4887   ; 0x7441
-	call menu_pinta		;488a
+	call menu_pinta		;488a   ; lo pinta
 	xor a			;488d
-	ld (0b508h),a		;488e
+	ld (0b508h),a		;488e   ; 0xB508 = 0
 	ret			;4891
 menu_fin:		; el tiempo (0x48A5), variable 0x1001 y la ventana de 0xB600
 	call tiempo_menu		;4892   ; 0x48A5
@@ -1366,16 +1366,16 @@ menu_fin:		; el tiempo (0x48A5), variable 0x1001 y la ventana de 0xB600
 tiempo_menu:		; 0xB52C = cuanto ha pasado desde 0xB530 (0xFF si mucho); 0xB530 = ahora (0xDB24)
 	ld hl,(0db24h)		;48a5   ; el reloj
 	ld de,(0b530h)		;48a8
-	call tiempo_diferencia		;48ac
-	ld (0b52ch),a		;48af
-	ld (0b530h),hl		;48b2
+	call tiempo_diferencia		;48ac   ; A = la diferencia
+	ld (0b52ch),a		;48af   ; 0xB52C
+	ld (0b530h),hl		;48b2   ; 0xB530 = ahora
 	ret			;48b5
 tiempo_guion:		; 0xB52A = cuanto desde 0xB52E; 0xB52E = ahora
 	ld hl,(0db24h)		;48b6   ; el reloj
 	ld de,(0b52eh)		;48b9
-	call tiempo_diferencia		;48bd
+	call tiempo_diferencia		;48bd   ; A = la diferencia
 	ld (0b52ah),a		;48c0
-	ld (0b52eh),hl		;48c3
+	ld (0b52eh),hl		;48c3   ; 0xB52E = ahora
 	ret			;48c6
 tiempo_diferencia:		; A = HL - DE (0xFF si pasa de 255)
 	push hl			;48c7   ; resta
@@ -1383,19 +1383,19 @@ tiempo_diferencia:		; A = HL - DE (0xFF si pasa de 255)
 	sbc hl,de		;48c9
 	ld a,h			;48cb
 	or a			;48cc
-	ld a,l			;48cd
+	ld a,l			;48cd   ; A = el byte bajo
 	pop hl			;48ce
-	ret z			;48cf
+	ret z			;48cf   ; H = 0: vale
 	ld a,0ffh		;48d0   ; 0xFF
 	ret			;48d2
 menu_borra:		; el menu vacio (0x48E5), 0xB50D = 0, sin guion 1A
 	xor a			;48d3   ; 0xB549 = 0
 	ld (0b549h),a		;48d4
-	call menu_vacio		;48d7
+	call menu_vacio		;48d7   ; el menu vacio
 	ld a,000h		;48da
-	ld (0b50dh),a		;48dc
-	call guion_1a_fin		;48df
-	jp b515_0		;48e2
+	ld (0b50dh),a		;48dc   ; 0xB50D = 0
+	call guion_1a_fin		;48df   ; 0xB522 = 0
+	jp b515_0		;48e2   ; y 0xB515 = 0
 menu_vacio:		; 0xB510 = 0; la lista de 0xB400 vacia (0xFF00, 0xFF25) y el texto de 0xB300 (0xFF2B)
 	xor a			;48e5   ; 0 opciones
 	ld (0b510h),a		;48e6
@@ -1405,7 +1405,7 @@ menu_vacio:		; 0xB510 = 0; la lista de 0xB400 vacia (0xFF00, 0xFF25) y el texto 
 	ld (0b400h),de		;48f3
 	ld e,025h		;48f7   ; 0xFF25
 	ld (0b402h),de		;48f9
-	call L_4910		;48fd
+	call nada_4910		;48fd
 texto_vacio:		; 0xB504 = 0xB300 y 0xFF2B (fin) en el
 	ld de,0b300h		;4900   ; 0xB300
 	ld (0b504h),de		;4903
@@ -1413,9 +1413,9 @@ texto_vacio:		; 0xB504 = 0xB300 y 0xFF2B (fin) en el
 	ld de,0ff2bh		;490a
 	ld (hl),e			;490d
 	inc hl			;490e
-	ld (hl),d			;490f
-L_4910:
-	ret			;4910
+	ld (hl),d			;490f   ; 0xFF2B
+nada_4910:		; ret
+	ret			;4910   ; nada
 menu_tecla2:		; la tecla 0xDB15
 	ld a,(0db15h)		;4911   ; 0xDB15
 	jr menu_elige		;4914
@@ -1424,15 +1424,15 @@ menu_cuadro:		; el menu de ordenes: con un registro 1A (0xB516), lee la tecla, e
 	ld b,a			;4919
 	ld a,(0b50ch)		;491a
 	or b			;491d
-	ret nz			;491e
+	ret nz			;491e   ; alguno: nada
 	call azar_repon		;491f   ; la semilla
 	ld hl,(0b516h)		;4922   ; 0xB516: el registro
 	ld a,h			;4925
 	or l			;4926
-	ret z			;4927
+	ret z			;4927   ; sin registro: nada
 	ld a,002h		;4928   ; modo 2
 	ld (0b514h),a		;492a
-	call b508		;492d
+	call b508		;492d   ; 0xB508
 	call menu_opciones		;4930   ; 0x7228
 	ld a,(0b527h)		;4933   ; 0xB527
 	or a			;4936
@@ -1451,13 +1451,13 @@ menu_cuadro:		; el menu de ordenes: con un registro 1A (0xB516), lee la tecla, e
 	ld a,(0b54fh)		;4951
 menu_elige:		; la opcion A (0x514D); con ella, el sonido y 0xB50D = 1
 	call menu_cifra		;4954   ; 0x514D
-	ret c			;4957
+	ret c			;4957   ; no vale: nada
 	call 0c7cah		;4958   ; -> f04 sonido_19 | sonido
 	ld a,001h		;495b   ; 0xB50D = 1
 	ld (0b50dh),a		;495d
 	xor a			;4960
-	ld (0b50eh),a		;4961
-	jr menu_ejecuta		;4964
+	ld (0b50eh),a		;4961   ; 0xB50E = 0
+	jr menu_ejecuta		;4964   ; y su guion
 menu_cancela:		; el menu borrado
 	call menu_borra		;4966   ; 0x48D3
 menu_ejecuta:		; el guion de la opcion; si se acabo todo, el tiempo y el menu vacio
@@ -1465,12 +1465,12 @@ menu_ejecuta:		; el guion de la opcion; si se acabo todo, el tiempo y el menu va
 	ld a,(0b508h)		;496c   ; nada pendiente?
 	ld hl,0b527h		;496f
 	or (hl)			;4972
-	ld hl,0b546h		;4973
-	or (hl)			;4976
-	ret nz			;4977
+	ld hl,0b546h		;4973   ; 0xB527
+	or (hl)			;4976   ; 0xB546
+	ret nz			;4977   ; algo: se queda
 	call azar_guarda		;4978   ; la semilla
-	call menu_fin		;497b
-	call menu_borra		;497e
+	call menu_fin		;497b   ; el menu acabado
+	call menu_borra		;497e   ; y vacio
 menu_guion:		; el guion del registro 1A (0xA200) hasta la orden 0x00, despues 0x4849 y 0x51FF
 	xor a			;4981   ; 0xB548 = 0
 	ld (0b548h),a		;4982
@@ -1487,9 +1487,9 @@ tecla_menu:		; Z si la tecla A es el punto (0x2E) y no hay 0xB740
 	ld a,h			;499b
 	or l			;499c
 	ld a,b			;499d
-	ret nz			;499e
+	ret nz			;499e   ; hay 0xB740: NZ
 	cp 02eh		;499f
-	ret			;49a1
+	ret			;49a1   ; Z si es '.'
 menu_guion2:		; una orden
 	push hl			;49a2
 	call guion		;49a3   ; ejecuta
@@ -1504,39 +1504,39 @@ menu_guion3:		; la siguiente
 texto_del_guion:		; una palabra que no es orden: en el modo 2 (menu), es una opcion del menu
 	ld a,(0b514h)		;49b6   ; modo 2?
 	cp 002h		;49b9
-	jp nz,orden_63		;49bb
+	jp nz,orden_63		;49bb   ; no es el menu: se salta (0x63)
 	ld a,0ffh		;49be   ; 0xB511 = 0xFF
 	ld (0b511h),a		;49c0
 	ld a,(0b50dh)		;49c3   ; 0xB50D = 1: apunta la opcion
 	cp 001h		;49c6
-	jr z,menu_opcion		;49c8
+	jr z,menu_opcion		;49c8   ; apunta la opcion
 	ld a,(0b510h)		;49ca   ; ya estan todas?
 	ld b,a			;49cd
 	ld a,(0b50eh)		;49ce
 	cp b			;49d1
-	jr nz,menu_salta		;49d2
+	jr nz,menu_salta		;49d2   ; aun no: se salta
 	ld a,(0b50fh)		;49d4   ; 0x5209
 	or b			;49d7
-	nop			;49d8
-	call nz,texto_menu_pon		;49d9
+	nop			;49d8   ; (un nop de relleno)
+	call nz,texto_menu_pon		;49d9   ; la pone en el texto
 	jp menu_salta		;49dc
 menu_opcion:		; la opcion nueva (0x5255, 0x51EF); una mas
 	push hl			;49df
 	ld a,(0b50eh)		;49e0   ; su sitio en 0xB404
 	ld hl,0b404h		;49e3
-	call opcion_n		;49e6
+	call opcion_n		;49e6   ; DE = su sitio
 	ex de,hl			;49e9
 	pop hl			;49ea
-	jr c,menu_salta		;49eb
+	jr c,menu_salta		;49eb   ; no cabe: se salta
 	call esta_en_lista		;49ed   ; 0x51EF
-	jr c,menu_salta		;49f0
+	jr c,menu_salta		;49f0   ; ya esta: se salta
 	ld a,(0b50eh)		;49f2   ; una mas
 	inc a			;49f5
-	ld (0b50eh),a		;49f6
+	ld (0b50eh),a		;49f6   ; 0xB50E + 1
 	ld b,a			;49f9
 	ld a,(0b510h)		;49fa
 	cp b			;49fd
-	jp z,menu_completo		;49fe
+	jp z,menu_completo		;49fe   ; todas: menu completo
 menu_llena:		; todas las opciones: salta la orden (0x4A10) y una menos
 	call menu_salta2		;4a01   ; 0x4A10
 	push af			;4a04
@@ -1552,38 +1552,38 @@ menu_salta2:		; salta la orden y 0x518C
 menu_tipo:		; C = 1 si lo siguiente es la orden 0x05, 2 si es otra; CF si no es orden; Z con la 0x25
 	push hl			;4a16
 	call orden_63		;4a17   ; salta esta
-	call es_orden		;4a1a
+	call es_orden		;4a1a   ; la siguiente es orden?
 	pop hl			;4a1d
-	ret c			;4a1e
+	ret c			;4a1e   ; no: CF
 	cp 025h		;4a1f   ; 0x25
 	scf			;4a21
-	ret z			;4a22
+	ret z			;4a22   ; 0x25: Z y CF
 	ld c,001h		;4a23   ; 0x05: C = 1
 	cp 005h		;4a25
-	ret z			;4a27
+	ret z			;4a27   ; 0x05: Z
 	inc c			;4a28
 	or a			;4a29
-	ret			;4a2a
+	ret			;4a2a   ; otra: NZ, C = 2
 menu_completo:		; el menu ya tiene todas: segun 0xB548, cuantas se saltan
 	ld a,(0b548h)		;4a2b   ; 0xB548
 	or a			;4a2e
-	jr z,menu_completo2		;4a2f
+	jr z,menu_completo2		;4a2f   ; 0: a mirar
 	cp 002h		;4a31
-	jr z,menu_llena		;4a33
+	jr z,menu_llena		;4a33   ; 2: llena
 	call menu_tipo		;4a35   ; lo que sigue
 	dec c			;4a38
-	jr nz,menu_llena		;4a39
+	jr nz,menu_llena		;4a39   ; no es la 0x05: llena
 menu_completo2:		; 0xB548 = C
 	call menu_tipo		;4a3b   ; lo que sigue
-	jr c,menu_completo3		;4a3e
+	jr c,menu_completo3		;4a3e   ; no es orden: nada
 	ld a,c			;4a40
-	ld (0b548h),a		;4a41
+	ld (0b548h),a		;4a41   ; 0xB548 = C
 menu_completo3:		; salta con 0xB50D = 0 y lo vuelve a 1
 	ld a,000h		;4a44   ; 0xB50D = 0
 	ld (0b50dh),a		;4a46
-	call menu_salta2		;4a49
+	call menu_salta2		;4a49   ; salta
 	ld a,001h		;4a4c
-	ld (0b50dh),a		;4a4e
+	ld (0b50dh),a		;4a4e   ; 0xB50D = 1
 menu_menos:		; 0xB50E - 1
 	ld a,(0b50eh)		;4a51   ; una menos
 	dec a			;4a54
@@ -1593,49 +1593,49 @@ opcion_cuenta:		; 0xB510 + 1 y si 0xB50E + 1 era la elegida, 0x4D68
 	push hl			;4a59
 	ld hl,0b510h		;4a5a   ; una opcion mas
 	ld a,(hl)			;4a5d
-	inc (hl)			;4a5e
+	inc (hl)			;4a5e   ; 0xB510 + 1 (A = el de antes)
 	pop hl			;4a5f
 	ld b,a			;4a60
 	ld a,(0b50eh)		;4a61   ; la elegida?
 	inc a			;4a64
-	cp b			;4a65
-	jp orden_75		;4a66
+	cp b			;4a65   ; Z si la elegida
+	jp orden_75		;4a66   ; a 0x4D68
 orden_7A:		; orden 0x7A del guion
 	ld a,(0b514h)		;4a69   ; en el menu?
 	cp 002h		;4a6c
-	jp nz,opcion_cuenta		;4a6e
+	jp nz,opcion_cuenta		;4a6e   ; fuera del menu: cuenta la opcion
 	ld a,(0b527h)		;4a71   ; 0xB527: ya elegida
 	or a			;4a74
-	jr nz,orden_7a_b		;4a75
+	jr nz,orden_7a_b		;4a75   ; ya: a 0x4A98
 	ld a,(0b50eh)		;4a77   ; la ultima?
 	or a			;4a7a
 	ld b,a			;4a7b
 	ld a,(0b510h)		;4a7c
 	cp b			;4a7f
-	jp nz,menu_salta		;4a80
+	jp nz,menu_salta		;4a80   ; no es la ultima: se salta
 	ld a,001h		;4a83   ; 0xB527 = 1 y la orden al bufer
 	ld (0b527h),a		;4a85
-	call guardar_palabra		;4a88
+	call guardar_palabra		;4a88   ; la orden al bufer...
 	ldi		;4a8b
-	ldi		;4a8d
+	ldi		;4a8d   ; ...con su parametro
 	push hl			;4a8f
 	ld (0b702h),de		;4a90   ; 0xB702
 	pop hl			;4a94
-	jp salta_opcion		;4a95
+	jp salta_opcion		;4a95   ; y se salta la opcion
 orden_7a_b:		; elegida: todo a 0, 0x518C y 0xB549 = 0x80
 	inc hl			;4a98   ; la palabra
 	inc hl			;4a99
 	xor a			;4a9a
-	ld (0b545h),a		;4a9b
-	ld (0b527h),a		;4a9e
+	ld (0b545h),a		;4a9b   ; 0xB545 = 0
+	ld (0b527h),a		;4a9e   ; 0xB527 = 0
 	ld a,000h		;4aa1
-	ld (0b548h),a		;4aa3
-	ld (0b50dh),a		;4aa6
+	ld (0b548h),a		;4aa3   ; 0xB548 = 0
+	ld (0b50dh),a		;4aa6   ; 0xB50D = 0
 	call opcion_sig		;4aa9   ; 0x518C
 	ld a,001h		;4aac
-	ld (0b50dh),a		;4aae
+	ld (0b50dh),a		;4aae   ; 0xB50D = 1
 	ld a,080h		;4ab1
-	ld (0b549h),a		;4ab3
+	ld (0b549h),a		;4ab3   ; 0xB549 = 0x80
 	ret			;4ab6
 orden_mala:		; ordenes sin uso (43): error 0x22
 	ld a,022h		;4ab7   ; error 0x22: orden sin uso
@@ -1644,15 +1644,15 @@ orden_00:		; orden 0x00 del guion (el depurador la llama *)
 	dec hl			;4abc   ; la orden 0x00 se queda: el guion se para en ella
 	dec hl			;4abd
 orden_nada:		; ordenes que no hacen nada (31): ret
-	ret			;4abe
+	ret			;4abe   ; nada
 orden_09:		; orden 0x09 del guion (el depurador la llama ifkeycs)
 	exx			;4abf   ; D' a 0 mientras dura el bloque
 	push de			;4ac0
-	ld d,000h		;4ac1
+	ld d,000h		;4ac1   ; D' = 0
 	exx			;4ac3
 	call bloque2		;4ac4   ; el bloque
 	exx			;4ac7
-	pop de			;4ac8
+	pop de			;4ac8   ; D' como estaba
 	exx			;4ac9
 	ret			;4aca
 bloque:		; las ordenes hasta la 0x00 (0x0005-0x000E y 0x0F-0x1C no cuentan)
@@ -1678,26 +1678,26 @@ orden_66:		; orden 0x66 del guion
 	exx			;4aed   ; orden 0x66: Y de la condicion siguiente con la de antes
 	push de			;4aee
 	ld d,000h		;4aef
-	exx			;4af1
+	exx			;4af1   ; D' = 0
 	call guion		;4af2   ; la condicion
 	exx			;4af5
 	ld a,d			;4af6   ; Y
 	pop de			;4af7
-	and d			;4af8
+	and d			;4af8   ; D' & la de antes
 	ld d,a			;4af9
 	exx			;4afa
 	ret			;4afb
 orden_69:		; orden 0x69 del guion
 	exx			;4afc   ; orden 0x69: O negado
 	push de			;4afd
-	ld d,000h		;4afe
+	ld d,000h		;4afe   ; D' = 0
 	exx			;4b00
 	call guion		;4b01   ; la condicion
 	exx			;4b04
 	ld a,d			;4b05   ; -D' O D'
 	neg		;4b06
 	pop de			;4b08
-	or d			;4b09
+	or d			;4b09   ; | la de antes
 	ld d,a			;4b0a
 	exx			;4b0b
 	ret			;4b0c
@@ -1707,57 +1707,57 @@ bloque_si:		; 0x21: si D' = 1, lo de dentro (0x51AE)
 	exx			;4b0f   ; D'
 	ld a,d			;4b10
 	exx			;4b11
-	cp 001h		;4b12
-	jr nz,bloque_salta		;4b14
-	jr bloque_ejecuta		;4b16
+	cp 001h		;4b12   ; cierto?
+	jr nz,bloque_salta		;4b14   ; no: salta el bloque
+	jr bloque_ejecuta2		;4b16   ; si: lo ejecuta
 bloque_no:		; 0x22: si D' = 0xFF, lo de dentro
 	inc hl			;4b18   ; salta la orden
 	inc hl			;4b19
 	exx			;4b1a   ; D'
 	ld a,d			;4b1b
 	exx			;4b1c
-	cp 0ffh		;4b1d
-	jr nz,bloque_salta		;4b1f
-bloque_ejecuta:		; 0x51AE
+	cp 0ffh		;4b1d   ; falso?
+	jr nz,bloque_salta		;4b1f   ; no: salta
+bloque_ejecuta2:		; si (falso): lo de dentro
 	call hasta_25		;4b21   ; ejecuta
 bloque_salta:		; salta hasta la 0x00, la 0x21/0x22 siguiente o la 0x13 (con bloques dentro)
 	call orden_63		;4b24   ; salta una
 	cp 000h		;4b27
-	ret z			;4b29
+	ret z			;4b29   ; 0x00: fin
 	cp 021h		;4b2a   ; 0x21
-	jr z,bloque_si		;4b2c
+	jr z,bloque_si		;4b2c   ; 0x21: otra condicion
 	cp 022h		;4b2e
-	jr z,bloque_no		;4b30
+	jr z,bloque_no		;4b30   ; 0x22: otra condicion
 	inc hl			;4b32
 	inc hl			;4b33
 	cp 013h		;4b34   ; 0x13
 	ret z			;4b36
 	cp 00bh		;4b37   ; 0x0B o 0x09: bloque dentro
-	jr z,bloque_dentro		;4b39
+	jr z,bloque_dentro		;4b39   ; 0x0B: un bloque dentro
 	cp 009h		;4b3b
-	jr nz,bloque_salta		;4b3d
+	jr nz,bloque_salta		;4b3d   ; otra: sigue
 bloque_dentro:		; salta el bloque de dentro
 	call bloque_salta2		;4b3f   ; 0x4B44
 	jr bloque_salta		;4b42
 bloque_salta2:		; salta hasta su 0x00 o 0x13 (anidados)
 	call orden_63		;4b44   ; una
 	cp 000h		;4b47
-	ret z			;4b49
+	ret z			;4b49   ; 0x00: fin
 	inc hl			;4b4a
 	inc hl			;4b4b
 	cp 013h		;4b4c   ; 0x13
-	ret z			;4b4e
+	ret z			;4b4e   ; 0x13: fin
 	cp 00bh		;4b4f   ; 0x0B o 0x09
-	jr z,bloque_dentro2		;4b51
+	jr z,bloque_dentro2		;4b51   ; 0x0B: dentro
 	cp 009h		;4b53
-	jr nz,bloque_salta2		;4b55
+	jr nz,bloque_salta2		;4b55   ; otra: sigue
 bloque_dentro2:		; otro nivel
 	call bloque_salta2		;4b57   ; recursivo
 	jr bloque_salta2		;4b5a
 orden_25:		; orden 0x25 del guion (el depurador la llama action)
 	exx			;4b5c   ; orden 0x25: D' = 0
 	ld d,000h		;4b5d
-	exx			;4b5f
+	exx			;4b5f   ; D' = 0
 	ret			;4b60
 orden_5C:		; orden 0x5C del guion (el depurador la llama cmd_load)
 	call L_46FC		;4b61   ; al bufer si toca
@@ -1768,16 +1768,16 @@ orden_5C:		; orden 0x5C del guion (el depurador la llama cmd_load)
 	ex de,hl			;4b6c   ; 0: nada
 	ld a,d			;4b6d
 	or e			;4b6e
-	jr z,orden_5c_fin		;4b6f
+	jr z,orden_5c_fin		;4b6f   ; 0: nada
 	ld de,07927h		;4b71   ; la tabla de 0x7927: N - 1
 	dec hl			;4b74
 	add hl,hl			;4b75
-	add hl,de			;4b76
+	add hl,de			;4b76   ; HL = 0x7927 + (N - 1) * 2
 	ld e,(hl)			;4b77
 	inc hl			;4b78
 	ld d,(hl)			;4b79
-	ex de,hl			;4b7a
-	jp (hl)			;4b7b
+	ex de,hl			;4b7a   ; HL = el destino
+	jp (hl)			;4b7b   ; salta (vuelve a 0x4B7C)
 orden_5c_fin:		; HL
 	pop hl			;4b7c   ; el guion
 	ret			;4b7d
@@ -1791,8 +1791,8 @@ variable_mas:		; la variable DE + 1, salvo si es 0xFF
 	call lee_variable		;4b88
 	pop de			;4b8b
 	inc a			;4b8c   ; 0xFF: se queda
-	ret z			;4b8d
-	jp pon_variable		;4b8e
+	ret z			;4b8d   ; 0xFF: nada
+	jp pon_variable		;4b8e   ; guarda + 1
 orden_5A:		; orden 0x5A del guion (el depurador la llama wait_spcexe)
 	call lee_palabra		;4b91   ; orden 0x5A: las variables de la lista, a 0, hasta la orden 0x25
 	ld a,(0b50dh)		;4b94   ; 0xB50D = 0
@@ -1807,7 +1807,7 @@ salta_orden:		; HL + 2
 	inc hl			;4ba6   ; +2
 	inc hl			;4ba7
 orden_0F:		; orden 0x0F/0x67 del guion (el depurador la llama prms_end)
-	ret			;4ba8
+	ret			;4ba8   ; nada
 orden_7B:		; orden 0x7B del guion
 	call lee_palabra		;4ba9   ; orden 0x7B: variable = valor
 	push de			;4bac
@@ -1828,34 +1828,34 @@ orden_58:		; orden 0x58 del guion (el depurador la llama bder_set)
 orden_68:		; orden 0x68 del guion
 	push hl			;4bcb   ; orden 0x68: la palabra (variable) + el tiempo; si su contador llega a la palabra siguiente, cierto
 	call lee_palabra		;4bcc   ; la variable
-	call mas_tiempo		;4bcf
+	call mas_tiempo		;4bcf   ; + el tiempo
 	dec hl			;4bd2
 	dec hl			;4bd3
 	call pon_de		;4bd4   ; su sitio
 	push de			;4bd7
 	call lee_palabra		;4bd8   ; el limite
-	pop bc			;4bdb
-	call compara_debc		;4bdc
+	pop bc			;4bdb   ; BC = el contador
+	call compara_debc		;4bdc   ; igual?
 	pop de			;4bdf
 	ccf			;4be0   ; no llego
-	jr c,condicion_lista		;4be1
+	jr c,condicion_lista		;4be1   ; no: falso
 	xor a			;4be3   ; llego: a 0
-	ld (de),a			;4be4
+	ld (de),a			;4be4   ; llego: el contador a 0
 	inc de			;4be5
 	ld (de),a			;4be6
-	jp condicion_lista		;4be7
+	jp condicion_lista		;4be7   ; y cierto
 mas_tiempo:		; DE + el tiempo (0x4BF2)
 	call tiempo_de		;4bea   ; el tiempo
 	add a,e			;4bed
 	ld e,a			;4bee
-	ret nc			;4bef
-	inc d			;4bf0
+	ret nc			;4bef   ; sin acarreo
+	inc d			;4bf0   ; con acarreo
 	ret			;4bf1
 tiempo_de:		; A = el tiempo pasado: del menu (0xB52C) o del guion (0xB52A)
 	ld a,(0b514h)		;4bf2   ; en el menu?
 	cp 002h		;4bf5
-	jr z,tiempo_menu2		;4bf7
-	ld a,(0b52ah)		;4bf9
+	jr z,tiempo_menu2		;4bf7   ; si: 0xB52C
+	ld a,(0b52ah)		;4bf9   ; el del guion
 	ret			;4bfc
 tiempo_menu2:		; 0xB52C
 	ld a,(0b52ch)		;4bfd   ; el del menu
@@ -1863,8 +1863,8 @@ tiempo_menu2:		; 0xB52C
 orden_79:		; orden 0x79 del guion
 	ld a,(0b545h)		;4c01   ; orden 0x79: cierto si 0xB545 no es 0
 	sub 001h		;4c04
-	ccf			;4c06
-	jr condicion		;4c07
+	ccf			;4c06   ; CF si 0xB545 = 0
+	jr condicion		;4c07   ; a D'
 orden_50:		; orden 0x50 del guion (el depurador la llama scene_sub)
 	call lee_palabra		;4c09   ; orden 0x50: cierto si la variable es distinta de 0 (lista de variables)
 	call lee_variable		;4c0c   ; su valor
@@ -1876,95 +1876,95 @@ condicion_lista:		; la condicion y la siguiente variable mientras haya
 	ret			;4c19
 condicion:		; CF -> D' |= 0xFF (falso); NC -> D' |= 1 (cierto)
 	sbc a,a			;4c1a   ; 0xFF o 1
-	add a,a			;4c1b
-	inc a			;4c1c
+	add a,a			;4c1b   ; 0xFE o 0
+	inc a			;4c1c   ; 0xFF (falso) o 1 (cierto)
 	exx			;4c1d   ; a D'
 	or d			;4c1e
-	ld d,a			;4c1f
+	ld d,a			;4c1f   ; D' |= eso
 	exx			;4c20
 	ret			;4c21
 orden_74:		; orden 0x74 del guion
 	push hl			;4c22   ; orden 0x74: 0xB800 y 0xB8A0 a 0 (0x5F bytes)
 	ld hl,0b800h		;4c23
-	ld bc,0005fh		;4c26
+	ld bc,0005fh		;4c26   ; 0x5F bytes
 	call borra		;4c29
 	ld hl,0b8a0h		;4c2c   ; 0xB8A0
 	ld bc,0005fh		;4c2f
-	call borra		;4c32
+	call borra		;4c32   ; a 0
 	pop hl			;4c35
 	ret			;4c36
-orden_52:		; orden 0x52 del guion (el depurador la llama wtalk)
-	call lee_palabra		;4c37   ; orden 0x52: dos variables distintas
-	call valor		;4c3a
+orden_52:		; orden 0x52 del guion (el depurador la llama wtalk): cierto si las dos variables valen lo mismo
+	call lee_palabra		;4c37   ; orden 0x52: CIERTO si las dos variables valen lo mismo (medido: distintas -> CF = 1 -> 0xFF, falso)
+	call valor		;4c3a   ; A = su valor
 	push af			;4c3d
 	call lee_palabra		;4c3e   ; la segunda
-	call valor		;4c41
+	call valor		;4c41   ; A = el segundo
 	pop bc			;4c44
-	cp b			;4c45   ; iguales: falso
+	cp b			;4c45   ; compara
 	scf			;4c46
-	jr nz,condicion		;4c47
-	or a			;4c49
+	jr nz,condicion		;4c47   ; distintas: CF = 1, falso
+	or a			;4c49   ; iguales: CF = 0, cierto
 	jr condicion		;4c4a
-orden_51:		; orden 0x51 del guion (el depurador la llama key_all_clr)
-	call lee_palabra		;4c4c   ; orden 0x51: dos variables iguales
-	call valor		;4c4f
+orden_51:		; orden 0x51 del guion (el depurador la llama key_all_clr): cierto si la segunda >= la primera
+	call lee_palabra		;4c4c   ; orden 0x51: CIERTO si la segunda vale lo mismo o mas que la primera
+	call valor		;4c4f   ; A = su valor
 	push af			;4c52
 	call lee_palabra		;4c53   ; la segunda
-	call valor		;4c56
+	call valor		;4c56   ; A = el segundo
 	pop bc			;4c59
-	cp b			;4c5a   ; iguales: cierto
-	jr condicion		;4c5b
+	cp b			;4c5a   ; segunda < primera: CF, falso
+	jr condicion		;4c5b   ; a D'
 orden_6A:		; orden 0x6A del guion
 	push hl			;4c5d   ; orden 0x6A: si la palabra esta en la lista de 0xB750 (0x51EF): cierto y 0xB545 + 1
 	ex de,hl			;4c5e
 	ld hl,0b750h		;4c5f   ; 0xB750
-	call esta_en_lista		;4c62
+	call esta_en_lista		;4c62   ; esta?
 	pop hl			;4c65
 	push af			;4c66
-	ccf			;4c67
+	ccf			;4c67   ; CF = 1 si estaba
 	ld a,(0b545h)		;4c68   ; 0xB545 + 1 si estaba
 	ld b,000h		;4c6b
 	adc a,b			;4c6d
-	ld (0b545h),a		;4c6e
+	ld (0b545h),a		;4c6e   ; 0xB545 + CF
 	call orden_63		;4c71   ; salta
 	inc hl			;4c74
 	inc hl			;4c75
 	pop af			;4c76
-	jr condicion		;4c77
+	jr condicion		;4c77   ; a D'
 listas_borra:		; 0xB552 (12 bytes) a 0
 	ld hl,0b552h		;4c79   ; 0xB552
 	ld bc,0000ch		;4c7c
-	jp borra		;4c7f
+	jp borra		;4c7f   ; a 0
 orden_62:		; orden 0x62 del guion
 	call lee_palabra		;4c82   ; orden 0x62: lista de posiciones del fichero 1D hasta 0xFFxx: cada una, una lista de guion (0x4C9C)
 	ld a,d			;4c85   ; 0xFFxx: fin
 	inc a			;4c86
-	ret z			;4c87
+	ret z			;4c87   ; fin
 	push hl			;4c88
 	call lista_carga		;4c89   ; una
 	pop hl			;4c8c
-	jr orden_62		;4c8d
+	jr orden_62		;4c8d   ; la siguiente
 listas_quita:		; las 4 listas de 0xB552 sin activar
 	ld hl,0b552h		;4c8f   ; 0xB552
 	ld b,004h		;4c92
 listas_quita2:		; una
 	inc hl			;4c94   ; +2: activa = 0
 	inc hl			;4c95
-	ld (hl),000h		;4c96
+	ld (hl),000h		;4c96   ; +2 = 0
 	inc hl			;4c98
-	djnz listas_quita2		;4c99
+	djnz listas_quita2		;4c99   ; las B
 	ret			;4c9b
 lista_carga:		; si la posicion no esta ya (0x4CF3): su cabecera (4 bytes) y la lista del fichero 1D, en su sitio (tabla de 0x4CE3)
 	call lista_esta		;4c9c   ; ya esta?
-	ret z			;4c9f
+	ret z			;4c9f   ; ya esta: nada
 	push de			;4ca0
 	ex de,hl			;4ca1
 	ld de,0d300h		;4ca2   ; la cabecera a 0xD300
 	ld bc,00004h		;4ca5
-	call lee_1d		;4ca8
+	call lee_1d		;4ca8   ; lee 4 bytes
 	ld a,(0d302h)		;4cab   ; +2: cual de las 4; mas de 3, error 0x26
 	cp 004h		;4cae
-	jp nc,lista_mala		;4cb0
+	jp nc,lista_mala		;4cb0   ; 4 o mas: error
 	add a,a			;4cb3   ; su sitio (0x4CE3)
 	ld hl,04ce3h		;4cb4
 	ld e,a			;4cb7
@@ -1972,31 +1972,31 @@ lista_carga:		; si la posicion no esta ya (0x4CF3): su cabecera (4 bytes) y la l
 	add hl,de			;4cba
 	ld d,(hl)			;4cbb
 	inc hl			;4cbc
-	ld b,(hl)			;4cbd
+	ld b,(hl)			;4cbd   ; D, B = su sitio (alto) y su largo (alto)
 	pop hl			;4cbe
 	ld c,000h		;4cbf
-	ld e,c			;4cc1
+	ld e,c			;4cc1   ; DE = D * 256, BC = B * 256
 	push hl			;4cc2
 	call lee_1d		;4cc3   ; la lista
 	ld a,(0d302h)		;4cc6   ; su entrada en 0xB552: posicion y activa
 	ld e,a			;4cc9
 	add a,a			;4cca
-	add a,e			;4ccb
+	add a,e			;4ccb   ; * 3
 	ld e,a			;4ccc
 	ld d,000h		;4ccd
 	ld hl,0b552h		;4ccf
-	add hl,de			;4cd2
+	add hl,de			;4cd2   ; HL = 0xB552 + n * 3
 	pop de			;4cd3
 	ld (hl),e			;4cd4
 	inc hl			;4cd5
-	ld (hl),d			;4cd6
+	ld (hl),d			;4cd6   ; la posicion
 	inc hl			;4cd7
 	ld (hl),001h		;4cd8
 	ret			;4cda
 lee_1d:		; BC bytes del fichero 1D (+disco) en DE por la cache
 	ld a,01dh		;4cdb   ; fichero 1D
 	call fichero_disco		;4cdd
-	jp lee_con_cache		;4ce0
+	jp lee_con_cache		;4ce0   ; por la cache
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_4CE3: lo nombran f05@4868, f05@4CB4 (8 bytes)
@@ -2012,29 +2012,29 @@ DATA_leido_4CE3:
 lista_mala:		; error 0x26 y vuelve dos niveles
 	ld a,026h		;4ceb   ; error 0x26
 	call 0c26ch		;4ced   ; -> f04 error
-	jp sale_uno		;4cf0
+	jp sale_uno		;4cf0   ; vuelve dos niveles
 lista_esta:		; Z si la posicion ya esta en las 4 de 0xB552
 	ld b,004h		;4cf3   ; las 4
 	ld hl,0b552h		;4cf5
 lista_esta2:		; una
 	call lista_compara		;4cf8   ; 0x4D04
-	jr z,L_4D00		;4cfb
-	djnz lista_esta2		;4cfd
-	ret			;4cff
-L_4D00:
+	jr z,lista_activa		;4cfb   ; esta: la activa
+	djnz lista_esta2		;4cfd   ; la siguiente
+	ret			;4cff   ; no esta: NZ
+lista_activa:		; la entrada ya estaba: activa = 1 (Z)
 	dec hl			;4d00   ; ya estaba: activa otra vez
 	ld (hl),001h		;4d01
 	ret			;4d03
 lista_compara:		; Z si la entrada (HL) es DE; HL a la siguiente
 	ld a,(hl)			;4d04   ; bajo
 	cp e			;4d05
-	inc hl			;4d06
+	inc hl			;4d06   ; HL a +1
 	ld a,(hl)			;4d07
 	inc hl			;4d08
-	inc hl			;4d09
-	ret nz			;4d0a
+	inc hl			;4d09   ; HL a la siguiente entrada (+3)
+	ret nz			;4d0a   ; el bajo distinto: NZ
 	cp d			;4d0b
-	ret			;4d0c
+	ret			;4d0c   ; Z si el alto tambien
 orden_5F:		; orden 0x5F del guion
 	call L_46FC		;4d0d   ; orden 0x5F: el registro del fichero 1A (el menu) siguiente = la palabra (0xB522)
 	call lee_palabra		;4d10   ; la palabra
@@ -2060,30 +2060,30 @@ orden_76:		; orden 0x76 del guion
 	call objeto_orden2		;4d37   ; 0x531B
 	dec hl			;4d3a
 	dec hl			;4d3b
-	ret c			;4d3c
-	jp guion_para		;4d3d
+	ret c			;4d3c   ; esta: sigue
+	jp guion_para		;4d3d   ; no: para
 orden_38:		; orden 0x38 del guion (el depurador la llama CMD_call)
 	call L_4706		;4d40   ; orden 0x38: llamada: guarda el sitio con 0xFF76 / 0xFF5E en el bufer (0x5461) y para
 	dec hl			;4d43
 	dec hl			;4d44
 	ld de,0ff76h		;4d45   ; 0xFF76
-	call pon_de		;4d48
+	call pon_de		;4d48   ; 0xFF76 al bufer
 	push hl			;4d4b
 	call objeto_orden		;4d4c   ; 0x5317
 	ex (sp),hl			;4d4f
 	inc hl			;4d50
 	inc hl			;4d51
 	ld de,0ff5eh		;4d52   ; 0xFF5E
-	call pon_de		;4d55
+	call pon_de		;4d55   ; 0xFF5E al bufer
 	pop hl			;4d58
-	jp guion_para		;4d59
+	jp guion_para		;4d59   ; y para
 orden_77:		; orden 0x77 del guion
 	call L_46F9		;4d5c   ; orden 0x77: espera a que acabe el texto (0x739D)
 	inc hl			;4d5f
 	inc hl			;4d60
 	call texto_escribiendo		;4d61   ; 0x739D
-	ret c			;4d64
-	jp guion_para		;4d65
+	ret c			;4d64   ; CF: el guion sigue
+	jp guion_para		;4d65   ; para
 orden_75:		; orden 0x75 del guion
 	call L_46F9		;4d68   ; orden 0x75: guarda 0xFF77 en el bufer, la palabra (0x4DBB) y para
 	dec hl			;4d6b
@@ -2107,12 +2107,12 @@ disco_mira:		; lee el sector 0 del disco metido y compara
 	pop hl			;4d90
 	ld b,a			;4d91
 	ld a,(0b700h)		;4d92
-	cp b			;4d95
+	cp b			;4d95   ; es el que pide el guion?
 	ld a,001h		;4d96   ; variable 0x100A = 1 si es el bueno
 	call disco_mira3		;4d98
-	jr nz,disco_mira2		;4d9b
+	jr nz,disco_mira2		;4d9b   ; no: 0x4DA4
 	ld a,(0b700h)		;4d9d   ; el bueno: 0xB701 = el, y 0x1010 = 0
-	ld (0b701h),a		;4da0
+	ld (0b701h),a		;4da0   ; 0xB701 = el pedido
 	xor a			;4da3
 disco_mira2:		; variable 0x1010 = 1 si no es el bueno (para el texto de cambiar de disco)
 	ld de,01010h		;4da4   ; 0x1010
@@ -2120,12 +2120,12 @@ disco_mira2:		; variable 0x1010 = 1 si no es el bueno (para el texto de cambiar 
 disco_mira3:		; variable 0x100A = 1 (Z) o 0
 	push af			;4daa   ; guarda A
 	ld a,001h		;4dab
-	jr z,disco_mira4		;4dad
-	xor a			;4daf
+	jr z,disco_mira4		;4dad   ; Z: 1
+	xor a			;4daf   ; NZ: 0
 disco_mira4:		; 0x100A
 	ld de,0100ah		;4db0   ; la variable
 	call pon_variable		;4db3
-	pop af			;4db6
+	pop af			;4db6   ; A como estaba
 	ret			;4db7
 orden_57:		; orden 0x57 del guion (el depurador la llama entry)
 	call L_46F9		;4db8   ; orden 0x57: escena pedida = la palabra (0x550C) si no hay ya una
@@ -2133,11 +2133,11 @@ pide_escena2:		; la palabra; si ya hay escena pedida (0xB536), para; si no, 0x55
 	call lee_palabra		;4dbb   ; la palabra
 	ld a,(0b50dh)		;4dbe
 	cp 000h		;4dc1
-	ret nz			;4dc3
+	ret nz			;4dc3   ; no es 0: nada
 	ld bc,(0b536h)		;4dc4   ; 0xB536
 	ld a,b			;4dc8
 	or c			;4dc9
-	jp nz,guion_para		;4dca
+	jp nz,guion_para		;4dca   ; ya hay: para
 	push hl			;4dcd
 	call pide_escena3		;4dce   ; 0x550C
 	pop hl			;4dd1
@@ -2149,25 +2149,25 @@ orden_73:		; orden 0x73 del guion
 	ld hl,0b770h		;4dda   ; 0xB770 + numero
 	add hl,bc			;4ddd
 	ld a,(hl)			;4dde
-	ld (hl),001h		;4ddf
+	ld (hl),001h		;4ddf   ; marcado
 	or a			;4de1
 	pop hl			;4de2
-	ret nz			;4de3
+	ret nz			;4de3   ; ya estaba: nada
 	ld a,c			;4de4   ; menos de 0x10: 0x4E17
 	cp 010h		;4de5
-	ret nc			;4de7
-	jr escena_pide		;4de8
+	ret nc			;4de7   ; 0x10 o mas: nada
+	jr escena_pide		;4de8   ; la pide
 orden_65:		; orden 0x65 del guion
 	ld a,(0b50dh)		;4dea   ; orden 0x65: escena pedida (0x4E0E) y, en el modo 1, 0xDBA9 = 0x7F o 0x82 si lo siguiente es esa orden
 	cp 000h		;4ded
-	jp nz,salta_orden		;4def
+	jp nz,salta_orden		;4def   ; no es 0: se salta
 	call escena_pedida2		;4df2   ; 0x4E0E
 	call es_orden		;4df5
-	ret c			;4df8
+	ret c			;4df8   ; no hay orden detras: nada
 	ex af,af'			;4df9   ; modo 1?
 	ld a,(0b514h)		;4dfa
 	cp 001h		;4dfd
-	ret nz			;4dff
+	ret nz			;4dff   ; no es el modo 1: nada
 	ex af,af'			;4e00
 marca_precarga:		; 0xDBA9 = 0x7F, 0x82 o 0
 	cp 07fh		;4e01   ; 0x7F o 0x82
@@ -2185,18 +2185,18 @@ escena_pedida2:		; 0xB51F = 0xAF, al bufer y la palabra
 escena_pide:		; si DE no es 0: la escena (0x4400); si no hay, para
 	ld a,e			;4e17   ; 0?
 	or d			;4e18
-	jr z,$+18		;4e19
+	jr z,$+18		;4e19   ; 0: nada (a 0x4E2B)
 	push hl			;4e1b
 	ex de,hl			;4e1c
 	call escena_pedida		;4e1d   ; 0x4400
 	pop hl			;4e20
-	jp c,guion_para		;4e21
+	jp c,guion_para		;4e21   ; no se pudo: para
 	call es_orden		;4e24   ; lo siguiente
-	ret c			;4e27
-	jr marca_precarga		;4e28
+	ret c			;4e27   ; no es orden: nada
+	jr marca_precarga		;4e28   ; marca la precarga
 b51f:		; 0xB51F = 0xAF
 	or 0afh		;4e2a   ; 0xAF
-	ld (0b51fh),a		;4e2c
+	ld (0b51fh),a		;4e2c   ; 0xB51F = 0xAF (o lo que traiga A)
 	ret			;4e2f
 orden_06:		; orden 0x06 del guion (el depurador la llama set_tims)
 	call opciones_cuenta		;4e30   ; orden 0x06: una de las opciones al azar: cuenta las 0x20 (0x4E41), elige (0x4104) y la ejecuta (0x4EA0)
@@ -2211,14 +2211,14 @@ opciones_cuenta:		; B = cuantas 0x20 hay hasta la 0x12
 	push hl			;4e43
 	call opciones_cuenta2		;4e44
 	pop hl			;4e47
-	ret			;4e48
+	ret			;4e48   ; B = cuantas
 opciones_cuenta2:		; una mas
 	push bc			;4e49
 	ld bc,01220h		;4e4a   ; 0x12, 0x20
-	call salta_hasta		;4e4d
+	call salta_hasta		;4e4d   ; salta hasta la 0x20 o la 0x12
 	pop bc			;4e50
-	ret c			;4e51
-	inc b			;4e52
+	ret c			;4e51   ; la 0x12: fin
+	inc b			;4e52   ; una 0x20 mas
 	jr opciones_cuenta2		;4e53
 orden_07:		; orden 0x07 del guion (el depurador la llama if)
 	ld b,(hl)			;4e55   ; orden 0x07: si la variable es menor que el byte de la orden, salta; si no, como la 0x06
@@ -2238,8 +2238,8 @@ orden_07:		; orden 0x07 del guion (el depurador la llama if)
 guarda_byte:		; (HL) = B con 0xB50D = 0
 	ld a,(0b50dh)		;4e70   ; 0xB50D
 	cp 000h		;4e73
-	ret nz			;4e75
-	ld (hl),b			;4e76
+	ret nz			;4e75   ; no es 0: nada
+	ld (hl),b			;4e76   ; guarda B
 	ret			;4e77
 orden_0A:		; orden 0x0A del guion (el depurador la llama sblk_end)
 	call lee_palabra		;4e78   ; orden 0x0A: la opcion numero (variable) + 1
@@ -2251,15 +2251,15 @@ orden_0A:		; orden 0x0A del guion (el depurador la llama sblk_end)
 	jp busca_c		;4e86
 orden_08:		; orden 0x08 del guion (el depurador la llama set_prms)
 	ld b,(hl)			;4e89   ; orden 0x08: la opcion de su byte (y lo guarda)
-	inc b			;4e8a
+	inc b			;4e8a   ; B = byte + 1
 	ld a,(0b50dh)		;4e8b   ; 0xB50D = 0
 	cp 000h		;4e8e
-	call z,guarda_byte2		;4e90
+	call z,guarda_byte2		;4e90   ; guarda
 	inc hl			;4e93
 	inc hl			;4e94
 	call opcion_salta		;4e95   ; salta hasta ella
 	ld bc,00012h		;4e98
-	jp busca_c		;4e9b
+	jp busca_c		;4e9b   ; y busca la 0x12
 guarda_byte2:		; (HL) = B
 	ld (hl),b			;4e9e   ; guarda
 	ret			;4e9f
@@ -2270,11 +2270,11 @@ opcion_salta2:		; una
 	push bc			;4ea3
 	push hl			;4ea4
 	call opcion_busca		;4ea5   ; 0x4ECE
-	jr nc,opcion_salta3		;4ea8
+	jr nc,opcion_salta3		;4ea8   ; la encontro
 	pop hl			;4eaa   ; las que faltan
 	pop af			;4eab
 	sub b			;4eac
-	ld b,a			;4ead
+	ld b,a			;4ead   ; B = las que faltan
 	jr opcion_salta2		;4eae
 opcion_salta3:		; ya
 	pop bc			;4eb0   ; limpia la pila
@@ -2285,46 +2285,46 @@ opcion_ejecuta2:		; una orden
 	call guion		;4eb4   ; ejecuta
 opcion_ejecuta3:		; 0x25, menos de 5, 0x0F-0x1C o 0x20-0x22: fin
 	call es_orden		;4eb7   ; orden?
-	jr c,opcion_ejecuta2		;4eba
+	jr c,opcion_ejecuta2		;4eba   ; no es orden: otra
 	cp 025h		;4ebc   ; 0x25: fin
 	ret z			;4ebe
 	cp 005h		;4ebf
-	ret c			;4ec1
+	ret c			;4ec1   ; menos de 5: fin
 	sub 00fh		;4ec2   ; 0x0F-0x1C
 	cp 00eh		;4ec4
-	ret c			;4ec6
+	ret c			;4ec6   ; 0x0F-0x1C: fin
 	add a,0efh		;4ec7   ; 0x20-0x22
 	cp 003h		;4ec9
-	ret c			;4ecb
-	jr opcion_ejecuta2		;4ecc
+	ret c			;4ecb   ; 0x20-0x22: fin
+	jr opcion_ejecuta2		;4ecc   ; otra: sigue
 opcion_busca:		; salta hasta la siguiente 0x20 (0x52BA)
 	push bc			;4ece
 	ld bc,01220h		;4ecf   ; 0x12, 0x20
-	call salta_hasta		;4ed2
+	call salta_hasta		;4ed2   ; salta hasta la 0x20 (o la 0x12)
 	pop bc			;4ed5
-	ret c			;4ed6
-	djnz opcion_busca		;4ed7
+	ret c			;4ed6   ; la 0x12: CF
+	djnz opcion_busca		;4ed7   ; las B
 	ret			;4ed9
 orden_44:		; orden 0x44 del guion (el depurador la llama parm)
 	ld a,001h		;4eda   ; orden 0x44: 0xB50F = 1 mientras se ejecuta el bloque hasta la 0x45 o la 0x00
-	ld (0b50fh),a		;4edc
+	ld (0b50fh),a		;4edc   ; 0xB50F = 1
 	call bloque44b		;4edf   ; el bloque
 	xor a			;4ee2
-	ld (0b50fh),a		;4ee3
+	ld (0b50fh),a		;4ee3   ; 0xB50F = 0
 	ret			;4ee6
 bloque44:		; una
 	call guion		;4ee7   ; ejecuta
 bloque44b:		; hasta la 0x00 o la 0x45
 	call es_orden		;4eea   ; orden?
-	jr c,bloque44		;4eed
+	jr c,bloque44		;4eed   ; no es orden: otra
 	cp 000h		;4eef
-	ret z			;4ef1
+	ret z			;4ef1   ; 0x00: fin
 	cp 045h		;4ef2   ; 0x45
-	jr nz,bloque44		;4ef4
+	jr nz,bloque44		;4ef4   ; otra: sigue
 	inc hl			;4ef6
-	inc hl			;4ef7
+	inc hl			;4ef7   ; salta la 0x45
 orden_6B:		; orden 0x6B del guion
-	ret			;4ef8
+	ret			;4ef8   ; nada
 orden_7D:		; orden 0x7D del guion
 	call L_4718		;4ef9   ; orden 0x7D: espera a que se pulse el espacio
 	push hl			;4efc
@@ -2337,31 +2337,31 @@ orden_64:		; orden 0x64 del guion
 	call L_4718		;4f07   ; orden 0x64: "SPACEKEY" y espera el espacio
 	ld a,(0b600h)		;4f0a   ; 0xB600: ventana
 	rlca			;4f0d
-	jp nz,guion_para		;4f0e
+	jp nz,guion_para		;4f0e   ; ventana ocupada: para
 	push hl			;4f11
 	call letrero_spacekey		;4f12   ; el letrero
 	call 0c143h		;4f15   ; -> f04 tecla | la tecla
 	pop hl			;4f18
-	cp 020h		;4f19
-	jp nz,guion_para		;4f1b
+	cp 020h		;4f19   ; espacio?
+	jp nz,guion_para		;4f1b   ; no: para
 	xor a			;4f1e   ; pulsado: la ventana se borra
 	ld (0b546h),a		;4f1f
 	ld ix,0b600h		;4f22
 	jp ventana_borra		;4f26
 letrero_spacekey:		; una vez (0xB546): "SPACEKEY" de 0x4F45 en 0xD300 y se pinta (0x747C)
 	call guion_algo2		;4f29   ; escena o guion pendientes: no
-	ret nz			;4f2c
+	ret nz			;4f2c   ; pendiente: no
 	call texto_pendiente		;4f2d
-	ret nz			;4f30
+	ret nz			;4f30   ; pendiente: no
 	ld hl,0b546h		;4f31   ; 0xB546
 	ld a,(hl)			;4f34
 	or a			;4f35
-	ret nz			;4f36
-	ld (hl),001h		;4f37
+	ret nz			;4f36   ; ya: nada
+	ld (hl),001h		;4f37   ; marcado
 	ld de,0d300h		;4f39   ; el texto
 	ld hl,04f45h		;4f3c
-	call pon_cadena		;4f3f
-	jp menu_ventana		;4f42
+	call pon_cadena		;4f3f   ; copia "SPACEKEY"
+	jp menu_ventana		;4f42   ; y la ventana
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_4F45: lo nombran f05@4F3C (9 bytes)
@@ -2377,49 +2377,49 @@ DATA_leido_4F45:
 espera_inicio:		; 0xB500 = DE / 2 + 1 y para
 	ld a,e			;4f4e   ; 0: nada
 	or d			;4f4f
-	ret z			;4f50
+	ret z			;4f50   ; 0: nada
 	srl d		;4f51   ; / 2 + 1
 	rr e		;4f53
-	inc de			;4f55
+	inc de			;4f55   ; + 1
 	ld (0b500h),de		;4f56
-	jr guion_para		;4f5a
+	jr guion_para		;4f5a   ; y para
 orden_6C:		; orden 0x6C del guion
 	call L_46FC		;4f5c   ; orden 0x6C: espera N cuadros (0xB500): para hasta que se acaben
 	call lee_palabra		;4f5f   ; N
 	ld bc,(0b500h)		;4f62   ; la cuenta
 	ld a,b			;4f66
 	or c			;4f67
-	jr z,espera_inicio		;4f68
+	jr z,espera_inicio		;4f68   ; 0: empieza la cuenta
 	dec bc			;4f6a   ; una menos
 	ld (0b500h),bc		;4f6b
 	ld a,b			;4f6f
 	or c			;4f70
-	ret z			;4f71
-	jr guion_para		;4f72
+	ret z			;4f71   ; llego a 0: sigue
+	jr guion_para		;4f72   ; si no: para
 orden_61:		; orden 0x61 del guion
 	ld a,(0b514h)		;4f74   ; orden 0x61: para (salvo en el menu)
 	cp 002h		;4f77
-	ret z			;4f79
+	ret z			;4f79   ; menu: nada
 guion_para:		; 0xB526 |= modo; 0xB50D = 1; en el modo 1 vuelve a la pila de 0xB51A (se acaba el cuadro)
 	ld a,(0b526h)		;4f7a   ; 0xB526
 	ld c,a			;4f7d
 	ld a,(0b514h)		;4f7e
 	or c			;4f81
-	ld (0b526h),a		;4f82
+	ld (0b526h),a		;4f82   ; 0xB526 |= modo
 	ld a,001h		;4f85   ; 0xB50D = 1
 	ld (0b50dh),a		;4f87
 	ld a,(0b514h)		;4f8a   ; modo 1: sale del guion
 	cp 001h		;4f8d
-	ret nz			;4f8f
-	ld sp,(0b51ah)		;4f90
-	ret			;4f94
+	ret nz			;4f8f   ; no es el modo 1: vuelve
+	ld sp,(0b51ah)		;4f90   ; la pila de antes del guion...
+	ret			;4f94   ; ...y vuelve por ella: se acaba el cuadro
 orden_3E:		; orden 0x3E del guion (el depurador la llama wait)
-	ret			;4f95
+	ret			;4f95   ; nada
 orden_37:		; orden 0x37 del guion (el depurador la llama key_res)
 	call L_4706		;4f96   ; orden 0x37: al bufer y 0x5317
 	jp objeto_orden		;4f99
 orden_83:		; orden 0x83 del guion
-	ret			;4f9c
+	ret			;4f9c   ; nada
 orden_6D:		; orden 0x6D del guion
 	call L_46FC		;4f9d   ; orden 0x6D: guarda donde va (0xB560, 0xDBC5, 0xB53C), el sonido de 0xB790 y escena = la palabra (0x60)
 	ld de,(0b524h)		;4fa0   ; 0xB524 -> 0xB560
@@ -2446,13 +2446,13 @@ orden_70:		; orden 0x70 del guion
 	call L_4718		;4fd7   ; orden 0x70: vuelve a la escena guardada (0xB53C) con 0xB56C = 1
 vuelve_escena:		; escena = 0xB53C y 0xB53C = 0
 	push hl			;4fda
-	pop hl			;4fdb
+	pop hl			;4fdb   ; (push y pop: nada)
 	ld de,(0b53ch)		;4fdc   ; 0xB53C
 	ld bc,00000h		;4fe0
-	ld (0b53ch),bc		;4fe3
+	ld (0b53ch),bc		;4fe3   ; 0xB53C = 0
 	ld a,001h		;4fe7
-	ld (0b56ch),a		;4fe9
-	jp pide_escena		;4fec
+	ld (0b56ch),a		;4fe9   ; 0xB56C = 1
+	jp pide_escena		;4fec   ; la pide
 orden_71:		; orden 0x71 del guion
 	call L_4718		;4fef   ; orden 0x71: vuelve al menu guardado (0xB53A)
 	ld de,(0b53ah)		;4ff2   ; 0xB53A
@@ -2462,35 +2462,35 @@ orden_6F:		; orden 0x6F del guion
 	push hl			;4ffc
 	add hl,de			;4ffd   ; + desplazamiento
 	dec hl			;4ffe
-	dec hl			;4fff
+	dec hl			;4fff   ; HL = HL + DE - 2
 	ld bc,00072h		;5000   ; B = 0, C = 0x72
-	call busca		;5003
+	call busca		;5003   ; busca la 0x72
 	pop hl			;5006
 	ret			;5007
 orden_80:		; orden 0x80 del guion
-	ret			;5008
+	ret			;5008   ; nada
 
 ; ----------------------------------------------------------------------
 ; ===== EL INTERPRETE DEL GUION: palabras 0xFFxx = orden xx (0x00-0x88) =====
 ; ----------------------------------------------------------------------
 guion:		; ejecuta la orden de (HL): 0x530B dice si es orden; si no, 0x49B6
 	call es_orden		;5009
-	jp c,texto_del_guion		;500c
+	jp c,texto_del_guion		;500c   ; no es orden: texto
 	ld bc,(0b56ah)		;500f   ; 0xB56A: el limite (alto) del guion
 	ld a,h			;5013
 	sub b			;5014
-	cp c			;5015
+	cp c			;5015   ; H - el alto del limite >= C?
 	ld a,027h		;5016   ; fuera: error 0x27
 	jp nc,0c26ch		;5018   ; -> f04 error
 	ld a,(hl)			;501b   ; la orden
 	inc hl			;501c
-	inc hl			;501d
+	inc hl			;501d   ; HL a los parametros
 	cp 089h		;501e   ; 0x89 o mas: error 0x23
-	ld b,a			;5020
+	ld b,a			;5020   ; B = la orden
 	ld a,023h		;5021
-	jp nc,0c26ch		;5023   ; -> f04 error
+	jp nc,0c26ch		;5023   ; -> f04 error | 0x89 o mas: error 0x23
 	ld a,b			;5026
-	call salta_tabla_guarda		;5027   ; -> f04 orden_7f
+	call salta_tabla_guarda		;5027   ; -> f04 orden_7f | salta por la tabla de 0x502A
 
 ; ----------------------------------------------------------------------
 ; DATOS ordenes: las 0x89 ordenes del guion: tabla de saltos (0x5027). Nombres
@@ -2525,15 +2525,15 @@ orden_87:		; orden 0x87 del guion
 	push hl			;513c   ; orden 0x87: 0xEF0B
 	call 0c86dh		;513d   ; -> f04 musica_0xEF0B
 	pop hl			;5140
-	ret			;5141
+	ret			;5141   ; HL otra vez
 orden_85:		; orden 0x85 del guion
 	xor a			;5142   ; orden 0x85: 0xDBBF = 0
-	ld (0dbbfh),a		;5143
+	ld (0dbbfh),a		;5143   ; 0xDBBF = 0
 	ret			;5146
 orden_84:		; orden 0x84 del guion
 	push hl			;5147   ; orden 0x84: 0x54C3
 	call guarda_estado		;5148
-	pop hl			;514b
+	pop hl			;514b   ; HL otra vez
 	ret			;514c
 menu_cifra:		; A = tecla: 0 = nada (CF); una cifra 0-9: la opcion de ese numero (0x5255) a la lista del menu
 	or a			;514d   ; 0: CF
@@ -2542,56 +2542,56 @@ menu_cifra:		; A = tecla: 0 = nada (CF); una cifra 0-9: la opcion de ese numero 
 	push af			;5150
 	ld a,(0b527h)		;5151   ; 0xB527: elegida ya: 0x552D
 	or a			;5154
-	call nz,menu_ya		;5155
-	jp c,sale_uno		;5158
+	call nz,menu_ya		;5155   ; ya elegida: 0x552D
+	jp c,sale_uno		;5158   ; CF: vuelve dos niveles
 	pop af			;515b   ; cifra?
 	sub 030h		;515c
 	cp 00ah		;515e
-	ccf			;5160
-	ret c			;5161
+	ccf			;5160   ; 0-9?
+	ret c			;5161   ; no: CF
 	push af			;5162   ; 0xDB15 = 0
 	xor a			;5163
-	ld (0db15h),a		;5164
+	ld (0db15h),a		;5164   ; 0xDB15 = 0
 	pop af			;5167
 	ld (0b509h),a		;5168   ; 0xB509 = cifra
 	ld hl,0b300h		;516b   ; la cifra-esima opcion del texto de 0xB300
 	call opcion_n		;516e
-	ret c			;5171
+	ret c			;5171   ; no la hay: CF
 	ld de,(0b502h)		;5172   ; se copia a la lista (0xB502)
-	call copia_texto		;5176
-	call pon_ff25		;5179
-	ld (0b502h),de		;517c
-	call pon_ff00		;5180
+	call copia_texto		;5176   ; se copia
+	call pon_ff25		;5179   ; con 0xFF25
+	ld (0b502h),de		;517c   ; 0xB502 = el final
+	call pon_ff00		;5180   ; y 0xFF00
 	ld hl,0b510h		;5183   ; una opcion mas
 	inc (hl)			;5186
-	or a			;5187
+	or a			;5187   ; CF = 0
 	ret			;5188
 menu_ya:		; 0x552D
 	jp escribe		;5189   ; 0x552D
 opcion_sig:		; lo siguiente: si es la orden 0x05-0x0E, se ejecuta; si no, salta hasta la 0x25
 	call es_orden		;518c   ; orden?
-	jr c,hasta_25		;518f
+	jr c,hasta_25		;518f   ; no: hasta la 0x25
 	sub 005h		;5191   ; 0x05-0x0E
 	cp 00ah		;5193
-	jp c,guion		;5195
-	jr hasta_25		;5198
-L_519A:
-	inc hl			;519a
-	inc hl			;519b
-orden_05:		; orden 0x05 del guion (el depurador la llama set_rnd_tims)
+	jp c,guion		;5195   ; 0x05-0x0E: se ejecuta
+	jr hasta_25		;5198   ; otra: hasta la 0x25
+salta_y_05:		; salta la palabra y la orden 0x05
+	inc hl			;519a   ; +2
+	inc hl			;519b   ; (y la orden 0x05)
+orden_05:		; orden 0x05 del guion (el depurador la llama set_rnd_tims): busca hasta la 0x0F ejecutando; despues D' = el resultado nuevo y E' el de antes
 	exx			;519c   ; orden 0x05: busca hasta la 0x0F ejecutando, con D' guardado y OR al final
-	push de			;519d
+	push de			;519d   ; guarda DE'
 	exx			;519e
 	ld bc,0000fh		;519f   ; hasta la 0x0F
 	call busca		;51a2
-	ex af,af'			;51a5   ; D' de antes OR el nuevo
+	ex af,af'			;51a5   ; D' = el nuevo (el or a solo pone las banderas); E' como estaba
 	exx			;51a6
 	ld a,d			;51a7
-	pop de			;51a8
+	pop de			;51a8   ; DE' de antes
 	or a			;51a9
-	ld d,a			;51aa
+	ld d,a			;51aa   ; D' = el nuevo
 	exx			;51ab
-	ex af,af'			;51ac
+	ex af,af'			;51ac   ; las banderas del or
 	ret			;51ad
 hasta_25:		; salta hasta la 0x25 (0x51B8)
 	ld bc,00025h		;51ae   ; C = 0x25
@@ -2599,7 +2599,7 @@ hasta_25:		; salta hasta la 0x25 (0x51B8)
 busca_ejecuta:		; ejecuta la orden y sigue buscando
 	push bc			;51b3
 	call guion		;51b4   ; ejecuta
-	pop bc			;51b7
+	pop bc			;51b7   ; BC otra vez
 busca:		; hasta la orden C o la B (0x52FF); 0x05 abre un bloque hasta la 0x0F; menos de 5, 0x0F-0x1C o 0x20-0x22 acaban
 	call es_orden		;51b8   ; orden?
 	jr c,busca_ejecuta		;51bb
@@ -2621,18 +2621,18 @@ busca:		; hasta la orden C o la B (0x52FF); 0x05 abre un bloque hasta la 0x0F; m
 busca_ejecuta2:		; ejecuta y sigue
 	push bc			;51d7
 	call guion		;51d8   ; ejecuta
-	pop bc			;51db
-	jr busca		;51dc
+	pop bc			;51db   ; BC otra vez
+	jr busca		;51dc   ; sigue buscando
 busca_bloque:		; el bloque de la 0x05 hasta su 0x0F
 	inc hl			;51de   ; salta la orden
 	inc hl			;51df
 	push bc			;51e0
 	add a,00ah		;51e1   ; C = A + 0x0A
-	ld c,a			;51e3
+	ld c,a			;51e3   ; C = la orden de cierre (A + 0x0A)
 	ld b,000h		;51e4
-	call busca		;51e6
+	call busca		;51e6   ; busca su cierre
 	pop bc			;51e9
-	jr busca		;51ea
+	jr busca		;51ea   ; y sigue
 busca_encontrada:		; salta la orden
 	inc hl			;51ec   ; +2
 	inc hl			;51ed
@@ -2641,31 +2641,31 @@ esta_en_lista:		; CF = 0 si las palabras de DE estan en la lista HL (hasta la 0x
 	ld bc,00025h		;51ef   ; hasta la 0x25
 	push de			;51f2
 	push hl			;51f3
-	call compara_textos		;51f4
+	call compara_textos		;51f4   ; compara
 	pop hl			;51f7
 	pop de			;51f8
 	push af			;51f9
 	call orden_63		;51fa   ; salta
-	pop af			;51fd
+	pop af			;51fd   ; CF de la comparacion
 	ret			;51fe
 texto_menu_fin:		; 0x5340 con el final del texto y 0x4910
 	ld de,(0b504h)		;51ff   ; 0xB504
-	call pon_ff2b		;5203
-	jp L_4910		;5206
+	call pon_ff2b		;5203   ; 0xFF2B al final
+	jp nada_4910		;5206   ; (ret)
 texto_menu_pon:		; la palabra (texto de una opcion) al texto de 0xB300 si no esta ya; 0xB508 = 1
 	ld bc,(0b56ah)		;5209   ; dentro del limite?
 	ld a,h			;520d
 	sub b			;520e
 	cp c			;520f
 	ld a,027h		;5210
-	jp nc,0c26ch		;5212   ; -> f04 error
+	jp nc,0c26ch		;5212   ; -> f04 error | fuera: error 0x27
 	call texto_esta		;5215   ; ya esta?
-	ret nc			;5218
+	ret nc			;5218   ; ya esta: nada
 	ld de,(0b504h)		;5219   ; se copia
-	call copia_texto		;521d
-	call pon_ff25		;5220
-	ld (0b504h),de		;5223
-	call pon_ff2b		;5227
+	call copia_texto		;521d   ; al final del texto (0xB504)
+	call pon_ff25		;5220   ; con 0xFF25
+	ld (0b504h),de		;5223   ; 0xB504 = el final nuevo
+	call pon_ff2b		;5227   ; y 0xFF2B
 	ld a,001h		;522a   ; 0xB508 = 1
 	ld (0b508h),a		;522c
 	ret			;522f
@@ -2673,41 +2673,41 @@ texto_esta:		; CF si el texto DE ya esta en 0xB300
 	push hl			;5230
 	ex de,hl			;5231   ; 0x5237
 	call texto_esta2		;5232
-	pop hl			;5235
+	pop hl			;5235   ; HL otra vez
 	ret			;5236
 texto_esta2:		; recorre 0xB300 hasta la 0x2B
 	ld hl,0b300h		;5237   ; 0xB300
 texto_esta3:		; una palabra
 	call es_orden		;523a   ; orden?
-	jr c,texto_esta4		;523d
+	jr c,texto_esta4		;523d   ; orden: a comparar
 	cp 02bh		;523f   ; 0x2B: fin
 	scf			;5241
-	ret z			;5242
+	ret z			;5242   ; 0x2B: CF, no esta
 	inc hl			;5243
 	inc hl			;5244
-	jr texto_esta3		;5245
+	jr texto_esta3		;5245   ; la siguiente
 texto_esta4:		; compara un texto (0x5270)
 	ld bc,000ffh		;5247   ; C = 0xFF
 	push de			;524a
-	call compara_textos		;524b
+	call compara_textos		;524b   ; compara
 	pop de			;524e
-	ret nc			;524f
+	ret nc			;524f   ; igual: NC, esta
 	call orden_63		;5250   ; salta
-	jr texto_esta3		;5253
+	jr texto_esta3		;5253   ; el siguiente
 opcion_n:		; la opcion numero A de la lista HL (separadas por 0x25, fin 0x2B); CF si no la hay
 	ld bc,02b25h		;5255   ; 0x2B / 0x25
-	call salta_n		;5258
-	ret c			;525b
+	call salta_n		;5258   ; salta A opciones
+	ret c			;525b   ; no las hay: CF
 	call es_orden		;525c   ; la 0x2B: no hay
 	cp 02bh		;525f
 	scf			;5261
-	ret z			;5262
+	ret z			;5262   ; 0x2B: CF
 	or a			;5263
-	ret			;5264
+	ret			;5264   ; CF = 0
 salta_n:		; salta A tramos (0x52F1)
 	ld d,a			;5265   ; A + 1
 	or a			;5266
-	inc d			;5267
+	inc d			;5267   ; D = A + 1
 salta_n2:		; uno
 	dec d			;5268   ; se acabo?
 	ret z			;5269
@@ -2718,44 +2718,44 @@ compara_textos:		; compara palabra a palabra DE con HL hasta 0xFFxx; Z/NC si igu
 	ld a,(de)			;5270   ; bajo
 	cp (hl)			;5271
 	inc hl			;5272
-	inc de			;5273
-	ex af,af'			;5274
+	inc de			;5273   ; los dos avanzan
+	ex af,af'			;5274   ; A' = la comparacion del bajo
 	ld a,(de)			;5275   ; alto
 	cp (hl)			;5276
 	inc hl			;5277
 	inc de			;5278
 	scf			;5279
-	ret nz			;527a
+	ret nz			;527a   ; distinto: CF
 	cp 0ffh		;527b   ; 0xFF: orden
-	jr z,compara_orden		;527d
-	ex af,af'			;527f
-	jr z,compara_textos		;5280
+	jr z,compara_orden		;527d   ; 0xFFxx: las dos son orden
+	ex af,af'			;527f   ; la del bajo
+	jr z,compara_textos		;5280   ; iguales: la siguiente
 	scf			;5282
-	ret			;5283
+	ret			;5283   ; distinto: CF
 compara_orden:		; las dos acaban en orden
 	ld a,c			;5284   ; C = 0xFF: cualquiera
 	inc a			;5285
-	ret z			;5286
+	ret z			;5286   ; C = 0xFF: Z (iguales)
 	ex af,af'			;5287
-	jr nz,compara_orden2		;5288
+	jr nz,compara_orden2		;5288   ; el bajo distinto: 0x5290
 	cp c			;528a
-	ret z			;528b
+	ret z			;528b   ; la orden C: Z
 	cp b			;528c
-	ret z			;528d
-	jr compara_textos		;528e
+	ret z			;528d   ; la orden B: Z
+	jr compara_textos		;528e   ; otra: sigue
 compara_orden2:		; la de HL es la C?
 	cp c			;5290   ; C?
-	ret z			;5291
+	ret z			;5291   ; Z
 	scf			;5292
-	ret			;5293
+	ret			;5293   ; CF
 salta_opcion:		; salta lo de esta opcion
 	call es_orden		;5294   ; orden?
-	jr c,$+22		;5297
+	jr c,$+22		;5297   ; no es orden: $+22
 	sub 005h		;5299   ; 0x05-0x0E
 	cp 00ah		;529b
-	jr nc,$+16		;529d
+	jr nc,$+16		;529d   ; fuera de 0x05-0x0E: $+16
 	add a,005h		;529f
-	jr $+57		;52a1
+	jr $+57		;52a1   ; la orden de cierre
 
 ; ----------------------------------------------------------------------
 ; DATOS suelto_52A3: nadie lo lee ni lo apunta (10 bytes)
@@ -2772,9 +2772,9 @@ hasta_25b:		; C = 0x25
 	ld bc,00025h		;52ad   ; 0x25
 busca_c:		; hasta la orden C; vuelve con HL en ella
 	call salta_hasta		;52b0   ; 0x52BA
-	jr c,busca_c2		;52b3
+	jr c,busca_c2		;52b3   ; no encontrada
 	cp c			;52b5
-	ret z			;52b6
+	ret z			;52b6   ; la C: Z
 busca_c2:		; HL en la orden
 	dec hl			;52b7   ; -2
 	dec hl			;52b8
@@ -2782,23 +2782,23 @@ busca_c2:		; HL en la orden
 salta_hasta:		; salta palabras hasta la orden C (o la B) teniendo en cuenta los bloques 0x05-0x0E
 	ld a,(hl)			;52ba   ; una palabra
 	inc hl			;52bb
-	ex af,af'			;52bc
+	ex af,af'			;52bc   ; A' = el bajo
 	ld a,(hl)			;52bd   ; alto 0xFF?
 	inc hl			;52be
 	inc a			;52bf
-	jr nz,salta_hasta		;52c0
+	jr nz,salta_hasta		;52c0   ; no es orden: la siguiente
 	ex af,af'			;52c2   ; la orden
 	cp c			;52c3
-	ret z			;52c4
+	ret z			;52c4   ; la C: Z
 	cp b			;52c5
-	jp z,encontrada_b		;52c6
+	jp z,encontrada_b		;52c6   ; la B
 	cp 005h		;52c9   ; menos de 5
-	ret c			;52cb
+	ret c			;52cb   ; menos de 5: CF
 	cp 00fh		;52cc   ; 0x05-0x0E: bloque
-	jr c,salta_bloque		;52ce
+	jr c,salta_bloque		;52ce   ; 0x05-0x0E: bloque
 	cp 01dh		;52d0   ; 0x0F-0x1C
-	ret c			;52d2
-	jr salta_hasta		;52d3
+	ret c			;52d2   ; 0x0F-0x1C: CF
+	jr salta_hasta		;52d3   ; otra: sigue
 salta_bloque:		; salta el bloque
 	call salta_bloque3		;52d5   ; 0x52DC
 	jr salta_hasta		;52d8
@@ -2810,18 +2810,18 @@ salta_bloque3:		; hasta su cierre (A + 0x0A)
 	add a,00ah		;52dd   ; el cierre
 	ld c,a			;52df
 	ld b,000h		;52e0
-	call salta_hasta		;52e2
+	call salta_hasta		;52e2   ; hasta el cierre
 	pop bc			;52e5
-	ret nc			;52e6
+	ret nc			;52e6   ; lo encontro: NC
 	dec hl			;52e7
 	dec hl			;52e8
-	ret			;52e9
+	ret			;52e9   ; HL en la orden
 valor:		; A = DE si es pequeno (D = 0), o la variable DE (0x53A9)
 	ld a,d			;52ea   ; variable?
 	or a			;52eb
-	jp nz,lee_variable		;52ec
+	jp nz,lee_variable		;52ec   ; D distinto de 0: variable
 	ld a,e			;52ef
-	ret			;52f0
+	ret			;52f0   ; A = E
 salta_hasta2:		; sin bloques: hasta la orden C o B
 	ld a,(hl)			;52f1   ; una palabra
 	inc hl			;52f2
@@ -2829,12 +2829,12 @@ salta_hasta2:		; sin bloques: hasta la orden C o B
 	ld a,(hl)			;52f4
 	inc hl			;52f5
 	inc a			;52f6
-	jr nz,salta_hasta2		;52f7
+	jr nz,salta_hasta2		;52f7   ; no es orden
 	ex af,af'			;52f9   ; C?
 	cp c			;52fa
-	ret z			;52fb
+	ret z			;52fb   ; la C: Z
 	cp b			;52fc
-	jr nz,salta_hasta2		;52fd
+	jr nz,salta_hasta2		;52fd   ; otra: sigue
 encontrada_b:		; CF: era la orden B
 	scf			;52ff   ; CF
 	ret			;5300
@@ -2843,11 +2843,11 @@ orden_63:		; orden 0x63 del guion
 	ld a,(hl)			;5302
 	inc hl			;5303
 	inc a			;5304   ; 0xFF?
-	jr nz,orden_63		;5305
+	jr nz,orden_63		;5305   ; no: la siguiente
 	dec hl			;5307   ; HL en la orden, A = cual
 	dec hl			;5308
 	ld a,(hl)			;5309
-	ret			;530a
+	ret			;530a   ; A = la orden
 es_orden:		; CF = 0 si (HL) es una palabra 0xFFxx (A = xx)
 	ld a,(hl)			;530b   ; el byte bajo
 	ex af,af'			;530c
@@ -2856,9 +2856,9 @@ es_orden:		; CF = 0 si (HL) es una palabra 0xFFxx (A = xx)
 	dec hl			;530f
 	cp 0ffh		;5310   ; alto 0xFF: orden
 	scf			;5312
-	ret nz			;5313
+	ret nz			;5313   ; no es orden: CF
 	ex af,af'			;5314
-	or a			;5315
+	or a			;5315   ; A = la orden, CF = 0
 	ret			;5316
 objeto_orden:		; DE = palabra, A = byte: el objeto de la orden (0x61A4) guardando D'
 	call lee_palabra		;5317   ; la palabra
@@ -2869,14 +2869,14 @@ objeto_orden2:		; A y DE a 0x61A4
 	push hl			;531d
 	exx			;531e
 	push de			;531f
-	exx			;5320
-	ex de,hl			;5321
+	exx			;5320   ; guarda DE'
+	ex de,hl			;5321   ; HL = DE
 	push ix		;5322
 	call objeto_busca		;5324   ; 0x61A4: objetos
-	pop ix		;5327
+	pop ix		;5327   ; IX
 	pop de			;5329
 	exx			;532a
-	pop hl			;532b
+	pop hl			;532b   ; HL otra vez
 	ret			;532c
 copia_texto:		; copia palabras de HL a DE hasta la orden (0xFFxx)
 	ld a,(hl)			;532d   ; bajo
@@ -2884,15 +2884,15 @@ copia_texto:		; copia palabras de HL a DE hasta la orden (0xFFxx)
 	ex af,af'			;532f
 	ld a,(hl)			;5330   ; alto 0xFF: fin
 	cp 0ffh		;5331
-	jr z,copia_texto2		;5333
+	jr z,copia_texto2		;5333   ; orden: fin
 	inc hl			;5335
 	ex af,af'			;5336
-	ld (de),a			;5337
+	ld (de),a			;5337   ; el bajo
 	inc de			;5338
 	ex af,af'			;5339
-	ld (de),a			;533a
+	ld (de),a			;533a   ; el alto
 	inc de			;533b
-	jr copia_texto		;533c
+	jr copia_texto		;533c   ; la siguiente
 copia_texto2:		; HL en la orden
 	dec hl			;533e   ; -1
 	ret			;533f
@@ -2906,45 +2906,45 @@ pon_ff25:		; 0xFF25 en (DE)
 	ld a,025h		;5348   ; 0x25
 pon_ff:		; A' = 0xFF
 	ex af,af'			;534a   ; alto 0xFF
-	ld a,0ffh		;534b
+	ld a,0ffh		;534b   ; A' = 0xFF
 	ex af,af'			;534d
 pon_palabra:		; (DE) = A, A'
 	ld (de),a			;534e   ; bajo
 	inc de			;534f
 	ex af,af'			;5350
-	ld (de),a			;5351
+	ld (de),a			;5351   ; A'
 	inc de			;5352
 	ret			;5353
 ascii_sjis:		; DE = Shift-JIS de la letra A (espacio 0x8140, coma 0x8143, cifras desde 0x824F, letras desde 0x8260); si no, vuelve dos niveles
 	cp 020h		;5354   ; espacio
 	ld de,08140h		;5356
-	ret z			;5359
+	ret z			;5359   ; espacio
 	cp 02ch		;535a   ; coma
 	ld de,08143h		;535c
-	ret z			;535f
+	ret z			;535f   ; coma
 	push hl			;5360
 	sub 030h		;5361   ; cifras
-	jp c,sale_uno		;5363
+	jp c,sale_uno		;5363   ; menos de '0': no es
 	cp 00ah		;5366
-	jr nc,ascii_sjis2		;5368
+	jr nc,ascii_sjis2		;5368   ; no es cifra: letra
 	ld e,a			;536a
 	ld hl,0824fh		;536b
-	jr ascii_sjis4		;536e
+	jr ascii_sjis4		;536e   ; base 0x824F + cifra
 ascii_sjis2:		; letras (mayusculas y minusculas)
 	sub 011h		;5370   ; 'A' = 0
 	cp 020h		;5372
-	jr c,ascii_sjis3		;5374
-	sub 020h		;5376
+	jr c,ascii_sjis3		;5374   ; mayuscula
+	sub 020h		;5376   ; minuscula
 ascii_sjis3:		; 0-25
 	cp 01ah		;5378   ; mas: no
 	ccf			;537a
-	jp c,sale_uno		;537b
+	jp c,sale_uno		;537b   ; mas de la Z: no
 	ld e,a			;537e
-	ld hl,08260h		;537f
+	ld hl,08260h		;537f   ; base 0x8260 + letra
 ascii_sjis4:		; base + E
 	ld d,000h		;5382   ; suma
 	add hl,de			;5384
-	ex de,hl			;5385
+	ex de,hl			;5385   ; DE = el codigo
 	pop hl			;5386
 	ret			;5387
 pon_ascii:		; la letra A en Shift-JIS en (DE)
@@ -2956,25 +2956,25 @@ pon_cifra:		; la cifra A (maximo 9) en Shift-JIS en (DE)
 	ex de,hl			;538d
 	cp 00ah		;538e
 	jr c,pon_cifra2		;5390
-	ld a,009h		;5392
+	ld a,009h		;5392   ; 9 como mucho
 pon_cifra2:		; + '0'
 	add a,030h		;5394   ; ASCII
 pon_ascii2:		; a Shift-JIS y guardada
 	call ascii_sjis		;5396   ; 0x5354
 	ld (hl),e			;5399
 	inc hl			;539a
-	ld (hl),d			;539b
+	ld (hl),d			;539b   ; DE en Shift-JIS a (HL)
 	inc hl			;539c
-	ex de,hl			;539d
+	ex de,hl			;539d   ; DE = el final
 	pop hl			;539e
 	ret			;539f
 pon_cadena:		; la cadena ASCII de (HL) hasta 0 en Shift-JIS en (DE)
 	ld a,(hl)			;53a0   ; 0: fin
 	or a			;53a1
-	ret z			;53a2
+	ret z			;53a2   ; 0: fin
 	call pon_ascii		;53a3   ; la letra
 	inc hl			;53a6
-	jr pon_cadena		;53a7
+	jr pon_cadena		;53a7   ; la siguiente
 lee_variable:		; A = la variable DE del guion
 	push hl			;53a9
 	ld hl,00234h		;53aa   ; 0x0234: 1
@@ -2982,21 +2982,21 @@ lee_variable:		; A = la variable DE del guion
 	sbc hl,de		;53ae
 	pop hl			;53b0
 	ld a,001h		;53b1
-	ret z			;53b3
+	ret z			;53b3   ; la 0x0234 siempre vale 1
 	push bc			;53b4
 	ld c,000h		;53b5   ; su sitio (0x53C7, C = 0: leer)
 	call sitio_variable		;53b7
 	pop bc			;53ba
-	jr nz,lee_bit		;53bb
+	jr nz,lee_bit		;53bb   ; un bit: 0x53BF
 	ld a,(de)			;53bd   ; un byte entero
 	ret			;53be
 lee_bit:		; un bit: 0 o 0xFF
 	ld b,a			;53bf   ; mascara
 	ld a,(de)			;53c0
-	and b			;53c1
+	and b			;53c1   ; el bit
 	sub 001h		;53c2
 	sbc a,a			;53c4
-	cpl			;53c5
+	cpl			;53c5   ; 0xFF si esta, 0 si no
 	ret			;53c6
 sitio_variable:		; DE = direccion de la variable DE (y A = mascara si es un bit; Z si es un byte); C = 1 al escribir
 	push hl			;53c7
@@ -3019,115 +3019,115 @@ sitio_b800:		; 0x00xx-0x07xx: bits desde 0xB800 (0x5430)
 	call grupo_b8		;53e4
 	ld a,d			;53e7
 	sub b			;53e8
-	ld d,a			;53e9
-	jr sitio_bit		;53ea
+	ld d,a			;53e9   ; D - B: el bloque dentro del grupo
+	jr sitio_bit		;53ea   ; el bit
 sitio_bb20:		; 0x08xx: bits en 0xBB20 o 0xBB50
 	ld hl,0bb20h		;53ec   ; leer
 	dec c			;53ef
-	ld d,000h		;53f0
-	jr nz,sitio_bit		;53f2
-	ld hl,0bb50h		;53f4
+	ld d,000h		;53f0   ; la palabra baja
+	jr nz,sitio_bit		;53f2   ; leer: 0xBB20
+	ld hl,0bb50h		;53f4   ; escribir: 0xBB50
 	jr sitio_bit		;53f7
 sitio_bb00:		; 0xFDxx: bits en 0xBB00 o 0xBB30
 	ld hl,0bb00h		;53f9   ; leer
 	dec c			;53fc
-	ld d,000h		;53fd
-	jr nz,sitio_bit		;53ff
-	ld hl,0bb30h		;5401
-sitio_bit:		; byte = numero / 8, bit = numero % 8
+	ld d,000h		;53fd   ; D = 0
+	jr nz,sitio_bit		;53ff   ; leer: 0xBB00
+	ld hl,0bb30h		;5401   ; escribir: 0xBB30
+sitio_bit:		; DE = numero de bit: byte = DE / 8 (desde HL), A = la mascara del bit
 	xor a			;5404   ; / 8
 	ld b,003h		;5405
 sitio_bit2:		; un bit
 	srl d		;5407   ; desplaza
 	rr e		;5409
 	rra			;540b
-	djnz sitio_bit2		;540c
+	djnz sitio_bit2		;540c   ; 3 veces: DE / 8, los tres bits a A
 	rlca			;540e   ; el resto: el bit
 	rlca			;540f
 	rlca			;5410
-	and 007h		;5411
+	and 007h		;5411   ; A = el bit (0-7)
 	ld b,a			;5413
 	ld a,080h		;5414
-	inc b			;5416
+	inc b			;5416   ; B = bit + 1
 sitio_bit3:		; la mascara
 	rlca			;5417   ; 1 << bit
-	djnz sitio_bit3		;5418
+	djnz sitio_bit3		;5418   ; A = 1 << bit
 	add hl,de			;541a
-	ex de,hl			;541b
+	ex de,hl			;541b   ; DE = la direccion del byte
 	or a			;541c
-	ret			;541d
+	ret			;541d   ; NZ: un bit
 sitio_10:		; 0x10xx: byte
 	call sitio_10b		;541e   ; 0x5425
 	add hl,de			;5421
-	ex de,hl			;5422
-	xor a			;5423
+	ex de,hl			;5422   ; DE = base + xx
+	xor a			;5423   ; Z: un byte
 	ret			;5424
 sitio_10b:		; 0xA8A0 si xx < 0x80, si no 0xA850
 	ld a,e			;5425   ; 0x80?
 	cp 080h		;5426
-	ld hl,0a8a0h		;5428
+	ld hl,0a8a0h		;5428   ; menos de 0x80: 0xA8A0
 	ret c			;542b
-	ld hl,0a850h		;542c
+	ld hl,0a850h		;542c   ; si no: 0xA850
 	ret			;542f
 grupo_b8:		; segun D: base 0xB800 (0-3), 0xB860 (4), 0xB870 (5) o 0xB880 (6-7), y B = lo que se resta
 	ld b,000h		;5430   ; 0-3
 	cp 004h		;5432
 	ld l,000h		;5434
-	ret c			;5436
+	ret c			;5436   ; 0-3: 0xB800, B = 0
 	ld b,004h		;5437   ; 4
 	ld l,060h		;5439
-	ret z			;543b
+	ret z			;543b   ; 4: 0xB860
 	ld l,070h		;543c   ; 5
 	ld b,005h		;543e
 	cp b			;5440
-	ret z			;5441
+	ret z			;5441   ; 5: 0xB870
 	inc b			;5442
 	ld l,080h		;5443
-	ret			;5445
+	ret			;5445   ; 6-7: 0xB880
 pon_variable:		; la variable DE = A (byte o bit)
 	push af			;5446
 	ld c,001h		;5447   ; C = 1: escribir
 	call sitio_variable		;5449
 	pop bc			;544c
-	jr nz,pon_bit		;544d
+	jr nz,pon_bit		;544d   ; un bit
 	ld a,b			;544f   ; un byte
-	ld (de),a			;5450
+	ld (de),a			;5450   ; el byte
 	ret			;5451
 pon_bit:		; el bit a 1 si A no es 0
 	push af			;5452
 	xor a			;5453   ; 0 o la mascara
 	sub b			;5454
-	sbc a,a			;5455
+	sbc a,a			;5455   ; 0xFF si A no es 0
 	pop bc			;5456
-	and b			;5457
+	and b			;5457   ; C = la mascara o 0
 	ld c,a			;5458
 	ld a,b			;5459   ; se cambia el bit
 	ex de,hl			;545a
 	cpl			;545b
-	and (hl)			;545c
-	or c			;545d
+	and (hl)			;545c   ; sin el bit...
+	or c			;545d   ; ...y con el nuevo
 	ld (hl),a			;545e
 	ex de,hl			;545f
 	ret			;5460
 pon_de:		; (HL) = DE y HL + 2
 	ld (hl),e			;5461   ; bajo
 	inc hl			;5462
-	ld (hl),d			;5463
+	ld (hl),d			;5463   ; alto
 	inc hl			;5464
-	ret			;5465
+	ret			;5465   ; HL + 2
 L_5466:
 	ld e,a			;5466   ; SIN LLAMADA: el bit 0xFDxx + 0x30 a 1
 	ld d,0fdh		;5467
 	call sitio_variable		;5469
 	ld de,00030h		;546c   ; + 0x30
-	add hl,de			;546f
+	add hl,de			;546f   ; HL + 0x30
 	push hl			;5470
-	pop hl			;5471
+	pop hl			;5471   ; (push y pop: nada)
 	di			;5472
 	ld b,001h		;5473
-	call pon_bit		;5475
+	call pon_bit		;5475   ; a 1
 	ei			;5478
-	ret			;5479
+	ret			;5479   ; EI
 bits_fd_junta:		; 0xB567 bit 0 y los bits 0xBB30 (los escritos) sobre los de 0xBB60; 0xBB30 a 0
 	ld hl,0b567h		;547a   ; 0xB567
 	call bits_fd_junta2		;547d
@@ -3137,27 +3137,27 @@ bits_fd_junta2:		; la primera vez copia; despues OR
 	di			;5486
 	bit 0,(hl)		;5487   ; bit 0
 	push af			;5489
-	set 0,(hl)		;548a
+	set 0,(hl)		;548a   ; marcado
 	ld hl,0bb30h		;548c   ; 0xBB30 -> 0xBB60
 	ld de,0bb60h		;548f
 	pop af			;5492
-	jr nz,or_30		;5493
-	jr copia_30		;5495
+	jr nz,or_30		;5493   ; ya estaba: OR
+	jr copia_30		;5495   ; la primera: copia
 bits_fd_pasa:		; los bits acumulados (0xBB60) pasan a ser los de lectura (0xBB00) y se borran
 	ld hl,0b567h		;5497
 	di			;549a
 	res 0,(hl)		;549b   ; bit 0
 	ld hl,0bb60h		;549d   ; 0xBB60 -> 0xBB00
 	ld de,0bb00h		;54a0
-	call copia_30		;54a3
+	call copia_30		;54a3   ; 0xBB60 -> 0xBB00
 	ld bc,0002fh		;54a6   ; a 0
-	jp borra		;54a9
+	jp borra		;54a9   ; 0xBB60 a 0
 copia_30:		; 0x30 bytes
 	ld bc,00030h		;54ac   ; 0x30
 	push hl			;54af
-	ldir		;54b0
+	ldir		;54b0   ; 0x30 bytes
 	pop hl			;54b2
-	ei			;54b3
+	ei			;54b3   ; EI
 	ret			;54b4
 or_30:		; 0x30 bytes con OR
 	push hl			;54b5

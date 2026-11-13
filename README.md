@@ -7,7 +7,7 @@ disks, with an SCC+ sound cartridge of 64 KB of RAM and no ROM.
 
 - **The 4,320 sectors of the three disks all have an owner**: 71 files, from the loader's own table.
 - The **17 code modules** reassemble byte for byte and with them come **the three whole disks** (`make verify`,
-  sha1). 35,104 bytes of code; 35.9% of the listing commented and no weak routine.
+  sha1). 35,104 bytes of code; 39.6% of the listing commented and no weak routine.
 - The whole script, read from the disks: **251 scenes** on a map (with spoilers), with the menu option that leads
   from one to the next; and all the text, in `textos/`.
 - **154 pictures** painted by the engine itself, run from the disks (`tools/dibujos.py`); one, checked against
