@@ -33,7 +33,8 @@ OTROS_JUEGOS = (
     "Uranai", "Fortune", "omikuji",
 )
 
-PARES = [("THE-GAME.md", "EL-JUEGO.md"), ("THE-MAP.md", "EL-MAPA.md"), ("THE-TEXTS.md", "LOS-TEXTOS.md"),
+PARES = [("THE-GAME.md", "EL-JUEGO.md"), ("THE-MAP.md", "EL-MAPA.md"), ("THE-MUSIC.md", "LA-MUSICA.md"),
+         ("THE-TEXTS.md", "LOS-TEXTOS.md"),
          ("CURIOSITIES.md", "CURIOSIDADES.md"), ("UNDER-THE-HOOD.md", "POR-DENTRO.md")]
 
 
@@ -115,6 +116,13 @@ class LasPaginas(unittest.TestCase):
                 for im in imagenes(t):
                     self.assertTrue(os.path.exists(os.path.join(DOCS, "imagenes", im)), im)
                     self.assertNotIn(os.path.basename(im), DIBUJOS_FUERA)
+
+    def test_cada_musica_nombrada_existe_y_todas_se_usan(self):
+        a = re.findall(r'src="musica/([^"]+)"', lee(os.path.join(DOCS, "THE-MUSIC.md")))
+        b = re.findall(r'src="\.\./musica/([^"]+)"', lee(os.path.join(DOCS, "es", "LA-MUSICA.md")))
+        self.assertEqual(a, b)
+        self.assertEqual(sorted(a), sorted(os.listdir(os.path.join(DOCS, "musica"))))
+        self.assertEqual(len(a), 45)
 
     def test_el_mapa_avisa_de_spoilers(self):
         self.assertIn("spoil", lee(os.path.join(DOCS, "THE-MAP.md")).lower())

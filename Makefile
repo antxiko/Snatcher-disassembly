@@ -102,6 +102,12 @@ dibujos:
 
 mapa:
 	python3 tools/mapa_web.py
+	python3 tools/musica_web.py
+
+# las musicas: medirlas (tools/musicas.py mide, unos minutos cada una) y sintetizar los MP3
+musica:
+	python3 tools/musicas.py mide
+	python3 tools/musica_web.py mp3
 
 web: mapa
 	python3 tools/jekyll.py docs
@@ -111,4 +117,4 @@ web: mapa
 	$(JEKYLL) build -s docs -d $(WORK)/_site
 	python3 tools/check_enlaces.py $(WORK)/_site
 
-.PHONY: all comprueba ficheros trace huecos listado verify sanity densidad test clean dibujos mapa web
+.PHONY: all comprueba ficheros trace huecos listado verify sanity densidad test clean dibujos mapa musica web

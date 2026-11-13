@@ -46,12 +46,14 @@ CIFRAS = {
            (mil(CODIGO, "es"), "bytes de c&oacute;digo"),
            (str(ESCENAS), "escenas del guion en el mapa"),
            (str(DIBUJOS), "dibujos pintados por el propio motor"),
+           ("45", "m&uacute;sicas tocadas por su controlador"),
            (densidad("es") + " %", "del listado comentado")],
     "en": [(mil(SECTORES, "en"), "sectors on three disks, each with its owner"),
            (str(MODULOS), "code modules, reassembled byte for byte"),
            (mil(CODIGO, "en"), "bytes of code"),
            (str(ESCENAS), "script scenes on the map"),
            (str(DIBUJOS), "pictures painted by the engine itself"),
+           ("45", "tunes played by its driver"),
            (densidad("en") + "%", "of the listing commented")],
 }
 
@@ -108,6 +110,9 @@ PAGINAS = [
      ("THE-MAP.html", "EL-MAPA.html", "The map (spoilers)", "El mapa (spoilers)",
       "all 251 scenes of the script, disk by disk, with their pictures and where each one leads",
       "las 251 escenas del guion, disco a disco, con sus dibujos y adonde lleva cada una"),
+     ("THE-MUSIC.html", "LA-MUSICA.html", "The music", "La m&uacute;sica",
+      "every tune on the three disks, played by the game's own sound driver",
+      "todas las m&uacute;sicas de los tres discos, tocadas por el propio controlador de sonido del juego"),
      ("THE-TEXTS.html", "LOS-TEXTOS.html", "The texts", "Los textos",
       "the opening narration and the first dialogues, with their translation, and where the whole text is",
       "la narraci&oacute;n de la apertura y los primeros di&aacute;logos, con su traducci&oacute;n, y d&oacute;nde "
@@ -203,5 +208,48 @@ MAPA_TXT = {
         escena="Disk %d, scene %04X",
         pide_disco="Asks for disk: %s.",
         lleva="Leads to:",
+    ),
+}
+
+MUSICA_TXT = {
+    "es": dict(
+        titulo="La m&uacute;sica",
+        intro="Las m&uacute;sicas est&aacute;n en los ficheros 3E, 3F y 40, uno por disco: registros con dos bytes de "
+              "largo y los datos detr&aacute;s. Los 20 primeros son iguales en los tres; cada disco a&ntilde;ade los "
+              "suyos (7, 11 y 10): 48 en total. Aqu&iacute; suenan **ejecutando el controlador de sonido del juego** "
+              "(m&oacute;dulo f0D, en los bancos 6 y 7 del cartucho SCC+) cuadro a cuadro en tools/snatcher_run.py, "
+              "con los datos donde los pone el juego (0xA520) y la llamada que usa &eacute;l (0xC815); lo que escribe "
+              "en el PSG y en el SCC+ se sintetiza a MP3 (tools/musicas.py). Cada pieza se nombra por su disco y su "
+              "posici&oacute;n en el fichero, que es el n&uacute;mero con el que la pide el juego.",
+        columnas=["Pieza", "Discos", "Bytes", "Duraci&oacute;n", "Escuchar"],
+        pieza="Disco %d, 0x%04X",
+        vuelve="entrada de %s y bucle de %s",
+        acaba="%s, y acaba",
+        sin_vuelta="no se repite en 4 minutos (aqu&iacute;, 4 minutos y fundido)",
+        efectos="No se publican, por ser efectos (bucles de menos de 5 s o piezas de menos de 10 s): %s.",
+        como="La vuelta se halla como en el resto de la serie: el cuadro en el que el estado de los 8 canales del "
+             "controlador (desde 0x9DD9, 0x3D bytes cada uno) se repite, sin contar los contadores de las "
+             "&oacute;rdenes de repetici&oacute;n (0xFB y 0xFC). Los MP3 que vuelven a empezar dan la vuelta "
+             "entera y 8 s m&aacute;s con fundido. Las m&uacute;sicas no est&aacute;n cotejadas con openMSX.",
+    ),
+    "en": dict(
+        titulo="The music",
+        intro="The tunes are in files 3E, 3F and 40, one per disk: records with a two-byte length and the data "
+              "after it. The first 20 are the same on all three; each disk adds its own (7, 11 and 10): 48 in "
+              "all. Here they play by **running the game's own sound driver** (module f0D, in banks 6 and 7 of "
+              "the SCC+ cartridge) frame by frame in tools/snatcher_run.py, with the data where the game puts it "
+              "(0xA520) and the call it uses (0xC815); what it writes to the PSG and the SCC+ is synthesised to "
+              "MP3 (tools/musicas.py). Each piece is named by its disk and its position in the file, which is the "
+              "number the game asks for it by.",
+        columnas=["Piece", "Disks", "Bytes", "Length", "Listen"],
+        pieza="Disk %d, 0x%04X",
+        vuelve="a %s intro and a %s loop",
+        acaba="%s, and ends",
+        sin_vuelta="does not repeat within 4 minutes (here, 4 minutes and a fade)",
+        efectos="Not published, as they are effects (loops under 5 s or pieces under 10 s): %s.",
+        como="The loop is found as in the rest of the series: the frame at which the state of the driver's 8 "
+             "channels (from 0x9DD9, 0x3D bytes each) repeats, leaving out the counters of the repeat orders "
+             "(0xFB and 0xFC). The MP3s that loop play the whole loop and 8 more seconds with a fade. The music "
+             "has not been checked against openMSX.",
     ),
 }

@@ -82,8 +82,10 @@ and returns it; script order 0x78 says which disk is needed and the engine compa
   running the engine's loading routine, but those objects do not come out. That is why 17 pictures are not
   published: 9 black or single-coloured, 5 with the hole of an object, 2 pieces of a sequence and 1 odd one
   (listed in `tools/contenido_web.py`, DIBUJOS_FUERA).
-- **The music.** The driver (f0D) and files 3E-40 are disassembled and explained per file, but the tunes are not
-  recorded yet.
+- **The music, unchecked.** The 45 on [The music](THE-MUSIC.html) come from running the game's driver, but they
+  have not been checked against openMSX.
+- **The opening in motion.** There is no GIF of the opening: recording it in openMSX got stuck at the name
+  screen and produced nothing; only its pictures are here, on [The map](THE-MAP.html).
 - **When one scene leads to another.** The map says where each scene leads, not under which condition: the
   exits depend on script variables.
 - **Bank 8.** The loader loaded the debugger into bank 8, but Snatcher's cartridge only has 64 KB (banks 0-7).

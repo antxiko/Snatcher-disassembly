@@ -83,8 +83,10 @@ lo devuelve; la orden 0x78 del guion dice qué disco hace falta y el motor compa
   fondos ejecutando la carga del motor, pero esos objetos no salen. Por eso 17 dibujos no se publican: 9 en
   negro o de un color, 5 con el hueco de un objeto, 2 trozos de secuencia y 1 raro (lista en
   `tools/contenido_web.py`, DIBUJOS_FUERA).
-- **La música.** El controlador (f0D) y los ficheros 3E-40 están desensamblados y explicados por fichero, pero
-  las músicas no están grabadas todavía.
+- **La música, sin cotejar.** Las 45 de [La música](LA-MUSICA.html) salen de ejecutar el controlador del juego,
+  pero no están cotejadas con openMSX.
+- **La apertura en movimiento.** No hay GIF de la apertura: grabarla en openMSX se quedó en la pantalla del nombre
+  y no salió nada; aquí solo están sus dibujos, en [El mapa](EL-MAPA.html).
 - **Cuándo se pasa de una escena a otra.** El mapa dice adónde lleva cada escena, no con qué condición: las
   salidas dependen de variables del guion.
 - **El banco 8.** El cargador cargaba el depurador al banco 8, pero el cartucho de Snatcher solo tiene 64 KB
