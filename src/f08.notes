@@ -1,0 +1,11 @@
+# Notas de f08: OTRA parte alta del motor (0x7000-0x7FFF). f0B la guarda en la VRAM 0x18000
+# al arrancar; el motor la trae (0x4461), llama 0x71AA y vuelve a poner la suya (0x44B1).
+B 0x7000 ===== GRAFICOS DE LAS ESCENAS: lee 0x2E00 del fichero y posicion que dicen los registros (0x20-0x22) =====
+L 0x71AA f08_entrada  el motor la llama con HL = 0xB6A0 (0x60 bytes del fichero 14 + disco)
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0x71C6 0x71DD saltos_71C6  tabla de saltos detras de la llamada de 0x71C3 (11 palabras) y un byte
+D 0x71DD 0x7212 saltos_71DD  tabla de saltos detras de la llamada de 0x71C3 (26 palabras) y un byte
+D 0x740A 0x7429 leido_740A  lo nombran f08@7402 (31 bytes)
+D 0x7ADE 0x7AFC leido_7ADE  lo nombran f08@7AD0 (30 bytes)
+D 0x7F48 0x8000 resto_7F48  nadie lo lee; 181 de 184 bytes son copia de f3B+3149 (lo que habia en la memoria)
+# --- fin de explica.py ---

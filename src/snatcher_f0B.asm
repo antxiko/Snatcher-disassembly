@@ -14,7 +14,7 @@
 ; ======================================================================
 
 
-L_D200:
+f0B_fuente:		; la fuente kanji a la RAM principal: 3D a 0x4000, 3B a 0x4E00-0xB5FF, 3C a 0xBA00
 	ld hl,0db1fh		;d200
 	ld (hl),001h		;d203
 	ld hl,08000h		;d205
@@ -60,7 +60,7 @@ L_D200:
 	ld hl,0db1fh		;d277
 	ld (hl),000h		;d27a
 	ret			;d27c
-L_D27D:
+f0B_motor7:		; f08 a la VRAM 0x18000 (0xC000*2) y la parte alta del motor (0x7000) a la VRAM 0x19000
 	ld a,008h		;d27d
 	ld hl,00000h		;d27f
 	ld de,09000h		;d282
@@ -76,8 +76,10 @@ L_D27D:
 	jp 0cc3ch		;d2a0
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xd2a3..0xd400  (349 bytes)
-DATA_D2A3:
+; DATOS resto_D2A3: nadie lo lee; 256 de 349 bytes son copia de f04+1500 (lo
+;   que habia en la memoria)
+;   0xd2a3..0xd400  (349 bytes)
+DATA_resto_D2A3:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,0ffh	; d2a3  ................
 	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; d2b3  ................
 	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h,000h	; d2c3  ................

@@ -14,12 +14,12 @@
 ; ======================================================================
 
 
-L_9400:
+f45_entrada:		; HL = la palabra A de la tabla de 0x955B -> 0xBA18 (motor 0x6319)
 	ld hl,0955bh		;9400
 	call 0414dh		;9403
 	ld (0ba18h),hl		;9406
 	ret			;9409
-L_940A:
+f45_940A:		; motor 0x457F (con 0xDBBE bit 7)
 	ld a,(0b5dah)		;940a
 	and a			;940d
 	ret z			;940e
@@ -60,7 +60,7 @@ L_9444:
 L_944C:
 	ld a,004h		;944c
 L_944E:
-	call L_9400		;944e
+	call f45_entrada		;944e
 L_9451:
 	ld bc,(0ba18h)		;9451
 	ld a,b			;9455
@@ -184,11 +184,17 @@ L_951C:
 	jp L_94A7		;9528
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x952b..0x956d  (66 bytes)
-DATA_952B:
+; DATOS leido_952B: lo nombran f45@94F4 (48 bytes)
+;   0x952b..0x955b  (48 bytes)
+DATA_leido_952B:
 	defb 009h,006h,007h,00ah,005h,00eh,004h,010h,003h,012h,002h,014h,002h,014h,001h,016h	; 952b  ................
 	defb 001h,016h,000h,018h,000h,018h,000h,018h,000h,018h,000h,018h,000h,018h,001h,016h	; 953b  ................
 	defb 001h,016h,002h,014h,002h,014h,003h,012h,004h,010h,005h,00eh,007h,00ah,009h,006h	; 954b  ................
+
+; ----------------------------------------------------------------------
+; DATOS leido_955B: lo nombran f45@9400 (18 bytes)
+;   0x955b..0x956d  (18 bytes)
+DATA_leido_955B:
 	defb 004h,0fch,004h,000h,004h,004h,000h,0fch,000h,000h,000h,004h,0fch,0fch,0fch,000h	; 955b  ................
 	defb 0fch,004h	; 956b
 
@@ -329,32 +335,58 @@ L_964A:
 	jp 05446h		;9652
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9655..0x9800  (427 bytes)
-DATA_9655:
-	defb 000h,000h,000h,000h,000h,000h,044h,041h,043h,048h,049h,07fh,020h,004h,020h,092h	; 9655  ......DACHI. . .
-	defb 04dh,075h,06ch,074h,069h,02dh,054h,061h,073h,06bh,020h,043h,06fh,06eh,074h,072h	; 9665  Multi-Task Contr
-	defb 06fh,06ch,003h,020h,088h,054h,02eh,041h,044h,041h,043h,048h,049h,07fh,020h,096h	; 9675  ol. .T.ADACHI. .
-	defb 020h,044h,069h,073h,063h,020h,04fh,070h,065h,072h,061h,074h,069h,06eh,067h,020h	; 9685   Disc Operating
-	defb 053h,079h,073h,074h,065h,06dh,003h,020h,088h,054h,02eh,041h,044h,041h,043h,048h	; 9695  System. .T.ADACH
-	defb 049h,07fh,020h,07fh,020h,02dh,020h,094h,02dh,020h,052h,045h,041h,04ch,020h,054h	; 96a5  I. . - .- REAL T
-	defb 049h,04dh,045h,020h,053h,059h,053h,054h,045h,04dh,020h,02dh,07fh,020h,004h,020h	; 96b5  IME SYSTEM -. .
-	defb 093h,053h,068h,06fh,074h,020h,043h,06fh,06eh,074h,072h,06fh,06ch,020h,04dh,06fh	; 96c5  .Shot Control Mo
-	defb 064h,075h,06ch,065h,003h,020h,087h,04dh,02eh,04fh,05ah,041h,057h,041h,07fh,020h	; 96d5  dule. .M.OZAWA.
-	defb 003h,020h,094h,048h,069h,074h,020h,044h,069h,072h,065h,063h,074h,069h,06fh,06eh	; 96e5  . .Hit Direction
-	defb 020h,04dh,06fh,064h,075h,06ch,065h,003h,020h,087h,048h,01eh,046h,055h,04bh,055h	; 96f5   Module. .H.FUKU
-	defb 049h,07fh,020h,006h,020h,091h,052h,065h,061h,06ch,020h,054h,069h,06dh,065h,020h	; 9705  I. . .Real Time
-	defb 043h,06fh,06eh,074h,072h,06fh,06ch,003h,020h,088h,054h,02eh,041h,044h,041h,043h	; 9715  Control. .T.ADAC
-	defb 048h,049h,07fh,020h,00ah,020h,08ch,04ah,055h,04eh,04bh,045h,052h,027h,053h,020h	; 9725  HI. . .JUNKER'S
-	defb 045h,059h,045h,046h,020h,08ah,050h,072h,06fh,067h,072h,061h,06dh,069h,06eh,067h	; 9735  EYEF .Programing
-	defb 003h,020h,087h,048h,02eh,046h,055h,04bh,055h,049h,03ah,020h,08ch,043h,06fh,06dh	; 9745  . .H.FUKUI: .Com
-	defb 06dh,061h,06eh,064h,02dh,073h,069h,064h,065h,003h,020h,088h,04eh,02eh,04dh,041h	; 9755  mand-side. .N.MA
-	defb 054h,053h,055h,049h,07fh,020h,07fh,020h,031h,020h,08fh,02dh,020h,04dh,053h,058h	; 9765  TSUI. . 1 .- MSX
-	defb 020h,056h,045h,052h,053h,049h,04fh,04eh,020h,02dh,07ch,020h,09bh,043h,068h,069h	; 9775   VERSION -| .Chi
-	defb 065h,066h,020h,045h,064h,069h,074h,06fh,072h,020h,066h,06fh,072h,020h,050h,072h	; 9785  ef Editor for Pr
-	defb 06fh,067h,072h,061h,06dh,069h,06eh,067h,003h,020h,087h,048h,02eh,046h,055h,04bh	; 9795  ograming. .H.FUK
-	defb 055h,049h,07fh,020h,07fh,020h,031h,020h,092h,02dh,020h,044h,049h,053h,050h,04ch	; 97a5  UI. . 1 .- DISPL
-	defb 041h,059h,020h,053h,059h,053h,054h,045h,04dh,020h,02dh,07fh,020h,008h,020h,08eh	; 97b5  AY SYSTEM -. . .
-	defb 044h,069h,073h,070h,06ch,061h,079h,020h,04dh,06fh,064h,075h,06ch,065h,049h,020h	; 97c5  Display ModuleI
-	defb 087h,043h,06fh,06eh,076h,065h,072h,074h,003h,020h,092h,048h,02eh,046h,055h,04bh	; 97d5  .Convert. .H.FUK
-	defb 055h,049h,02fh,04bh,02eh,054h,04fh,059h,04fh,048h,041h,052h,041h,031h,020h,08ah	; 97e5  UI/K.TOYOHARA1 .
-	defb 050h,072h,06fh,067h,072h,061h,06dh,069h,06eh,067h,003h	; 97f5  Programing.
+; DATOS leido_9655: lo nombran f45@95BC, f45@95E1, f45@9616 (1 bytes)
+;   0x9655..0x9656  (1 bytes)
+DATA_leido_9655:
+	defb 000h	; 9655
+
+; ----------------------------------------------------------------------
+; DATOS leido_9656: lo nombran f45@962D (1 bytes)
+;   0x9656..0x9657  (1 bytes)
+DATA_leido_9656:
+	defb 000h	; 9656
+
+; ----------------------------------------------------------------------
+; DATOS leido_9657: lo nombran f45@95BF, f45@95E4, f45@9622 (1 bytes)
+;   0x9657..0x9658  (1 bytes)
+DATA_leido_9657:
+	defb 000h	; 9657
+
+; ----------------------------------------------------------------------
+; DATOS leido_9658: lo nombran f45@9639 (1 bytes)
+;   0x9658..0x9659  (1 bytes)
+DATA_leido_9658:
+	defb 000h	; 9658
+
+; ----------------------------------------------------------------------
+; DATOS leido_9659: lo nombran f45@9587, f45@9598, f45@95B0, f45@95DE y 1 mas
+;   (423 bytes)
+;   0x9659..0x9800  (423 bytes)
+DATA_leido_9659:
+	defb 000h,000h,044h,041h,043h,048h,049h,07fh,020h,004h,020h,092h,04dh,075h,06ch,074h	; 9659  ..DACHI. . .Mult
+	defb 069h,02dh,054h,061h,073h,06bh,020h,043h,06fh,06eh,074h,072h,06fh,06ch,003h,020h	; 9669  i-Task Control.
+	defb 088h,054h,02eh,041h,044h,041h,043h,048h,049h,07fh,020h,096h,020h,044h,069h,073h	; 9679  .T.ADACHI. . Dis
+	defb 063h,020h,04fh,070h,065h,072h,061h,074h,069h,06eh,067h,020h,053h,079h,073h,074h	; 9689  c Operating Syst
+	defb 065h,06dh,003h,020h,088h,054h,02eh,041h,044h,041h,043h,048h,049h,07fh,020h,07fh	; 9699  em. .T.ADACHI. .
+	defb 020h,02dh,020h,094h,02dh,020h,052h,045h,041h,04ch,020h,054h,049h,04dh,045h,020h	; 96a9   - .- REAL TIME
+	defb 053h,059h,053h,054h,045h,04dh,020h,02dh,07fh,020h,004h,020h,093h,053h,068h,06fh	; 96b9  SYSTEM -. . .Sho
+	defb 074h,020h,043h,06fh,06eh,074h,072h,06fh,06ch,020h,04dh,06fh,064h,075h,06ch,065h	; 96c9  t Control Module
+	defb 003h,020h,087h,04dh,02eh,04fh,05ah,041h,057h,041h,07fh,020h,003h,020h,094h,048h	; 96d9  . .M.OZAWA. . .H
+	defb 069h,074h,020h,044h,069h,072h,065h,063h,074h,069h,06fh,06eh,020h,04dh,06fh,064h	; 96e9  it Direction Mod
+	defb 075h,06ch,065h,003h,020h,087h,048h,01eh,046h,055h,04bh,055h,049h,07fh,020h,006h	; 96f9  ule. .H.FUKUI. .
+	defb 020h,091h,052h,065h,061h,06ch,020h,054h,069h,06dh,065h,020h,043h,06fh,06eh,074h	; 9709   .Real Time Cont
+	defb 072h,06fh,06ch,003h,020h,088h,054h,02eh,041h,044h,041h,043h,048h,049h,07fh,020h	; 9719  rol. .T.ADACHI.
+	defb 00ah,020h,08ch,04ah,055h,04eh,04bh,045h,052h,027h,053h,020h,045h,059h,045h,046h	; 9729  . .JUNKER'S EYEF
+	defb 020h,08ah,050h,072h,06fh,067h,072h,061h,06dh,069h,06eh,067h,003h,020h,087h,048h	; 9739   .Programing. .H
+	defb 02eh,046h,055h,04bh,055h,049h,03ah,020h,08ch,043h,06fh,06dh,06dh,061h,06eh,064h	; 9749  .FUKUI: .Command
+	defb 02dh,073h,069h,064h,065h,003h,020h,088h,04eh,02eh,04dh,041h,054h,053h,055h,049h	; 9759  -side. .N.MATSUI
+	defb 07fh,020h,07fh,020h,031h,020h,08fh,02dh,020h,04dh,053h,058h,020h,056h,045h,052h	; 9769  . . 1 .- MSX VER
+	defb 053h,049h,04fh,04eh,020h,02dh,07ch,020h,09bh,043h,068h,069h,065h,066h,020h,045h	; 9779  SION -| .Chief E
+	defb 064h,069h,074h,06fh,072h,020h,066h,06fh,072h,020h,050h,072h,06fh,067h,072h,061h	; 9789  ditor for Progra
+	defb 06dh,069h,06eh,067h,003h,020h,087h,048h,02eh,046h,055h,04bh,055h,049h,07fh,020h	; 9799  ming. .H.FUKUI.
+	defb 07fh,020h,031h,020h,092h,02dh,020h,044h,049h,053h,050h,04ch,041h,059h,020h,053h	; 97a9  . 1 .- DISPLAY S
+	defb 059h,053h,054h,045h,04dh,020h,02dh,07fh,020h,008h,020h,08eh,044h,069h,073h,070h	; 97b9  YSTEM -. . .Disp
+	defb 06ch,061h,079h,020h,04dh,06fh,064h,075h,06ch,065h,049h,020h,087h,043h,06fh,06eh	; 97c9  lay ModuleI .Con
+	defb 076h,065h,072h,074h,003h,020h,092h,048h,02eh,046h,055h,04bh,055h,049h,02fh,04bh	; 97d9  vert. .H.FUKUI/K
+	defb 02eh,054h,04fh,059h,04fh,048h,041h,052h,041h,031h,020h,08ah,050h,072h,06fh,067h	; 97e9  .TOYOHARA1 .Prog
+	defb 072h,061h,06dh,069h,06eh,067h,003h	; 97f9

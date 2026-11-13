@@ -1,0 +1,30 @@
+# Notas del controlador de sonido (fichero 0D, en los bancos 6-7 del cartucho, 0x8000-0x9DFF).
+# El cargador lo llama con los bancos 6-7 puestos (0xC27F); los datos de las musicas estan
+# en el fichero 3E/3F/40 (+disco) y en el 42 (0xA120).
+B 0x8000 ===== CARGA DE MUSICAS: la lista de palabras de (HL), hasta 0x0000 o 0xFFFF =====
+L 0x8000 carga_musicas  lee del fichero 3E (+disco) las musicas de la lista (0x8068 cabecera, 0x80A3 datos) a partir de 0xA520
+L 0x8229 sonido_inicio  lo llama el inicio del cargador (0xD31F): apaga los canales y el PSG (R7 = 0xBF)
+L 0x8252 sonido_peticion  HL = peticion (0xC88C)
+L 0x826F sonido_826F  0xC8B9
+L 0x8315 sonido_toca  DE = datos de una musica (0xC815)
+L 0x844E sonido_844E  0xC8A7
+L 0x8585 sonido_cada_cuadro  desde la interrupcion del cargador (0xC0BA, con los bancos 6-7)
+B 0x8E29 ===== ORDENES DE LOS DATOS DE MUSICA: A (0-0x2E) -> tabla de 0x8E37 =====
+D 0x8E37 0x8E95 ordenes_musica  47 saltos; con A = 0x2F leeria el codigo de 0x8E95 como direccion (0x7EE1) (94 bytes)
+F 0x8E37 w8
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0x878D 0x879A leido_878D  lo nombran f0D@874D (13 bytes)
+D 0x9332 0x9336 leido_9332  lo nombran f0D@9303 (4 bytes)
+D 0x9336 0x933A leido_9336  lo nombran f0D@930E (4 bytes)
+D 0x933A 0x933E leido_933A  lo nombran f0D@9319 (4 bytes)
+D 0x96FE 0x9B5A leido_96FE  lo nombran f0D@917E (1116 bytes)
+D 0x9B5A 0x9C37 leido_9B5A  lo nombran f0D@884F (221 bytes)
+D 0x9C37 0x9D3E leido_9C37  lo nombran f0D@8853 (263 bytes)
+D 0x9D3E 0x9D4C leido_9D3E  lo nombran f0D@829A (14 bytes)
+D 0x9D4C 0x9DD8 leido_9D4C  lo nombran f0D@8293 (140 bytes)
+D 0x9DD8 0x9DD9 leido_9DD8  lo nombran f0D@859A, f0D@859B, f0D@8650, f0D@8651 y 2 mas (1 bytes)
+D 0x9DD9 0x9DE2 leido_9DD9  lo nombran f0D@8357 (9 bytes)
+D 0x9DE2 0x9DE4 leido_9DE2  lo nombran f0D@9264 (2 bytes)
+D 0x9DE4 0x9DE5 leido_9DE4  lo nombran f0D@854A, f0D@854F (1 bytes)
+D 0x9DE5 0x9E00 leido_9DE5  lo nombran f0D@84BC, f0D@84C6, f0D@8514, f0D@8520 y 3 mas (27 bytes)
+# --- fin de explica.py ---

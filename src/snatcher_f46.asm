@@ -14,7 +14,7 @@
 ; ======================================================================
 
 
-L_8000:
+f46_entrada:		; colores y dibujos a la VRAM
 	ld hl,000f0h		;8000
 	ld bc,00007h		;8003
 	xor a			;8006
@@ -38,8 +38,9 @@ L_8000:
 	jp 0cc3ch		;8035
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8038..0x80b8  (128 bytes)
-DATA_8038:
+; DATOS leido_8038: lo nombran f46@8021 (128 bytes)
+;   0x8038..0x80b8  (128 bytes)
+DATA_leido_8038:
 	defb 0ffh,0c0h,018h,000h,0ffh,0e0h,01ch,000h,01fh,0c0h,038h,000h,01fh,0e0h,03ch,000h	; 8038  ..........8...<.
 	defb 03fh,0c0h,058h,000h,03fh,0e0h,05ch,000h,05fh,0c0h,078h,000h,05fh,0e0h,07ch,000h	; 8048  ?.X.?.\._.x._.|.
 	defb 0ffh,000h,000h,000h,0ffh,020h,004h,000h,0ffh,040h,008h,000h,0ffh,060h,00ch,000h	; 8058  ..... ...@...`..
@@ -54,15 +55,16 @@ DATA_8038:
 ; ======================================================================
 
 
-L_80B8:
+f46_80B8:		; 0xA0 bytes de 0x80C4 a la VRAM
 	ld hl,080c4h		;80b8
 	ld de,07e00h		;80bb
 	ld bc,000a0h		;80be
 	jp 0cc3ch		;80c1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x80c4..0x8164  (160 bytes)
-DATA_80C4:
+; DATOS leido_80C4: lo nombran f46@80B8 (160 bytes)
+;   0x80c4..0x8164  (160 bytes)
+DATA_leido_80C4:
 	defb 001h,001h,001h,001h,001h,001h,001h,0ffh,0ffh,001h,001h,001h,001h,001h,001h,001h	; 80c4  ................
 	defb 080h,080h,080h,080h,080h,080h,080h,0ffh,0ffh,080h,080h,080h,080h,080h,080h,080h	; 80d4  ................
 	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; 80e4  ................
@@ -79,7 +81,7 @@ DATA_80C4:
 ; ======================================================================
 
 
-L_8164:
+f46_8164:		; dibujos de 0x81C1 y 0x8241 a la VRAM
 	ld hl,07600h		;8164
 	ld b,004h		;8167
 L_8169:
@@ -139,8 +141,9 @@ L_8195:
 	ret			;81c0
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x81c1..0x8400  (575 bytes)
-DATA_81C1:
+; DATOS leido_81C1: lo nombran f46@816B (128 bytes)
+;   0x81c1..0x8241  (128 bytes)
+DATA_leido_81C1:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,0f0h,000h,000h,000h,0f0h,000h,000h,000h	; 81c1  ................
 	defb 0f0h,000h,000h,000h,0f0h,000h,000h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h	; 81d1  ................
 	defb 0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,0f0h,0f0h,000h,0f0h,0f0h	; 81e1  ................
@@ -149,6 +152,11 @@ DATA_81C1:
 	defb 0ffh,0f0h,0f0h,0f0h,0ffh,0f0h,0f0h,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h	; 8211  ................
 	defb 0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0ffh,0ffh,0f0h,0ffh,0ffh	; 8221  ................
 	defb 0ffh,0f0h,0ffh,0ffh,0ffh,0f0h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; 8231  ................
+
+; ----------------------------------------------------------------------
+; DATOS leido_8241: lo nombran f46@817B (447 bytes)
+;   0x8241..0x8400  (447 bytes)
+DATA_leido_8241:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 8241  ................
 	defb 000h,0f0h,000h,000h,000h,0f0h,000h,000h,000h,0f0h,000h,000h,000h,0f0h,000h,000h	; 8251  ................
 	defb 000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h	; 8261  ................

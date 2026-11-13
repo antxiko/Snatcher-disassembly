@@ -23,13 +23,17 @@ L_CD13:	equ 0x0cd13
 ; ======================================================================
 
 
-L_C000:
+
+; ----------------------------------------------------------------------
+; ===== ENTRADA: el sector 1 (f03) salta aqui. Inicio (0xD1F5) y a esperar: todo va por la interrupcion =====
+; ----------------------------------------------------------------------
+entrada:		; el sector 1 salta aqui
 	di			;c000
-	call L_D1F5		;c001
+	call inicio		;c001
 	ei			;c004
 L_C005:
 	jr L_C005		;c005
-L_C007:
+interrupcion:		; H.TIMI (0xFD9A) = jp 0xC007 (lo pone 0xD304): cada cuadro
 	di			;c007
 	ld hl,00000h		;c008
 	ld a,(0fcc1h)		;c00b
@@ -44,7 +48,7 @@ L_C007:
 	and a			;c021
 	ld (hl),001h		;c022
 	jp nz,L_C0AA		;c024
-	call L_C2ED		;c027
+	call registros_banco		;c027
 	ld a,002h		;c02a
 	ld (09000h),a		;c02c
 	inc a			;c02f
@@ -59,17 +63,17 @@ L_C03F:
 	ld (09000h),a		;c041
 	inc a			;c044
 	ld (0b000h),a		;c045
-	call L_C2FB		;c048
+	call ram_escribible		;c048
 	ld hl,0dba7h		;c04b
 	inc (hl)			;c04e
 	call L_C0BA		;c04f
 	di			;c052
-	call L_C2ED		;c053
+	call registros_banco		;c053
 	ld a,(0db07h)		;c056
 	ld (09000h),a		;c059
 	ld a,(0db08h)		;c05c
 	ld (0b000h),a		;c05f
-	call L_C2FB		;c062
+	call ram_escribible		;c062
 	ld hl,0db1fh		;c065
 	ld (hl),000h		;c068
 	ld a,(0db0fh)		;c06a
@@ -96,8 +100,8 @@ L_C078:
 	ld (0dbbdh),a		;c098
 	xor a			;c09b
 	ld (0dba4h),a		;c09c
-	call L_C143		;c09f
-	call 0407ah		;c0a2
+	call tecla		;c09f
+	call 0407ah		;c0a2   ; el motor: su rutina de cada cuadro (0x407A)
 L_C0A5:
 	ld hl,0db12h		;c0a5
 	ld (hl),000h		;c0a8
@@ -121,20 +125,24 @@ L_C0C5:
 	ld d,000h		;c0c5
 L_C0C7:
 	ret			;c0c7
-L_C0C8:
+
+; ----------------------------------------------------------------------
+; ===== EL DEPURADOR (muerto): banco 8 del cartucho en 0x6000 y call 0x6000 =====
+; ----------------------------------------------------------------------
+depurador:		; MUERTO: 0xC12D llama 0xC0C7 (el ret de antes) en vez de aqui
 	ld a,0c9h		;c0c8
 	ld (0fd9ah),a		;c0ca
-	call L_C2ED		;c0cd
+	call registros_banco		;c0cd
 	ld a,(0db06h)		;c0d0
 	ld bc,(0db07h)		;c0d3
 	push af			;c0d7
 	push bc			;c0d8
 	ld a,008h		;c0d9
 	ld (07000h),a		;c0db
-	call L_C2FB		;c0de
+	call ram_escribible		;c0de
 	call 06000h		;c0e1
 	di			;c0e4
-	call L_C2ED		;c0e5
+	call registros_banco		;c0e5
 	pop bc			;c0e8
 	pop af			;c0e9
 	ld (07000h),a		;c0ea
@@ -143,13 +151,13 @@ L_C0C8:
 	ld (0b000h),a		;c0f2
 	ld a,c			;c0f5
 	ld (09000h),a		;c0f6
-	call L_C2FB		;c0f9
+	call ram_escribible		;c0f9
 	ld a,0c3h		;c0fc
 	ld (0fd9ah),a		;c0fe
 	ret			;c101
-L_C102:
+depurador_nada:		; ret: las llamadas al depurador de 0xC351 y f0D apuntan aqui en la version vendida
 	ret			;c102
-L_C103:
+depurador_parada:		; MUERTO: guarda todos los registros y entra al depurador
 	call L_C108		;c103
 	pop af			;c106
 	ret			;c107
@@ -200,7 +208,11 @@ L_C12B:
 	ret po			;c140
 	ei			;c141
 	ret			;c142
-L_C143:
+
+; ----------------------------------------------------------------------
+; ===== TECLADO =====
+; ----------------------------------------------------------------------
+tecla:		; lee el teclado (0xC170, 0xC1C8) y la tecla pulsada de la matriz de 0xDB60
 	call L_C170		;c143
 	call L_C1C8		;c146
 L_C149:
@@ -324,12 +336,18 @@ L_C1EF:
 	ret			;c1f6
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xc1f7..0xc23f  (72 bytes)
-DATA_C1F7:
-	defb 030h,031h,032h,033h,034h,035h,036h,037h,038h,039h,02dh,05eh,03fh,040h,05bh,03bh	; c1f7  0123456789-^?@[.
-	defb 03ah,05dh,02ch,02eh,02fh,05fh,041h,042h,043h,044h,045h,046h,047h,048h,049h,04ah	; c207  :],./_ABCDEFGHIJ
-	defb 04bh,04ch,04dh,04eh,04fh,050h,051h,052h,053h,054h,055h,056h,057h,058h,059h,05ah	; c217  KLMNOPQRSTUVWXYZ
-	defb 006h,000h,03fh,03fh,000h,001h,002h,003h,004h,005h,000h,000h,000h,008h,03fh,00dh	; c227  ..??..........?.
+; DATOS teclado: caracteres por fila y columna de la matriz (ld hl,0xC1F7 en
+;   0xC166 y 0xC1E5) (72 bytes)
+;   0xc1f7..0xc23f  (72 bytes)
+DATA_teclado:
+	defb 030h,031h,032h,033h,034h,035h,036h,037h	; c1f7  01234567
+	defb 038h,039h,02dh,05eh,03fh,040h,05bh,03bh	; c1ff  89-^?@[.
+	defb 03ah,05dh,02ch,02eh,02fh,05fh,041h,042h	; c207  :],./_AB
+	defb 043h,044h,045h,046h,047h,048h,049h,04ah	; c20f  CDEFGHIJ
+	defb 04bh,04ch,04dh,04eh,04fh,050h,051h,052h	; c217  KLMNOPQR
+	defb 053h,054h,055h,056h,057h,058h,059h,05ah	; c21f  STUVWXYZ
+	defb 006h,000h,03fh,03fh,000h,001h,002h,003h	; c227  ..??....
+	defb 004h,005h,000h,000h,000h,008h,03fh,00dh	; c22f  ......?.
 	defb 020h,02eh,03fh,008h,000h,000h,000h,000h	; c237   .?.....
 
 ; ======================================================================
@@ -372,63 +390,71 @@ L_C260:
 L_C26A:
 	or a			;c26a
 	ret			;c26b
-L_C26C:
-	call L_C289		;c26c
+
+; ----------------------------------------------------------------------
+; ===== ERRORES: A = el numero (la tabla del depurador, f44 0x6EB1, les da nombre) =====
+; ----------------------------------------------------------------------
+error:		; A = numero de error: 0x05 CMD_BUF_OVER, 0x08 SCN_BUF_OVER, 0x21-0x29 del guion, 0x51-0x54 del disco (nombres del depurador)
+	call bancos_normal		;c26c
 	ld (0b54ah),a		;c26f
 	jp L_C0C5		;c272
-L_C275:
+
+; ----------------------------------------------------------------------
+; ===== BANCOS DEL CARTUCHO DE SONIDO (64 KB de RAM en bancos de 8 KB) =====
+; ----------------------------------------------------------------------
+bancos_45:		; bancos 4 y 5 en la pagina 2 (0x8000-0xBFFF): la cache de lecturas
 	di			;c275
 	push af			;c276
-	call L_C2ED		;c277
+	call registros_banco		;c277
 	ld a,004h		;c27a
 	push hl			;c27c
 	jr L_C294		;c27d
-L_C27F:
+bancos_67:		; bancos 6 y 7 en la pagina 2: el controlador de sonido (f0D)
 	di			;c27f
 	push af			;c280
-	call L_C2ED		;c281
+	call registros_banco		;c281
 	ld a,006h		;c284
 	push hl			;c286
 	jr L_C294		;c287
-L_C289:
+bancos_normal:		; la disposicion normal: 0 y 1 en la pagina 1 (el motor), 2 y 3 en la pagina 2
 	di			;c289
 	push af			;c28a
-	call L_C2ED		;c28b
+	call registros_banco		;c28b
 	push hl			;c28e
-	call L_C2C2		;c28f
+	call bancos_01_p1		;c28f
 	ld a,002h		;c292
 L_C294:
-	call L_C2D1		;c294
+	call bancos_p2		;c294
 	pop hl			;c297
-	call L_C2FB		;c298
+	call ram_escribible		;c298
 	pop af			;c29b
 	ei			;c29c
 	ret			;c29d
-L_C29E:
+banco1_p2:		; SIN LLAMADA: banco 1 en 0x8000
 	di			;c29e
 	push af			;c29f
-	call L_C2ED		;c2a0
+	call registros_banco		;c2a0
 	push hl			;c2a3
 	ld a,001h		;c2a4
-	call L_C2DD		;c2a6
+	call banco_8000		;c2a6
 	pop hl			;c2a9
-	call L_C2FB		;c2aa
+	call ram_escribible		;c2aa
 	pop af			;c2ad
 	ei			;c2ae
 	ret			;c2af
-L_C2B0:
+banco3_a000:		; banco 3 en 0xA000-0xBFFF
 	di			;c2b0
 	push af			;c2b1
-	call L_C2ED		;c2b2
+	call registros_banco		;c2b2
 	push hl			;c2b5
 	ld a,003h		;c2b6
 	call L_C2D5		;c2b8
 	pop hl			;c2bb
-	call L_C2FB		;c2bc
+	call ram_escribible		;c2bc
 	pop af			;c2bf
 	ei			;c2c0
 	ret			;c2c1
-L_C2C2:
+bancos_01_p1:		; bancos 0 y 1 en la pagina 1 (escribe 0x5000 y 0x7000)
 	xor a			;c2c2
 	ld hl,0db05h		;c2c3
 	ld (05000h),a		;c2c6
@@ -438,15 +464,15 @@ L_C2C2:
 	ld (07000h),a		;c2cc
 	ld (hl),a			;c2cf
 	ret			;c2d0
-L_C2D1:
-	call L_C2DD		;c2d1
+bancos_p2:		; bancos A y A+1 en la pagina 2 (escribe 0x9000 y 0xB000)
+	call banco_8000		;c2d1
 	inc a			;c2d4
 L_C2D5:
 	ld hl,0db08h		;c2d5
 	ld (0b000h),a		;c2d8
 	ld (hl),a			;c2db
 	ret			;c2dc
-L_C2DD:
+banco_8000:		; banco A en 0x8000-0x9FFF (escribe 0x9000)
 	ld hl,0db07h		;c2dd
 	ld (09000h),a		;c2e0
 	ld (hl),a			;c2e3
@@ -454,26 +480,30 @@ L_C2DD:
 L_C2E5:
 	di			;c2e5
 	push af			;c2e6
-	call L_C2ED		;c2e7
+	call registros_banco		;c2e7
 	pop af			;c2ea
 	ei			;c2eb
 	ret			;c2ec
-L_C2ED:
+registros_banco:		; 0xBFFE = 0x20: la RAM no se escribe y las escrituras a 0x5000/0x7000/0x9000/0xB000 cambian banco
 	ld a,020h		;c2ed
 	ld (0bffeh),a		;c2ef
 	ret			;c2f2
 L_C2F3:
 	di			;c2f3
 	push af			;c2f4
-	call L_C2FB		;c2f5
+	call ram_escribible		;c2f5
 	pop af			;c2f8
 	ei			;c2f9
 	ret			;c2fa
-L_C2FB:
+ram_escribible:		; 0xBFFE = 0x30: la RAM del cartucho se puede escribir
 	ld a,030h		;c2fb
 	ld (0bffeh),a		;c2fd
 	ret			;c300
-L_C301:
+
+; ----------------------------------------------------------------------
+; ===== DISCO: QUE DISCO HAY METIDO Y LECTURA DE FICHEROS =====
+; ----------------------------------------------------------------------
+disco_metido:		; lee el sector 0 del disco que haya y devuelve su numero (byte 0x1D del sector 0: 0, 1 o 2)
 	di			;c301
 	push de			;c302
 	ld a,0ffh		;c303
@@ -484,7 +514,7 @@ L_C301:
 	push hl			;c30d
 	push de			;c30e
 	push bc			;c30f
-	call L_C81E		;c310
+	call musica_fuera		;c310
 	ld hl,0dbc4h		;c313
 	set 0,(hl)		;c316
 	call L_C38B		;c318
@@ -514,24 +544,24 @@ L_C34D:
 	push de			;c34d
 	ld d,004h		;c34e
 	ld e,a			;c350
-	call L_C102		;c351
+	call depurador_nada		;c351
 	pop de			;c354
 	ret			;c355
-L_C356:
+lee_fichero:		; A = fichero (tabla de 0xC6CC), HL = desde (bytes), DE = destino, BC = cuantos
 	push iy		;c356
 	push ix		;c358
 	ld ix,0dbaah		;c35a
 	ld (ix+000h),001h		;c35e
-	call L_C399		;c362
+	call lectura		;c362
 	pop ix		;c365
 	pop iy		;c367
 	ret			;c369
-L_C36A:
+lee_fichero_sin_timi:		; lo mismo con H.TIMI apagado durante la lectura
 	di			;c36a
 	call L_C34D		;c36b
 	call L_C38B		;c36e
 	jr L_C381		;c371
-L_C373:
+lee_fichero_sin_timi2:		; lo mismo (otra entrada)
 	di			;c373
 	push af			;c374
 	ld a,(0fd9ah)		;c375
@@ -540,7 +570,7 @@ L_C373:
 	ld (0fd9ah),a		;c37d
 	pop af			;c380
 L_C381:
-	call L_C356		;c381
+	call lee_fichero		;c381
 	ld a,(0dbb8h)		;c384
 	ld (0fd9ah),a		;c387
 	ret			;c38a
@@ -552,14 +582,14 @@ L_C38B:
 	ld (0fd9ah),a		;c394
 	pop af			;c397
 	ret			;c398
-L_C399:
+lectura:		; rellena el registro de 0xDA00 y lee por la BDOS (0x1A pone el bufer, 0x2F lee sectores)
 	di			;c399
 	ld (0da00h),a		;c39a
 	ld (0da01h),hl		;c39d
 	ld (0da03h),de		;c3a0
 	ld (0da05h),bc		;c3a4
 	ld ix,0da00h		;c3a8
-	call L_C43D		;c3ac
+	call sector_del_fichero		;c3ac
 	call L_C491		;c3af
 	call L_C3E9		;c3b2
 	call L_C3C5		;c3b5
@@ -630,7 +660,7 @@ L_C428:
 	ld hl,0d800h		;c437
 	ldir		;c43a
 	ret			;c43c
-L_C43D:
+sector_del_fichero:		; la palabra del fichero en 0xC6CC: sector = (w >> 2) & 0x7FF, mas el desplazamiento / 512
 	ld l,(ix+000h)		;c43d
 	ld h,000h		;c440
 	add hl,hl			;c442
@@ -712,12 +742,16 @@ L_C4D6:
 	ret c			;c4d6
 	call nz,0010eh		;c4d7   ; BIOS SCALXY - Scales X and Y coordinates
 	ret			;c4da
+
+; ----------------------------------------------------------------------
+; ===== DESTINOS DE LA ORDEN 0x5C DEL GUION (tabla 0x7927 del motor) =====
+; ----------------------------------------------------------------------
 L_C4DB:
-	call L_C81E		;c4db
-	call L_C538		;c4de
+	call musica_fuera		;c4db
+	call carga_f09		;c4de
 	call 07000h		;c4e1
 	call L_C52C		;c4e4
-	jp L_C86D		;c4e7
+	jp musica_0xEF0B		;c4e7
 L_C4EA:
 	ld hl,0bd01h		;c4ea
 	ld a,(hl)			;c4ed
@@ -732,7 +766,7 @@ L_C4EA:
 	call L_C7DF		;c4fc
 	ld de,(0b528h)		;c4ff
 	ld (0b540h),de		;c503
-	call L_C81E		;c507
+	call musica_fuera		;c507
 	ld hl,0dbc4h		;c50a
 	set 1,(hl)		;c50d
 	push hl			;c50f
@@ -741,7 +775,7 @@ L_C4EA:
 	pop hl			;c516
 	res 1,(hl)		;c517
 	ret			;c519
-L_C51A:
+partida_2:		; f09 con A = 2 (grabar/cargar partida) y vuelve a dejar el motor de la VRAM
 	ld a,002h		;c51a
 	jr L_C523		;c51c
 L_C51E:
@@ -751,14 +785,14 @@ L_C521:
 	ld a,001h		;c521
 L_C523:
 	call L_C842		;c523
-	call L_C538		;c526
+	call carga_f09		;c526
 	call 0701ch		;c529
 L_C52C:
 	ld hl,0c800h		;c52c
 	ld de,07000h		;c52f
 	ld bc,01000h		;c532
-	jp L_CC1E		;c535
-L_C538:
+	jp vram_a_ram		;c535
+carga_f09:		; fichero 09 al banco 1 (= 0x7000-0x71FF del motor)
 	di			;c538
 	push af			;c539
 	ld a,001h		;c53a
@@ -775,14 +809,14 @@ L_C538:
 	ret			;c552
 L_C553:
 	ld hl,00000h		;c553
-	jp L_C36A		;c556
+	jp lee_fichero_sin_timi		;c556
 L_C559:
 	push af			;c559
-	call L_C2ED		;c55a
+	call registros_banco		;c55a
 	pop af			;c55d
-	call L_C2DD		;c55e
-	jp L_C2FB		;c561
-L_C564:
+	call banco_8000		;c55e
+	jp ram_escribible		;c561
+carga_f07:		; fichero 07 en 0x9000 (0xDB81 = 1)
 	ld a,001h		;c564
 	ld (0db81h),a		;c566
 	ld a,007h		;c569
@@ -803,7 +837,7 @@ L_C573:
 	call L_D13F		;c58d
 	jr nc,L_C573		;c590
 	ret			;c592
-L_C593:
+creditos:		; OTRO PROGRAMA: fichero 41 a los bancos 0-1, fichero 0A en 0x8000 y jp 0x8056
 	di			;c593
 	xor a			;c594
 	call L_C559		;c595
@@ -819,14 +853,14 @@ L_C593:
 	ld de,08000h		;c5af
 	ld bc,02000h		;c5b2
 	ld hl,01e00h		;c5b5
-	call L_C36A		;c5b8
-	call L_C289		;c5bb
+	call lee_fichero_sin_timi		;c5b8
+	call bancos_normal		;c5bb
 	ld a,00ah		;c5be
 	ld de,08000h		;c5c0
 	ld bc,03e00h		;c5c3
 	call L_C553		;c5c6
 	jp 08056h		;c5c9
-L_C5CC:
+carga_f45:		; fichero 45 en 0x9400 (0xDBBE bits 0 y 7)
 	ld hl,0dbbeh		;c5cc
 	bit 0,(hl)		;c5cf
 	ret nz			;c5d1
@@ -850,12 +884,12 @@ L_C5EF:
 	push de			;c5f2
 	ld de,0d200h		;c5f3
 	ld bc,00800h		;c5f6
-	call L_C36A		;c5f9
+	call lee_fichero_sin_timi		;c5f9
 	ld hl,0d200h		;c5fc
 	pop de			;c5ff
 	push de			;c600
 	ld bc,00800h		;c601
-	call L_CC3C		;c604
+	call ram_a_vram		;c604
 	pop de			;c607
 	ld hl,00400h		;c608
 	add hl,de			;c60b
@@ -991,17 +1025,19 @@ L_C6CA:
 	ret			;c6cb
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xc6cc..0xc75a  (142 bytes)
-DATA_C6CC:
-	defb 000h,000h,000h,020h,000h,040h,004h,000h,008h,000h,034h,000h,0b4h,000h,004h,020h	; c6cc  ... .@....4....
-	defb 0c0h,000h,0e0h,000h,014h,020h,0e4h,000h,0e8h,000h,0f0h,000h,0c4h,010h,02ch,02eh	; c6dc  ..... ........,.
-	defb 0cch,04eh,0a4h,011h,094h,02fh,04ch,050h,0e0h,013h,05ch,033h,0cch,053h,09ch,013h	; c6ec  .N.../LP..\3.S..
-	defb 0f4h,032h,07ch,053h,008h,013h,0c8h,031h,05ch,052h,0d8h,012h,090h,031h,02ch,052h	; c6fc  .2|S...1\R...1,R
-	defb 0ech,013h,06ch,033h,0dch,053h,02ch,001h,084h,020h,004h,040h,0d8h,002h,04ch,022h	; c70c  ..l3.S,.. .@..L"
-	defb 004h,042h,0c8h,004h,03ch,024h,004h,044h,098h,006h,030h,026h,0f8h,045h,068h,008h	; c71c  .B..<$.D..0&.Eh.
-	defb 000h,028h,0e4h,047h,064h,00ah,0e0h,029h,0d4h,049h,02ch,00ch,0a0h,02bh,0b8h,04bh	; c72c  .(.Gd..).I,..+.K
-	defb 0f4h,00dh,028h,02dh,084h,04dh,0cch,00fh,09ch,010h,0a8h,010h,0c8h,014h,098h,034h	; c73c  ..(-.M.........4
-	defb 0c8h,054h,0d8h,035h,008h,016h,010h,016h,030h,016h,008h,056h,054h,016h	; c74c  .T.5....0..VT.
+; DATOS ficheros: LA TABLA DE FICHEROS: 71 palabras, disco << 13 | sector << 2
+;   (tools/disco.py la lee) (142 bytes)
+;   0xc6cc..0xc75a  (142 bytes)
+DATA_ficheros:
+	defw 00000h,02000h,04000h,00004h,00008h,00034h,000b4h,02004h	; c6cc
+	defw 000c0h,000e0h,02014h,000e4h,000e8h,000f0h,010c4h,02e2ch	; c6dc
+	defw 04ecch,011a4h,02f94h,0504ch,013e0h,0335ch,053cch,0139ch	; c6ec
+	defw 032f4h,0537ch,01308h,031c8h,0525ch,012d8h,03190h,0522ch	; c6fc
+	defw 013ech,0336ch,053dch,0012ch,02084h,04004h,002d8h,0224ch	; c70c
+	defw 04204h,004c8h,0243ch,04404h,00698h,02630h,045f8h,00868h	; c71c
+	defw 02800h,047e4h,00a64h,029e0h,049d4h,00c2ch,02ba0h,04bb8h	; c72c
+	defw 00df4h,02d28h,04d84h,00fcch,0109ch,010a8h,014c8h,03498h	; c73c
+	defw 054c8h,035d8h,01608h,01610h,01630h,05608h,01654h	; c74c
 
 ; ======================================================================
 ; CODIGO 0xc75a..0xc91f  (453 bytes)
@@ -1047,25 +1083,25 @@ L_C78C:
 	sbc hl,de		;c791
 	pop hl			;c793
 	ld a,021h		;c794
-	jp c,L_C26C		;c796
+	jp c,error		;c796
 	ld (0b702h),de		;c799
 	ret			;c79d
 L_C79E:
 	call L_C777		;c79e
 	jp c,05301h		;c7a1
 L_C7A4:
-	call L_C81E		;c7a4
+	call musica_fuera		;c7a4
 	di			;c7a7
 	ld a,0c9h		;c7a8
 	ld (0fd9ah),a		;c7aa
 	ld a,(0b701h)		;c7ad
-	call L_C27F		;c7b0
+	call bancos_67		;c7b0
 	ld a,001h		;c7b3
 	ld (0a000h),a		;c7b5
 	call 08000h		;c7b8
 	dec hl			;c7bb
 	dec hl			;c7bc
-	call L_C289		;c7bd
+	call bancos_normal		;c7bd
 	di			;c7c0
 	ld a,0c3h		;c7c1
 	ld (0fd9ah),a		;c7c3
@@ -1077,7 +1113,7 @@ L_C7CA:
 	jp L_C8B6		;c7cf
 L_C7D2:
 	push ix		;c7d2
-	call L_C88C		;c7d4
+	call sonido		;c7d4
 	pop ix		;c7d7
 	ret			;c7d9
 L_C7DA:
@@ -1089,7 +1125,7 @@ L_C7DF:
 L_C7E4:
 	ld de,0b790h		;c7e4
 L_C7E7:
-	call L_C27F		;c7e7
+	call bancos_67		;c7e7
 	ld hl,0a040h		;c7ea
 	ld b,010h		;c7ed
 L_C7EF:
@@ -1103,32 +1139,36 @@ L_C7EF:
 	inc hl			;c7f8
 	ld b,(hl)			;c7f9
 	inc hl			;c7fa
-	call L_C289		;c7fb
+	call bancos_normal		;c7fb
 	ld a,c			;c7fe
 	ld (de),a			;c7ff
 	inc de			;c800
 	ld a,b			;c801
 	ld (de),a			;c802
 	inc de			;c803
-	call L_C27F		;c804
+	call bancos_67		;c804
 L_C807:
 	pop hl			;c807
 	ld bc,0000ah		;c808
 	add hl,bc			;c80b
 	pop bc			;c80c
 	djnz L_C7EF		;c80d
-	call L_C289		;c80f
+	call bancos_normal		;c80f
 	jp 05340h		;c812
-L_C815:
-	call L_C27F		;c815
+musica_hl:		; HL = datos de una musica: bancos 6-7 y call 0x8315 del controlador (f0A la usa con 0x4200)
+	call bancos_67		;c815
 	call 08315h		;c818
-	jp L_C289		;c81b
-L_C81E:
+	jp bancos_normal		;c81b
+
+; ----------------------------------------------------------------------
+; ===== SONIDO: PETICIONES AL CONTROLADOR DE LOS BANCOS 6-7 =====
+; ----------------------------------------------------------------------
+musica_fuera:		; apaga la musica: 0xEF0C, espera 0x40 cuadros y 0xEF0A
 	ei			;c81e
 	call L_C842		;c81f
 	push hl			;c822
 	ld hl,0ef0ch		;c823
-	call L_C87C		;c826
+	call sonido_sin_timi		;c826
 	ei			;c829
 	xor a			;c82a
 	ld (0dba7h),a		;c82b
@@ -1137,7 +1177,7 @@ L_C82E:
 	cp 040h		;c831
 	jr nz,L_C82E		;c833
 	ld hl,0ef0ah		;c835
-	call L_C87C		;c838
+	call sonido_sin_timi		;c838
 	ld hl,0dbb2h		;c83b
 	ld (hl),001h		;c83e
 	pop hl			;c840
@@ -1176,35 +1216,35 @@ L_C85D:
 	ret z			;c868
 	cp 088h		;c869
 	jr z,L_C84B		;c86b
-L_C86D:
+musica_0xEF0B:		; pide 0xEF0B al controlador
 	push hl			;c86d
 	ld hl,0ef0bh		;c86e
-	call L_C87C		;c871
+	call sonido_sin_timi		;c871
 	ei			;c874
 	ld hl,0dbb2h		;c875
 	ld (hl),000h		;c878
 	pop hl			;c87a
 	ret			;c87b
-L_C87C:
+sonido_sin_timi:		; 0xC88C con H.TIMI apagado
 	di			;c87c
 	ld a,0c9h		;c87d
 	ld (0fd9ah),a		;c87f
-	call L_C88C		;c882
+	call sonido		;c882
 	di			;c885
 	ld a,0c3h		;c886
 	ld (0fd9ah),a		;c888
 	ret			;c88b
-L_C88C:
+sonido:		; HL = peticion; bancos 6-7 y call 0x8252 del controlador
 	di			;c88c
 	ld bc,(0db07h)		;c88d
 	push bc			;c891
-	call L_C27F		;c892
+	call bancos_67		;c892
 	call 08252h		;c895
 	jr L_C8C5		;c898
 L_C89A:
 	push hl			;c89a
 	call L_CA01		;c89b
-	call L_C27F		;c89e
+	call bancos_67		;c89e
 	di			;c8a1
 	ld a,0c9h		;c8a2
 	ld (0fd9ah),a		;c8a4
@@ -1213,27 +1253,27 @@ L_C89A:
 	ld a,0c3h		;c8ab
 	ld (0fd9ah),a		;c8ad
 	ei			;c8b0
-	call L_C289		;c8b1
+	call bancos_normal		;c8b1
 	pop hl			;c8b4
 	ret			;c8b5
 L_C8B6:
 	ld hl,0a120h		;c8b6
-L_C8B9:
+sonido_826F:		; bancos 6-7 y call 0x826F del controlador
 	di			;c8b9
 	ld bc,(0db07h)		;c8ba
 	push bc			;c8be
-	call L_C27F		;c8bf
+	call bancos_67		;c8bf
 	call 0826fh		;c8c2
 L_C8C5:
 	di			;c8c5
 	pop bc			;c8c6
 	ld (0db07h),bc		;c8c7
-	call L_C2ED		;c8cb
+	call registros_banco		;c8cb
 	ld a,c			;c8ce
 	ld (09000h),a		;c8cf
 	ld a,b			;c8d2
 	ld (0b000h),a		;c8d3
-	call L_C2FB		;c8d6
+	call ram_escribible		;c8d6
 	ei			;c8d9
 	ret			;c8da
 L_C8DB:
@@ -1279,13 +1319,33 @@ L_C914:
 	inc hl			;c91a
 	ld d,(hl)			;c91b
 	ex de,hl			;c91c
-	jr L_C8B9		;c91d
+	jr sonido_826F		;c91d
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xc91f..0xc93f  (32 bytes)
-DATA_C91F:
-	defb 0b4h,0a3h,008h,0a4h,0b4h,0a3h,008h,0a4h,012h,0a2h,066h,0a2h,012h,0a2h,066h,0a2h	; c91f  ..........f...f.
-	defb 06ah,0a1h,0beh,0a1h,0bah,0a2h,037h,0a3h,05ch,0a4h,05ch,0a4h,0ebh,0a2h,068h,0a3h	; c92f  j.....7.\.\...h.
+; DATOS leido_C91F: lo nombran f04@C915 (2 bytes)
+;   0xc91f..0xc921  (2 bytes)
+DATA_leido_C91F:
+	defb 0b4h,0a3h	; c91f
+
+; ----------------------------------------------------------------------
+; DATOS leido_C921: lo nombran f05@68F8 (21 bytes)
+;   0xc921..0xc936  (21 bytes)
+DATA_leido_C921:
+	defb 008h,0a4h,0b4h,0a3h,008h,0a4h,012h,0a2h,066h,0a2h,012h,0a2h,066h,0a2h,06ah,0a1h	; c921  ........f...f.j.
+	defb 0beh,0a1h,0bah,0a2h,037h	; c931
+
+; ----------------------------------------------------------------------
+; DATOS leido_C936: lo nombran f44@626D (1 bytes)
+;   0xc936..0xc937  (1 bytes)
+DATA_leido_C936:
+	defb 0a3h	; c936
+
+; ----------------------------------------------------------------------
+; DATOS leido_C937: lo nombran f05@52FE, f05@6A62, f0C@9613, f0D@821E (8
+;   bytes)
+;   0xc937..0xc93f  (8 bytes)
+DATA_leido_C937:
+	defb 05ch,0a4h,05ch,0a4h,0ebh,0a2h,068h,0a3h	; c937  \.\...h.
 
 ; ======================================================================
 ; CODIGO 0xc93f..0xc94c  (13 bytes)
@@ -1303,12 +1363,23 @@ L_C93F:
 	ret			;c94b
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xc94c..0xc983  (55 bytes)
-DATA_C94C:
-	defb 004h,004h,005h,005h,008h,008h,005h,000h,000h,003h,003h,003h,004h,008h,000h,002h	; c94c  ................
-	defb 001h,003h,000h,003h,001h,002h,000h,003h,002h,003h,003h,003h,002h,002h,003h,003h	; c95c  ................
-	defb 003h,002h,008h,008h,003h,008h,001h,003h,001h,002h,000h,002h,002h,008h,001h,008h	; c96c  ................
-	defb 003h,002h,001h,000h,004h,005h,006h	; c97c
+; DATOS leido_C94C: lo nombran f04@C903 (11 bytes)
+;   0xc94c..0xc957  (11 bytes)
+DATA_leido_C94C:
+	defb 004h,004h,005h,005h,008h,008h,005h,000h,000h,003h,003h	; c94c  ...........
+
+; ----------------------------------------------------------------------
+; DATOS leido_C957: lo nombran f05@5729, f0C@948F (32 bytes)
+;   0xc957..0xc977  (32 bytes)
+DATA_leido_C957:
+	defb 003h,004h,008h,000h,002h,001h,003h,000h,003h,001h,002h,000h,003h,002h,003h,003h	; c957  ................
+	defb 003h,002h,002h,003h,003h,003h,002h,008h,008h,003h,008h,001h,003h,001h,002h,000h	; c967  ................
+
+; ----------------------------------------------------------------------
+; DATOS leido_C977: lo nombran f05@47F9 (12 bytes)
+;   0xc977..0xc983  (12 bytes)
+DATA_leido_C977:
+	defb 002h,002h,008h,001h,008h,003h,002h,001h,000h,004h,005h,006h	; c977  ............
 
 ; ======================================================================
 ; CODIGO 0xc983..0xca74  (241 bytes)
@@ -1383,13 +1454,13 @@ L_C9EC:
 	ld a,h			;c9ec
 	cp 0a0h		;c9ed
 	jp c,L_C9FE		;c9ef
-	jp L_C8B9		;c9f2
+	jp sonido_826F		;c9f2
 L_C9F5:
 	ld bc,(0b550h)		;c9f5
 	call L_CA01		;c9f9
 	jr L_C9DE		;c9fc
 L_C9FE:
-	jp L_C88C		;c9fe
+	jp sonido		;c9fe
 L_CA01:
 	push bc			;ca01
 	ld bc,00000h		;ca02
@@ -1437,10 +1508,10 @@ L_CA25:
 L_CA41:
 	call L_CA01		;ca41
 	ld hl,09d3eh		;ca44
-	jp L_C8B9		;ca47
+	jp sonido_826F		;ca47
 L_CA4A:
 	ld hl,09d4ch		;ca4a
-	jp L_C8B9		;ca4d
+	jp sonido_826F		;ca4d
 L_CA50:
 	ld de,(0b55eh)		;ca50
 	jp L_C9C8		;ca54
@@ -1460,12 +1531,19 @@ L_CA69:
 	ld (0dbc0h),a		;ca6a
 	call L_CA01		;ca6d
 	pop hl			;ca70
-	jp L_C88C		;ca71
+	jp sonido		;ca71
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xca74..0xca79  (5 bytes)
-DATA_CA74:
-	defb 038h,038h,070h,0a0h,0d0h	; ca74
+; DATOS leido_CA74: lo nombran f04@CA61 (4 bytes)
+;   0xca74..0xca78  (4 bytes)
+DATA_leido_CA74:
+	defb 038h,038h,070h,0a0h	; ca74
+
+; ----------------------------------------------------------------------
+; DATOS leido_CA78: lo nombran f0D@9209 (1 bytes)
+;   0xca78..0xca79  (1 bytes)
+DATA_leido_CA78:
+	defb 0d0h	; ca78
 
 ; ======================================================================
 ; CODIGO 0xca79..0xcade  (101 bytes)
@@ -1477,8 +1555,8 @@ L_CA79:
 	jp c,05301h		;ca7c
 L_CA7F:
 	call 0551ch		;ca7f
-	call L_C81E		;ca82
-	call L_C275		;ca85
+	call musica_fuera		;ca82
+	call bancos_45		;ca85
 	push hl			;ca88
 	ld hl,08000h		;ca89
 	ld bc,000f7h		;ca8c
@@ -1489,16 +1567,16 @@ L_CA7F:
 	call L_CAAB		;ca99
 	dec hl			;ca9c
 	dec hl			;ca9d
-	call L_C289		;ca9e
+	call bancos_normal		;ca9e
 	push hl			;caa1
 	ld hl,0dbc4h		;caa2
 	res 0,(hl)		;caa5
 	pop hl			;caa7
 	jp L_C851		;caa8
 L_CAAB:
-	call L_C2B0		;caab
+	call banco3_a000		;caab
 	call 041e3h		;caae
-	call L_C275		;cab1
+	call bancos_45		;cab1
 	ld a,d			;cab4
 	inc a			;cab5
 	ret z			;cab6
@@ -1529,8 +1607,10 @@ L_CAD6:
 	call 04158h		;cadb
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xcade..0xcae6  (8 bytes)
-DATA_CADE:
+; DATOS saltos_CADE: tabla de saltos detras de la llamada de 0xCADB (4
+;   palabras)
+;   0xcade..0xcae6  (8 bytes)
+DATA_saltos_CADE:
 	defb 0e6h,0cah,015h,0cbh,043h,0cbh,071h,0cbh	; cade  ....C.q.
 
 ; ======================================================================
@@ -1544,17 +1624,17 @@ L_CAE6:
 	ld (ix+000h),001h		;cae8
 	ld (ix+002h),l		;caec
 	ld (ix+003h),h		;caef
-	call L_C2B0		;caf2
+	call banco3_a000		;caf2
 	ld a,017h		;caf5
 	call 044f8h		;caf7
-	call L_C275		;cafa
+	call bancos_45		;cafa
 	ld (ix+001h),a		;cafd
 	ld de,(081f1h)		;cb00
 	ld (ix+004h),e		;cb04
 	ld (ix+005h),d		;cb07
 	ld bc,00204h		;cb0a
 	push de			;cb0d
-	call L_C36A		;cb0e
+	call lee_fichero_sin_timi		;cb0e
 	pop hl			;cb11
 	jp L_CBA8		;cb12
 L_CB15:
@@ -1563,17 +1643,17 @@ L_CB15:
 	ld (ix+000h),001h		;cb17
 	ld (ix+002h),l		;cb1b
 	ld (ix+003h),h		;cb1e
-	call L_C2B0		;cb21
+	call banco3_a000		;cb21
 	ld a,01ah		;cb24
 	call 044f8h		;cb26
-	call L_C275		;cb29
+	call bancos_45		;cb29
 	ld (ix+001h),a		;cb2c
 	ld de,(081f1h)		;cb2f
 	ld (ix+004h),e		;cb33
 	ld (ix+005h),d		;cb36
 	ld bc,00504h		;cb39
 	push de			;cb3c
-	call L_C36A		;cb3d
+	call lee_fichero_sin_timi		;cb3d
 	pop hl			;cb40
 	jr L_CBA8		;cb41
 L_CB43:
@@ -1582,17 +1662,17 @@ L_CB43:
 	ld (ix+000h),001h		;cb45
 	ld (ix+002h),l		;cb49
 	ld (ix+003h),h		;cb4c
-	call L_C2B0		;cb4f
+	call banco3_a000		;cb4f
 	ld a,01dh		;cb52
 	call 044f8h		;cb54
-	call L_C275		;cb57
+	call bancos_45		;cb57
 	ld (ix+001h),a		;cb5a
 	ld de,(081f1h)		;cb5d
 	ld (ix+004h),e		;cb61
 	ld (ix+005h),d		;cb64
 	ld bc,00a04h		;cb67
 	push de			;cb6a
-	call L_C36A		;cb6b
+	call lee_fichero_sin_timi		;cb6b
 	pop hl			;cb6e
 	jr L_CBA8		;cb6f
 L_CB71:
@@ -1601,10 +1681,10 @@ L_CB71:
 	ld (ix+000h),001h		;cb73
 	ld (ix+002h),l		;cb77
 	ld (ix+003h),h		;cb7a
-	call L_C2B0		;cb7d
+	call banco3_a000		;cb7d
 	ld a,00eh		;cb80
 	call 044eah		;cb82
-	call L_C275		;cb85
+	call bancos_45		;cb85
 	ld (ix+001h),a		;cb88
 	ld de,(081f1h)		;cb8b
 	ld (ix+004h),e		;cb8f
@@ -1617,7 +1697,7 @@ L_CB71:
 	ld l,(ix+002h)		;cb9d
 	ld h,(ix+003h)		;cba0
 	push de			;cba3
-	call L_C36A		;cba4
+	call lee_fichero_sin_timi		;cba4
 	pop hl			;cba7
 L_CBA8:
 	ld bc,00000h		;cba8
@@ -1642,7 +1722,7 @@ L_CBAB:
 	ld (ix+000h),000h		;cbc8
 	ld (ix+001h),000h		;cbcc
 	ld a,005h		;cbd0
-	jp L_C26C		;cbd2
+	jp error		;cbd2
 L_CBD5:
 	ld hl,08000h		;cbd5
 	ld de,00008h		;cbd8
@@ -1661,7 +1741,7 @@ L_CBE6:
 	scf			;cbe9
 	ret			;cbea
 L_CBEB:
-	call L_C275		;cbeb
+	call bancos_45		;cbeb
 	ld b,01fh		;cbee
 	ld ix,08000h		;cbf0
 L_CBF4:
@@ -1676,15 +1756,19 @@ L_CBF4:
 	ld d,(ix+005h)		;cc07
 	ld c,(ix+006h)		;cc0a
 	ld b,(ix+007h)		;cc0d
-	call L_C36A		;cc10
+	call lee_fichero_sin_timi		;cc10
 L_CC13:
 	ld de,00008h		;cc13
 	add ix,de		;cc16
 	pop bc			;cc18
 	djnz L_CBF4		;cc19
-	jp L_C289		;cc1b
-L_CC1E:
-	call L_CD8E		;cc1e
+	jp bancos_normal		;cc1b
+
+; ----------------------------------------------------------------------
+; ===== VDP =====
+; ----------------------------------------------------------------------
+vram_a_ram:		; HL = VRAM / 2, DE = RAM, BC = bytes
+	call vdp_espera		;cc1e
 	call L_CC95		;cc21
 	call L_CC34		;cc24
 L_CC27:
@@ -1707,10 +1791,10 @@ L_CC34:
 	ret z			;cc39
 	inc a			;cc3a
 	ret			;cc3b
-L_CC3C:
-	call L_CD8E		;cc3c
+ram_a_vram:		; HL = RAM, DE = VRAM / 2, BC = bytes (0xCC6E: la direccion se dobla)
+	call vdp_espera		;cc3c
 	ex de,hl			;cc3f
-	call L_CC6E		;cc40
+	call vram_escritura		;cc40
 	call L_CC34		;cc43
 	ex af,af'			;cc46
 	ld a,(00007h)		;cc47
@@ -1721,11 +1805,11 @@ L_CC4C:
 	dec a			;cc4e
 	jr nz,L_CC4C		;cc4f
 	ret			;cc51
-L_CC52:
+rellena_vram:		; A = byte, HL = VRAM / 2, BC = bytes
 	push de			;cc52
 	push af			;cc53
-	call L_CD8E		;cc54
-	call L_CC6E		;cc57
+	call vdp_espera		;cc54
+	call vram_escritura		;cc57
 	ld d,c			;cc5a
 	ld a,c			;cc5b
 	or a			;cc5c
@@ -1742,8 +1826,8 @@ L_CC65:
 	djnz L_CC65		;cc6a
 	pop de			;cc6c
 	ret			;cc6d
-L_CC6E:
-	call L_CD8E		;cc6e
+vram_escritura:		; direccion de escritura del VDP desde HL * 2
+	call vdp_espera		;cc6e
 	push bc			;cc71
 	ld a,(00007h)		;cc72
 	inc a			;cc75
@@ -1769,7 +1853,7 @@ L_CC6E:
 	ei			;cc93
 	ret			;cc94
 L_CC95:
-	call L_CD8E		;cc95
+	call vdp_espera		;cc95
 	push bc			;cc98
 	ld a,(00007h)		;cc99
 	inc a			;cc9c
@@ -1803,19 +1887,19 @@ L_CCBA:
 	ld b,(ix+005h)		;ccc5
 	ld c,(ix+004h)		;ccc8
 	xor a			;cccb
-	jp L_CDF6		;cccc
+	jp vdp_copia		;cccc
 L_CCCF:
-	call L_CCFF		;cccf
+	call pantalla_no		;cccf
 	ld a,088h		;ccd2
 	ld hl,00000h		;ccd4
 	ld bc,000ech		;ccd7
 	ld d,000h		;ccda
-	call L_CDB7		;ccdc
-	call L_CD8E		;ccdf
+	call vdp_rellena		;ccdc
+	call vdp_espera		;ccdf
 	ld b,000h		;cce2
 	ld c,017h		;cce4
 	call 00047h		;cce6   ; BIOS WRTVDP - Writes data in the VDP-register
-L_CCE9:
+pantalla_si:		; R1 bit 6 a 1 y sprites encendidos (R8)
 	ld a,(0f3e0h)		;cce9
 	or 040h		;ccec
 	ld b,a			;ccee
@@ -1826,7 +1910,7 @@ L_CCE9:
 	ld b,a			;ccf9
 	ld c,008h		;ccfa
 	jp 00047h		;ccfc   ; BIOS WRTVDP - Writes data in the VDP-register
-L_CCFF:
+pantalla_no:		; R1 bit 6 a 0 y sprites apagados
 	ld a,(0f3e0h)		;ccff
 	and 0bfh		;cd02
 	ld b,a			;cd04
@@ -1847,7 +1931,7 @@ L_CD15:
 	ld a,b			;cd1e
 	add a,l			;cd1f
 	ld l,a			;cd20
-	call L_CC6E		;cd21
+	call vram_escritura		;cd21
 	dec c			;cd24
 	out (c),d		;cd25
 	nop			;cd27
@@ -1879,7 +1963,7 @@ L_CD37:
 	pop af			;cd48
 	out (c),e		;cd49
 	ret			;cd4b
-L_CD4C:
+paleta:		; los 16 colores de 0xCD60 (0xCD15 escribe cada uno)
 	ld hl,0cd60h		;cd4c
 	ld b,010h		;cd4f
 	ld a,000h		;cd51
@@ -1896,10 +1980,26 @@ L_CD53:
 	ret			;cd5f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xcd60..0xcd80  (32 bytes)
-DATA_CD60:
-	defb 000h,000h,007h,000h,072h,002h,077h,002h,011h,007h,027h,007h,072h,007h,077h,007h	; cd60  ....r.w...'.r.w.
-	defb 000h,000h,005h,000h,060h,000h,055h,000h,000h,006h,006h,006h,060h,006h,066h,006h	; cd70  ....`.U.....`.f.
+; DATOS colores: la paleta: 16 parejas de bytes (ld hl,0xCD60 en 0xCD4C) (32
+;   bytes)
+;   0xcd60..0xcd80  (32 bytes)
+DATA_colores:
+	defb 000h,000h	; cd60
+	defb 007h,000h	; cd62
+	defb 072h,002h	; cd64
+	defb 077h,002h	; cd66
+	defb 011h,007h	; cd68
+	defb 027h,007h	; cd6a
+	defb 072h,007h	; cd6c
+	defb 077h,007h	; cd6e
+	defb 000h,000h	; cd70
+	defb 005h,000h	; cd72
+	defb 060h,000h	; cd74
+	defb 055h,000h	; cd76
+	defb 000h,006h	; cd78
+	defb 006h,006h	; cd7a
+	defb 060h,006h	; cd7c
+	defb 066h,006h	; cd7e
 
 ; ======================================================================
 ; CODIGO 0xcd80..0xd0b4  (820 bytes)
@@ -1918,13 +2018,13 @@ L_CD80:
 	inc hl			;cd88
 	call L_CD15		;cd89
 	jr L_CD80		;cd8c
-L_CD8E:
+vdp_espera:		; espera a que acabe la orden del VDP (registro de estado 2, bit 0)
 	ld a,002h		;cd8e
-	call L_CD97		;cd90
+	call vdp_estado		;cd90
 	rra			;cd93
-	jr c,L_CD8E		;cd94
+	jr c,vdp_espera		;cd94
 	ret			;cd96
-L_CD97:
+vdp_estado:		; lee el registro de estado A del VDP
 	push bc			;cd97
 	push hl			;cd98
 	ld hl,(00006h)		;cd99
@@ -1948,9 +2048,9 @@ L_CD97:
 	pop bc			;cdb4
 	ei			;cdb5
 	ret			;cdb6
-L_CDB7:
+vdp_rellena:		; orden del VDP desde R36 (rectangulo de un color)
 	ex af,af'			;cdb7
-	call L_CD8E		;cdb8
+	call vdp_espera		;cdb8
 	push bc			;cdbb
 	ld a,(00007h)		;cdbc
 	inc a			;cdbf
@@ -1991,9 +2091,9 @@ L_CDE8:
 	out (c),a		;cdf2
 	ei			;cdf4
 	ret			;cdf5
-L_CDF6:
+vdp_copia:		; orden del VDP desde R32 (copia de un rectangulo)
 	ex af,af'			;cdf6
-	call L_CD8E		;cdf7
+	call vdp_espera		;cdf7
 	push bc			;cdfa
 	ld a,(00007h)		;cdfb
 	inc a			;cdfe
@@ -2043,9 +2143,9 @@ L_CDFF:
 	out (c),a		;ce42
 	ei			;ce44
 	ret			;ce45
-L_CE46:
+vdp_cpu:		; orden del VDP desde R36 con los bytes de (HL) (de la CPU a la VRAM)
 	ex af,af'			;ce46
-	call L_CD8E		;ce47
+	call vdp_espera		;ce47
 	push bc			;ce4a
 	ld a,(00007h)		;ce4b
 	inc a			;ce4e
@@ -2090,7 +2190,7 @@ L_CE46:
 	inc c			;ce8b
 L_CE8C:
 	ld a,002h		;ce8c
-	call L_CD97		;ce8e
+	call vdp_estado		;ce8e
 	rra			;ce91
 	jr nc,L_CE9E		;ce92
 	add a,a			;ce94
@@ -2103,9 +2203,9 @@ L_CE8C:
 L_CE9E:
 	ei			;ce9e
 	ret			;ce9f
-L_CEA0:
+vdp_copia2:		; orden del VDP desde R32 (otra variante)
 	ex af,af'			;cea0
-	call L_CD8E		;cea1
+	call vdp_espera		;cea1
 	push bc			;cea4
 	ld a,(00007h)		;cea5
 	inc a			;cea8
@@ -2187,8 +2287,8 @@ L_CF0D:
 	ld hl,0d500h		;cf15
 	ld bc,01008h		;cf18
 	ld a,001h		;cf1b
-	call L_CE46		;cf1d
-	call L_CD8E		;cf20
+	call vdp_cpu		;cf1d
+	call vdp_espera		;cf20
 	pop hl			;cf23
 	ld bc,00010h		;cf24
 	add hl,bc			;cf27
@@ -2256,7 +2356,7 @@ L_CF72:
 L_CF79:
 	push bc			;cf79
 	ld bc,00008h		;cf7a
-	call L_CC3C		;cf7d
+	call ram_a_vram		;cf7d
 	ex de,hl			;cf80
 	ld bc,00080h		;cf81
 	add hl,bc			;cf84
@@ -2330,7 +2430,7 @@ L_CFD4:
 	call L_CFF8		;cfd7
 	ld bc,00808h		;cfda
 	ld a,001h		;cfdd
-	call L_CDF6		;cfdf
+	call vdp_copia		;cfdf
 	pop de			;cfe2
 	pop hl			;cfe3
 	pop bc			;cfe4
@@ -2342,7 +2442,7 @@ L_CFE6:
 	call L_CFF8		;cfe9
 	ld bc,00808h		;cfec
 	ld a,003h		;cfef
-	call L_CDF6		;cff1
+	call vdp_copia		;cff1
 	pop de			;cff4
 	pop hl			;cff5
 	pop bc			;cff6
@@ -2471,10 +2571,16 @@ L_D0A5:
 	ret			;d0b3
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xd0b4..0xd0ca  (22 bytes)
-DATA_D0B4:
-	defb 028h,0d2h,028h,007h,0ffh,0ffh,008h,004h,0d2h,034h,00bh,00fh,0f0h,00ch,0aah,055h	; d0b4  (.(......4.....U
-	defb 092h,041h,024h,048h,052h,042h	; d0c4
+; DATOS leido_D0B4: lo nombran f04@D026 (14 bytes)
+;   0xd0b4..0xd0c2  (14 bytes)
+DATA_leido_D0B4:
+	defb 028h,0d2h,028h,007h,0ffh,0ffh,008h,004h,0d2h,034h,00bh,00fh,0f0h,00ch	; d0b4  (.(......4....
+
+; ----------------------------------------------------------------------
+; DATOS leido_D0C2: lo nombran f04@D0AB (8 bytes)
+;   0xd0c2..0xd0ca  (8 bytes)
+DATA_leido_D0C2:
+	defb 0aah,055h,092h,041h,024h,048h,052h,042h	; d0c2  .U.A$HRB
 
 ; ======================================================================
 ; CODIGO 0xd0ca..0xd0fd  (51 bytes)
@@ -2500,23 +2606,34 @@ L_D0D9:
 	ld (0d0dah),a		;d0e4
 	ret			;d0e7
 L_D0E8:
-	call L_CCFF		;d0e8
-	call L_CD4C		;d0eb
+	call pantalla_no		;d0e8
+	call paleta		;d0eb
 	ld hl,00000h		;d0ee
 	ld bc,000ech		;d0f1
 	xor a			;d0f4
 	ld d,000h		;d0f5
-	call L_CDB7		;d0f7
-	jp L_CCE9		;d0fa
+	call vdp_rellena		;d0f7
+	jp pantalla_si		;d0fa
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xd0fd..0xd13f  (66 bytes)
-DATA_D0FD:
+; DATOS leido_D0FD: lo nombran f05@5C1E (28 bytes)
+;   0xd0fd..0xd119  (28 bytes)
+DATA_leido_D0FD:
 	defb 04dh,063h,05dh,074h,039h,0d1h,01fh,08ch,0d6h,08dh,0ffh,08dh,028h,08eh,0dbh,097h	; d0fd  Mc]t9.......(...
-	defb 0c6h,08bh,0afh,093h,00dh,071h,0d4h,059h,0afh,093h,075h,086h,0f6h,08ah,080h,097h	; d10d  .....q.Y..u.....
-	defb 082h,080h,098h,090h,0b3h,099h,0e2h,074h,0d3h,090h,08ch,0a4h,0a1h,090h,073h,083h	; d11d  .......t......s.
-	defb 03ch,09ch,08ah,095h,0adh,09ah,081h,07dh,0dah,06dh,0eah,081h,053h,09dh,039h,0d1h	; d12d  <......}.m..S.9.
-	defb 0ebh,08eh	; d13d
+	defb 0c6h,08bh,0afh,093h,00dh,071h,0d4h,059h,0afh,093h,075h,086h	; d10d  .....q.Y..u.
+
+; ----------------------------------------------------------------------
+; DATOS leido_D119: lo nombran f05@6656 (32 bytes)
+;   0xd119..0xd139  (32 bytes)
+DATA_leido_D119:
+	defb 0f6h,08ah,080h,097h,082h,080h,098h,090h,0b3h,099h,0e2h,074h,0d3h,090h,08ch,0a4h	; d119  ...........t....
+	defb 0a1h,090h,073h,083h,03ch,09ch,08ah,095h,0adh,09ah,081h,07dh,0dah,06dh,0eah,081h	; d129  ..s.<......}.m..
+
+; ----------------------------------------------------------------------
+; DATOS leido_D139: lo nombran f05@6A79, f05@7E09, f0C@9626 (6 bytes)
+;   0xd139..0xd13f  (6 bytes)
+DATA_leido_D139:
+	defb 053h,09dh,039h,0d1h,0ebh,08eh	; d139
 
 ; ======================================================================
 ; CODIGO 0xd13f..0xd1f4  (181 bytes)
@@ -2630,11 +2747,12 @@ L_D1E4:
 	ld de,(0d202h)		;d1e7
 	ld bc,(0d204h)		;d1eb
 	ld a,003h		;d1ef
-	jp L_CDF6		;d1f1
+	jp vdp_copia		;d1f1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xd1f4..0xd1f5  (1 bytes)
-DATA_D1F4:
+; DATOS relleno_D1F4: 0xC9 repetido; nadie lo lee (1 bytes)
+;   0xd1f4..0xd1f5  (1 bytes)
+DATA_relleno_D1F4:
 	defb 0c9h	; d1f4
 
 ; ======================================================================
@@ -2642,7 +2760,11 @@ DATA_D1F4:
 ; ======================================================================
 
 
-L_D1F5:
+
+; ----------------------------------------------------------------------
+; ===== INICIO (una vez; luego esta zona es bufer) =====
+; ----------------------------------------------------------------------
+inicio:		; borra 0xDA00, guarda H.TIMI, DISKVE = 0xC4D6, busca el cartucho, lee el motor, el sonido y f46
 	ld hl,0da00h		;d1f5
 	ld de,0da01h		;d1f8
 	ld bc,001ffh		;d1fb
@@ -2661,71 +2783,71 @@ L_D1F5:
 	ld (0f87fh),hl		;d21e
 	ld a,(0fcc1h)		;d221
 	ld (0db0eh),a		;d224
-	call L_D3CF		;d227
+	call busca_cartucho		;d227
 	ld a,(0db02h)		;d22a
 	ld hl,04000h		;d22d
 	call 00024h		;d230   ; BIOS ENASLT - Switches to specified slot and page definitively
 	ld a,(0db03h)		;d233
 	ld hl,08000h		;d236
 	call 00024h		;d239   ; BIOS ENASLT - Switches to specified slot and page definitively
-	call L_C2ED		;d23c
+	call registros_banco		;d23c
 	xor a			;d23f
-	call L_C2D1		;d240
-	call L_C2FB		;d243
+	call bancos_p2		;d240
+	call ram_escribible		;d243
 	ld a,005h		;d246
 	ld bc,02000h		;d248
 	ld hl,00000h		;d24b
 	ld de,08000h		;d24e
-	call L_C356		;d251
-	call L_C2ED		;d254
+	call lee_fichero		;d251
+	call registros_banco		;d254
 	ld a,001h		;d257
-	call L_C2D1		;d259
-	call L_C2FB		;d25c
+	call bancos_p2		;d259
+	call ram_escribible		;d25c
 	ld a,005h		;d25f
 	ld bc,02000h		;d261
 	ld hl,02000h		;d264
 	ld de,08000h		;d267
-	call L_C356		;d26a
-	call L_C2ED		;d26d
-	call L_C2C2		;d270
+	call lee_fichero		;d26a
+	call registros_banco		;d26d
+	call bancos_01_p1		;d270
 	ld a,006h		;d273
-	call L_C2D1		;d275
-	call L_C2FB		;d278
+	call bancos_p2		;d275
+	call ram_escribible		;d278
 	ld a,00dh		;d27b
 	ld bc,01e00h		;d27d
 	ld hl,00000h		;d280
 	ld de,08000h		;d283
-	call L_C356		;d286
+	call lee_fichero		;d286
 	ld a,042h		;d289
 	ld bc,00400h		;d28b
 	ld hl,00000h		;d28e
 	ld de,0a120h		;d291
-	call L_C356		;d294
+	call lee_fichero		;d294
 	ld hl,09dd8h		;d297
 	ld de,09dd9h		;d29a
 	ld bc,00347h		;d29d
 	ld (hl),000h		;d2a0
 	ldir		;d2a2
-	call L_C2ED		;d2a4
-	call L_C2C2		;d2a7
+	call registros_banco		;d2a4
+	call bancos_01_p1		;d2a7
 	ld a,004h		;d2aa
-	call L_C2D1		;d2ac
-	call L_C2FB		;d2af
+	call bancos_p2		;d2ac
+	call ram_escribible		;d2af
 	ld hl,08000h		;d2b2
 	ld de,08001h		;d2b5
 	ld bc,001efh		;d2b8
 	ld (hl),000h		;d2bb
 	ldir		;d2bd
-	call L_C2ED		;d2bf
-	call L_C2C2		;d2c2
+	call registros_banco		;d2bf
+	call bancos_01_p1		;d2c2
 	ld a,002h		;d2c5
-	call L_C2D1		;d2c7
-	call L_C2FB		;d2ca
+	call bancos_p2		;d2c7
+	call ram_escribible		;d2ca
 	ld a,046h		;d2cd
 	ld bc,00400h		;d2cf
 	ld hl,00000h		;d2d2
 	ld de,08000h		;d2d5
-	call L_C356		;d2d8
+	call lee_fichero		;d2d8
 	call L_D314		;d2db
 	call 08000h		;d2de
 	call 08164h		;d2e1
@@ -2751,15 +2873,15 @@ L_D1F5:
 	ld (0f3dbh),a		;d310
 	ret			;d313
 L_D314:
-	call L_C2ED		;d314
+	call registros_banco		;d314
 	ld a,006h		;d317
-	call L_C2D1		;d319
-	call L_C2FB		;d31c
+	call bancos_p2		;d319
+	call ram_escribible		;d31c
 	call 08229h		;d31f
-	call L_C2ED		;d322
+	call registros_banco		;d322
 	ld a,002h		;d325
-	call L_C2D1		;d327
-	call L_C2FB		;d32a
+	call bancos_p2		;d327
+	call ram_escribible		;d32a
 	xor a			;d32d
 	ld h,a			;d32e
 	ld l,a			;d32f
@@ -2768,11 +2890,11 @@ L_D314:
 	ld d,a			;d332
 	push hl			;d333
 	push bc			;d334
-	call L_CDB7		;d335
+	call vdp_rellena		;d335
 	pop bc			;d338
 	pop hl			;d339
 	ld d,001h		;d33a
-	call L_CDB7		;d33c
+	call vdp_rellena		;d33c
 	ld a,007h		;d33f
 	call 0005fh		;d341   ; BIOS CHGMOD - Switches to given screen mode
 	xor a			;d344
@@ -2791,12 +2913,13 @@ L_D350:
 	pop hl			;d359
 	pop bc			;d35a
 	djnz L_D350		;d35b
-	call L_CD4C		;d35d
+	call paleta		;d35d
 	jp L_CD0A		;d360
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xd363..0xd36f  (12 bytes)
-DATA_D363:
+; DATOS leido_D363: lo nombran f04@D34D (12 bytes)
+;   0xd363..0xd36f  (12 bytes)
+DATA_leido_D363:
 	defb 001h,063h,005h,0efh,006h,01fh,008h,008h,009h,080h,00bh,001h	; d363  .c..........
 
 ; ======================================================================
@@ -2817,6 +2940,10 @@ L_D36F:
 	ld hl,00000h		;d387
 	call 04000h		;d38a
 	ret			;d38d
+
+; ----------------------------------------------------------------------
+; ===== SE COPIA A 0x0038 (0xD379) Y SE EJECUTA ALLI, CON RAM EN LA PAGINA 0 =====
+; ----------------------------------------------------------------------
 L_D38E:
 	jp 0004bh		;d38e
 L_D391:
@@ -2846,7 +2973,7 @@ L_D3A1:
 	push ix		;d3ae
 	ld a,(0f341h)		;d3b0
 	ld (0db0eh),a		;d3b3
-	call L_C007		;d3b6
+	call interrupcion		;d3b6
 	ld a,(0fcc1h)		;d3b9
 	ld (0db0eh),a		;d3bc
 	pop ix		;d3bf
@@ -2863,7 +2990,7 @@ L_D3A1:
 	pop hl			;d3cc
 	ei			;d3cd
 	ret			;d3ce
-L_D3CF:
+busca_cartucho:		; busca los slots del cartucho de sonido (0xDB02 pagina 1, 0xDB03 pagina 2)
 	ld hl,08000h		;d3cf
 	call L_D3FE		;d3d2
 	ld a,l			;d3d5
@@ -3008,25 +3135,66 @@ L_D4BD:
 	ret			;d4c1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xd4c2..0xd600  (318 bytes)
-DATA_D4C2:
-	defb 000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h	; d4c2  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh	; d4d2  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h	; d4e2  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,09bh,0ffh	; d4f2  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h	; d502  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh	; d512  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h	; d522  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; d532  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh	; d542  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h	; d552  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh	; d562  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; d572  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h	; d582  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh	; d592  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h	; d5a2  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; d5b2  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh	; d5c2  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h	; d5d2  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh	; d5e2  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; d5f2  ..............
+; DATOS suelto_D4C2: nadie lo lee ni lo apunta (11 bytes)
+;   0xd4c2..0xd4cd  (11 bytes)
+DATA_suelto_D4C2:
+	defb 000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; d4c2  ...........
+
+; ----------------------------------------------------------------------
+; DATOS leido_D4CD: lo nombran f0C@9575 (51 bytes)
+;   0xd4cd..0xd500  (51 bytes)
+DATA_leido_D4CD:
+	defb 0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; d4cd  ................
+	defb 000h,000h,000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; d4dd  ................
+	defb 0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; d4ed  ................
+	defb 000h,000h,000h	; d4fd
+
+; ----------------------------------------------------------------------
+; DATOS leido_D500: lo nombran f04@CF15, f04@CF2D, f04@CF74, f09@715C y 1 mas
+;   (1 bytes)
+;   0xd500..0xd501  (1 bytes)
+DATA_leido_D500:
+	defb 09bh	; d500
+
+; ----------------------------------------------------------------------
+; DATOS leido_D501: lo nombran f45@94E6 (127 bytes)
+;   0xd501..0xd580  (127 bytes)
+DATA_leido_D501:
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h	; d501  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh	; d511  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h	; d521  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; d531  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh	; d541  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h	; d551  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh	; d561  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; d571  ...............
+
+; ----------------------------------------------------------------------
+; DATOS leido_D580: lo nombran f04@C63D, f04@C65C (69 bytes)
+;   0xd580..0xd5c5  (69 bytes)
+DATA_leido_D580:
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; d580  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; d590  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; d5a0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; d5b0  ................
+	defb 000h,000h,000h,000h,000h	; d5c0
+
+; ----------------------------------------------------------------------
+; DATOS leido_D5C5: lo nombran f04@CF5A (12 bytes)
+;   0xd5c5..0xd5d1  (12 bytes)
+DATA_leido_D5C5:
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh	; d5c5  ............
+
+; ----------------------------------------------------------------------
+; DATOS leido_D5D1: lo nombran f04@C5FE (20 bytes)
+;   0xd5d1..0xd5e5  (20 bytes)
+DATA_leido_D5D1:
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,000h	; d5d1  ................
+	defb 000h,000h,000h,000h	; d5e1
+
+; ----------------------------------------------------------------------
+; DATOS leido_D5E5: lo nombran f08@74E1, f0D@81AD (27 bytes)
+;   0xd5e5..0xd600  (27 bytes)
+DATA_leido_D5E5:
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,0ffh,0ffh,0ffh	; d5e5  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; d5f5  ...........

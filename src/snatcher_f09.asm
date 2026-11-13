@@ -14,7 +14,7 @@
 ; ======================================================================
 
 
-L_7000:
+f09_entrada:		; 0xC4E1
 	call L_7072		;7000
 	ld hl,0d202h		;7003
 	ld a,(0d205h)		;7006
@@ -27,7 +27,7 @@ L_7000:
 	call L_70AD		;7015
 	call L_709B		;7018
 	ret			;701b
-L_701C:
+f09_partida:		; A = 0, 1 o 2 (0xC51E, 0xC521, 0xC51A)
 	dec a			;701c
 	jr z,L_7024		;701d
 	jp p,L_7031		;701f
@@ -161,8 +161,9 @@ L_70F5:
 	jr L_70C8		;70f7
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x70f9..0x7125  (44 bytes)
-DATA_70F9:
+; DATOS leido_70F9: lo nombran f09@70C5 (44 bytes)
+;   0x70f9..0x7125  (44 bytes)
+DATA_leido_70F9:
 	defb 082h,000h,0b7h,03ah,0bch,014h,0f0h,06fh,082h,028h,0b5h,030h,0bch,0a0h,090h,0b7h	; 70f9  ...:...o.(.0....
 	defb 000h,0bch,081h,018h,0b5h,032h,0bch,081h,0c9h,0dbh,03ch,0bch,082h,050h,0b5h,034h	; 7109  .....2....<..P.4
 	defb 0bch,082h,05eh,0b5h,036h,0bch,082h,064h,0b5h,038h,0bch,000h	; 7119  ..^.6..d.8..
@@ -260,6 +261,10 @@ L_71C9:
 	ld e,(ix+003h)		;71c9
 	ld d,(ix+004h)		;71cc
 	push ix		;71cf
+
+; ----------------------------------------------------------------------
+; ===== ESCRIBE: BDOS 0x1A (bufer) y 0x30 (grabar sectores) =====
+; ----------------------------------------------------------------------
 	ld c,01ah		;71d1
 	call 0f37dh		;71d3
 	pop ix		;71d6
@@ -274,7 +279,9 @@ L_71C9:
 	ret			;71ec
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x71ed..0x7200  (19 bytes)
-DATA_71ED:
+; DATOS resto_71ED: nadie lo lee; 19 de 19 bytes son copia de f44+11ED (lo que
+;   habia en la memoria)
+;   0x71ed..0x7200  (19 bytes)
+DATA_resto_71ED:
 	defb 0efh,071h,00eh,001h,0c9h,000h,073h,09ah,073h,0a9h,073h,0b4h,073h,05ch,072h,09fh	; 71ed  .q....s.s.s.s\r.
 	defb 072h,00dh,073h	; 71fd

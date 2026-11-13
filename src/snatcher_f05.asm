@@ -31,7 +31,11 @@ l6966h:	equ 0x06966
 ; ======================================================================
 
 
-L_4000:
+
+; ----------------------------------------------------------------------
+; ===== ENASLT PROPIO: cambia de slot tambien la pagina 0 =====
+; ----------------------------------------------------------------------
+enaslt:		; HL = pagina, A = slot (como la BIOS 0x0024)
 	di			;4000
 	call L_4021		;4001
 	jp m,L_400E		;4004
@@ -53,7 +57,7 @@ L_400E:
 	ld (hl),a			;401c
 	pop hl			;401d
 	ld a,c			;401e
-	jr L_4000		;401f
+	jr enaslt		;401f
 L_4021:
 	di			;4021
 	push af			;4022
@@ -125,23 +129,29 @@ L_405E:
 	pop af			;4076
 	and 003h		;4077
 	ret			;4079
-L_407A:
+
+; ----------------------------------------------------------------------
+; ===== CADA CUADRO (desde la interrupcion del cargador, 0xC0A2): estados de 0xDB10 =====
+; ----------------------------------------------------------------------
+cada_cuadro:		; despacha por el estado 0xDB10 con la tabla de 0x4084
 	ld hl,0db11h		;407a
 	inc (hl)			;407d
 	ld a,(0db10h)		;407e
-	call L_4158		;4081
+	call salta_tabla		;4081
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4084..0x408e  (10 bytes)
-DATA_4084:
-	defb 08eh,040h,0a7h,040h,0b1h,040h,0d9h,040h,04ch,045h	; 4084  .@.@.@.@LE
+; DATOS estados: 5 estados: 0x408E puesta en marcha (f06), 0x40A7, 0x40B1
+;   (salta el depurador), 0x40D9, 0x454C (10 bytes)
+;   0x4084..0x408e  (10 bytes)
+DATA_estados:
+	defw 0408eh,040a7h,040b1h,040d9h,0454ch	; 4084
 
 ; ======================================================================
 ; CODIGO 0x408e..0x41c5  (311 bytes)
 ; ======================================================================
 
 
-L_408E:
+estado_0:		; lee el fichero 06 en 0x8000 y lo llama
 	call 0cccfh		;408e
 	ld a,006h		;4091
 	ld hl,00000h		;4093
@@ -161,7 +171,7 @@ L_40A7:
 	jr L_40A2		;40af
 L_40B1:
 	jr L_40A2		;40b1
-L_40B3:
+carga_depurador:		; MUERTO: fichero 44 al banco 8 (la tabla da 0x40B1, jr 0x40A2)
 	di			;40b3
 	call 0c2edh		;40b4
 	ld a,008h		;40b7
@@ -186,7 +196,7 @@ L_40D9:
 	nop			;40de
 	call L_450F		;40df
 	jr L_40A2		;40e2
-L_40E4:
+borra:		; pone a 0 BC bytes desde HL
 	xor a			;40e4
 L_40E5:
 	ld d,h			;40e5
@@ -265,7 +275,7 @@ L_4144:
 	inc hl			;414a
 	ld d,(hl)			;414b
 	ret			;414c
-L_414D:
+tabla_palabra:		; HL = la palabra A de la tabla HL
 	add a,a			;414d
 	add a,l			;414e
 	jr nc,L_4152		;414f
@@ -277,7 +287,7 @@ L_4152:
 	ld h,(hl)			;4155
 	ld l,a			;4156
 	ret			;4157
-L_4158:
+salta_tabla:		; A = indice; la tabla de saltos va detras del call (pop hl)
 	add a,a			;4158
 	pop hl			;4159
 	add a,l			;415a
@@ -290,7 +300,7 @@ L_415F:
 	ld d,(hl)			;4161
 	ex de,hl			;4162
 	jp (hl)			;4163
-L_4164:
+salta_tabla_guarda:		; igual, guardando los registros
 	ex (sp),hl			;4164
 	push de			;4165
 	ld e,a			;4166
@@ -305,13 +315,13 @@ L_4164:
 	pop de			;4170
 	ex (sp),hl			;4171
 	ret			;4172
-L_4173:
+suma_hl_a:		; HL += A
 	add a,l			;4173
 	ld l,a			;4174
 	ret nc			;4175
 	inc h			;4176
 	ret			;4177
-L_4178:
+suma_de_a:		; DE += A
 	add a,e			;4178
 	ld e,a			;4179
 	ret nc			;417a
@@ -391,8 +401,9 @@ L_41C4:
 	ret			;41c4
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x41c5..0x41c9  (4 bytes)
-DATA_41C5:
+; DATOS relleno_41C5: 0x33 repetido; nadie lo lee (4 bytes)
+;   0x41c5..0x41c9  (4 bytes)
+DATA_relleno_41C5:
 	defb 033h,033h,033h,033h	; 41c5
 
 ; ======================================================================
@@ -432,7 +443,7 @@ L_41DF:
 	inc hl			;41e0
 	ld b,(hl)			;41e1
 	inc hl			;41e2
-L_41E3:
+lee_palabra:		; DE = la palabra de (HL), HL += 2. Tambien es la orden 0x7C/0x7E del guion (salta un parametro)
 	ld e,(hl)			;41e3
 	inc hl			;41e4
 	ld d,(hl)			;41e5
@@ -788,7 +799,7 @@ L_440D:
 	xor a			;4436
 	ld (0dbb9h),a		;4437
 	ld a,014h		;443a
-	call L_44F8		;443c
+	call fichero_disco		;443c
 	push hl			;443f
 	call L_6B6A		;4440
 	jr z,L_444E		;4443
@@ -801,10 +812,10 @@ L_444E:
 	xor a			;444f
 	ld (0dbaah),a		;4450
 	ld a,014h		;4453
-	call L_44F8		;4455
+	call fichero_disco		;4455
 	ld de,0b6a0h		;4458
 	ld bc,00060h		;445b
-	call L_6B4C		;445e
+	call lee_con_cache2		;445e
 	ld hl,0c000h		;4461
 	ld de,07000h		;4464
 	ld bc,01000h		;4467
@@ -856,28 +867,28 @@ L_444E:
 	pop hl			;44e5
 	ret z			;44e6
 	jp 0c85dh		;44e7
-L_44EA:
-	call L_44F8		;44ea
+fichero_texto:		; A = 0x0E + disco, y + 3 (el 0x11) si la posicion HL es impar
+	call fichero_disco		;44ea
 	bit 0,l		;44ed
 	ret z			;44ef
 	add a,003h		;44f0
 	ret			;44f2
-L_44F3:
+fichero_disco7:		; si A tiene el bit 7, le suma el disco (0x44F8)
 	bit 7,a		;44f3
 	ret z			;44f5
 	res 7,a		;44f6
-L_44F8:
+fichero_disco:		; A += el disco metido (0xB701); si no es el que pide el guion (0xB700), lo vuelve a mirar
 	push hl			;44f8
 	push af			;44f9
 	ld hl,0b701h		;44fa
 	ld a,(0b700h)		;44fd
 	cp (hl)			;4500
-	call nz,L_4508		;4501
+	call nz,disco_metido		;4501
 	pop af			;4504
 	add a,(hl)			;4505
 	pop hl			;4506
 	ret			;4507
-L_4508:
+disco_metido:		; 0xC301 y lo apunta en 0xB701
 	push hl			;4508
 	call 0c301h		;4509
 	pop hl			;450c
@@ -910,7 +921,7 @@ L_4535:
 L_4543:
 	ld hl,0b800h		;4543
 	ld bc,001ffh		;4546
-	jp L_40E4		;4549
+	jp borra		;4549
 L_454C:
 	call L_66C0		;454c
 	call L_440D		;454f
@@ -975,7 +986,7 @@ L_45A6:
 	call 0c36ah		;45cd
 	ld hl,0d300h		;45d0
 	pop af			;45d3
-	jp L_414D		;45d4
+	jp tabla_palabra		;45d4
 L_45D7:
 	call L_5497		;45d7
 	ld a,(0db81h)		;45da
@@ -1091,7 +1102,7 @@ L_46A2:
 	ld a,000h		;46b2
 	ld (0b50dh),a		;46b4
 	ld hl,0a700h		;46b7
-	call L_5009		;46ba
+	call guion		;46ba
 	ld a,(0b526h)		;46bd
 	bit 2,a		;46c0
 	ret nz			;46c2
@@ -1276,13 +1287,13 @@ L_47FC:
 	ld hl,(0b524h)		;4809
 L_480C:
 	push hl			;480c
-	call L_5009		;480d
+	call guion		;480d
 	ld a,(0b526h)		;4810
 	bit 0,a		;4813
 	jr nz,L_4824		;4815
 	pop bc			;4817
 	ld (0b524h),hl		;4818
-	call L_530B		;481b
+	call es_orden		;481b
 	jr c,L_480C		;481e
 	ld (0b524h),hl		;4820
 	ret			;4823
@@ -1340,8 +1351,8 @@ L_4864:
 	ld (0b56ah),hl		;4870
 	ld l,000h		;4873
 L_4875:
-	call L_5009		;4875
-	call L_530B		;4878
+	call guion		;4875
+	call es_orden		;4878
 	jr c,L_4875		;487b
 	cp 000h		;487d
 	jr nz,L_4875		;487f
@@ -1491,10 +1502,10 @@ L_4997:
 	ret			;49a1
 L_49A2:
 	push hl			;49a2
-	call L_5009		;49a3
+	call guion		;49a3
 L_49A6:
 	pop de			;49a6
-	call L_530B		;49a7
+	call es_orden		;49a7
 	jr c,L_49A2		;49aa
 	cp 000h		;49ac
 	jr nz,L_49A2		;49ae
@@ -1503,7 +1514,7 @@ L_49A6:
 L_49B6:
 	ld a,(0b514h)		;49b6
 	cp 002h		;49b9
-	jp nz,L_5301		;49bb
+	jp nz,orden_63		;49bb
 	ld a,0ffh		;49be
 	ld (0b511h),a		;49c0
 	ld a,(0b50dh)		;49c3
@@ -1543,15 +1554,15 @@ L_4A01:
 	pop af			;4a08
 	ret			;4a09
 L_4A0A:
-	call L_5301		;4a0a
+	call orden_63		;4a0a
 	jp L_5294		;4a0d
 L_4A10:
-	call L_5301		;4a10
+	call orden_63		;4a10
 	jp L_518C		;4a13
 L_4A16:
 	push hl			;4a16
-	call L_5301		;4a17
-	call L_530B		;4a1a
+	call orden_63		;4a17
+	call es_orden		;4a1a
 	pop hl			;4a1d
 	ret c			;4a1e
 	cp 025h		;4a1f
@@ -1598,8 +1609,8 @@ L_4A59:
 	ld a,(0b50eh)		;4a61
 	inc a			;4a64
 	cp b			;4a65
-	jp L_4D68		;4a66
-L_4A69:
+	jp orden_75		;4a66
+orden_7A:		; orden 0x7A del guion
 	ld a,(0b514h)		;4a69
 	cp 002h		;4a6c
 	jp nz,L_4A59		;4a6e
@@ -1636,15 +1647,15 @@ L_4A98:
 	ld a,080h		;4ab1
 	ld (0b549h),a		;4ab3
 	ret			;4ab6
-L_4AB7:
+orden_mala:		; ordenes sin uso (43): error 0x22
 	ld a,022h		;4ab7
 	jp 0c26ch		;4ab9
-L_4ABC:
+orden_00:		; orden 0x00 del guion (el depurador la llama *)
 	dec hl			;4abc
 	dec hl			;4abd
-L_4ABE:
+orden_nada:		; ordenes que no hacen nada (31): ret
 	ret			;4abe
-L_4ABF:
+orden_09:		; orden 0x09 del guion (el depurador la llama ifkeycs)
 	exx			;4abf
 	push de			;4ac0
 	ld d,000h		;4ac1
@@ -1655,9 +1666,9 @@ L_4ABF:
 	exx			;4ac9
 	ret			;4aca
 L_4ACB:
-	call L_5009		;4acb
+	call guion		;4acb
 L_4ACE:
-	call L_530B		;4ace
+	call es_orden		;4ace
 	jr c,L_4ACB		;4ad1
 	cp 000h		;4ad3
 	ret z			;4ad5
@@ -1673,12 +1684,12 @@ L_4ACE:
 	cp 00eh		;4ae8
 	ret c			;4aea
 	jr L_4ACB		;4aeb
-L_4AED:
+orden_66:		; orden 0x66 del guion
 	exx			;4aed
 	push de			;4aee
 	ld d,000h		;4aef
 	exx			;4af1
-	call L_5009		;4af2
+	call guion		;4af2
 	exx			;4af5
 	ld a,d			;4af6
 	pop de			;4af7
@@ -1686,12 +1697,12 @@ L_4AED:
 	ld d,a			;4af9
 	exx			;4afa
 	ret			;4afb
-L_4AFC:
+orden_69:		; orden 0x69 del guion
 	exx			;4afc
 	push de			;4afd
 	ld d,000h		;4afe
 	exx			;4b00
-	call L_5009		;4b01
+	call guion		;4b01
 	exx			;4b04
 	ld a,d			;4b05
 	neg		;4b06
@@ -1720,7 +1731,7 @@ L_4B18:
 L_4B21:
 	call L_51AE		;4b21
 L_4B24:
-	call L_5301		;4b24
+	call orden_63		;4b24
 	cp 000h		;4b27
 	ret z			;4b29
 	cp 021h		;4b2a
@@ -1739,7 +1750,7 @@ L_4B3F:
 	call L_4B44		;4b3f
 	jr L_4B24		;4b42
 L_4B44:
-	call L_5301		;4b44
+	call orden_63		;4b44
 	cp 000h		;4b47
 	ret z			;4b49
 	inc hl			;4b4a
@@ -1753,14 +1764,14 @@ L_4B44:
 L_4B57:
 	call L_4B44		;4b57
 	jr L_4B44		;4b5a
-L_4B5C:
+orden_25:		; orden 0x25 del guion (el depurador la llama action)
 	exx			;4b5c
 	ld d,000h		;4b5d
 	exx			;4b5f
 	ret			;4b60
-L_4B61:
+orden_5C:		; orden 0x5C del guion (el depurador la llama cmd_load)
 	call L_46FC		;4b61
-	call L_41E3		;4b64
+	call lee_palabra		;4b64
 	push hl			;4b67
 	ld bc,L_4B7C		;4b68
 	push bc			;4b6b
@@ -1780,8 +1791,8 @@ L_4B61:
 L_4B7C:
 	pop hl			;4b7c
 	ret			;4b7d
-L_4B7E:
-	call L_41E3		;4b7e
+orden_59:		; orden 0x59 del guion (el depurador la llama push)
+	call lee_palabra		;4b7e
 	ld a,(0b50dh)		;4b81
 	cp 000h		;4b84
 	ret nz			;4b86
@@ -1792,47 +1803,47 @@ L_4B87:
 	inc a			;4b8c
 	ret z			;4b8d
 	jp L_5446		;4b8e
-L_4B91:
-	call L_41E3		;4b91
+orden_5A:		; orden 0x5A del guion (el depurador la llama wait_spcexe)
+	call lee_palabra		;4b91
 	ld a,(0b50dh)		;4b94
 	cp 000h		;4b97
 	ld a,000h		;4b99
 	call z,L_5446		;4b9b
-	call L_530B		;4b9e
-	jr c,L_4B91		;4ba1
+	call es_orden		;4b9e
+	jr c,orden_5A		;4ba1
 	cp 025h		;4ba3
 	ret nz			;4ba5
 L_4BA6:
 	inc hl			;4ba6
 	inc hl			;4ba7
-L_4BA8:
+orden_0F:		; orden 0x0F/0x67 del guion (el depurador la llama prms_end)
 	ret			;4ba8
-L_4BA9:
-	call L_41E3		;4ba9
+orden_7B:		; orden 0x7B del guion
+	call lee_palabra		;4ba9
 	push de			;4bac
-	call L_41E3		;4bad
+	call lee_palabra		;4bad
 	ld a,(0b50dh)		;4bb0
 	cp 000h		;4bb3
 	jp nz,L_41CB		;4bb5
 	ld a,e			;4bb8
 	pop de			;4bb9
 	jp L_5446		;4bba
-L_4BBD:
-	call L_41E3		;4bbd
+orden_58:		; orden 0x58 del guion (el depurador la llama bder_set)
+	call lee_palabra		;4bbd
 	ld a,(0b50dh)		;4bc0
 	cp 000h		;4bc3
 	ret nz			;4bc5
 	ld a,001h		;4bc6
 	jp L_5446		;4bc8
-L_4BCB:
+orden_68:		; orden 0x68 del guion
 	push hl			;4bcb
-	call L_41E3		;4bcc
+	call lee_palabra		;4bcc
 	call L_4BEA		;4bcf
 	dec hl			;4bd2
 	dec hl			;4bd3
 	call L_5461		;4bd4
 	push de			;4bd7
-	call L_41E3		;4bd8
+	call lee_palabra		;4bd8
 	pop bc			;4bdb
 	call L_417D		;4bdc
 	pop de			;4bdf
@@ -1859,19 +1870,19 @@ L_4BF2:
 L_4BFD:
 	ld a,(0b52ch)		;4bfd
 	ret			;4c00
-L_4C01:
+orden_79:		; orden 0x79 del guion
 	ld a,(0b545h)		;4c01
 	sub 001h		;4c04
 	ccf			;4c06
 	jr L_4C1A		;4c07
-L_4C09:
-	call L_41E3		;4c09
+orden_50:		; orden 0x50 del guion (el depurador la llama scene_sub)
+	call lee_palabra		;4c09
 	call L_53A9		;4c0c
 	sub 001h		;4c0f
 L_4C11:
 	call L_4C1A		;4c11
-	call L_530B		;4c14
-	jr c,L_4C09		;4c17
+	call es_orden		;4c14
+	jr c,orden_50		;4c17
 	ret			;4c19
 L_4C1A:
 	sbc a,a			;4c1a
@@ -1882,21 +1893,21 @@ L_4C1A:
 	ld d,a			;4c1f
 	exx			;4c20
 	ret			;4c21
-L_4C22:
+orden_74:		; orden 0x74 del guion
 	push hl			;4c22
 	ld hl,0b800h		;4c23
 	ld bc,0005fh		;4c26
-	call L_40E4		;4c29
+	call borra		;4c29
 	ld hl,0b8a0h		;4c2c
 	ld bc,0005fh		;4c2f
-	call L_40E4		;4c32
+	call borra		;4c32
 	pop hl			;4c35
 	ret			;4c36
-L_4C37:
-	call L_41E3		;4c37
+orden_52:		; orden 0x52 del guion (el depurador la llama wtalk)
+	call lee_palabra		;4c37
 	call L_52EA		;4c3a
 	push af			;4c3d
-	call L_41E3		;4c3e
+	call lee_palabra		;4c3e
 	call L_52EA		;4c41
 	pop bc			;4c44
 	cp b			;4c45
@@ -1904,16 +1915,16 @@ L_4C37:
 	jr nz,L_4C1A		;4c47
 	or a			;4c49
 	jr L_4C1A		;4c4a
-L_4C4C:
-	call L_41E3		;4c4c
+orden_51:		; orden 0x51 del guion (el depurador la llama key_all_clr)
+	call lee_palabra		;4c4c
 	call L_52EA		;4c4f
 	push af			;4c52
-	call L_41E3		;4c53
+	call lee_palabra		;4c53
 	call L_52EA		;4c56
 	pop bc			;4c59
 	cp b			;4c5a
 	jr L_4C1A		;4c5b
-L_4C5D:
+orden_6A:		; orden 0x6A del guion
 	push hl			;4c5d
 	ex de,hl			;4c5e
 	ld hl,0b750h		;4c5f
@@ -1925,7 +1936,7 @@ L_4C5D:
 	ld b,000h		;4c6b
 	adc a,b			;4c6d
 	ld (0b545h),a		;4c6e
-	call L_5301		;4c71
+	call orden_63		;4c71
 	inc hl			;4c74
 	inc hl			;4c75
 	pop af			;4c76
@@ -1933,16 +1944,16 @@ L_4C5D:
 L_4C79:
 	ld hl,0b552h		;4c79
 	ld bc,0000ch		;4c7c
-	jp L_40E4		;4c7f
-L_4C82:
-	call L_41E3		;4c82
+	jp borra		;4c7f
+orden_62:		; orden 0x62 del guion
+	call lee_palabra		;4c82
 	ld a,d			;4c85
 	inc a			;4c86
 	ret z			;4c87
 	push hl			;4c88
 	call L_4C9C		;4c89
 	pop hl			;4c8c
-	jr L_4C82		;4c8d
+	jr orden_62		;4c8d
 L_4C8F:
 	ld hl,0b552h		;4c8f
 	ld b,004h		;4c92
@@ -1994,12 +2005,13 @@ L_4C9C:
 	ret			;4cda
 L_4CDB:
 	ld a,01dh		;4cdb
-	call L_44F8		;4cdd
-	jp L_6A8E		;4ce0
+	call fichero_disco		;4cdd
+	jp lee_con_cache		;4ce0
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4ce3..0x4ceb  (8 bytes)
-DATA_4CE3:
+; DATOS leido_4CE3: lo nombran f05@4868, f05@4CB4 (8 bytes)
+;   0x4ce3..0x4ceb  (8 bytes)
+DATA_leido_4CE3:
 	defb 0a9h,005h,0aeh,001h,0afh,001h,0b0h,003h	; 4ce3  ........
 
 ; ======================================================================
@@ -2033,34 +2045,34 @@ L_4D04:
 	ret nz			;4d0a
 	cp d			;4d0b
 	ret			;4d0c
-L_4D0D:
+orden_5F:		; orden 0x5F del guion
 	call L_46FC		;4d0d
-	call L_41E3		;4d10
+	call lee_palabra		;4d10
 	ld a,(0b50dh)		;4d13
 	cp 000h		;4d16
 	ret nz			;4d18
 L_4D19:
 	ld (0b522h),de		;4d19
 	ret			;4d1d
-L_4D1E:
+orden_60:		; orden 0x60 del guion
 	call L_46FC		;4d1e
-	call L_41E3		;4d21
+	call lee_palabra		;4d21
 L_4D24:
 	ld a,(0b50dh)		;4d24
 	cp 000h		;4d27
 	ret nz			;4d29
 	ld (0b540h),de		;4d2a
 	ret			;4d2e
-L_4D2F:
+orden_76:		; orden 0x76 del guion
 	call L_46FC		;4d2f
-	call L_41E3		;4d32
+	call lee_palabra		;4d32
 	ld a,025h		;4d35
 	call L_531B		;4d37
 	dec hl			;4d3a
 	dec hl			;4d3b
 	ret c			;4d3c
 	jp L_4F7A		;4d3d
-L_4D40:
+orden_38:		; orden 0x38 del guion (el depurador la llama CMD_call)
 	call L_4706		;4d40
 	dec hl			;4d43
 	dec hl			;4d44
@@ -2075,14 +2087,14 @@ L_4D40:
 	call L_5461		;4d55
 	pop hl			;4d58
 	jp L_4F7A		;4d59
-L_4D5C:
+orden_77:		; orden 0x77 del guion
 	call L_46F9		;4d5c
 	inc hl			;4d5f
 	inc hl			;4d60
 	call L_739D		;4d61
 	ret c			;4d64
 	jp L_4F7A		;4d65
-L_4D68:
+orden_75:		; orden 0x75 del guion
 	call L_46F9		;4d68
 	dec hl			;4d6b
 	dec hl			;4d6c
@@ -2090,11 +2102,11 @@ L_4D68:
 	call L_5461		;4d70
 	call L_4DBB		;4d73
 	jp L_4F7A		;4d76
-L_4D79:
+orden_78:		; orden 0x78 del guion
 	ld a,(0b514h)		;4d79
 	cp 002h		;4d7c
 	call nz,L_46FC		;4d7e
-	call L_41E3		;4d81
+	call lee_palabra		;4d81
 	ld a,e			;4d84
 	cp 0ffh		;4d85
 	jr z,L_4D8C		;4d87
@@ -2125,10 +2137,10 @@ L_4DB0:
 	call L_5446		;4db3
 	pop af			;4db6
 	ret			;4db7
-L_4DB8:
+orden_57:		; orden 0x57 del guion (el depurador la llama entry)
 	call L_46F9		;4db8
 L_4DBB:
-	call L_41E3		;4dbb
+	call lee_palabra		;4dbb
 	ld a,(0b50dh)		;4dbe
 	cp 000h		;4dc1
 	ret nz			;4dc3
@@ -2140,7 +2152,7 @@ L_4DBB:
 	call L_550C		;4dce
 	pop hl			;4dd1
 	ret			;4dd2
-L_4DD3:
+orden_73:		; orden 0x73 del guion
 	call L_4706		;4dd3
 	call L_41DF		;4dd6
 	push hl			;4dd9
@@ -2155,12 +2167,12 @@ L_4DD3:
 	cp 010h		;4de5
 	ret nc			;4de7
 	jr L_4E17		;4de8
-L_4DEA:
+orden_65:		; orden 0x65 del guion
 	ld a,(0b50dh)		;4dea
 	cp 000h		;4ded
 	jp nz,L_4BA6		;4def
 	call L_4E0E		;4df2
-	call L_530B		;4df5
+	call es_orden		;4df5
 	ret c			;4df8
 	ex af,af'			;4df9
 	ld a,(0b514h)		;4dfa
@@ -2179,7 +2191,7 @@ L_4E0A:
 L_4E0E:
 	call L_4E2A		;4e0e
 	call L_46FC		;4e11
-	call L_41E3		;4e14
+	call lee_palabra		;4e14
 L_4E17:
 	ld a,e			;4e17
 	or d			;4e18
@@ -2189,14 +2201,14 @@ L_4E17:
 	call L_4400		;4e1d
 	pop hl			;4e20
 	jp c,L_4F7A		;4e21
-	call L_530B		;4e24
+	call es_orden		;4e24
 	ret c			;4e27
 	jr L_4E01		;4e28
 L_4E2A:
 	or 0afh		;4e2a
 	ld (0b51fh),a		;4e2c
 	ret			;4e2f
-L_4E30:
+orden_06:		; orden 0x06 del guion (el depurador la llama set_tims)
 	call L_4E41		;4e30
 	ld a,b			;4e33
 	call L_4104		;4e34
@@ -2218,13 +2230,13 @@ L_4E49:
 	ret c			;4e51
 	inc b			;4e52
 	jr L_4E49		;4e53
-L_4E55:
+orden_07:		; orden 0x07 del guion (el depurador la llama if)
 	ld b,(hl)			;4e55
 	inc b			;4e56
 	call nz,L_4E70		;4e57
 	inc hl			;4e5a
 	inc hl			;4e5b
-	call L_41E3		;4e5c
+	call lee_palabra		;4e5c
 	push hl			;4e5f
 	call L_52EA		;4e60
 	cp b			;4e63
@@ -2232,22 +2244,22 @@ L_4E55:
 	jr c,L_4EB7		;4e65
 	ld bc,01120h		;4e67
 	call L_52BA		;4e6a
-	jp L_4E30		;4e6d
+	jp orden_06		;4e6d
 L_4E70:
 	ld a,(0b50dh)		;4e70
 	cp 000h		;4e73
 	ret nz			;4e75
 	ld (hl),b			;4e76
 	ret			;4e77
-L_4E78:
-	call L_41E3		;4e78
+orden_0A:		; orden 0x0A del guion (el depurador la llama sblk_end)
+	call lee_palabra		;4e78
 	call L_53A9		;4e7b
 	ld b,a			;4e7e
 	inc b			;4e7f
 	call L_4EA0		;4e80
 	ld bc,00014h		;4e83
 	jp L_52B0		;4e86
-L_4E89:
+orden_08:		; orden 0x08 del guion (el depurador la llama set_prms)
 	ld b,(hl)			;4e89
 	inc b			;4e8a
 	ld a,(0b50dh)		;4e8b
@@ -2280,9 +2292,9 @@ L_4EB0:
 L_4EB2:
 	jr L_4EB7		;4eb2
 L_4EB4:
-	call L_5009		;4eb4
+	call guion		;4eb4
 L_4EB7:
-	call L_530B		;4eb7
+	call es_orden		;4eb7
 	jr c,L_4EB4		;4eba
 	cp 025h		;4ebc
 	ret z			;4ebe
@@ -2303,7 +2315,7 @@ L_4ECE:
 	ret c			;4ed6
 	djnz L_4ECE		;4ed7
 	ret			;4ed9
-L_4EDA:
+orden_44:		; orden 0x44 del guion (el depurador la llama parm)
 	ld a,001h		;4eda
 	ld (0b50fh),a		;4edc
 	call L_4EEA		;4edf
@@ -2311,9 +2323,9 @@ L_4EDA:
 	ld (0b50fh),a		;4ee3
 	ret			;4ee6
 L_4EE7:
-	call L_5009		;4ee7
+	call guion		;4ee7
 L_4EEA:
-	call L_530B		;4eea
+	call es_orden		;4eea
 	jr c,L_4EE7		;4eed
 	cp 000h		;4eef
 	ret z			;4ef1
@@ -2321,9 +2333,9 @@ L_4EEA:
 	jr nz,L_4EE7		;4ef4
 	inc hl			;4ef6
 	inc hl			;4ef7
-L_4EF8:
+orden_6B:		; orden 0x6B del guion
 	ret			;4ef8
-L_4EF9:
+orden_7D:		; orden 0x7D del guion
 	call L_4718		;4ef9
 	push hl			;4efc
 	call 0c143h		;4efd
@@ -2331,7 +2343,7 @@ L_4EF9:
 	cp 020h		;4f01
 	jp nz,L_4F7A		;4f03
 	ret			;4f06
-L_4F07:
+orden_64:		; orden 0x64 del guion
 	call L_4718		;4f07
 	ld a,(0b600h)		;4f0a
 	rlca			;4f0d
@@ -2362,8 +2374,9 @@ L_4F29:
 	jp L_747C		;4f42
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4f45..0x4f4e  (9 bytes)
-DATA_4F45:
+; DATOS leido_4F45: lo nombran f05@4F3C (9 bytes)
+;   0x4f45..0x4f4e  (9 bytes)
+DATA_leido_4F45:
 	defb 053h,050h,041h,043h,045h,04bh,045h,059h,000h	; 4f45  SPACEKEY.
 
 ; ======================================================================
@@ -2380,9 +2393,9 @@ L_4F4E:
 	inc de			;4f55
 	ld (0b500h),de		;4f56
 	jr L_4F7A		;4f5a
-L_4F5C:
+orden_6C:		; orden 0x6C del guion
 	call L_46FC		;4f5c
-	call L_41E3		;4f5f
+	call lee_palabra		;4f5f
 	ld bc,(0b500h)		;4f62
 	ld a,b			;4f66
 	or c			;4f67
@@ -2393,7 +2406,7 @@ L_4F5C:
 	or c			;4f70
 	ret z			;4f71
 	jr L_4F7A		;4f72
-L_4F74:
+orden_61:		; orden 0x61 del guion
 	ld a,(0b514h)		;4f74
 	cp 002h		;4f77
 	ret z			;4f79
@@ -2410,14 +2423,14 @@ L_4F7A:
 	ret nz			;4f8f
 	ld sp,(0b51ah)		;4f90
 	ret			;4f94
-L_4F95:
+orden_3E:		; orden 0x3E del guion (el depurador la llama wait)
 	ret			;4f95
-L_4F96:
+orden_37:		; orden 0x37 del guion (el depurador la llama key_res)
 	call L_4706		;4f96
 	jp L_5317		;4f99
-L_4F9C:
+orden_83:		; orden 0x83 del guion
 	ret			;4f9c
-L_4F9D:
+orden_6D:		; orden 0x6D del guion
 	call L_46FC		;4f9d
 	ld de,(0b524h)		;4fa0
 	ld (0b560h),de		;4fa4
@@ -2428,18 +2441,18 @@ L_4F9D:
 	push hl			;4fb8
 	call 0c7e4h		;4fb9
 	pop hl			;4fbc
-	jp L_4D1E		;4fbd
-L_4FC0:
+	jp orden_60		;4fbd
+orden_6E:		; orden 0x6E del guion
 	ld de,(0b516h)		;4fc0
 	ld (0b53ah),de		;4fc4
-	jp L_4D0D		;4fc8
-L_4FCB:
+	jp orden_5F		;4fc8
+orden_86:		; orden 0x86 del guion
 	call L_4718		;4fcb
 	call L_4FDA		;4fce
 	ld a,0ffh		;4fd1
 	ld (0b56ch),a		;4fd3
 	ret			;4fd6
-L_4FD7:
+orden_70:		; orden 0x70 del guion
 	call L_4718		;4fd7
 L_4FDA:
 	push hl			;4fda
@@ -2450,12 +2463,12 @@ L_4FDA:
 	ld a,001h		;4fe7
 	ld (0b56ch),a		;4fe9
 	jp L_4D24		;4fec
-L_4FEF:
+orden_71:		; orden 0x71 del guion
 	call L_4718		;4fef
 	ld de,(0b53ah)		;4ff2
 	jp L_4D19		;4ff6
-L_4FF9:
-	call L_41E3		;4ff9
+orden_6F:		; orden 0x6F del guion
+	call lee_palabra		;4ff9
 	push hl			;4ffc
 	add hl,de			;4ffd
 	dec hl			;4ffe
@@ -2464,10 +2477,14 @@ L_4FF9:
 	call L_51B8		;5003
 	pop hl			;5006
 	ret			;5007
-L_5008:
+orden_80:		; orden 0x80 del guion
 	ret			;5008
-L_5009:
-	call L_530B		;5009
+
+; ----------------------------------------------------------------------
+; ===== EL INTERPRETE DEL GUION: palabras 0xFFxx = orden xx (0x00-0x88) =====
+; ----------------------------------------------------------------------
+guion:		; ejecuta la orden de (HL): 0x530B dice si es orden; si no, 0x49B6
+	call es_orden		;5009
 	jp c,L_49B6		;500c
 	ld bc,(0b56ah)		;500f
 	ld a,h			;5013
@@ -2483,45 +2500,47 @@ L_5009:
 	ld a,023h		;5021
 	jp nc,0c26ch		;5023
 	ld a,b			;5026
-	call L_4164		;5027
+	call salta_tabla_guarda		;5027
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x502a..0x513c  (274 bytes)
-DATA_502A:
-	defb 0bch,04ah,0beh,04ah,0b7h,04ah,0b7h,04ah,0b7h,04ah,09ch,051h,030h,04eh,055h,04eh	; 502a  .J.J.J.J.J.Q0NUN
-	defb 089h,04eh,0bfh,04ah,078h,04eh,0b7h,04ah,0b7h,04ah,0b7h,04ah,0b7h,04ah,0a8h,04bh	; 503a  .N.JxN.J.J.J.J.K
-	defb 0beh,04ah,0beh,04ah,0beh,04ah,0beh,04ah,0beh,04ah,0beh,04ah,0b7h,04ah,0b7h,04ah	; 504a  .J.J.J.J.J.J.J.J
-	defb 0b7h,04ah,0b7h,04ah,0b7h,04ah,0b7h,04ah,0b7h,04ah,0beh,04ah,0beh,04ah,0beh,04ah	; 505a  .J.J.J.J.J.J.J.J
-	defb 0beh,04ah,0b7h,04ah,0b7h,04ah,09eh,0c7h,0b7h,04ah,05ch,04bh,0beh,04ah,0b7h,04ah	; 506a  .J.J.J...J\K.J.J
-	defb 0b7h,04ah,0b7h,04ah,0b7h,04ah,0beh,04ah,0beh,04ah,0beh,04ah,0beh,04ah,0beh,04ah	; 507a  .J.J.J.J.J.J.J.J
-	defb 0beh,04ah,0beh,04ah,0beh,04ah,05ah,0c7h,0b7h,04ah,0b7h,04ah,0b7h,04ah,096h,04fh	; 508a  .J.J.JZ..J.J.J.O
-	defb 040h,04dh,0b7h,04ah,0b7h,04ah,0b7h,04ah,0b7h,04ah,05ah,0c7h,095h,04fh,0b7h,04ah	; 509a  @M.J.J.J.JZ..O.J
-	defb 0b7h,04ah,0b7h,04ah,0b7h,04ah,0b7h,04ah,0dah,04eh,0beh,04ah,0beh,04ah,0beh,04ah	; 50aa  .J.J.J.J.N.J.J.J
-	defb 0b7h,04ah,0b7h,04ah,0b7h,04ah,0b7h,04ah,0b7h,04ah,0b7h,04ah,0beh,04ah,0beh,04ah	; 50ba  .J.J.J.J.J.J.J.J
-	defb 009h,04ch,04ch,04ch,037h,04ch,0b7h,04ah,0b7h,04ah,0b7h,04ah,0b7h,04ah,0b8h,04dh	; 50ca  .LLL7L.J.J.J.J.M
-	defb 0bdh,04bh,07eh,04bh,091h,04bh,0beh,04ah,061h,04bh,0beh,04ah,0beh,04ah,00dh,04dh	; 50da  .K~K.K.JaK.J.J.M
-	defb 01eh,04dh,074h,04fh,082h,04ch,001h,053h,007h,04fh,0eah,04dh,0edh,04ah,0a8h,04bh	; 50ea  .MtO.L.S.O.M.J.K
-	defb 0cbh,04bh,0fch,04ah,05dh,04ch,0f8h,04eh,05ch,04fh,09dh,04fh,0c0h,04fh,0f9h,04fh	; 50fa  .K.J]L.N\O.O.O.O
-	defb 0d7h,04fh,0efh,04fh,0beh,04ah,0d3h,04dh,022h,04ch,068h,04dh,02fh,04dh,05ch,04dh	; 510a  .O.O.J.M"LhM/M\M
-	defb 079h,04dh,001h,04ch,069h,04ah,0a9h,04bh,0e3h,041h,0f9h,04eh,0e3h,041h,079h,0cah	; 511a  yM.LiJ.K.A.N.Ay.
-	defb 008h,050h,0beh,04ah,015h,06eh,09ch,04fh,047h,051h,042h,051h,0cbh,04fh,03ch,051h	; 512a  .P.J.n.OGQBQ.O<Q
-	defb 0beh,04ah	; 513a
+; DATOS ordenes: las 0x89 ordenes del guion: tabla de saltos (0x5027). Nombres
+;   de algunas en el depurador (f44 0x690B) (274 bytes)
+;   0x502a..0x513c  (274 bytes)
+DATA_ordenes:
+	defw 04abch,04abeh,04ab7h,04ab7h,04ab7h,0519ch,04e30h,04e55h	; 502a
+	defw 04e89h,04abfh,04e78h,04ab7h,04ab7h,04ab7h,04ab7h,04ba8h	; 503a
+	defw 04abeh,04abeh,04abeh,04abeh,04abeh,04abeh,04ab7h,04ab7h	; 504a
+	defw 04ab7h,04ab7h,04ab7h,04ab7h,04ab7h,04abeh,04abeh,04abeh	; 505a
+	defw 04abeh,04ab7h,04ab7h,0c79eh,04ab7h,04b5ch,04abeh,04ab7h	; 506a
+	defw 04ab7h,04ab7h,04ab7h,04abeh,04abeh,04abeh,04abeh,04abeh	; 507a
+	defw 04abeh,04abeh,04abeh,0c75ah,04ab7h,04ab7h,04ab7h,04f96h	; 508a
+	defw 04d40h,04ab7h,04ab7h,04ab7h,04ab7h,0c75ah,04f95h,04ab7h	; 509a
+	defw 04ab7h,04ab7h,04ab7h,04ab7h,04edah,04abeh,04abeh,04abeh	; 50aa
+	defw 04ab7h,04ab7h,04ab7h,04ab7h,04ab7h,04ab7h,04abeh,04abeh	; 50ba
+	defw 04c09h,04c4ch,04c37h,04ab7h,04ab7h,04ab7h,04ab7h,04db8h	; 50ca
+	defw 04bbdh,04b7eh,04b91h,04abeh,04b61h,04abeh,04abeh,04d0dh	; 50da
+	defw 04d1eh,04f74h,04c82h,05301h,04f07h,04deah,04aedh,04ba8h	; 50ea
+	defw 04bcbh,04afch,04c5dh,04ef8h,04f5ch,04f9dh,04fc0h,04ff9h	; 50fa
+	defw 04fd7h,04fefh,04abeh,04dd3h,04c22h,04d68h,04d2fh,04d5ch	; 510a
+	defw 04d79h,04c01h,04a69h,04ba9h,041e3h,04ef9h,041e3h,0ca79h	; 511a
+	defw 05008h,04abeh,06e15h,04f9ch,05147h,05142h,04fcbh,0513ch	; 512a
+	defw 04abeh	; 513a  -> orden_nada
 
 ; ======================================================================
 ; CODIGO 0x513c..0x52a3  (359 bytes)
 ; ======================================================================
 
 
-L_513C:
+orden_87:		; orden 0x87 del guion
 	push hl			;513c
 	call 0c86dh		;513d
 	pop hl			;5140
 	ret			;5141
-L_5142:
+orden_85:		; orden 0x85 del guion
 	xor a			;5142
 	ld (0dbbfh),a		;5143
 	ret			;5146
-L_5147:
+orden_84:		; orden 0x84 del guion
 	push hl			;5147
 	call L_54C3		;5148
 	pop hl			;514b
@@ -2560,16 +2579,16 @@ L_514D:
 L_5189:
 	jp L_552D		;5189
 L_518C:
-	call L_530B		;518c
+	call es_orden		;518c
 	jr c,L_51AE		;518f
 	sub 005h		;5191
 	cp 00ah		;5193
-	jp c,L_5009		;5195
+	jp c,guion		;5195
 	jr L_51AE		;5198
 L_519A:
 	inc hl			;519a
 	inc hl			;519b
-L_519C:
+orden_05:		; orden 0x05 del guion (el depurador la llama set_rnd_tims)
 	exx			;519c
 	push de			;519d
 	exx			;519e
@@ -2589,10 +2608,10 @@ L_51AE:
 	jr L_51B8		;51b1
 L_51B3:
 	push bc			;51b3
-	call L_5009		;51b4
+	call guion		;51b4
 	pop bc			;51b7
 L_51B8:
-	call L_530B		;51b8
+	call es_orden		;51b8
 	jr c,L_51B3		;51bb
 	cp c			;51bd
 	jr z,L_51EC		;51be
@@ -2611,7 +2630,7 @@ L_51B8:
 	jr L_51B3		;51d5
 L_51D7:
 	push bc			;51d7
-	call L_5009		;51d8
+	call guion		;51d8
 	pop bc			;51db
 	jr L_51B8		;51dc
 L_51DE:
@@ -2636,7 +2655,7 @@ L_51EF:
 	pop hl			;51f7
 	pop de			;51f8
 	push af			;51f9
-	call L_5301		;51fa
+	call orden_63		;51fa
 	pop af			;51fd
 	ret			;51fe
 L_51FF:
@@ -2669,7 +2688,7 @@ L_5230:
 L_5237:
 	ld hl,0b300h		;5237
 L_523A:
-	call L_530B		;523a
+	call es_orden		;523a
 	jr c,L_5247		;523d
 	cp 02bh		;523f
 	scf			;5241
@@ -2683,13 +2702,13 @@ L_5247:
 	call L_5270		;524b
 	pop de			;524e
 	ret nc			;524f
-	call L_5301		;5250
+	call orden_63		;5250
 	jr L_523A		;5253
 L_5255:
 	ld bc,02b25h		;5255
 	call L_5265		;5258
 	ret c			;525b
-	call L_530B		;525c
+	call es_orden		;525c
 	cp 02bh		;525f
 	scf			;5261
 	ret z			;5262
@@ -2740,7 +2759,7 @@ L_5290:
 	scf			;5292
 	ret			;5293
 L_5294:
-	call L_530B		;5294
+	call es_orden		;5294
 	jr c,$+22		;5297
 	sub 005h		;5299
 	cp 00ah		;529b
@@ -2749,8 +2768,9 @@ L_5294:
 	jr $+57		;52a1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x52a3..0x52ad  (10 bytes)
-DATA_52A3:
+; DATOS suelto_52A3: nadie lo lee ni lo apunta (10 bytes)
+;   0x52a3..0x52ad  (10 bytes)
+DATA_suelto_52A3:
 	defb 001h,013h,000h,018h,008h,001h,00fh,000h,018h,003h	; 52a3  ..........
 
 ; ======================================================================
@@ -2828,17 +2848,17 @@ L_52F1:
 L_52FF:
 	scf			;52ff
 	ret			;5300
-L_5301:
+orden_63:		; orden 0x63 del guion
 	inc hl			;5301
 	ld a,(hl)			;5302
 	inc hl			;5303
 	inc a			;5304
-	jr nz,L_5301		;5305
+	jr nz,orden_63		;5305
 	dec hl			;5307
 	dec hl			;5308
 	ld a,(hl)			;5309
 	ret			;530a
-L_530B:
+es_orden:		; CF = 0 si (HL) es una palabra 0xFFxx (A = xx)
 	ld a,(hl)			;530b
 	ex af,af'			;530c
 	inc hl			;530d
@@ -2851,7 +2871,7 @@ L_530B:
 	or a			;5315
 	ret			;5316
 L_5317:
-	call L_41E3		;5317
+	call lee_palabra		;5317
 	ld a,(hl)			;531a
 L_531B:
 	inc hl			;531b
@@ -3122,7 +3142,7 @@ L_547A:
 	ld hl,0b567h		;547a
 	call L_5486		;547d
 	ld bc,0002fh		;5480
-	jp L_40E4		;5483
+	jp borra		;5483
 L_5486:
 	di			;5486
 	bit 0,(hl)		;5487
@@ -3141,7 +3161,7 @@ L_5497:
 	ld de,0bb00h		;54a0
 	call L_54AC		;54a3
 	ld bc,0002fh		;54a6
-	jp L_40E4		;54a9
+	jp borra		;54a9
 L_54AC:
 	ld bc,00030h		;54ac
 	push hl			;54af
@@ -3199,8 +3219,9 @@ L_54D5:
 	ret			;54fd
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x54fe..0x550c  (14 bytes)
-DATA_54FE:
+; DATOS leido_54FE: lo nombran f05@54CD (14 bytes)
+;   0x54fe..0x550c  (14 bytes)
+DATA_leido_54FE:
 	defb 028h,0b5h,018h,0b5h,050h,0b5h,05eh,0b5h,064h,0b5h,000h,0b7h,0c9h,0dbh	; 54fe  (...P.^.d.....
 
 ; ======================================================================
@@ -3369,8 +3390,9 @@ L_55FD:
 	jr $+5		;560e
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5610..0x5613  (3 bytes)
-DATA_5610:
+; DATOS suelto_5610: nadie lo lee ni lo apunta (3 bytes)
+;   0x5610..0x5613  (3 bytes)
+DATA_suelto_5610:
 	defb 001h,025h,0ffh	; 5610
 
 ; ======================================================================
@@ -3516,8 +3538,9 @@ L_56E2:
 	ret			;56e8
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x56e9..0x56ed  (4 bytes)
-DATA_56E9:
+; DATOS leido_56E9: lo nombran f05@5697 (4 bytes)
+;   0x56e9..0x56ed  (4 bytes)
+DATA_leido_56E9:
 	defb 068h,083h,044h,083h	; 56e9
 
 ; ======================================================================
@@ -4031,9 +4054,56 @@ L_5A31:
 	ret			;5a3a
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5a3b..0x5a44  (9 bytes)
-DATA_5A3B:
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h	; 5a3b  .........
+; DATOS leido_5A3B: lo nombran f05@4287, f05@59AE, f05@59B4, f05@59B9 (1
+;   bytes)
+;   0x5a3b..0x5a3c  (1 bytes)
+DATA_leido_5A3B:
+	defb 000h	; 5a3b
+
+; ----------------------------------------------------------------------
+; DATOS leido_5A3C: lo nombran f05@588B, f05@59BD, f05@59C3, f05@59ED y 4 mas
+;   (1 bytes)
+;   0x5a3c..0x5a3d  (1 bytes)
+DATA_leido_5A3C:
+	defb 000h	; 5a3c
+
+; ----------------------------------------------------------------------
+; DATOS leido_5A3D: lo nombran f05@59DB, f05@59FF (2 bytes)
+;   0x5a3d..0x5a3f  (2 bytes)
+DATA_leido_5A3D:
+	defb 000h,000h	; 5a3d
+
+; ----------------------------------------------------------------------
+; DATOS leido_5A3F: lo nombran f05@59E6, f05@59FB (1 bytes)
+;   0x5a3f..0x5a40  (1 bytes)
+DATA_leido_5A3F:
+	defb 000h	; 5a3f
+
+; ----------------------------------------------------------------------
+; DATOS leido_5A40: lo nombran f05@59E9, f05@59F6 (1 bytes)
+;   0x5a40..0x5a41  (1 bytes)
+DATA_leido_5A40:
+	defb 000h	; 5a40
+
+; ----------------------------------------------------------------------
+; DATOS leido_5A41: lo nombran f05@427C, f05@59CB, f05@5A0B, f05@5A17 y 2 mas
+;   (1 bytes)
+;   0x5a41..0x5a42  (1 bytes)
+DATA_leido_5A41:
+	defb 000h	; 5a41
+
+; ----------------------------------------------------------------------
+; DATOS leido_5A42: lo nombran f05@582D, f05@59D0, f05@59F3, f05@5A1C y 1 mas
+;   (1 bytes)
+;   0x5a42..0x5a43  (1 bytes)
+DATA_leido_5A42:
+	defb 000h	; 5a42
+
+; ----------------------------------------------------------------------
+; DATOS leido_5A43: lo nombran f05@59D3, f05@5A14, f05@6287 (1 bytes)
+;   0x5a43..0x5a44  (1 bytes)
+DATA_leido_5A43:
+	defb 000h	; 5a43
 
 ; ======================================================================
 ; CODIGO 0x5a44..0x5bd8  (404 bytes)
@@ -4043,7 +4113,7 @@ DATA_5A3B:
 L_5A44:
 	ld hl,08e00h		;5a44
 	ld bc,001dfh		;5a47
-	jp L_40E4		;5a4a
+	jp borra		;5a4a
 L_5A4D:
 	call L_5A68		;5a4d
 	ld ix,08e00h		;5a50
@@ -4142,7 +4212,7 @@ L_5B01:
 	ld (ix+000h),a		;5b01
 L_5B04:
 	push de			;5b04
-	call L_41E3		;5b05
+	call lee_palabra		;5b05
 	ex (sp),hl			;5b08
 	add hl,de			;5b09
 	ld (ix+005h),l		;5b0a
@@ -4255,6 +4325,10 @@ L_5BC4:
 	ld (ix+011h),h		;5bc4
 	ld (ix+010h),l		;5bc7
 	ret			;5bca
+
+; ----------------------------------------------------------------------
+; ===== ANIMACIONES: ordenes de un byte 0xE0-0xFF =====
+; ----------------------------------------------------------------------
 L_5BCB:
 	sub 0e0h		;5bcb
 	cp 020h		;5bcd
@@ -4262,15 +4336,31 @@ L_5BCB:
 	ret c			;5bd0
 	ld bc,0c26ah		;5bd1
 	push bc			;5bd4
-	call L_4164		;5bd5
+	call salta_tabla_guarda		;5bd5
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5bd8..0x5c18  (64 bytes)
-DATA_5BD8:
+; DATOS saltos_5BD8: tabla de saltos detras de la llamada de 0x5BD5 (10
+;   palabras) y un byte
+;   0x5bd8..0x5bed  (21 bytes)
+DATA_saltos_5BD8:
 	defb 02ah,05ch,03ch,05ch,058h,05ch,006h,05dh,020h,05dh,02ah,05ch,0cah,05ch,038h,05dh	; 5bd8  *\<\X\.] ]*\.\8]
-	defb 03ch,05dh,04fh,05dh,060h,05dh,0eeh,05eh,085h,05ch,0a5h,05dh,094h,05fh,0b9h,05fh	; 5be8  <]O]`].^.\.]._._
-	defb 0f5h,05eh,08ah,05fh,018h,05ch,064h,060h,06bh,060h,081h,060h,084h,060h,038h,05dh	; 5bf8  .^._.\d`k`.`.`8]
-	defb 021h,061h,05ch,05ch,06bh,05ch,0f6h,05ch,0d7h,060h,0fch,060h,032h,061h,051h,060h	; 5c08  !a\\k\.\.`.`2aQ`
+	defb 03ch,05dh,04fh,05dh,060h	; 5be8
+
+; ----------------------------------------------------------------------
+; DATOS saltos_5BED: tabla de saltos detras de la llamada de 0x5BD5 (9
+;   palabras) y un byte
+;   0x5bed..0x5c00  (19 bytes)
+DATA_saltos_5BED:
+	defb 05dh,0eeh,05eh,085h,05ch,0a5h,05dh,094h,05fh,0b9h,05fh,0f5h,05eh,08ah,05fh,018h	; 5bed  ].^.\.]._._.^._.
+	defb 05ch,064h,060h	; 5bfd
+
+; ----------------------------------------------------------------------
+; DATOS saltos_5C00: tabla de saltos detras de la llamada de 0x5BD5 (12
+;   palabras)
+;   0x5c00..0x5c18  (24 bytes)
+DATA_saltos_5C00:
+	defb 06bh,060h,081h,060h,084h,060h,038h,05dh,021h,061h,05ch,05ch,06bh,05ch,0f6h,05ch	; 5c00  k`.`.`8]!a\\k\.\
+	defb 0d7h,060h,0fch,060h,032h,061h,051h,060h	; 5c10  .`.`2aQ`
 
 ; ======================================================================
 ; CODIGO 0x5c18..0x5c8a  (114 bytes)
@@ -4284,7 +4374,7 @@ L_5C18:
 	push hl			;5c1b
 	push ix		;5c1c
 	ld hl,0d0fdh		;5c1e
-	call L_4173		;5c21
+	call suma_hl_a		;5c21
 	call 0c76eh		;5c24
 	jp L_5F84		;5c27
 L_5C2A:
@@ -4333,7 +4423,7 @@ L_5C6B:
 	pop hl			;5c6f
 	ld a,(hl)			;5c70
 	inc hl			;5c71
-	call L_41E3		;5c72
+	call lee_palabra		;5c72
 	ld (0ba14h),de		;5c75
 	ld (0b5dah),a		;5c79
 	dec a			;5c7c
@@ -4343,11 +4433,13 @@ L_5C6B:
 L_5C85:
 	ld a,(hl)			;5c85
 	inc hl			;5c86
-	call L_4164		;5c87
+	call salta_tabla_guarda		;5c87
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5c8a..0x5caa  (32 bytes)
-DATA_5C8A:
+; DATOS saltos_5C8A: tabla de saltos detras de la llamada de 0x5C87 (16
+;   palabras)
+;   0x5c8a..0x5caa  (32 bytes)
+DATA_saltos_5C8A:
 	defb 0eeh,064h,0aah,05ch,0b6h,05ch,0c1h,05ch,0cah,05ch,0f4h,064h,0cah,05ch,0cdh,05ch	; 5c8a  .d.\.\.\.\.d.\.\
 	defb 048h,065h,0cah,05ch,0dah,05ch,0eah,060h,0cah,05ch,0e2h,05ch,0efh,05ch,07eh,065h	; 5c9a  He.\.\.`.\.\.\~e
 
@@ -4357,19 +4449,19 @@ DATA_5C8A:
 
 
 L_5CAA:
-	call L_41E3		;5caa
+	call lee_palabra		;5caa
 	ld a,d			;5cad
 	sub e			;5cae
 	call L_40FE		;5caf
 	add a,e			;5cb2
 	jp L_5D32		;5cb3
 L_5CB6:
-	call L_41E3		;5cb6
+	call lee_palabra		;5cb6
 	ld (ix+002h),e		;5cb9
 	ld (ix+001h),d		;5cbc
 	jr $-110		;5cbf
 L_5CC1:
-	call L_41E3		;5cc1
+	call lee_palabra		;5cc1
 	ld (ix+004h),e		;5cc4
 	ld (ix+003h),d		;5cc7
 L_5CCA:
@@ -4405,7 +4497,7 @@ L_5CEF:
 	jp L_5C51		;5cf3
 L_5CF6:
 	ld (ix+000h),045h		;5cf6
-	call L_41E3		;5cfa
+	call lee_palabra		;5cfa
 	ld (ix+002h),e		;5cfd
 	ld (ix+007h),d		;5d00
 	jp L_5C51		;5d03
@@ -4475,7 +4567,7 @@ L_5D60:
 	ld l,a			;5d75
 	pop de			;5d76
 	ld a,009h		;5d77
-	call L_4178		;5d79
+	call suma_de_a		;5d79
 	ld a,(de)			;5d7c
 	ld (ix+009h),a		;5d7d
 	inc de			;5d80
@@ -4503,11 +4595,13 @@ L_5D98:
 L_5DA5:
 	ld a,(hl)			;5da5
 	inc hl			;5da6
-	call L_4164		;5da7
+	call salta_tabla_guarda		;5da7
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5daa..0x5de6  (60 bytes)
-DATA_5DAA:
+; DATOS saltos_5DAA: tabla de saltos detras de la llamada de 0x5DA7 (30
+;   palabras)
+;   0x5daa..0x5de6  (60 bytes)
+DATA_saltos_5DAA:
 	defb 011h,05eh,011h,05eh,045h,05eh,067h,05eh,026h,05eh,05eh,05fh,060h,05eh,0beh,05eh	; 5daa  .^.^E^g^&^^_`^.^
 	defb 093h,05eh,042h,05eh,0cah,05ch,093h,05eh,099h,05eh,0cah,05ch,0ceh,05eh,0e7h,05eh	; 5dba  .^B^.\.^.^.\.^.^
 	defb 0e0h,05eh,0cah,05eh,03dh,05eh,036h,05eh,0d5h,05eh,0d9h,05eh,0cah,05ch,0edh,05dh	; 5dca  .^.^=^6^.^.^.\.]
@@ -4797,7 +4891,7 @@ L_5FDB:
 	ld a,(de)			;5fe4
 	ld (ix+002h),a		;5fe5
 	ld a,006h		;5fe8
-	call L_4178		;5fea
+	call suma_de_a		;5fea
 	ld a,(de)			;5fed
 	ld (ix+008h),a		;5fee
 	inc de			;5ff1
@@ -4807,7 +4901,7 @@ L_5FDB:
 	ld a,(de)			;5ff7
 	ld (ix+00ah),a		;5ff8
 	ld a,014h		;5ffb
-	call L_4178		;5ffd
+	call suma_de_a		;5ffd
 	ld a,(de)			;6000
 	ld (ix+01eh),a		;6001
 	inc de			;6004
@@ -4856,7 +4950,7 @@ L_603C:
 	ret			;6050
 L_6051:
 	push ix		;6051
-	call L_41E3		;6053
+	call lee_palabra		;6053
 	push hl			;6056
 	ex de,hl			;6057
 	call L_6241		;6058
@@ -4922,15 +5016,16 @@ L_60BB:
 	rra			;60c0
 	and 003h		;60c1
 	ld hl,060d1h		;60c3
-	call L_414D		;60c6
+	call tabla_palabra		;60c6
 	ld (060cdh),hl		;60c9
 	call L_59AC		;60cc
 	pop hl			;60cf
 	ret			;60d0
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x60d1..0x60d7  (6 bytes)
-DATA_60D1:
+; DATOS leido_60D1: lo nombran f05@60C3 (6 bytes)
+;   0x60d1..0x60d7  (6 bytes)
+DATA_leido_60D1:
 	defb 0b8h,059h,0ach,059h,0b2h,059h	; 60d1
 
 ; ======================================================================
@@ -4966,7 +5061,7 @@ L_60FC:
 	res 3,(ix+01dh)		;6105
 	jp L_5C51		;6109
 L_610C:
-	call L_4173		;610c
+	call suma_hl_a		;610c
 	ld a,001h		;610f
 	ld (0b5a8h),a		;6111
 	ret			;6114
@@ -4989,7 +5084,7 @@ L_6123:
 	call L_6326		;612c
 	jp L_5F84		;612f
 L_6132:
-	call L_41E3		;6132
+	call lee_palabra		;6132
 	call L_4136		;6135
 L_6138:
 	sub d			;6138
@@ -5164,7 +5259,7 @@ L_622C:
 	pop ix		;622d
 L_622F:
 	ld bc,0001fh		;622f
-	call L_40E4		;6232
+	call borra		;6232
 	or a			;6235
 	ret			;6236
 L_6237:
@@ -5274,7 +5369,7 @@ L_62FC:
 	ld e,(ix+005h)		;62fc
 	ld d,(ix+006h)		;62ff
 	ld a,(ix+003h)		;6302
-	call L_4178		;6305
+	call suma_de_a		;6305
 	ld (ix+005h),e		;6308
 	ld (ix+006h),d		;630b
 L_630E:
@@ -5505,7 +5600,7 @@ L_646C:
 	ex de,hl			;6471
 	jp L_41DA		;6472
 L_6475:
-	call L_41E3		;6475
+	call lee_palabra		;6475
 	ld (0d200h),de		;6478
 	ld a,(hl)			;647c
 	ld (ix+00dh),a		;647d
@@ -5523,7 +5618,7 @@ L_6475:
 	ld h,(ix+018h)		;6491
 	call L_41A1		;6494
 	ld a,(0d201h)		;6497
-	call L_4173		;649a
+	call suma_hl_a		;649a
 	pop de			;649d
 	add hl,de			;649e
 	ld b,(ix+004h)		;649f
@@ -5550,7 +5645,7 @@ L_64C8:
 	ldir		;64cc
 	pop hl			;64ce
 	ld a,(ix+018h)		;64cf
-	call L_4173		;64d2
+	call suma_hl_a		;64d2
 	pop bc			;64d5
 	djnz L_64C8		;64d6
 	ld a,(0d202h)		;64d8
@@ -5576,7 +5671,7 @@ L_64FA:
 	ld e,l			;64fc
 	ld d,h			;64fd
 	push af			;64fe
-	call L_4178		;64ff
+	call suma_de_a		;64ff
 	pop af			;6502
 	ld (L_6512+1),a		;6503
 	call L_40FE		;6506
@@ -5592,7 +5687,7 @@ L_6518:
 	ld (ix+012h),a		;6518
 	ld (0651fh),a		;651b
 	ld a,000h		;651e
-	call L_4173		;6520
+	call suma_hl_a		;6520
 	ld a,(hl)			;6523
 	ex de,hl			;6524
 	ret			;6525
@@ -5617,7 +5712,7 @@ L_653F:
 	pop hl			;6546
 	ret			;6547
 L_6548:
-	call L_41E3		;6548
+	call lee_palabra		;6548
 	sla e		;654b
 	sla e		;654d
 	sla e		;654f
@@ -5636,7 +5731,7 @@ L_6548:
 	inc hl			;655f
 	push de			;6560
 	push bc			;6561
-	call L_41E3		;6562
+	call lee_palabra		;6562
 	ld (06579h),hl		;6565
 	sla e		;6568
 	sla e		;656a
@@ -5696,7 +5791,7 @@ L_65C1:
 L_65CD:
 	ld hl,0d200h		;65cd
 	ld bc,003ffh		;65d0
-	jp L_40E4		;65d3
+	jp borra		;65d3
 L_65D6:
 	push hl			;65d6
 	call L_65E9		;65d7
@@ -5736,7 +5831,7 @@ L_65FF:
 	ret			;6607
 L_6608:
 	ld a,010h		;6608
-	jp L_4173		;660a
+	jp suma_hl_a		;660a
 L_660D:
 	ld a,d			;660d
 L_660E:
@@ -6382,10 +6477,16 @@ L_69FA:
 	jp 0cc3ch		;6a0b
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6a0e..0x6a4e  (64 bytes)
-DATA_6A0E:
+; DATOS leido_6A0E: lo nombran f05@69F0 (32 bytes)
+;   0x6a0e..0x6a2e  (32 bytes)
+DATA_leido_6A0E:
 	defb 0e0h,000h,000h,000h,0e0h,000h,000h,000h,0e0h,000h,000h,000h,0e0h,000h,000h,000h	; 6a0e  ................
 	defb 016h,030h,080h,000h,016h,060h,080h,000h,03fh,030h,080h,000h,03fh,060h,080h,000h	; 6a1e  .0...`..?0..?`..
+
+; ----------------------------------------------------------------------
+; DATOS leido_6A2E: lo nombran f05@69F7 (32 bytes)
+;   0x6a2e..0x6a4e  (32 bytes)
+DATA_leido_6A2E:
 	defb 0ffh,0c0h,018h,000h,0ffh,0e0h,01ch,000h,01fh,0c0h,038h,000h,01fh,0e0h,03ch,000h	; 6a2e  ..........8...<.
 	defb 03fh,0c0h,058h,000h,03fh,0e0h,05ch,000h,05fh,0c0h,078h,000h,05fh,0e0h,07ch,000h	; 6a3e  ?.X.?.\._.x._.|.
 
@@ -6406,7 +6507,7 @@ L_6A55:
 	ret z			;6a5a
 	inc e			;6a5b
 	ld a,018h		;6a5c
-	call L_4173		;6a5e
+	call suma_hl_a		;6a5e
 	djnz L_6A55		;6a61
 L_6A63:
 	scf			;6a63
@@ -6425,7 +6526,7 @@ L_6A65:
 	push hl			;6a77
 	add a,a			;6a78
 	ld hl,0d139h		;6a79
-	call L_4173		;6a7c
+	call suma_hl_a		;6a7c
 	ld a,(hl)			;6a7f
 	inc hl			;6a80
 	ld h,(hl)			;6a81
@@ -6437,14 +6538,18 @@ L_6A65:
 L_6A8A:
 	ld (06a6ch),a		;6a8a
 	ret			;6a8d
-L_6A8E:
+
+; ----------------------------------------------------------------------
+; ===== LECTURAS CON CACHE (bancos 4-5, tabla de 0x1F x 8 bytes en 0x8000) =====
+; ----------------------------------------------------------------------
+lee_con_cache:		; como 0xC36A, pero mira antes la cache de 0x8000 (0x6AE2)
 	call 0c275h		;6a8e
 	push de			;6a91
 	push af			;6a92
 	push hl			;6a93
 	push bc			;6a94
 	push ix		;6a95
-	call L_6AE2		;6a97
+	call busca_cache		;6a97
 	pop ix		;6a9a
 	pop bc			;6a9c
 	pop hl			;6a9d
@@ -6489,7 +6594,7 @@ L_6ADB:
 	or a			;6ade
 	jr nz,L_6ADB		;6adf
 	ret			;6ae1
-L_6AE2:
+busca_cache:		; Z si el trozo pedido esta en la cache
 	ld ix,08000h		;6ae2
 	ld b,03eh		;6ae6
 L_6AE8:
@@ -6549,7 +6654,7 @@ L_6B24:
 	ldir		;6b47
 	pop ix		;6b49
 	ret			;6b4b
-L_6B4C:
+lee_con_cache2:		; lo mismo con la tabla de 0xBEF8
 	cp 023h		;6b4c
 	call nc,0c289h		;6b4e
 	push de			;6b51
@@ -6598,7 +6703,7 @@ L_6B92:
 	pop ix		;6b9b
 	ld hl,00000h		;6b9d
 	ld a,(0f341h)		;6ba0
-	call L_4000		;6ba3
+	call enaslt		;6ba3
 	ei			;6ba6
 	ld l,(ix+004h)		;6ba7
 	ld h,(ix+005h)		;6baa
@@ -6611,7 +6716,7 @@ L_6B92:
 	ldir		;6bbb
 	ld hl,00000h		;6bbd
 	ld a,(0fcc1h)		;6bc0
-	call L_4000		;6bc3
+	call enaslt		;6bc3
 	ei			;6bc6
 	pop ix		;6bc7
 	ret			;6bc9
@@ -6628,7 +6733,7 @@ L_6BCA:
 L_6BE3:
 	ld hl,00000h		;6be3
 	ld a,(0f341h)		;6be6
-	call L_4000		;6be9
+	call enaslt		;6be9
 	ei			;6bec
 L_6BED:
 	ld hl,(0dbach)		;6bed
@@ -6637,7 +6742,7 @@ L_6BED:
 	call L_6C06		;6bf8
 	ld hl,00000h		;6bfb
 	ld a,(0fcc1h)		;6bfe
-	call L_4000		;6c01
+	call enaslt		;6c01
 	ei			;6c04
 	ret			;6c05
 L_6C06:
@@ -6891,24 +6996,57 @@ L_6D99:
 	jp L_5446		;6dae
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6db1..0x6e15  (100 bytes)
-DATA_6DB1:
-	defb 088h,088h,08dh,0d8h,088h,088h,088h,0ddh,088h,088h,0ddh,0ddh,0ddh,088h,08dh,0ddh	; 6db1  ................
-	defb 0ddh,0d8h,088h,0ffh,088h,088h,0ddh,088h,088h,088h,08dh,0d8h,088h,08dh,0d8h,088h	; 6dc1  ................
-	defb 08dh,088h,0ddh,088h,088h,0d8h,088h,0ffh,088h,088h,0ddh,088h,088h,088h,08dh,0d8h	; 6dd1  ................
-	defb 088h,08dh,0ddh,0d8h,088h,088h,0ddh,0ddh,088h,088h,088h,0ffh,088h,08dh,0d8h,088h	; 6de1  ................
-	defb 08dh,088h,0ddh,088h,088h,0ddh,088h,088h,088h,08dh,0d8h,088h,08dh,088h,088h,0ffh	; 6df1  ................
-	defb 088h,08dh,0ddh,0ddh,0ddh,088h,0ddh,0d8h,088h,0ddh,088h,088h,088h,08dh,0ddh,0ddh	; 6e01  ................
-	defb 0d8h,088h,088h,088h	; 6e11
+; DATOS leido_6DB1: lo nombran f05@6D1C (12 bytes)
+;   0x6db1..0x6dbd  (12 bytes)
+DATA_leido_6DB1:
+	defb 088h,088h,08dh,0d8h,088h,088h,088h,0ddh,088h,088h,0ddh,0ddh	; 6db1  ............
+
+; ----------------------------------------------------------------------
+; DATOS leido_6DBD: lo nombran f44@6DAA (23 bytes)
+;   0x6dbd..0x6dd4  (23 bytes)
+DATA_leido_6DBD:
+	defb 0ddh,088h,08dh,0ddh,0ddh,0d8h,088h,0ffh,088h,088h,0ddh,088h,088h,088h,08dh,0d8h	; 6dbd  ................
+	defb 088h,08dh,0d8h,088h,08dh,088h,0ddh	; 6dcd
+
+; ----------------------------------------------------------------------
+; DATOS leido_6DD4: lo nombran f44@6DC8, f44@6DCF (12 bytes)
+;   0x6dd4..0x6de0  (12 bytes)
+DATA_leido_6DD4:
+	defb 088h,088h,0d8h,088h,0ffh,088h,088h,0ddh,088h,088h,088h,08dh	; 6dd4  ............
+
+; ----------------------------------------------------------------------
+; DATOS leido_6DE0: lo nombran f44@6C32, f44@6CA1, f44@6CAF, f44@6CBD y 2 mas
+;   (10 bytes)
+;   0x6de0..0x6dea  (10 bytes)
+DATA_leido_6DE0:
+	defb 0d8h,088h,08dh,0ddh,0d8h,088h,088h,0ddh,0ddh,088h	; 6de0  ..........
+
+; ----------------------------------------------------------------------
+; DATOS leido_6DEA: lo nombran f44@6C3B, f44@6CAA, f44@6CB8, f44@6CC6 y 2 mas
+;   (14 bytes)
+;   0x6dea..0x6df8  (14 bytes)
+DATA_leido_6DEA:
+	defb 088h,088h,0ffh,088h,08dh,0d8h,088h,08dh,088h,0ddh,088h,088h,0ddh,088h	; 6dea  ..............
+
+; ----------------------------------------------------------------------
+; DATOS leido_6DF8: lo nombran f44@6160 (29 bytes)
+;   0x6df8..0x6e15  (29 bytes)
+DATA_leido_6DF8:
+	defb 088h,088h,08dh,0d8h,088h,08dh,088h,088h,0ffh,088h,08dh,0ddh,0ddh,0ddh,088h,0ddh	; 6df8  ................
+	defb 0d8h,088h,0ddh,088h,088h,088h,08dh,0ddh,0ddh,0d8h,088h,088h,088h	; 6e08  .............
 
 ; ======================================================================
 ; CODIGO 0x6e15..0x6e7a  (101 bytes)
 ; ======================================================================
 
 
-L_6E15:
+
+; ----------------------------------------------------------------------
+; ===== ORDEN 0x82: PRECARGA DE UNA ESCENA (lista de posiciones hasta 0xFFFF) =====
+; ----------------------------------------------------------------------
+orden_82:		; orden 0x82 del guion
 	call 0c777h		;6e15
-	jp c,L_5301		;6e18
+	jp c,orden_63		;6e18
 L_6E1B:
 	call L_5521		;6e1b
 	call 0c81eh		;6e1e
@@ -6916,7 +7054,7 @@ L_6E1B:
 	push hl			;6e24
 	ld hl,080f8h		;6e25
 	ld bc,000f7h		;6e28
-	call L_40E4		;6e2b
+	call borra		;6e2b
 	ld hl,00100h		;6e2e
 	ld (081f1h),hl		;6e31
 	pop hl			;6e34
@@ -6930,7 +7068,7 @@ L_6E1B:
 	jp 0c851h		;6e42
 L_6E45:
 	call 0c2b0h		;6e45
-	call L_41E3		;6e48
+	call lee_palabra		;6e48
 	call 0c275h		;6e4b
 	ld a,d			;6e4e
 	inc a			;6e4f
@@ -6961,12 +7099,21 @@ L_6E72:
 	pop bc			;6e73
 	ld a,(081f0h)		;6e74
 L_6E77:
-	call L_4158		;6e77
+	call salta_tabla		;6e77
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6e7a..0x6e80  (6 bytes)
-DATA_6E7A:
-	defb 080h,06eh,0a7h,06eh,0eah,06eh	; 6e7a
+; DATOS saltos_6E7A: tabla de saltos detras de la llamada de 0x6E77 (1
+;   palabras) y un byte
+;   0x6e7a..0x6e7d  (3 bytes)
+DATA_saltos_6E7A:
+	defb 080h,06eh,0a7h	; 6e7a
+
+; ----------------------------------------------------------------------
+; DATOS saltos_6E7D: tabla de saltos detras de la llamada de 0x6E77 (1
+;   palabras) y un byte
+;   0x6e7d..0x6e80  (3 bytes)
+DATA_saltos_6E7D:
+	defb 06eh,0eah,06eh	; 6e7d
 
 ; ======================================================================
 ; CODIGO 0x6e80..0x6fef  (367 bytes)
@@ -7012,7 +7159,7 @@ L_6EA7:
 	pop bc			;6ec4
 	pop hl			;6ec5
 	push bc			;6ec6
-	call L_6FB0		;6ec7
+	call a_la_ram0		;6ec7
 	pop bc			;6eca
 	call L_6F2E		;6ecb
 	ld hl,(081f3h)		;6ece
@@ -7039,7 +7186,7 @@ L_6EEA:
 	push hl			;6ef9
 	call 0c2b0h		;6efa
 	ld a,(081f5h)		;6efd
-	call L_44F3		;6f00
+	call fichero_disco7		;6f00
 	call 0c275h		;6f03
 	ld (ix+001h),a		;6f06
 	ld de,(081f1h)		;6f09
@@ -7061,7 +7208,7 @@ L_6EEA:
 	pop hl			;6f28
 	push bc			;6f29
 L_6F2A:
-	call L_6FB0		;6f2a
+	call a_la_ram0		;6f2a
 	pop bc			;6f2d
 L_6F2E:
 	ld hl,(081f1h)		;6f2e
@@ -7084,7 +7231,7 @@ L_6F36:
 	ret			;6f4c
 L_6F4D:
 	call 0c2b0h		;6f4d
-	call L_44F8		;6f50
+	call fichero_disco		;6f50
 	call 0c275h		;6f53
 	ld (ix+001h),a		;6f56
 	ld de,(081f1h)		;6f59
@@ -7101,7 +7248,7 @@ L_6F6B:
 	jp 0cbddh		;6f73
 L_6F76:
 	ld a,(081f5h)		;6f76
-	call L_44F3		;6f79
+	call fichero_disco7		;6f79
 	ld (081f8h),a		;6f7c
 	ld hl,080f8h		;6f7f
 	ld de,00008h		;6f82
@@ -7141,11 +7288,11 @@ L_6FA9:
 L_6FAE:
 	and a			;6fae
 	ret			;6faf
-L_6FB0:
+a_la_ram0:		; copia lo leido a la RAM principal de la pagina 0 (la cache grande, hasta 0x4000)
 	ld hl,00000h		;6fb0
 	ld a,(0f341h)		;6fb3
 	push bc			;6fb6
-	call L_4000		;6fb7
+	call enaslt		;6fb7
 	pop bc			;6fba
 	ld hl,(081f1h)		;6fbb
 	add hl,bc			;6fbe
@@ -7161,11 +7308,11 @@ L_6FB0:
 	ld h,b			;6fd2
 	ld l,b			;6fd3
 	ld a,(0fcc1h)		;6fd4
-	jp L_4000		;6fd7
+	jp enaslt		;6fd7
 L_6FDA:
 	ld hl,00000h		;6fda
 	ld a,(0fcc1h)		;6fdd
-	call L_4000		;6fe0
+	call enaslt		;6fe0
 	xor a			;6fe3
 	ld (ix+000h),a		;6fe4
 	ld (ix+001h),a		;6fe7
@@ -7173,8 +7320,11 @@ L_6FDA:
 	jp 0c26ch		;6fec
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6fef..0x71b0  (449 bytes)
-DATA_6FEF:
+; DATOS nombres: los nombres de quien habla (byte de color + Shift-JIS +
+;   0xFF2B) y la tabla de 0x700C que los apunta; 0x6FEF = el protagonista (449
+;   bytes)
+;   0x6fef..0x71b0  (449 bytes)
+DATA_nombres:
 	defb 005h,04dh,083h,08ah,083h,041h,083h,093h,083h,02bh,0ffh,02bh,0ffh,02bh,0ffh,02bh	; 6fef  .M...A...+.+.+.+
 	defb 0ffh,02bh,0ffh,02bh,0ffh,02bh,0ffh,02bh,0ffh,02bh,0ffh,02bh,0ffh,0efh,06fh,093h	; 6fff  .+.+.+.+.+.+..o.
 	defb 070h,0a0h,070h,0a0h,070h,0a0h,070h,077h,070h,07ch,070h,07dh,071h,083h,070h,08ah	; 700f  p.p.p.pwp|p}q.p.
@@ -7214,7 +7364,7 @@ L_71B0:
 	ld hl,0b660h		;71b0
 	ld (0b50ah),hl		;71b3
 	ld bc,0001fh		;71b6
-	call L_40E4		;71b9
+	call borra		;71b9
 	ld (0b534h),bc		;71bc
 	ld a,002h		;71c0
 	ld (0b620h),a		;71c2
@@ -7339,15 +7489,27 @@ L_7274:
 	ret			;72ac
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x72ad..0x72b6  (9 bytes)
-DATA_72AD:
-	defb 063h,06fh,06dh,06dh,061h,06eh,064h,03ah,000h	; 72ad  command:.
+; DATOS leido_72AD: lo nombran f05@7217 (7 bytes)
+;   0x72ad..0x72b4  (7 bytes)
+DATA_leido_72AD:
+	defb 063h,06fh,06dh,06dh,061h,06eh,064h	; 72ad
+
+; ----------------------------------------------------------------------
+; DATOS leido_72B4: lo nombran f08@729F, f08@72AB, f08@7301, f08@730D (2
+;   bytes)
+;   0x72b4..0x72b6  (2 bytes)
+DATA_leido_72B4:
+	defb 03ah,000h	; 72b4
 
 ; ======================================================================
 ; CODIGO 0x72b6..0x7431  (379 bytes)
 ; ======================================================================
 
 
+
+; ----------------------------------------------------------------------
+; ===== PAGINAS DE TEXTO: 0x400 del fichero 0x0E/0x11 (+disco) en 0x9000, o en 0x9400 con cabecera 0xFD03-06 =====
+; ----------------------------------------------------------------------
 L_72B6:
 	call L_73AA		;72b6
 	call L_71CD		;72b9
@@ -7361,22 +7523,22 @@ L_72B6:
 	ret			;72cb
 L_72CC:
 	ld a,017h		;72cc
-	call L_44F8		;72ce
+	call fichero_disco		;72ce
 	ld de,0a000h		;72d1
 	ld bc,00200h		;72d4
-	jp L_6A8E		;72d7
+	jp lee_con_cache		;72d7
 L_72DA:
 	ld a,01ah		;72da
-	call L_44F8		;72dc
+	call fichero_disco		;72dc
 	ld de,0a200h		;72df
 	ld bc,00500h		;72e2
-	jp L_6A8E		;72e5
+	jp lee_con_cache		;72e5
 L_72E8:
 	ld a,01dh		;72e8
-	call L_44F8		;72ea
+	call fichero_disco		;72ea
 	ld de,0a900h		;72ed
 	ld bc,00a00h		;72f0
-	jp L_6A8E		;72f3
+	jp lee_con_cache		;72f3
 L_72F6:
 	call L_737D		;72f6
 	ld a,d			;72f9
@@ -7402,8 +7564,8 @@ L_7317:
 	ld a,00eh		;7320
 	ld de,09000h		;7322
 	ld bc,00400h		;7325
-	call L_44EA		;7328
-	call L_6A8E		;732b
+	call fichero_texto		;7328
+	call lee_con_cache		;732b
 	call L_735F		;732e
 	ld a,(ix+000h)		;7331
 	cp 002h		;7334
@@ -7419,8 +7581,8 @@ L_733C:
 	ld de,09400h		;7349
 	ld bc,00400h		;734c
 	ld a,00eh		;734f
-	call L_44EA		;7351
-	call L_6A8E		;7354
+	call fichero_texto		;7351
+	call lee_con_cache		;7354
 	ld (ix+000h),000h		;7357
 	xor a			;735b
 	ld (0dbb7h),a		;735c
@@ -7448,8 +7610,8 @@ L_737D:
 	ld de,0d300h		;7386
 	ld bc,00002h		;7389
 	push hl			;738c
-	call L_44EA		;738d
-	call L_6A8E		;7390
+	call fichero_texto		;738d
+	call lee_con_cache		;7390
 	ld de,(0d300h)		;7393
 	ld (0b534h),de		;7397
 	pop hl			;739b
@@ -7542,8 +7704,9 @@ L_7413:
 	jp L_75B5		;742e
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7431..0x7441  (16 bytes)
-DATA_7431:
+; DATOS leido_7431: lo nombran f05@741F (16 bytes)
+;   0x7431..0x7441  (16 bytes)
+DATA_leido_7431:
 	defb 019h,010h,008h,011h,041h,010h,004h,011h,010h,020h,007h,00eh,019h,010h,008h,012h	; 7431  ....A.... ......
 
 ; ======================================================================
@@ -7597,7 +7760,7 @@ L_747C:
 	ld ix,0b600h		;747f
 	ld hl,0b600h		;7483
 	ld bc,0001fh		;7486
-	call L_40E4		;7489
+	call borra		;7489
 	ld hl,074b7h		;748c
 	ld de,0b600h		;748f
 	ld bc,00014h		;7492
@@ -7616,10 +7779,16 @@ L_74AA:
 	jp L_75B5		;74b4
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x74b7..0x74cb  (20 bytes)
-DATA_74B7:
-	defb 081h,000h,000h,0b4h,000h,000h,000h,000h,00ch,00ah,00ah,008h,000h,000h,000h,0d3h	; 74b7  ................
-	defb 000h,000h,006h,042h	; 74c7
+; DATOS leido_74B7: lo nombran f05@748C (15 bytes)
+;   0x74b7..0x74c6  (15 bytes)
+DATA_leido_74B7:
+	defb 081h,000h,000h,0b4h,000h,000h,000h,000h,00ch,00ah,00ah,008h,000h,000h,000h	; 74b7  ...............
+
+; ----------------------------------------------------------------------
+; DATOS leido_74C6: lo nombran f08@74B0 (5 bytes)
+;   0x74c6..0x74cb  (5 bytes)
+DATA_leido_74C6:
+	defb 0d3h,000h,000h,006h,042h	; 74c6
 
 ; ======================================================================
 ; CODIGO 0x74cb..0x74f7  (44 bytes)
@@ -7653,17 +7822,41 @@ L_74EE:
 	ret			;74f6
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x74f7..0x7517  (32 bytes)
-DATA_74F7:
-	defb 075h,083h,089h,083h,058h,083h,05eh,083h,07ch,081h,05ch,08dh,0a6h,082h,0e9h,082h	; 74f7  u...X.^.|.\.....
-	defb 025h,0ffh,089h,083h,043h,083h,067h,083h,0aeh,093h,0a9h,082h,0b7h,082h,025h,0ffh	; 7507  %...C.g.......%.
+; DATOS leido_74F7: lo nombran f05@74E2 (7 bytes)
+;   0x74f7..0x74fe  (7 bytes)
+DATA_leido_74F7:
+	defb 075h,083h,089h,083h,058h,083h,05eh	; 74f7
+
+; ----------------------------------------------------------------------
+; DATOS leido_74FE: lo nombran f08@712A, f08@7374 (11 bytes)
+;   0x74fe..0x7509  (11 bytes)
+DATA_leido_74FE:
+	defb 083h,07ch,081h,05ch,08dh,0a6h,082h,0e9h,082h,025h,0ffh	; 74fe  .|.\.....%.
+
+; ----------------------------------------------------------------------
+; DATOS leido_7509: lo nombran f05@74EB (5 bytes)
+;   0x7509..0x750e  (5 bytes)
+DATA_leido_7509:
+	defb 089h,083h,043h,083h,067h	; 7509
+
+; ----------------------------------------------------------------------
+; DATOS leido_750E: lo nombran f08@72AF (3 bytes)
+;   0x750e..0x7511  (3 bytes)
+DATA_leido_750E:
+	defb 083h,0aeh,093h	; 750e
+
+; ----------------------------------------------------------------------
+; DATOS leido_7511: lo nombran f08@7308, f08@7310 (6 bytes)
+;   0x7511..0x7517  (6 bytes)
+DATA_leido_7511:
+	defb 0a9h,082h,0b7h,082h,025h,0ffh	; 7511
 
 ; ======================================================================
 ; CODIGO 0x7517..0x76ea  (467 bytes)
 ; ======================================================================
 
 
-L_7517:
+letra:		; dibuja un caracter Shift-JIS con la fuente kanji de la RAM principal
 	push hl			;7517
 	push de			;7518
 	push bc			;7519
@@ -7841,7 +8034,7 @@ L_7670:
 	ld (ix+010h),000h		;7670
 	ld h,(ix+00fh)		;7674
 	ld l,(ix+00eh)		;7677
-	call L_76B4		;767a
+	call texto		;767a
 	jp L_75B5		;767d
 L_7680:
 	ld a,(ix+01bh)		;7680
@@ -7870,7 +8063,11 @@ L_76AB:
 	call L_769C		;76ab
 	ld (ix+000h),081h		;76ae
 	jr L_764D		;76b2
-L_76B4:
+
+; ----------------------------------------------------------------------
+; ===== EL INTERPRETE DE TEXTO: 0xFFxx codigos, 0xFDxx nombres, el resto Shift-JIS =====
+; ----------------------------------------------------------------------
+texto:		; lee la palabra de (HL): 0xFF -> 0x76E0, 0xFD -> 0x78A3 (nombre), 0x00 -> pausa, otra -> 0x7517 (letra)
 	ld e,(hl)			;76b4
 	inc hl			;76b5
 	ld d,(hl)			;76b6
@@ -7880,14 +8077,14 @@ L_76B4:
 	cp 0ffh		;76bc
 	jr z,L_76E0		;76be
 	cp 0fdh		;76c0
-	jp z,L_78A3		;76c2
+	jp z,nombre		;76c2
 	and a			;76c5
 	jr nz,L_76CE		;76c6
 	inc a			;76c8
 	ld (0db7dh),a		;76c9
 	jr L_76D1		;76cc
 L_76CE:
-	call L_7517		;76ce
+	call letra		;76ce
 L_76D1:
 	ld a,(ix+00dh)		;76d1
 	inc a			;76d4
@@ -7900,14 +8097,17 @@ L_76E0:
 	sub 025h		;76e1
 	cp 030h		;76e3
 	jr nc,L_7680		;76e5
-	call L_4164		;76e7
+	call salta_tabla_guarda		;76e7
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x76ea..0x771a  (48 bytes)
-DATA_76EA:
-	defb 0d5h,077h,0aah,077h,0aah,077h,0aah,077h,0aah,077h,0aah,077h,080h,076h,0aah,077h	; 76ea  .w.w.w.w.w.w.v.w
-	defb 0b2h,077h,034h,078h,043h,078h,04ch,078h,060h,078h,086h,078h,023h,077h,0abh,077h	; 76fa  .w4xCxLx`x.x#w.w
-	defb 07dh,077h,038h,077h,01ah,077h,0aah,077h,058h,077h,07ah,077h,045h,077h,032h,077h	; 770a  }w8w.w.wXwzwEw2w
+; DATOS codigos_texto: 24 saltos de los codigos 0xFF25-0xFF3C (0x76E7). El
+;   codigo admite 0x25-0x54: de 0x3D en adelante leeria detras de la tabla (48
+;   bytes)
+;   0x76ea..0x771a  (48 bytes)
+DATA_codigos_texto:
+	defw 077d5h,077aah,077aah,077aah,077aah,077aah,07680h,077aah	; 76ea
+	defw 077b2h,07834h,07843h,0784ch,07860h,07886h,07723h,077abh	; 76fa
+	defw 0777dh,07738h,0771ah,077aah,07758h,0777ah,07745h,07732h	; 770a
 
 ; ======================================================================
 ; CODIGO 0x771a..0x7927  (525 bytes)
@@ -7919,7 +8119,7 @@ L_771A:
 	call L_769C		;771d
 	jp L_75B5		;7720
 L_7723:
-	call L_41E3		;7723
+	call lee_palabra		;7723
 	push hl			;7726
 	ex de,hl			;7727
 	call 0c7d2h		;7728
@@ -8126,7 +8326,7 @@ L_7895:
 L_78A1:
 	pop hl			;78a1
 	ret			;78a2
-L_78A3:
+nombre:		; 0xFDxx: el nombre de quien habla (tabla de 0x700C) o, con 0xFD00, el texto de 0x6FF0
 	push de			;78a3
 	call L_769C		;78a4
 	pop de			;78a7
@@ -8189,12 +8389,12 @@ L_791B:
 	jp L_769C		;7924
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7927..0x795d  (54 bytes)
-DATA_7927:
-	defb 0fdh,079h,0fdh,079h,0dbh,0c4h,01eh,0c5h,0feh,079h,064h,0c5h,0f0h,079h,0edh,079h	; 7927  .y.y.....yd..y.y
-	defb 0ech,079h,0e8h,079h,0e4h,079h,0a7h,079h,0d9h,079h,0d1h,079h,0d2h,079h,0ceh,079h	; 7937  .y.y.y.y.y.y.y.y
-	defb 021h,0c5h,01ah,0c5h,082h,079h,0a1h,079h,095h,079h,095h,079h,0eah,0c4h,05dh,079h	; 7947  !....y.y.y.y..]y
-	defb 067h,079h,0a2h,079h,073h,079h	; 7957
+; DATOS ordenes_5C: 27 destinos de la orden 0x5C (0x4B71) (54 bytes)
+;   0x7927..0x795d  (54 bytes)
+DATA_ordenes_5C:
+	defw 079fdh,079fdh,0c4dbh,0c51eh,079feh,0c564h,079f0h,079edh,079ech	; 7927
+	defw 079e8h,079e4h,079a7h,079d9h,079d1h,079d2h,079ceh,0c521h,0c51ah	; 7939
+	defw 07982h,079a1h,07995h,07995h,0c4eah,0795dh,07967h,079a2h,07973h	; 794b
 
 ; ======================================================================
 ; CODIGO 0x795d..0x7a33  (214 bytes)
@@ -8210,7 +8410,7 @@ L_7967:
 	call L_7973		;7967
 	ld hl,0bd00h		;796a
 	ld bc,000ffh		;796d
-	jp L_40E4		;7970
+	jp borra		;7970
 L_7973:
 	ld hl,0dbcbh		;7973
 	ld a,(0b701h)		;7976
@@ -8316,8 +8516,9 @@ L_7A27:
 	ret			;7a32
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7a33..0x7a34  (1 bytes)
-DATA_7A33:
+; DATOS leido_7A33: lo nombran f05@7A2F, f05@7A36, f05@7A7E (1 bytes)
+;   0x7a33..0x7a34  (1 bytes)
+DATA_leido_7A33:
 	defb 000h	; 7a33
 
 ; ======================================================================
@@ -8362,8 +8563,9 @@ L_7A53:
 	ret			;7a72
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7a73..0x7a7d  (10 bytes)
-DATA_7A73:
+; DATOS leido_7A73: lo nombran f05@7A2A (10 bytes)
+;   0x7a73..0x7a7d  (10 bytes)
+DATA_leido_7A73:
 	defb 089h,08ah,08bh,08ch,08dh,08eh,08fh,090h,091h,092h	; 7a73  ..........
 
 ; ======================================================================
@@ -8464,35 +8666,159 @@ L_7AF2:
 	ret			;7afc
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7afd..0x7cad  (432 bytes)
-DATA_7AFD:
-	defb 030h,031h,032h,033h,034h,035h,036h,037h,038h,039h,023h,03fh,03fh,03fh,03fh,03fh	; 7afd  0123456789#?????
-	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b0d  ????????????????
-	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b1d  ????????????????
-	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,008h,03fh,00dh	; 7b2d  ?????????????.?.
-	defb 03fh,0f0h,03fh,008h,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b3d  ?.?.????????????
-	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b4d  ????????????????
-	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b5d  ????????????????
-	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b6d  ????????????????
-	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b7d  ????????????????
+; DATOS leido_7AFD: lo nombran f05@7AD8 (3 bytes)
+;   0x7afd..0x7b00  (3 bytes)
+DATA_leido_7AFD:
+	defb 030h,031h,032h	; 7afd
+
+; ----------------------------------------------------------------------
+; DATOS leido_7B00: lo nombran f05@6A05, f05@7D3C, f05@7DD9, f0C@9593 y 2 mas
+;   (1 bytes)
+;   0x7b00..0x7b01  (1 bytes)
+DATA_leido_7B00:
+	defb 033h	; 7b00
+
+; ----------------------------------------------------------------------
+; DATOS leido_7B01: lo nombran f05@7D26, f0C@967F (7 bytes)
+;   0x7b01..0x7b08  (7 bytes)
+DATA_leido_7B01:
+	defb 034h,035h,036h,037h,038h,039h,023h	; 7b01
+
+; ----------------------------------------------------------------------
+; DATOS leido_7B08: lo nombran f0C@957C (12 bytes)
+;   0x7b08..0x7b14  (12 bytes)
+DATA_leido_7B08:
+	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b08  ????????????
+
+; ----------------------------------------------------------------------
+; DATOS leido_7B14: lo nombran f05@6745, f08@7B0B (15 bytes)
+;   0x7b14..0x7b23  (15 bytes)
+DATA_leido_7B14:
+	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b14  ???????????????
+
+; ----------------------------------------------------------------------
+; DATOS leido_7B23: lo nombran f08@7B1E (34 bytes)
+;   0x7b23..0x7b45  (34 bytes)
+DATA_leido_7B23:
+	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b23  ????????????????
+	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,008h,03fh,00dh,03fh,0f0h,03fh,008h,03fh,03fh	; 7b33  ???????.?.?.?.??
+	defb 03fh,03fh	; 7b43
+
+; ----------------------------------------------------------------------
+; DATOS leido_7B45: lo nombran f05@7ADB (18 bytes)
+;   0x7b45..0x7b57  (18 bytes)
+DATA_leido_7B45:
+	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b45  ????????????????
+	defb 03fh,03fh	; 7b55
+
+; ----------------------------------------------------------------------
+; DATOS leido_7B57: lo nombran f0D@8AAB (41 bytes)
+;   0x7b57..0x7b80  (41 bytes)
+DATA_leido_7B57:
+	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b57  ????????????????
+	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b67  ????????????????
+	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b77  ?????????
+
+; ----------------------------------------------------------------------
+; DATOS leido_7B80: lo nombran f04@CD1B, f05@66EF (8 bytes)
+;   0x7b80..0x7b88  (8 bytes)
+DATA_leido_7B80:
+	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7b80  ????????
+
+; ----------------------------------------------------------------------
+; DATOS leido_7B88: lo nombran f08@72E1 (5 bytes)
+;   0x7b88..0x7b8d  (5 bytes)
+DATA_leido_7B88:
+	defb 03fh,03fh,03fh,03fh,03fh	; 7b88
+
+; ----------------------------------------------------------------------
+; DATOS leido_7B8D: lo nombran f05@7AE4 (16 bytes)
+;   0x7b8d..0x7b9d  (16 bytes)
+DATA_leido_7B8D:
 	defb 0bdh,091h,093h,095h,097h,099h,0b9h,0bah,0bbh,0bch,0d9h,0dah,0dbh,0dch,0ddh,0d2h	; 7b8d  ................
+
+; ----------------------------------------------------------------------
+; DATOS leido_7B9D: lo nombran f08@7B92 (16 bytes)
+;   0x7b9d..0x7bad  (16 bytes)
+DATA_leido_7B9D:
 	defb 021h,026h,0d8h,0dfh,099h,0e3h,0a4h,0b7h,0b3h,0a8h,09eh,0aah,0ach,0cdh,0c4h,0ceh	; 7b9d  !&..............
-	defb 0d0h,0d1h,0d6h,0d4h,0c7h,0cah,09ah,0a0h,0a6h,0a2h,0c1h,0b5h,09ch,0b0h,0beh,0aeh	; 7bad  ................
-	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,008h,03fh,00dh	; 7bbd  ?????????????.?.
-	defb 03fh,0f0h,03fh,008h,03fh,03fh,03fh,03fh,000h,0ffh,0ffh,0ffh,0ffh,0ffh,000h,000h	; 7bcd  ?.?.????........
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,002h,000h,0ffh,000h,000h,000h,001h,001h	; 7bdd  ................
-	defb 0ffh,001h,001h,001h,001h,000h,001h,000h,000h,000h,0ffh,0ffh,001h,059h,001h,001h	; 7bed  .............Y..
-	defb 001h,001h,001h,001h,001h,001h,001h,001h,000h,000h,000h,000h,000h,000h,000h,000h	; 7bfd  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 7c0d  ................
+
+; ----------------------------------------------------------------------
+; DATOS leido_7BAD: lo nombran f08@7B8B (15 bytes)
+;   0x7bad..0x7bbc  (15 bytes)
+DATA_leido_7BAD:
+	defb 0d0h,0d1h,0d6h,0d4h,0c7h,0cah,09ah,0a0h,0a6h,0a2h,0c1h,0b5h,09ch,0b0h,0beh	; 7bad  ...............
+
+; ----------------------------------------------------------------------
+; DATOS leido_7BBC: lo nombran f08@7BB6 (4 bytes)
+;   0x7bbc..0x7bc0  (4 bytes)
+DATA_leido_7BBC:
+	defb 0aeh,03fh,03fh,03fh	; 7bbc
+
+; ----------------------------------------------------------------------
+; DATOS leido_7BC0: lo nombran f0D@8A84 (9 bytes)
+;   0x7bc0..0x7bc9  (9 bytes)
+DATA_leido_7BC0:
+	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh	; 7bc0  ?????????
+
+; ----------------------------------------------------------------------
+; DATOS leido_7BC9: lo nombran f0D@8ACB (12 bytes)
+;   0x7bc9..0x7bd5  (12 bytes)
+DATA_leido_7BC9:
+	defb 03fh,008h,03fh,00dh,03fh,0f0h,03fh,008h,03fh,03fh,03fh,03fh	; 7bc9  ?.?.?.?.????
+
+; ----------------------------------------------------------------------
+; DATOS leido_7BD5: lo nombran f05@7AE7 (4 bytes)
+;   0x7bd5..0x7bd9  (4 bytes)
+DATA_leido_7BD5:
+	defb 000h,0ffh,0ffh,0ffh	; 7bd5
+
+; ----------------------------------------------------------------------
+; DATOS leido_7BD9: lo nombran f08@7BCD (12 bytes)
+;   0x7bd9..0x7be5  (12 bytes)
+DATA_leido_7BD9:
+	defb 0ffh,0ffh,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 7bd9  ............
+
+; ----------------------------------------------------------------------
+; DATOS leido_7BE5: lo nombran f08@7BA7 (10 bytes)
+;   0x7be5..0x7bef  (10 bytes)
+DATA_leido_7BE5:
+	defb 002h,000h,0ffh,000h,000h,000h,001h,001h,0ffh,001h	; 7be5  ..........
+
+; ----------------------------------------------------------------------
+; DATOS leido_7BEF: lo nombran f08@7BE7 (17 bytes)
+;   0x7bef..0x7c00  (17 bytes)
+DATA_leido_7BEF:
+	defb 001h,001h,001h,000h,001h,000h,000h,000h,0ffh,0ffh,001h,059h,001h,001h,001h,001h	; 7bef  ...........Y....
+	defb 001h	; 7bff
+
+; ----------------------------------------------------------------------
+; DATOS leido_7C00: lo nombran f05@65A5, f05@65C1, f05@79B0, f08@7220 y 1 mas
+;   (29 bytes)
+;   0x7c00..0x7c1d  (29 bytes)
+DATA_leido_7C00:
+	defb 001h,001h,001h,001h,001h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 7c00  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 7c10  .............
+
+; ----------------------------------------------------------------------
+; DATOS leido_7C1D: lo nombran f05@7AEC (72 bytes)
+;   0x7c1d..0x7c65  (72 bytes)
+DATA_leido_7C1D:
 	defb 0dfh,0bbh,0c4h,091h,095h,097h,099h,0d4h,0d6h,0d8h,0cah,0c7h,023h,021h,026h,0dch	; 7c1d  ............#!&.
 	defb 0a0h,0d0h,0bch,0dbh,0d1h,0ddh,0b0h,0a2h,0ach,0a6h,093h,0beh,09ch,09eh,0bah,0cdh	; 7c2d  ................
 	defb 0bdh,0dah,0d2h,0ceh,0d9h,0aah,0aeh,0a8h,0b7h,09ah,0b9h,0c1h,0b5h,0a4h,0e3h,0b3h	; 7c3d  ................
 	defb 03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,008h,03fh,00dh	; 7c4d  ?????????????.?.
-	defb 03fh,0f0h,03fh,008h,03fh,03fh,03fh,03fh,000h,000h,001h,0ffh,0ffh,0ffh,0ffh,0ffh	; 7c5d  ?.?.????........
-	defb 0ffh,0ffh,059h,001h,000h,002h,000h,000h,001h,000h,000h,000h,000h,000h,001h,001h	; 7c6d  ..Y.............
-	defb 001h,001h,0ffh,001h,001h,001h,000h,000h,000h,000h,000h,000h,000h,001h,001h,001h	; 7c7d  ................
-	defb 001h,001h,000h,001h,001h,001h,000h,0ffh,000h,000h,000h,000h,000h,000h,000h,000h	; 7c8d  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 7c9d  ................
+	defb 03fh,0f0h,03fh,008h,03fh,03fh,03fh,03fh	; 7c5d  ?.?.????
+
+; ----------------------------------------------------------------------
+; DATOS leido_7C65: lo nombran f05@7AEF (72 bytes)
+;   0x7c65..0x7cad  (72 bytes)
+DATA_leido_7C65:
+	defb 000h,000h,001h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,059h,001h,000h,002h,000h,000h	; 7c65  ..........Y.....
+	defb 001h,000h,000h,000h,000h,000h,001h,001h,001h,001h,0ffh,001h,001h,001h,000h,000h	; 7c75  ................
+	defb 000h,000h,000h,000h,000h,001h,001h,001h,001h,001h,000h,001h,001h,001h,000h,0ffh	; 7c85  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 7c95  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h	; 7ca5  ........
 
 ; ======================================================================
 ; CODIGO 0x7cad..0x7cc3  (22 bytes)
@@ -8515,10 +8841,17 @@ L_7CB8:
 	ret			;7cc2
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7cc3..0x7cde  (27 bytes)
-DATA_7CC3:
+; DATOS leido_7CC3: lo nombran f05@7CAE (20 bytes)
+;   0x7cc3..0x7cd7  (20 bytes)
+DATA_leido_7CC3:
 	defb 04ah,04ch,04eh,050h,052h,054h,056h,058h,05ah,05ch,05eh,060h,063h,065h,067h,06eh	; 7cc3  JLNPRTVXZ\^`cegn
-	defb 071h,074h,077h,07ah,06eh,071h,074h,077h,07ah,000h,000h	; 7cd3  qtwznqtwz..
+	defb 071h,074h,077h,07ah	; 7cd3
+
+; ----------------------------------------------------------------------
+; DATOS leido_7CD7: lo nombran f05@7CB9 (7 bytes)
+;   0x7cd7..0x7cde  (7 bytes)
+DATA_leido_7CD7:
+	defb 06eh,071h,074h,077h,07ah,000h,000h	; 7cd7
 
 ; ======================================================================
 ; CODIGO 0x7cde..0x7d52  (116 bytes)
@@ -8559,11 +8892,11 @@ L_7CFB:
 L_7D19:
 	ld a,(ix+005h)		;7d19
 	ld de,07d52h		;7d1c
-	call L_4178		;7d1f
+	call suma_de_a		;7d1f
 	ld a,(ix+001h)		;7d22
 	add a,a			;7d25
 	ld hl,07b01h		;7d26
-	call L_4173		;7d29
+	call suma_hl_a		;7d29
 	ld a,(de)			;7d2c
 	ld bc,00001h		;7d2d
 	call 0cc52h		;7d30
@@ -8573,7 +8906,7 @@ L_7D38:
 	ld a,(ix+001h)		;7d38
 	add a,a			;7d3b
 	ld hl,07b00h		;7d3c
-	call L_4173		;7d3f
+	call suma_hl_a		;7d3f
 	ld a,0e0h		;7d42
 	ld bc,00001h		;7d44
 	call 0cc52h		;7d47
@@ -8583,8 +8916,9 @@ L_7D38:
 	ret			;7d51
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7d52..0x7d57  (5 bytes)
-DATA_7D52:
+; DATOS leido_7D52: lo nombran f05@7D1C (5 bytes)
+;   0x7d52..0x7d57  (5 bytes)
+DATA_leido_7D52:
 	defb 000h,090h,08ch,088h,084h	; 7d52
 
 ; ======================================================================
@@ -8633,7 +8967,7 @@ L_7D87:
 	add a,a			;7d96
 	add a,d			;7d97
 	ld de,07ee2h		;7d98
-	call L_4178		;7d9b
+	call suma_de_a		;7d9b
 	push hl			;7d9e
 	pop ix		;7d9f
 	ld (hl),c			;7da1
@@ -8667,7 +9001,7 @@ L_7D87:
 	ld a,b			;7dd7
 	add a,a			;7dd8
 	ld de,07b00h		;7dd9
-	call L_4178		;7ddc
+	call suma_de_a		;7ddc
 	ld hl,07dfdh		;7ddf
 	ld bc,00004h		;7de2
 	call 0cc3ch		;7de5
@@ -8676,15 +9010,28 @@ L_7D87:
 	add a,a			;7dec
 	add a,a			;7ded
 	ld hl,07a00h		;7dee
-	call L_4173		;7df1
+	call suma_hl_a		;7df1
 	ld a,(07e00h)		;7df4
 	ld bc,00010h		;7df7
 	jp 0cc52h		;7dfa
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7dfd..0x7e01  (4 bytes)
-DATA_7DFD:
-	defb 000h,000h,084h,00ah	; 7dfd
+; DATOS leido_7DFD: lo nombran f05@7DC1, f05@7DDF (1 bytes)
+;   0x7dfd..0x7dfe  (1 bytes)
+DATA_leido_7DFD:
+	defb 000h	; 7dfd
+
+; ----------------------------------------------------------------------
+; DATOS leido_7DFE: lo nombran f05@7DC9 (2 bytes)
+;   0x7dfe..0x7e00  (2 bytes)
+DATA_leido_7DFE:
+	defb 000h,084h	; 7dfe
+
+; ----------------------------------------------------------------------
+; DATOS leido_7E00: lo nombran f05@7DF4, f46@80BB (1 bytes)
+;   0x7e00..0x7e01  (1 bytes)
+DATA_leido_7E00:
+	defb 00ah	; 7e00
 
 ; ======================================================================
 ; CODIGO 0x7e01..0x7ee8  (231 bytes)
@@ -8699,7 +9046,7 @@ L_7E01:
 	push hl			;7e07
 	add a,a			;7e08
 	ld hl,0d139h		;7e09
-	call L_4173		;7e0c
+	call suma_hl_a		;7e0c
 	ld a,(hl)			;7e0f
 	inc hl			;7e10
 	ld h,(hl)			;7e11
@@ -8807,12 +9154,52 @@ L_7EDD:
 	ret			;7ee7
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7ee8..0x7f1e  (54 bytes)
-DATA_7EE8:
-	defb 02ah,000h,012h,01eh,054h,018h,02ah,022h,012h,014h,054h,048h,02ah,03ah,012h,01eh	; 7ee8  *...T.*"..TH*:..
-	defb 054h,078h,016h,000h,010h,01eh,02ch,018h,016h,022h,010h,014h,02ch,048h,016h,03ah	; 7ef8  Tx....,.."..,H.:
-	defb 010h,01eh,02ch,078h,000h,000h,012h,01eh,004h,018h,000h,022h,012h,014h,004h,048h	; 7f08  ..,x......."...H
-	defb 000h,03ah,012h,01eh,004h,078h	; 7f18
+; DATOS suelto_7EE8: nadie lo lee ni lo apunta (6 bytes)
+;   0x7ee8..0x7eee  (6 bytes)
+DATA_suelto_7EE8:
+	defb 02ah,000h,012h,01eh,054h,018h	; 7ee8
+
+; ----------------------------------------------------------------------
+; DATOS leido_7EEE: lo nombran f08@7DD2 (15 bytes)
+;   0x7eee..0x7efd  (15 bytes)
+DATA_leido_7EEE:
+	defb 02ah,022h,012h,014h,054h,048h,02ah,03ah,012h,01eh,054h,078h,016h,000h,010h	; 7eee  *"..TH*:..Tx...
+
+; ----------------------------------------------------------------------
+; DATOS leido_7EFD: lo nombran f05@7FA1 (4 bytes)
+;   0x7efd..0x7f01  (4 bytes)
+DATA_leido_7EFD:
+	defb 01eh,02ch,018h,016h	; 7efd
+
+; ----------------------------------------------------------------------
+; DATOS leido_7F01: lo nombran f09@7094 (1 bytes)
+;   0x7f01..0x7f02  (1 bytes)
+DATA_leido_7F01:
+	defb 022h	; 7f01
+
+; ----------------------------------------------------------------------
+; DATOS leido_7F02: lo nombran f08@7DD8 (9 bytes)
+;   0x7f02..0x7f0b  (9 bytes)
+DATA_leido_7F02:
+	defb 010h,014h,02ch,048h,016h,03ah,010h,01eh,02ch	; 7f02  ..,H.:..,
+
+; ----------------------------------------------------------------------
+; DATOS leido_7F0B: lo nombran f08@7DDE (9 bytes)
+;   0x7f0b..0x7f14  (9 bytes)
+DATA_leido_7F0B:
+	defb 078h,000h,000h,012h,01eh,004h,018h,000h,022h	; 7f0b  x......."
+
+; ----------------------------------------------------------------------
+; DATOS leido_7F14: lo nombran f08@7DE4 (9 bytes)
+;   0x7f14..0x7f1d  (9 bytes)
+DATA_leido_7F14:
+	defb 012h,014h,004h,048h,000h,03ah,012h,01eh,004h	; 7f14  ...H.:...
+
+; ----------------------------------------------------------------------
+; DATOS leido_7F1D: lo nombran f08@7DEA (1 bytes)
+;   0x7f1d..0x7f1e  (1 bytes)
+DATA_leido_7F1D:
+	defb 078h	; 7f1d
 
 ; ======================================================================
 ; CODIGO 0x7f1e..0x7fe6  (200 bytes)
@@ -8938,7 +9325,20 @@ L_7FE4:
 	ret			;7fe5
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7fe6..0x8000  (26 bytes)
-DATA_7FE6:
+; DATOS suelto_7FE6: nadie lo lee ni lo apunta (18 bytes)
+;   0x7fe6..0x7ff8  (18 bytes)
+DATA_suelto_7FE6:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; 7fe6  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,057h,0ffh	; 7ff6  ........W.
+	defb 0ffh,0ffh	; 7ff6
+
+; ----------------------------------------------------------------------
+; DATOS leido_7FF8: lo nombran f05@63FF (7 bytes)
+;   0x7ff8..0x7fff  (7 bytes)
+DATA_leido_7FF8:
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,057h	; 7ff8
+
+; ----------------------------------------------------------------------
+; DATOS leido_7FFF: lo nombran f44@6D63 (1 bytes)
+;   0x7fff..0x8000  (1 bytes)
+DATA_leido_7FFF:
+	defb 0ffh	; 7fff

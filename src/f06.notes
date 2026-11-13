@@ -1,0 +1,11 @@
+# Notas de f06: puesta en marcha. El motor lo lee en 0x8000 y lo llama (0x408E); despues
+# llama 0x806D cada cuadro (estado 1) hasta que 0xDB7A = 1.
+L 0x8000 f06_entrada  pantalla negra, paleta de 0x805A y dibujos del logotipo de Konami
+L 0x806D f06_cada_cuadro  cuenta 0xDB79; al final lee f0B en 0xD200 y lo llama (0xD200, 0xD27D)
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0x805A 0x806D leido_805A  lo nombran f06@8006 (19 bytes)
+D 0x80CD 0x810E leido_80CD  lo nombran f06@8045 (65 bytes)
+D 0x810E 0x81DE leido_810E  lo nombran f06@801E (208 bytes)
+D 0x81DE 0x82AE leido_81DE  lo nombran f06@802A (208 bytes)
+D 0x82AE 0x8600 leido_82AE  lo nombran f06@8036 (850 bytes)
+# --- fin de explica.py ---

@@ -1,0 +1,13 @@
+# Notas de f45: se lee en 0x9400 (cargador 0xC5CC; 0xDBBE bits 0 y 7). Solo se leen los 0x400
+# primeros bytes del fichero: el resto es memoria vieja (versiones anteriores del depurador).
+L 0x9400 f45_entrada  HL = la palabra A de la tabla de 0x955B -> 0xBA18 (motor 0x6319)
+L 0x940A f45_940A  motor 0x457F (con 0xDBBE bit 7)
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0x952B 0x955B leido_952B  lo nombran f45@94F4 (48 bytes)
+D 0x955B 0x956D leido_955B  lo nombran f45@9400 (18 bytes)
+D 0x9655 0x9656 leido_9655  lo nombran f45@95BC, f45@95E1, f45@9616 (1 bytes)
+D 0x9656 0x9657 leido_9656  lo nombran f45@962D (1 bytes)
+D 0x9657 0x9658 leido_9657  lo nombran f45@95BF, f45@95E4, f45@9622 (1 bytes)
+D 0x9658 0x9659 leido_9658  lo nombran f45@9639 (1 bytes)
+D 0x9659 0x9800 leido_9659  lo nombran f45@9587, f45@9598, f45@95B0, f45@95DE y 1 mas (423 bytes)
+# --- fin de explica.py ---

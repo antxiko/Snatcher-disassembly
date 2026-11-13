@@ -1,3 +1,5 @@
 # Sector 0 del disco 1. El MSX-DOS de la disquetera lo lee en 0xC000 y llama 0xC01E
 # (los 0x1E primeros bytes son la cabecera del disco: no es codigo).
 0xC01E
+0xC02D   # H.STKE (0xFEDA) = jp 0xC02D: lo copia 0xC01E-0xC027 y el MSX lo llama al acabar de arrancar
+0xC02A   # el jp 0xC02D que se copia a H.STKE (es codigo: se ejecuta alli)

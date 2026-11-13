@@ -1,0 +1,4 @@
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0xC000 0xC01E leido_C000  lo nombran f03@B006, f03@B01A (30 bytes)
+D 0xC044 0xC200 resto_C044  nadie lo lee; 422 de 444 bytes son copia de f02+1B8, f02+44 (lo que habia en la memoria)
+# --- fin de explica.py ---

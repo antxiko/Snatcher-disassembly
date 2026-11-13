@@ -29,8 +29,9 @@ L_B000:
 	jp 0c000h		;b01a
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb01d..0xb200  (483 bytes)
-DATA_B01D:
+; DATOS suelto_B01D: nadie lo lee ni lo apunta (483 bytes)
+;   0xb01d..0xb200  (483 bytes)
+DATA_suelto_B01D:
 	defb 000h,0c3h,000h,0c0h,000h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b01d  ................
 	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b02d  ................
 	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b03d  ................

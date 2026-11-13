@@ -1,0 +1,6 @@
+# Notas de f0B: se lee en 0xD200 (f06 0x8079). Pone la RAM principal en las paginas 1 y 2.
+L 0xD200 f0B_fuente  la fuente kanji a la RAM principal: 3D a 0x4000, 3B a 0x4E00-0xB5FF, 3C a 0xBA00
+L 0xD27D f0B_motor7  f08 a la VRAM 0x18000 (0xC000*2) y la parte alta del motor (0x7000) a la VRAM 0x19000
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0xD2A3 0xD400 resto_D2A3  nadie lo lee; 256 de 349 bytes son copia de f04+1500 (lo que habia en la memoria)
+# --- fin de explica.py ---

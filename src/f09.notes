@@ -1,0 +1,9 @@
+# Notas de f09: GRABAR Y CARGAR PARTIDA (0x7000-0x71FF, encima del motor). El cargador lo lee al
+# banco 1 (0xC538) y llama 0x701C (0xC51A/1E/21: A = 0, 1, 2) o 0x7000 (0xC4DB).
+L 0x7000 f09_entrada  0xC4E1
+L 0x701C f09_partida  A = 0, 1 o 2 (0xC51E, 0xC521, 0xC51A)
+B 0x71D1 ===== ESCRIBE: BDOS 0x1A (bufer) y 0x30 (grabar sectores) =====
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0x70F9 0x7125 leido_70F9  lo nombran f09@70C5 (44 bytes)
+D 0x71ED 0x7200 resto_71ED  nadie lo lee; 19 de 19 bytes son copia de f44+11ED (lo que habia en la memoria)
+# --- fin de explica.py ---

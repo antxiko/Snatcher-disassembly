@@ -1,0 +1,11 @@
+# Notas de f46: el cargador lo lee al banco 2 en 0x8000 (0xD2D8) y llama 0x8000, 0x8164 y 0x80B8.
+# Solo se leen los 0x400 primeros bytes: el resto es memoria vieja (copias del depurador).
+L 0x8000 f46_entrada  colores y dibujos a la VRAM
+L 0x80B8 f46_80B8  0xA0 bytes de 0x80C4 a la VRAM
+L 0x8164 f46_8164  dibujos de 0x81C1 y 0x8241 a la VRAM
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0x8038 0x80B8 leido_8038  lo nombran f46@8021 (128 bytes)
+D 0x80C4 0x8164 leido_80C4  lo nombran f46@80B8 (160 bytes)
+D 0x81C1 0x8241 leido_81C1  lo nombran f46@816B (128 bytes)
+D 0x8241 0x8400 leido_8241  lo nombran f46@817B (447 bytes)
+# --- fin de explica.py ---

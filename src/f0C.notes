@@ -1,0 +1,22 @@
+# Notas de f0C: se lee en 0x9400 (motor 0x7987, 0xDBB7 = 1). El motor salta a 0x9400 (0x699B)
+# y a 0x9402 (0x4532, con 0xB881 bit 3).
+L 0x9400 f0C_entrada  jr 0x940B
+L 0x9402 f0C_9402  jr 0x9412
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0x9404 0x9405 leido_9404  lo nombran f0C@9444, f0C@944C, f0C@94C6, f0C@95D4 y 1 mas (1 bytes)
+D 0x9405 0x9407 leido_9405  lo nombran f0C@945A, f0C@9462, f0C@94CE, f0C@95D9 y 1 mas (2 bytes)
+D 0x9407 0x9408 leido_9407  lo nombran f0C@9412 (1 bytes)
+D 0x9408 0x9409 leido_9408  lo nombran f0C@9440, f0C@9450 (1 bytes)
+D 0x9409 0x940A leido_9409  lo nombran f0C@9456, f0C@9466 (1 bytes)
+D 0x940A 0x940B leido_940A  lo nombran f0C@9478, f0C@947C (1 bytes)
+D 0x94B4 0x94C6 leido_94B4  lo nombran f0C@94A3 (18 bytes)
+D 0x9501 0x9506 suelto_9501  nadie lo lee ni lo apunta (5 bytes)
+D 0x959C 0x95AC leido_959C  lo nombran f0C@9579, f0C@95E1 (16 bytes)
+D 0x95AC 0x95B4 leido_95AC  lo nombran f0C@95DE (8 bytes)
+D 0x95B4 0x95D4 leido_95B4  lo nombran f0C@9590 (32 bytes)
+D 0x96AB 0x96B0 leido_96AB  lo nombran f0C@9675 (5 bytes)
+D 0x9781 0x9782 leido_9781  lo nombran f0C@9731, f0C@975E (1 bytes)
+D 0x9782 0x9784 leido_9782  lo nombran f0C@9742 (2 bytes)
+D 0x9784 0x9785 leido_9784  lo nombran f0C@9773 (1 bytes)
+D 0x9798 0x9800 resto_9798  nadie lo lee; 103 de 104 bytes son copia de f05+3EE8, f3B+49CF (lo que habia en la memoria)
+# --- fin de explica.py ---

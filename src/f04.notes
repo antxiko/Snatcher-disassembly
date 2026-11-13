@@ -1,0 +1,96 @@
+L 0xC815 musica_hl  HL = datos de una musica: bancos 6-7 y call 0x8315 del controlador (f0A la usa con 0x4200)
+# Notas del cargador (fichero 04: disco 1, sectores 2-12, en 0xC000). Lo deja en memoria
+# todo el juego: lectura de ficheros, bancos del cartucho, VDP, teclado y la interrupcion.
+B 0xC000 ===== ENTRADA: el sector 1 (f03) salta aqui. Inicio (0xD1F5) y a esperar: todo va por la interrupcion =====
+L 0xC000 entrada  el sector 1 salta aqui
+L 0xC007 interrupcion  H.TIMI (0xFD9A) = jp 0xC007 (lo pone 0xD304): cada cuadro
+C 0xC0A2 el motor: su rutina de cada cuadro (0x407A)
+B 0xC0C8 ===== EL DEPURADOR (muerto): banco 8 del cartucho en 0x6000 y call 0x6000 =====
+L 0xC0C8 depurador  MUERTO: 0xC12D llama 0xC0C7 (el ret de antes) en vez de aqui
+L 0xC102 depurador_nada  ret: las llamadas al depurador de 0xC351 y f0D apuntan aqui en la version vendida
+L 0xC103 depurador_parada  MUERTO: guarda todos los registros y entra al depurador
+B 0xC143 ===== TECLADO =====
+L 0xC143 tecla  lee el teclado (0xC170, 0xC1C8) y la tecla pulsada de la matriz de 0xDB60
+D 0xC1F7 0xC23F teclado  caracteres por fila y columna de la matriz (ld hl,0xC1F7 en 0xC166 y 0xC1E5) (72 bytes)
+F 0xC1F7 8
+B 0xC26C ===== ERRORES: A = el numero (la tabla del depurador, f44 0x6EB1, les da nombre) =====
+L 0xC26C error  A = numero de error: 0x05 CMD_BUF_OVER, 0x08 SCN_BUF_OVER, 0x21-0x29 del guion, 0x51-0x54 del disco (nombres del depurador)
+B 0xC275 ===== BANCOS DEL CARTUCHO DE SONIDO (64 KB de RAM en bancos de 8 KB) =====
+L 0xC275 bancos_45  bancos 4 y 5 en la pagina 2 (0x8000-0xBFFF): la cache de lecturas
+L 0xC27F bancos_67  bancos 6 y 7 en la pagina 2: el controlador de sonido (f0D)
+L 0xC289 bancos_normal  la disposicion normal: 0 y 1 en la pagina 1 (el motor), 2 y 3 en la pagina 2
+L 0xC29E banco1_p2  SIN LLAMADA: banco 1 en 0x8000
+L 0xC2B0 banco3_a000  banco 3 en 0xA000-0xBFFF
+L 0xC2C2 bancos_01_p1  bancos 0 y 1 en la pagina 1 (escribe 0x5000 y 0x7000)
+L 0xC2D1 bancos_p2  bancos A y A+1 en la pagina 2 (escribe 0x9000 y 0xB000)
+L 0xC2DD banco_8000  banco A en 0x8000-0x9FFF (escribe 0x9000)
+L 0xC2ED registros_banco  0xBFFE = 0x20: la RAM no se escribe y las escrituras a 0x5000/0x7000/0x9000/0xB000 cambian banco
+L 0xC2FB ram_escribible  0xBFFE = 0x30: la RAM del cartucho se puede escribir
+B 0xC301 ===== DISCO: QUE DISCO HAY METIDO Y LECTURA DE FICHEROS =====
+L 0xC301 disco_metido  lee el sector 0 del disco que haya y devuelve su numero (byte 0x1D del sector 0: 0, 1 o 2)
+L 0xC356 lee_fichero  A = fichero (tabla de 0xC6CC), HL = desde (bytes), DE = destino, BC = cuantos
+L 0xC36A lee_fichero_sin_timi  lo mismo con H.TIMI apagado durante la lectura
+L 0xC373 lee_fichero_sin_timi2  lo mismo (otra entrada)
+L 0xC399 lectura  rellena el registro de 0xDA00 y lee por la BDOS (0x1A pone el bufer, 0x2F lee sectores)
+L 0xC43D sector_del_fichero  la palabra del fichero en 0xC6CC: sector = (w >> 2) & 0x7FF, mas el desplazamiento / 512
+D 0xC6CC 0xC75A ficheros  LA TABLA DE FICHEROS: 71 palabras, disco << 13 | sector << 2 (tools/disco.py la lee) (142 bytes)
+F 0xC6CC w8
+B 0xC4DB ===== DESTINOS DE LA ORDEN 0x5C DEL GUION (tabla 0x7927 del motor) =====
+L 0xC51A partida_2  f09 con A = 2 (grabar/cargar partida) y vuelve a dejar el motor de la VRAM
+L 0xC538 carga_f09  fichero 09 al banco 1 (= 0x7000-0x71FF del motor)
+L 0xC564 carga_f07  fichero 07 en 0x9000 (0xDB81 = 1)
+L 0xC593 creditos  OTRO PROGRAMA: fichero 41 a los bancos 0-1, fichero 0A en 0x8000 y jp 0x8056
+L 0xC5CC carga_f45  fichero 45 en 0x9400 (0xDBBE bits 0 y 7)
+B 0xC81E ===== SONIDO: PETICIONES AL CONTROLADOR DE LOS BANCOS 6-7 =====
+L 0xC81E musica_fuera  apaga la musica: 0xEF0C, espera 0x40 cuadros y 0xEF0A
+L 0xC86D musica_0xEF0B  pide 0xEF0B al controlador
+L 0xC87C sonido_sin_timi  0xC88C con H.TIMI apagado
+L 0xC88C sonido  HL = peticion; bancos 6-7 y call 0x8252 del controlador
+L 0xC8B9 sonido_826F  bancos 6-7 y call 0x826F del controlador
+B 0xCC1E ===== VDP =====
+L 0xCC1E vram_a_ram  HL = VRAM / 2, DE = RAM, BC = bytes
+L 0xCC3C ram_a_vram  HL = RAM, DE = VRAM / 2, BC = bytes (0xCC6E: la direccion se dobla)
+L 0xCC52 rellena_vram  A = byte, HL = VRAM / 2, BC = bytes
+L 0xCC6E vram_escritura  direccion de escritura del VDP desde HL * 2
+L 0xCCE9 pantalla_si  R1 bit 6 a 1 y sprites encendidos (R8)
+L 0xCCFF pantalla_no  R1 bit 6 a 0 y sprites apagados
+L 0xCD4C paleta  los 16 colores de 0xCD60 (0xCD15 escribe cada uno)
+D 0xCD60 0xCD80 colores  la paleta: 16 parejas de bytes (ld hl,0xCD60 en 0xCD4C) (32 bytes)
+F 0xCD60 2
+L 0xCD8E vdp_espera  espera a que acabe la orden del VDP (registro de estado 2, bit 0)
+L 0xCD97 vdp_estado  lee el registro de estado A del VDP
+L 0xCDB7 vdp_rellena  orden del VDP desde R36 (rectangulo de un color)
+L 0xCDF6 vdp_copia  orden del VDP desde R32 (copia de un rectangulo)
+L 0xCE46 vdp_cpu  orden del VDP desde R36 con los bytes de (HL) (de la CPU a la VRAM)
+L 0xCEA0 vdp_copia2  orden del VDP desde R32 (otra variante)
+B 0xD1F5 ===== INICIO (una vez; luego esta zona es bufer) =====
+L 0xD1F5 inicio  borra 0xDA00, guarda H.TIMI, DISKVE = 0xC4D6, busca el cartucho, lee el motor, el sonido y f46
+L 0xD3CF busca_cartucho  busca los slots del cartucho de sonido (0xDB02 pagina 1, 0xDB03 pagina 2)
+B 0xD38E ===== SE COPIA A 0x0038 (0xD379) Y SE EJECUTA ALLI, CON RAM EN LA PAGINA 0 =====
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0xC91F 0xC921 leido_C91F  lo nombran f04@C915 (2 bytes)
+D 0xC921 0xC936 leido_C921  lo nombran f05@68F8 (21 bytes)
+D 0xC936 0xC937 leido_C936  lo nombran f44@626D (1 bytes)
+D 0xC937 0xC93F leido_C937  lo nombran f05@52FE, f05@6A62, f0C@9613, f0D@821E (8 bytes)
+D 0xC94C 0xC957 leido_C94C  lo nombran f04@C903 (11 bytes)
+D 0xC957 0xC977 leido_C957  lo nombran f05@5729, f0C@948F (32 bytes)
+D 0xC977 0xC983 leido_C977  lo nombran f05@47F9 (12 bytes)
+D 0xCA74 0xCA78 leido_CA74  lo nombran f04@CA61 (4 bytes)
+D 0xCA78 0xCA79 leido_CA78  lo nombran f0D@9209 (1 bytes)
+D 0xCADE 0xCAE6 saltos_CADE  tabla de saltos detras de la llamada de 0xCADB (4 palabras)
+D 0xD0B4 0xD0C2 leido_D0B4  lo nombran f04@D026 (14 bytes)
+D 0xD0C2 0xD0CA leido_D0C2  lo nombran f04@D0AB (8 bytes)
+D 0xD0FD 0xD119 leido_D0FD  lo nombran f05@5C1E (28 bytes)
+D 0xD119 0xD139 leido_D119  lo nombran f05@6656 (32 bytes)
+D 0xD139 0xD13F leido_D139  lo nombran f05@6A79, f05@7E09, f0C@9626 (6 bytes)
+D 0xD1F4 0xD1F5 relleno_D1F4  0xC9 repetido; nadie lo lee (1 bytes)
+D 0xD363 0xD36F leido_D363  lo nombran f04@D34D (12 bytes)
+D 0xD4C2 0xD4CD suelto_D4C2  nadie lo lee ni lo apunta (11 bytes)
+D 0xD4CD 0xD500 leido_D4CD  lo nombran f0C@9575 (51 bytes)
+D 0xD500 0xD501 leido_D500  lo nombran f04@CF15, f04@CF2D, f04@CF74, f09@715C y 1 mas (1 bytes)
+D 0xD501 0xD580 leido_D501  lo nombran f45@94E6 (127 bytes)
+D 0xD580 0xD5C5 leido_D580  lo nombran f04@C63D, f04@C65C (69 bytes)
+D 0xD5C5 0xD5D1 leido_D5C5  lo nombran f04@CF5A (12 bytes)
+D 0xD5D1 0xD5E5 leido_D5D1  lo nombran f04@C5FE (20 bytes)
+D 0xD5E5 0xD600 leido_D5E5  lo nombran f08@74E1, f0D@81AD (27 bytes)
+# --- fin de explica.py ---

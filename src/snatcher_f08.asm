@@ -22,6 +22,10 @@ l71b1h:	equ 0x071b1
 ; ======================================================================
 
 
+
+; ----------------------------------------------------------------------
+; ===== GRAFICOS DE LAS ESCENAS: lee 0x2E00 del fichero y posicion que dicen los registros (0x20-0x22) =====
+; ----------------------------------------------------------------------
 L_7000:
 	ld de,09800h		;7000
 	ld (0b582h),de		;7003
@@ -214,7 +218,7 @@ L_719E:
 	ld bc,00800h		;71a4
 	ldir		;71a7
 	ret			;71a9
-L_71AA:
+f08_entrada:		; el motor la llama con HL = 0xB6A0 (0x60 bytes del fichero 14 + disco)
 	xor a			;71aa
 	ld (0b5d6h),a		;71ab
 	ld (0b5aah),a		;71ae
@@ -233,13 +237,22 @@ L_71B1:
 	call 04164h		;71c3
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x71c6..0x7212  (76 bytes)
-DATA_71C6:
+; DATOS saltos_71C6: tabla de saltos detras de la llamada de 0x71C3 (11
+;   palabras) y un byte
+;   0x71c6..0x71dd  (23 bytes)
+DATA_saltos_71C6:
 	defb 067h,072h,0abh,072h,0d1h,072h,0e1h,072h,01fh,072h,030h,072h,01bh,073h,063h,072h	; 71c6  gr.r.r.r.r0r.scr
-	defb 0e4h,072h,06ch,072h,001h,073h,052h,072h,0e1h,072h,017h,073h,079h,073h,0a8h,072h	; 71d6  .rlr.sRr.r.sys.r
-	defb 02ch,072h,040h,073h,05bh,073h,0feh,072h,068h,073h,09ch,072h,089h,073h,09ah,073h	; 71e6  ,r@s[s.rhs.r.s.s
-	defb 0a9h,073h,0b4h,073h,05ch,072h,09fh,072h,00dh,073h,0c7h,073h,0f3h,073h,001h,074h	; 71f6  .s.s\r.r.s.s.s.t
-	defb 017h,073h,0aeh,072h,0f7h,072h,012h,072h,013h,072h,061h,073h	; 7206  .s.r.r.r.ras
+	defb 0e4h,072h,06ch,072h,001h,073h,052h	; 71d6
+
+; ----------------------------------------------------------------------
+; DATOS saltos_71DD: tabla de saltos detras de la llamada de 0x71C3 (26
+;   palabras) y un byte
+;   0x71dd..0x7212  (53 bytes)
+DATA_saltos_71DD:
+	defb 072h,0e1h,072h,017h,073h,079h,073h,0a8h,072h,02ch,072h,040h,073h,05bh,073h,0feh	; 71dd  r.r.sys.r,r@s[s.
+	defb 072h,068h,073h,09ch,072h,089h,073h,09ah,073h,0a9h,073h,0b4h,073h,05ch,072h,09fh	; 71ed  rhs.r.s.s.s.s\r.
+	defb 072h,00dh,073h,0c7h,073h,0f3h,073h,001h,074h,017h,073h,0aeh,072h,0f7h,072h,012h	; 71fd  r.s.s.s.t.s.r.r.
+	defb 072h,013h,072h,061h,073h	; 720d
 
 ; ======================================================================
 ; CODIGO 0x7212..0x740a  (504 bytes)
@@ -554,8 +567,9 @@ L_7401:
 	ret			;7409
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x740a..0x7429  (31 bytes)
-DATA_740A:
+; DATOS leido_740A: lo nombran f08@7402 (31 bytes)
+;   0x740a..0x7429  (31 bytes)
+DATA_leido_740A:
 	defb 001h,067h,007h,002h,007h,005h,003h,005h,000h,004h,000h,000h,005h,000h,000h,006h	; 740a  .g..............
 	defb 000h,000h,007h,000h,000h,008h,000h,000h,009h,007h,002h,00dh,007h,006h,0ffh	; 741a  ...............
 
@@ -1664,8 +1678,9 @@ L_7AD0:
 	jp L_7D97		;7adb
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7ade..0x7afc  (30 bytes)
-DATA_7ADE:
+; DATOS leido_7ADE: lo nombran f08@7AD0 (30 bytes)
+;   0x7ade..0x7afc  (30 bytes)
+DATA_leido_7ADE:
 	defb 0d8h,06ah,0cah,078h,0beh,084h,0b4h,08eh,0ach,096h,0a6h,09ch,0a2h,0a0h,0a0h,0a2h	; 7ade  .j.x............
 	defb 0a2h,0a0h,0a6h,09ch,0ach,096h,0b4h,08eh,0beh,084h,0cah,078h,0d8h,06ah	; 7aee  ...........x.j
 
@@ -2293,8 +2308,10 @@ L_7F41:
 	ret			;7f47
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7f48..0x8000  (184 bytes)
-DATA_7F48:
+; DATOS resto_7F48: nadie lo lee; 181 de 184 bytes son copia de f3B+3149 (lo
+;   que habia en la memoria)
+;   0x7f48..0x8000  (184 bytes)
+DATA_resto_7F48:
 	defb 000h,0c6h,07fh,0fdh,002h,0a0h,03ch,09eh,03ch,082h,024h,0fch,03ch,081h,024h,07eh	; 7f48  ......<.<.$.<.$~
 	defb 03ch,0feh,024h,082h,024h,0feh,04ch,0feh,07fh,0ffh,003h,010h,006h,0fch,03fh,002h	; 7f58  <.$.$.L.......?.
 	defb 000h,080h,03fh,0feh,000h,080h,07fh,0ffh,010h,0feh,07ch,082h,004h,0feh,008h,0feh	; 7f68  ..?.......|.....

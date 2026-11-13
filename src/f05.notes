@@ -1,0 +1,185 @@
+# Notas del motor (fichero 05, en los bancos 0-1 del cartucho = 0x4000-0x7FFF).
+B 0x4000 ===== ENASLT PROPIO: cambia de slot tambien la pagina 0 =====
+L 0x4000 enaslt  HL = pagina, A = slot (como la BIOS 0x0024)
+B 0x407A ===== CADA CUADRO (desde la interrupcion del cargador, 0xC0A2): estados de 0xDB10 =====
+L 0x407A cada_cuadro  despacha por el estado 0xDB10 con la tabla de 0x4084
+D 0x4084 0x408E estados  5 estados: 0x408E puesta en marcha (f06), 0x40A7, 0x40B1 (salta el depurador), 0x40D9, 0x454C (10 bytes)
+F 0x4084 w5
+L 0x408E estado_0  lee el fichero 06 en 0x8000 y lo llama
+L 0x40B3 carga_depurador  MUERTO: fichero 44 al banco 8 (la tabla da 0x40B1, jr 0x40A2)
+L 0x40E4 borra  pone a 0 BC bytes desde HL
+L 0x414D tabla_palabra  HL = la palabra A de la tabla HL
+L 0x4158 salta_tabla  A = indice; la tabla de saltos va detras del call (pop hl)
+L 0x4164 salta_tabla_guarda  igual, guardando los registros
+L 0x4173 suma_hl_a  HL += A
+L 0x4178 suma_de_a  DE += A
+L 0x44EA fichero_texto  A = 0x0E + disco, y + 3 (el 0x11) si la posicion HL es impar
+L 0x44F3 fichero_disco7  si A tiene el bit 7, le suma el disco (0x44F8)
+L 0x44F8 fichero_disco  A += el disco metido (0xB701); si no es el que pide el guion (0xB700), lo vuelve a mirar
+L 0x4508 disco_metido  0xC301 y lo apunta en 0xB701
+B 0x5009 ===== EL INTERPRETE DEL GUION: palabras 0xFFxx = orden xx (0x00-0x88) =====
+L 0x5009 guion  ejecuta la orden de (HL): 0x530B dice si es orden; si no, 0x49B6
+D 0x502A 0x513C ordenes  las 0x89 ordenes del guion: tabla de saltos (0x5027). Nombres de algunas en el depurador (f44 0x690B) (274 bytes)
+F 0x502A w8
+L 0x530B es_orden  CF = 0 si (HL) es una palabra 0xFFxx (A = xx)
+B 0x5BCB ===== ANIMACIONES: ordenes de un byte 0xE0-0xFF =====
+B 0x6A8E ===== LECTURAS CON CACHE (bancos 4-5, tabla de 0x1F x 8 bytes en 0x8000) =====
+L 0x6A8E lee_con_cache  como 0xC36A, pero mira antes la cache de 0x8000 (0x6AE2)
+L 0x6AE2 busca_cache  Z si el trozo pedido esta en la cache
+L 0x6B4C lee_con_cache2  lo mismo con la tabla de 0xBEF8
+B 0x6E15 ===== ORDEN 0x82: PRECARGA DE UNA ESCENA (lista de posiciones hasta 0xFFFF) =====
+L 0x6FB0 a_la_ram0  copia lo leido a la RAM principal de la pagina 0 (la cache grande, hasta 0x4000)
+B 0x72B6 ===== PAGINAS DE TEXTO: 0x400 del fichero 0x0E/0x11 (+disco) en 0x9000, o en 0x9400 con cabecera 0xFD03-06 =====
+B 0x76B4 ===== EL INTERPRETE DE TEXTO: 0xFFxx codigos, 0xFDxx nombres, el resto Shift-JIS =====
+L 0x76B4 texto  lee la palabra de (HL): 0xFF -> 0x76E0, 0xFD -> 0x78A3 (nombre), 0x00 -> pausa, otra -> 0x7517 (letra)
+D 0x76EA 0x771A codigos_texto  24 saltos de los codigos 0xFF25-0xFF3C (0x76E7). El codigo admite 0x25-0x54: de 0x3D en adelante leeria detras de la tabla (48 bytes)
+F 0x76EA w8
+L 0x7517 letra  dibuja un caracter Shift-JIS con la fuente kanji de la RAM principal
+L 0x78A3 nombre  0xFDxx: el nombre de quien habla (tabla de 0x700C) o, con 0xFD00, el texto de 0x6FF0
+D 0x6FEF 0x71B0 nombres  los nombres de quien habla (byte de color + Shift-JIS + 0xFF2B) y la tabla de 0x700C que los apunta; 0x6FEF = el protagonista (449 bytes)
+D 0x7927 0x795D ordenes_5C  27 destinos de la orden 0x5C (0x4B71) (54 bytes)
+F 0x7927 w9
+L 0x41E3 lee_palabra  DE = la palabra de (HL), HL += 2. Tambien es la orden 0x7C/0x7E del guion (salta un parametro)
+L 0x4A69 orden_7A  orden 0x7A del guion
+L 0x4AB7 orden_mala  ordenes sin uso (43): error 0x22
+L 0x4ABC orden_00  orden 0x00 del guion (el depurador la llama *)
+L 0x4ABE orden_nada  ordenes que no hacen nada (31): ret
+L 0x4ABF orden_09  orden 0x09 del guion (el depurador la llama ifkeycs)
+L 0x4AED orden_66  orden 0x66 del guion
+L 0x4AFC orden_69  orden 0x69 del guion
+L 0x4B5C orden_25  orden 0x25 del guion (el depurador la llama action)
+L 0x4B61 orden_5C  orden 0x5C del guion (el depurador la llama cmd_load)
+L 0x4B7E orden_59  orden 0x59 del guion (el depurador la llama push)
+L 0x4B91 orden_5A  orden 0x5A del guion (el depurador la llama wait_spcexe)
+L 0x4BA8 orden_0F  orden 0x0F/0x67 del guion (el depurador la llama prms_end)
+L 0x4BA9 orden_7B  orden 0x7B del guion
+L 0x4BBD orden_58  orden 0x58 del guion (el depurador la llama bder_set)
+L 0x4BCB orden_68  orden 0x68 del guion
+L 0x4C01 orden_79  orden 0x79 del guion
+L 0x4C09 orden_50  orden 0x50 del guion (el depurador la llama scene_sub)
+L 0x4C22 orden_74  orden 0x74 del guion
+L 0x4C37 orden_52  orden 0x52 del guion (el depurador la llama wtalk)
+L 0x4C4C orden_51  orden 0x51 del guion (el depurador la llama key_all_clr)
+L 0x4C5D orden_6A  orden 0x6A del guion
+L 0x4C82 orden_62  orden 0x62 del guion
+L 0x4D0D orden_5F  orden 0x5F del guion
+L 0x4D1E orden_60  orden 0x60 del guion
+L 0x4D2F orden_76  orden 0x76 del guion
+L 0x4D40 orden_38  orden 0x38 del guion (el depurador la llama CMD_call)
+L 0x4D5C orden_77  orden 0x77 del guion
+L 0x4D68 orden_75  orden 0x75 del guion
+L 0x4D79 orden_78  orden 0x78 del guion
+L 0x4DB8 orden_57  orden 0x57 del guion (el depurador la llama entry)
+L 0x4DD3 orden_73  orden 0x73 del guion
+L 0x4DEA orden_65  orden 0x65 del guion
+L 0x4E30 orden_06  orden 0x06 del guion (el depurador la llama set_tims)
+L 0x4E55 orden_07  orden 0x07 del guion (el depurador la llama if)
+L 0x4E78 orden_0A  orden 0x0A del guion (el depurador la llama sblk_end)
+L 0x4E89 orden_08  orden 0x08 del guion (el depurador la llama set_prms)
+L 0x4EDA orden_44  orden 0x44 del guion (el depurador la llama parm)
+L 0x4EF8 orden_6B  orden 0x6B del guion
+L 0x4EF9 orden_7D  orden 0x7D del guion
+L 0x4F07 orden_64  orden 0x64 del guion
+L 0x4F5C orden_6C  orden 0x6C del guion
+L 0x4F74 orden_61  orden 0x61 del guion
+L 0x4F95 orden_3E  orden 0x3E del guion (el depurador la llama wait)
+L 0x4F96 orden_37  orden 0x37 del guion (el depurador la llama key_res)
+L 0x4F9C orden_83  orden 0x83 del guion
+L 0x4F9D orden_6D  orden 0x6D del guion
+L 0x4FC0 orden_6E  orden 0x6E del guion
+L 0x4FCB orden_86  orden 0x86 del guion
+L 0x4FD7 orden_70  orden 0x70 del guion
+L 0x4FEF orden_71  orden 0x71 del guion
+L 0x4FF9 orden_6F  orden 0x6F del guion
+L 0x5008 orden_80  orden 0x80 del guion
+L 0x513C orden_87  orden 0x87 del guion
+L 0x5142 orden_85  orden 0x85 del guion
+L 0x5147 orden_84  orden 0x84 del guion
+L 0x519C orden_05  orden 0x05 del guion (el depurador la llama set_rnd_tims)
+L 0x5301 orden_63  orden 0x63 del guion
+L 0x6E15 orden_82  orden 0x82 del guion
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0x41C5 0x41C9 relleno_41C5  0x33 repetido; nadie lo lee (4 bytes)
+D 0x4CE3 0x4CEB leido_4CE3  lo nombran f05@4868, f05@4CB4 (8 bytes)
+D 0x4F45 0x4F4E leido_4F45  lo nombran f05@4F3C (9 bytes)
+D 0x52A3 0x52AD suelto_52A3  nadie lo lee ni lo apunta (10 bytes)
+D 0x54FE 0x550C leido_54FE  lo nombran f05@54CD (14 bytes)
+D 0x5610 0x5613 suelto_5610  nadie lo lee ni lo apunta (3 bytes)
+D 0x56E9 0x56ED leido_56E9  lo nombran f05@5697 (4 bytes)
+D 0x5A3B 0x5A3C leido_5A3B  lo nombran f05@4287, f05@59AE, f05@59B4, f05@59B9 (1 bytes)
+D 0x5A3C 0x5A3D leido_5A3C  lo nombran f05@588B, f05@59BD, f05@59C3, f05@59ED y 4 mas (1 bytes)
+D 0x5A3D 0x5A3F leido_5A3D  lo nombran f05@59DB, f05@59FF (2 bytes)
+D 0x5A3F 0x5A40 leido_5A3F  lo nombran f05@59E6, f05@59FB (1 bytes)
+D 0x5A40 0x5A41 leido_5A40  lo nombran f05@59E9, f05@59F6 (1 bytes)
+D 0x5A41 0x5A42 leido_5A41  lo nombran f05@427C, f05@59CB, f05@5A0B, f05@5A17 y 2 mas (1 bytes)
+D 0x5A42 0x5A43 leido_5A42  lo nombran f05@582D, f05@59D0, f05@59F3, f05@5A1C y 1 mas (1 bytes)
+D 0x5A43 0x5A44 leido_5A43  lo nombran f05@59D3, f05@5A14, f05@6287 (1 bytes)
+D 0x5BD8 0x5BED saltos_5BD8  tabla de saltos detras de la llamada de 0x5BD5 (10 palabras) y un byte
+D 0x5BED 0x5C00 saltos_5BED  tabla de saltos detras de la llamada de 0x5BD5 (9 palabras) y un byte
+D 0x5C00 0x5C18 saltos_5C00  tabla de saltos detras de la llamada de 0x5BD5 (12 palabras)
+D 0x5C8A 0x5CAA saltos_5C8A  tabla de saltos detras de la llamada de 0x5C87 (16 palabras)
+D 0x5DAA 0x5DE6 saltos_5DAA  tabla de saltos detras de la llamada de 0x5DA7 (30 palabras)
+D 0x60D1 0x60D7 leido_60D1  lo nombran f05@60C3 (6 bytes)
+D 0x6A0E 0x6A2E leido_6A0E  lo nombran f05@69F0 (32 bytes)
+D 0x6A2E 0x6A4E leido_6A2E  lo nombran f05@69F7 (32 bytes)
+D 0x6DB1 0x6DBD leido_6DB1  lo nombran f05@6D1C (12 bytes)
+D 0x6DBD 0x6DD4 leido_6DBD  lo nombran f44@6DAA (23 bytes)
+D 0x6DD4 0x6DE0 leido_6DD4  lo nombran f44@6DC8, f44@6DCF (12 bytes)
+D 0x6DE0 0x6DEA leido_6DE0  lo nombran f44@6C32, f44@6CA1, f44@6CAF, f44@6CBD y 2 mas (10 bytes)
+D 0x6DEA 0x6DF8 leido_6DEA  lo nombran f44@6C3B, f44@6CAA, f44@6CB8, f44@6CC6 y 2 mas (14 bytes)
+D 0x6DF8 0x6E15 leido_6DF8  lo nombran f44@6160 (29 bytes)
+D 0x6E7A 0x6E7D saltos_6E7A  tabla de saltos detras de la llamada de 0x6E77 (1 palabras) y un byte
+D 0x6E7D 0x6E80 saltos_6E7D  tabla de saltos detras de la llamada de 0x6E77 (1 palabras) y un byte
+D 0x72AD 0x72B4 leido_72AD  lo nombran f05@7217 (7 bytes)
+D 0x72B4 0x72B6 leido_72B4  lo nombran f08@729F, f08@72AB, f08@7301, f08@730D (2 bytes)
+D 0x7431 0x7441 leido_7431  lo nombran f05@741F (16 bytes)
+D 0x74B7 0x74C6 leido_74B7  lo nombran f05@748C (15 bytes)
+D 0x74C6 0x74CB leido_74C6  lo nombran f08@74B0 (5 bytes)
+D 0x74F7 0x74FE leido_74F7  lo nombran f05@74E2 (7 bytes)
+D 0x74FE 0x7509 leido_74FE  lo nombran f08@712A, f08@7374 (11 bytes)
+D 0x7509 0x750E leido_7509  lo nombran f05@74EB (5 bytes)
+D 0x750E 0x7511 leido_750E  lo nombran f08@72AF (3 bytes)
+D 0x7511 0x7517 leido_7511  lo nombran f08@7308, f08@7310 (6 bytes)
+D 0x7A33 0x7A34 leido_7A33  lo nombran f05@7A2F, f05@7A36, f05@7A7E (1 bytes)
+D 0x7A73 0x7A7D leido_7A73  lo nombran f05@7A2A (10 bytes)
+D 0x7AFD 0x7B00 leido_7AFD  lo nombran f05@7AD8 (3 bytes)
+D 0x7B00 0x7B01 leido_7B00  lo nombran f05@6A05, f05@7D3C, f05@7DD9, f0C@9593 y 2 mas (1 bytes)
+D 0x7B01 0x7B08 leido_7B01  lo nombran f05@7D26, f0C@967F (7 bytes)
+D 0x7B08 0x7B14 leido_7B08  lo nombran f0C@957C (12 bytes)
+D 0x7B14 0x7B23 leido_7B14  lo nombran f05@6745, f08@7B0B (15 bytes)
+D 0x7B23 0x7B45 leido_7B23  lo nombran f08@7B1E (34 bytes)
+D 0x7B45 0x7B57 leido_7B45  lo nombran f05@7ADB (18 bytes)
+D 0x7B57 0x7B80 leido_7B57  lo nombran f0D@8AAB (41 bytes)
+D 0x7B80 0x7B88 leido_7B80  lo nombran f04@CD1B, f05@66EF (8 bytes)
+D 0x7B88 0x7B8D leido_7B88  lo nombran f08@72E1 (5 bytes)
+D 0x7B8D 0x7B9D leido_7B8D  lo nombran f05@7AE4 (16 bytes)
+D 0x7B9D 0x7BAD leido_7B9D  lo nombran f08@7B92 (16 bytes)
+D 0x7BAD 0x7BBC leido_7BAD  lo nombran f08@7B8B (15 bytes)
+D 0x7BBC 0x7BC0 leido_7BBC  lo nombran f08@7BB6 (4 bytes)
+D 0x7BC0 0x7BC9 leido_7BC0  lo nombran f0D@8A84 (9 bytes)
+D 0x7BC9 0x7BD5 leido_7BC9  lo nombran f0D@8ACB (12 bytes)
+D 0x7BD5 0x7BD9 leido_7BD5  lo nombran f05@7AE7 (4 bytes)
+D 0x7BD9 0x7BE5 leido_7BD9  lo nombran f08@7BCD (12 bytes)
+D 0x7BE5 0x7BEF leido_7BE5  lo nombran f08@7BA7 (10 bytes)
+D 0x7BEF 0x7C00 leido_7BEF  lo nombran f08@7BE7 (17 bytes)
+D 0x7C00 0x7C1D leido_7C00  lo nombran f05@65A5, f05@65C1, f05@79B0, f08@7220 y 1 mas (29 bytes)
+D 0x7C1D 0x7C65 leido_7C1D  lo nombran f05@7AEC (72 bytes)
+D 0x7C65 0x7CAD leido_7C65  lo nombran f05@7AEF (72 bytes)
+D 0x7CC3 0x7CD7 leido_7CC3  lo nombran f05@7CAE (20 bytes)
+D 0x7CD7 0x7CDE leido_7CD7  lo nombran f05@7CB9 (7 bytes)
+D 0x7D52 0x7D57 leido_7D52  lo nombran f05@7D1C (5 bytes)
+D 0x7DFD 0x7DFE leido_7DFD  lo nombran f05@7DC1, f05@7DDF (1 bytes)
+D 0x7DFE 0x7E00 leido_7DFE  lo nombran f05@7DC9 (2 bytes)
+D 0x7E00 0x7E01 leido_7E00  lo nombran f05@7DF4, f46@80BB (1 bytes)
+D 0x7EE8 0x7EEE suelto_7EE8  nadie lo lee ni lo apunta (6 bytes)
+D 0x7EEE 0x7EFD leido_7EEE  lo nombran f08@7DD2 (15 bytes)
+D 0x7EFD 0x7F01 leido_7EFD  lo nombran f05@7FA1 (4 bytes)
+D 0x7F01 0x7F02 leido_7F01  lo nombran f09@7094 (1 bytes)
+D 0x7F02 0x7F0B leido_7F02  lo nombran f08@7DD8 (9 bytes)
+D 0x7F0B 0x7F14 leido_7F0B  lo nombran f08@7DDE (9 bytes)
+D 0x7F14 0x7F1D leido_7F14  lo nombran f08@7DE4 (9 bytes)
+D 0x7F1D 0x7F1E leido_7F1D  lo nombran f08@7DEA (1 bytes)
+D 0x7FE6 0x7FF8 suelto_7FE6  nadie lo lee ni lo apunta (18 bytes)
+D 0x7FF8 0x7FFF leido_7FF8  lo nombran f05@63FF (7 bytes)
+D 0x7FFF 0x8000 leido_7FFF  lo nombran f44@6D63 (1 bytes)
+# --- fin de explica.py ---

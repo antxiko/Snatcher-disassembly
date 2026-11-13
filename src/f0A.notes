@@ -1,0 +1,17 @@
+# Notas de f0A: OTRO PROGRAMA, el de los creditos (disco 2). El cargador (0xC593) pone el
+# fichero 41 en los bancos 0-1 (donde va el motor) y este en 0x8000, y salta a 0x8056.
+B 0x8056 ===== CREDITOS: musica de 0x4200, pantalla, y todo lo demas por la interrupcion =====
+L 0x8056 creditos  arranque
+L 0x819A creditos_cuadro  la llama la interrupcion del cargador (0xC075) mientras 0xDB73 no es 0
+L 0x80AC descomprime  coroutina con su propia pila (0xD400): saca 0x50 bytes del texto comprimido de 0x8530 en 0x8000
+D 0x8258 0x8260 fuente_8258  la fuente de 8x8 empieza en 0x8258 (0x8188: (A - 0x20) * 8) (8 bytes)
+# --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
+D 0x8000 0x8051 leido_8000  lo nombran f0A@80C3, f0A@8109, f0A@814C (81 bytes)
+D 0x8051 0x8053 leido_8051  lo nombran f0A@80B7, f0A@80F9, f0A@80FE (2 bytes)
+D 0x8053 0x8055 leido_8053  lo nombran f0A@80F5, f0A@8102 (2 bytes)
+D 0x8055 0x8056 leido_8055  lo nombran f0A@80AC, f0A@80B4 (1 bytes)
+D 0x8260 0x8530 leido_8260  lo nombran f0A@81FF (720 bytes)
+D 0x8530 0x9A32 leido_8530  lo nombran f0A@80BF (5378 bytes)
+D 0x9A32 0xAFF3 leido_9A32  lo nombran f0A@809F (5569 bytes)
+D 0xAFF3 0xB800 leido_AFF3  lo nombran f0A@8070 (2061 bytes)
+# --- fin de explica.py ---

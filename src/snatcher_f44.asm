@@ -14,7 +14,7 @@
 ; ======================================================================
 
 
-L_6000:
+depurador:		; el cargador la llamaba en 0xC0E1 (banco 8 en 0x6000)
 	di			;6000
 	ld a,d			;6001
 	or a			;6002
@@ -81,8 +81,9 @@ L_6053:
 	ret			;6087
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6088..0x6089  (1 bytes)
-DATA_6088:
+; DATOS leido_6088: lo nombran f44@60E9, f44@6136 (1 bytes)
+;   0x6088..0x6089  (1 bytes)
+DATA_leido_6088:
 	defb 000h	; 6088
 
 ; ======================================================================
@@ -128,10 +129,17 @@ L_6098:
 	jr $+94		;60c9
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x60cb..0x60e9  (30 bytes)
-DATA_60CB:
+; DATOS leido_60CB: lo nombran f44@60A7 (26 bytes)
+;   0x60cb..0x60e5  (26 bytes)
+DATA_leido_60CB:
 	defb 045h,052h,052h,04fh,052h,05fh,042h,072h,065h,061h,06bh,065h,020h,020h,045h,052h	; 60cb  ERROR_Breake  ER
-	defb 052h,04fh,052h,020h,043h,04fh,044h,045h,020h,028h,000h,000h,029h,000h	; 60db  ROR CODE (..).
+	defb 052h,04fh,052h,020h,043h,04fh,044h,045h,020h,028h	; 60db  ROR CODE (
+
+; ----------------------------------------------------------------------
+; DATOS leido_60E5: lo nombran f44@60A1 (4 bytes)
+;   0x60e5..0x60e9  (4 bytes)
+DATA_leido_60E5:
+	defb 000h,000h,029h,000h	; 60e5
 
 ; ======================================================================
 ; CODIGO 0x60e9..0x60ef  (6 bytes)
@@ -143,11 +151,19 @@ L_60E9:
 	call 04158h		;60ec
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x60ef..0x611d  (46 bytes)
-DATA_60EF:
+; DATOS saltos_60EF: tabla de saltos detras de la llamada de 0x60EC (22
+;   palabras)
+;   0x60ef..0x611b  (44 bytes)
+DATA_saltos_60EF:
 	defb 02dh,061h,01dh,061h,03bh,061h,01dh,061h,06eh,061h,01dh,061h,08eh,061h,0d3h,061h	; 60ef  -a.a.a.ana.a.a.a
 	defb 0f4h,061h,01dh,061h,01dh,061h,019h,062h,01dh,061h,01dh,061h,03ah,062h,0b1h,062h	; 60ff  .a.a.a.b.a.a:b.b
-	defb 01dh,061h,0d5h,062h,01dh,061h,01dh,061h,01dh,061h,05ah,061h,000h,000h	; 610f  .a.b.a.a.aZa..
+	defb 01dh,061h,0d5h,062h,01dh,061h,01dh,061h,01dh,061h,05ah,061h	; 610f  .a.b.a.a.aZa
+
+; ----------------------------------------------------------------------
+; DATOS leido_611B: lo nombran f44@6120, f44@66AA (2 bytes)
+;   0x611b..0x611d  (2 bytes)
+DATA_leido_611B:
+	defb 000h,000h	; 611b
 
 ; ======================================================================
 ; CODIGO 0x611d..0x614b  (46 bytes)
@@ -177,8 +193,9 @@ L_613B:
 	jp L_6127		;6148
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x614b..0x615a  (15 bytes)
-DATA_614B:
+; DATOS leido_614B: lo nombran f44@613B (15 bytes)
+;   0x614b..0x615a  (15 bytes)
+DATA_leido_614B:
 	defb 053h,054h,050h,020h,053h,045h,054h,020h,04dh,04fh,044h,045h,020h,020h,000h	; 614b  STP SET MODE  .
 
 ; ======================================================================
@@ -193,8 +210,9 @@ L_615A:
 	jp L_6127		;6163
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6166..0x616e  (8 bytes)
-DATA_6166:
+; DATOS leido_6166: lo nombran f44@615A (8 bytes)
+;   0x6166..0x616e  (8 bytes)
+DATA_leido_6166:
 	defb 048h,049h,053h,054h,04fh,052h,059h,000h	; 6166  HISTORY.
 
 ; ======================================================================
@@ -212,8 +230,9 @@ L_616E:
 	jp L_6127		;617c
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x617f..0x618e  (15 bytes)
-DATA_617F:
+; DATOS leido_617F: lo nombran f44@616E (15 bytes)
+;   0x617f..0x618e  (15 bytes)
+DATA_leido_617F:
 	defb 04bh,045h,059h,020h,044h,049h,053h,050h,020h,04dh,04fh,044h,045h,020h,000h	; 617f  KEY DISP MODE .
 
 ; ======================================================================
@@ -233,8 +252,9 @@ L_618E:
 	jp L_6127		;61a2
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x61a5..0x61c3  (30 bytes)
-DATA_61A5:
+; DATOS leido_61A5: lo nombran f44@618E (30 bytes)
+;   0x61a5..0x61c3  (30 bytes)
+DATA_leido_61A5:
 	defb 057h,04fh,052h,04bh,020h,044h,049h,053h,050h,04ch,041h,059h,020h,028h,050h,041h	; 61a5  WORK DISPLAY (PA
 	defb 047h,045h,032h,029h,05bh,041h,044h,044h,052h,045h,053h,053h,05dh,000h	; 61b5  GE2)[ADDRESS].
 
@@ -261,8 +281,9 @@ L_61D3:
 	jp L_64F3		;61e1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x61e4..0x61f4  (16 bytes)
-DATA_61E4:
+; DATOS leido_61E4: lo nombran f44@61D3 (16 bytes)
+;   0x61e4..0x61f4  (16 bytes)
+DATA_leido_61E4:
 	defb 043h,04ch,04fh,053h,045h,020h,04dh,04fh,044h,045h,020h,028h,059h,03fh,029h,000h	; 61e4  CLOSE MODE (Y?).
 
 ; ======================================================================
@@ -283,8 +304,9 @@ L_61F4:
 	jp L_6127		;6207
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x620a..0x6219  (15 bytes)
-DATA_620A:
+; DATOS leido_620A: lo nombran f44@61F4 (15 bytes)
+;   0x620a..0x6219  (15 bytes)
+DATA_leido_620A:
 	defb 04bh,045h,059h,020h,053h,045h,054h,020h,04dh,04fh,044h,045h,020h,020h,000h	; 620a  KEY SET MODE  .
 
 ; ======================================================================
@@ -302,8 +324,9 @@ L_6219:
 	jp L_6127		;6227
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x622a..0x623a  (16 bytes)
-DATA_622A:
+; DATOS leido_622A: lo nombran f44@6219 (16 bytes)
+;   0x622a..0x623a  (16 bytes)
+DATA_leido_622A:
 	defb 043h,04fh,04dh,04dh,041h,04eh,044h,020h,04ch,049h,053h,054h,049h,04eh,047h,000h	; 622a  COMMAND LISTING.
 
 ; ======================================================================
@@ -345,8 +368,9 @@ L_6271:
 	ret			;6276
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6277..0x62b1  (58 bytes)
-DATA_6277:
+; DATOS leido_6277: lo nombran f44@623E (58 bytes)
+;   0x6277..0x62b1  (58 bytes)
+DATA_leido_6277:
 	defb 04bh,049h,04ch,04ch,020h,028h,043h,03ah,043h,048h,052h,05fh,04ch,044h,02fh,053h	; 6277  KILL (C:CHR_LD/S
 	defb 03ah,053h,04fh,055h,04eh,044h,02fh,044h,03ah,044h,045h,042h,055h,047h,045h,052h	; 6287  :SOUND/D:DEBUGER
 	defb 02fh,04ch,03ah,04ch,049h,046h,045h,05fh,043h,04eh,054h,04ch,020h,028h,052h,03ah	; 6297  /L:LIFE_CNTL (R:
@@ -366,8 +390,9 @@ L_62B1:
 	jp L_6127		;62bf
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x62c2..0x62d5  (19 bytes)
-DATA_62C2:
+; DATOS leido_62C2: lo nombran f44@62B1 (19 bytes)
+;   0x62c2..0x62d5  (19 bytes)
+DATA_leido_62C2:
 	defb 04bh,045h,059h,020h,041h,04ch,04ch,020h,043h,04ch,045h,041h,052h,03fh,020h,028h	; 62c2  KEY ALL CLEAR? (
 	defb 059h,029h,000h	; 62d2
 
@@ -447,8 +472,9 @@ L_62DF:
 	ret			;6333
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6334..0x6344  (16 bytes)
-DATA_6334:
+; DATOS leido_6334: lo nombran f44@6127 (16 bytes)
+;   0x6334..0x6344  (16 bytes)
+DATA_leido_6334:
 	defb 053h,045h,04ch,045h,043h,054h,020h,043h,04fh,04dh,04dh,041h,04eh,044h,03ah,000h	; 6334  SELECT COMMAND:.
 
 ; ======================================================================
@@ -584,8 +610,9 @@ L_6410:
 	ret			;641a
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x641b..0x642b  (16 bytes)
-DATA_641B:
+; DATOS suelto_641B: nadie lo lee ni lo apunta (16 bytes)
+;   0x641b..0x642b  (16 bytes)
+DATA_suelto_641B:
 	defb 032h,043h,064h,0d5h,0e5h,0ebh,021h,043h,064h,0c5h,0cdh,066h,064h,0c1h,0e1h,0c9h	; 641b  2Cd...!Cd..fd...
 
 ; ======================================================================
@@ -614,11 +641,24 @@ L_642C:
 	ret			;6441
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6442..0x6463  (33 bytes)
-DATA_6442:
-	defb 000h,000h,000h,058h,058h,058h,058h,03ah,020h,02bh,030h,020h,02bh,031h,020h,02bh	; 6442  ...XXXX: +0 +1 +
-	defb 032h,020h,02bh,033h,020h,02bh,034h,020h,02bh,035h,020h,02bh,036h,020h,02bh,037h	; 6452  2 +3 +4 +5 +6 +7
-	defb 000h	; 6462
+; DATOS leido_6442: lo nombran f44@6432 (1 bytes)
+;   0x6442..0x6443  (1 bytes)
+DATA_leido_6442:
+	defb 000h	; 6442
+
+; ----------------------------------------------------------------------
+; DATOS leido_6443: lo nombran f44@6379, f44@637F, f44@63DE, f44@63E4 (2
+;   bytes)
+;   0x6443..0x6445  (2 bytes)
+DATA_leido_6443:
+	defb 000h,000h	; 6443
+
+; ----------------------------------------------------------------------
+; DATOS leido_6445: lo nombran f44@6348, f44@63AD (30 bytes)
+;   0x6445..0x6463  (30 bytes)
+DATA_leido_6445:
+	defb 058h,058h,058h,058h,03ah,020h,02bh,030h,020h,02bh,031h,020h,02bh,032h,020h,02bh	; 6445  XXXX: +0 +1 +2 +
+	defb 033h,020h,02bh,034h,020h,02bh,035h,020h,02bh,036h,020h,02bh,037h,000h	; 6455  3 +4 +5 +6 +7.
 
 ; ======================================================================
 ; CODIGO 0x6463..0x658b  (296 bytes)
@@ -807,9 +847,39 @@ L_6514:
 	ret			;658a
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x658b..0x659d  (18 bytes)
-DATA_658B:
-	defb 049h,04eh,050h,055h,054h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 658b  INPUT...........
+; DATOS leido_658B: lo nombran f44@64F7, f44@6517 (6 bytes)
+;   0x658b..0x6591  (6 bytes)
+DATA_leido_658B:
+	defb 049h,04eh,050h,055h,054h,000h	; 658b
+
+; ----------------------------------------------------------------------
+; DATOS leido_6591: lo nombran f44@655F (4 bytes)
+;   0x6591..0x6595  (4 bytes)
+DATA_leido_6591:
+	defb 000h,000h,000h,000h	; 6591
+
+; ----------------------------------------------------------------------
+; DATOS leido_6595: lo nombran f44@64FD, f44@6523, f44@6562 (2 bytes)
+;   0x6595..0x6597  (2 bytes)
+DATA_leido_6595:
+	defb 000h,000h	; 6595
+
+; ----------------------------------------------------------------------
+; DATOS leido_6597: lo nombran f44@6534, f44@6567 (2 bytes)
+;   0x6597..0x6599  (2 bytes)
+DATA_leido_6597:
+	defb 000h,000h	; 6597
+
+; ----------------------------------------------------------------------
+; DATOS leido_6599: lo nombran f44@6545, f44@656C (2 bytes)
+;   0x6599..0x659b  (2 bytes)
+DATA_leido_6599:
+	defb 000h,000h	; 6599
+
+; ----------------------------------------------------------------------
+; DATOS leido_659B: lo nombran f44@6556, f44@6571 (2 bytes)
+;   0x659b..0x659d  (2 bytes)
+DATA_leido_659B:
 	defb 000h,000h	; 659b
 
 ; ======================================================================
@@ -843,13 +913,52 @@ L_65B3:
 	jp L_6466		;65bc
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x65bf..0x660b  (76 bytes)
-DATA_65BF:
-	defb 020h,020h,053h,054h,050h,05bh,05fh,05fh,05fh,05fh,05dh,020h,043h,04dh,050h,05bh	; 65bf    STP[____] CMP[
-	defb 05fh,05fh,05fh,05fh,05dh,020h,053h,04eh,050h,05bh,05fh,05fh,05fh,05fh,05dh,020h	; 65cf  ____] SNP[____]
-	defb 045h,043h,04dh,030h,05bh,05fh,05fh,05fh,05fh,05dh,020h,045h,043h,04dh,031h,05bh	; 65df  ECM0[____] ECM1[
-	defb 05fh,05fh,05fh,05fh,05dh,020h,045h,043h,04dh,032h,05bh,05fh,05fh,05fh,05fh,05dh	; 65ef  ____] ECM2[____]
-	defb 020h,045h,043h,04dh,033h,05bh,05fh,05fh,05fh,05fh,05dh,000h	; 65ff   ECM3[____].
+; DATOS leido_65BF: lo nombran f44@65B6 (6 bytes)
+;   0x65bf..0x65c5  (6 bytes)
+DATA_leido_65BF:
+	defb 020h,020h,053h,054h,050h,05bh	; 65bf
+
+; ----------------------------------------------------------------------
+; DATOS leido_65C5: lo nombran f44@6619 (10 bytes)
+;   0x65c5..0x65cf  (10 bytes)
+DATA_leido_65C5:
+	defb 05fh,05fh,05fh,05fh,05dh,020h,043h,04dh,050h,05bh	; 65c5  ____] CMP[
+
+; ----------------------------------------------------------------------
+; DATOS leido_65CF: lo nombran f44@6623 (10 bytes)
+;   0x65cf..0x65d9  (10 bytes)
+DATA_leido_65CF:
+	defb 05fh,05fh,05fh,05fh,05dh,020h,053h,04eh,050h,05bh	; 65cf  ____] SNP[
+
+; ----------------------------------------------------------------------
+; DATOS leido_65D9: lo nombran f44@660F (11 bytes)
+;   0x65d9..0x65e4  (11 bytes)
+DATA_leido_65D9:
+	defb 05fh,05fh,05fh,05fh,05dh,020h,045h,043h,04dh,030h,05bh	; 65d9  ____] ECM0[
+
+; ----------------------------------------------------------------------
+; DATOS leido_65E4: lo nombran f44@662D (11 bytes)
+;   0x65e4..0x65ef  (11 bytes)
+DATA_leido_65E4:
+	defb 05fh,05fh,05fh,05fh,05dh,020h,045h,043h,04dh,031h,05bh	; 65e4  ____] ECM1[
+
+; ----------------------------------------------------------------------
+; DATOS leido_65EF: lo nombran f44@6637 (11 bytes)
+;   0x65ef..0x65fa  (11 bytes)
+DATA_leido_65EF:
+	defb 05fh,05fh,05fh,05fh,05dh,020h,045h,043h,04dh,032h,05bh	; 65ef  ____] ECM2[
+
+; ----------------------------------------------------------------------
+; DATOS leido_65FA: lo nombran f44@6641 (11 bytes)
+;   0x65fa..0x6605  (11 bytes)
+DATA_leido_65FA:
+	defb 05fh,05fh,05fh,05fh,05dh,020h,045h,043h,04dh,033h,05bh	; 65fa  ____] ECM3[
+
+; ----------------------------------------------------------------------
+; DATOS leido_6605: lo nombran f44@664B (6 bytes)
+;   0x6605..0x660b  (6 bytes)
+DATA_leido_6605:
+	defb 05fh,05fh,05fh,05fh,05dh,000h	; 6605
 
 ; ======================================================================
 ; CODIGO 0x660b..0x670b  (256 bytes)
@@ -1007,8 +1116,9 @@ L_66FD:
 	jp 0cdffh		;6708
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x670b..0x670c  (1 bytes)
-DATA_670B:
+; DATOS leido_670B: lo nombran f44@670D, f44@6716, f44@67B2 (1 bytes)
+;   0x670b..0x670c  (1 bytes)
+DATA_leido_670B:
 	defb 000h	; 670b
 
 ; ======================================================================
@@ -1143,79 +1253,111 @@ L_67BC:
 	ret			;67c4
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x67c5..0x6c32  (1133 bytes)
-DATA_67C5:
+; DATOS leido_67C5: lo nombran f44@67B7 (16 bytes)
+;   0x67c5..0x67d5  (16 bytes)
+DATA_leido_67C5:
 	defb 02ah,053h,054h,052h,049h,04eh,047h,000h,02ah,02ah,02ah,02ah,02ah,02ah,02ah,000h	; 67c5  *STRING.*******.
-	defb 000h,000h,000h,000h,000h,000h,03ah,000h,011h,006h,084h,0ebh,0e5h,0c5h,0cdh,0ech	; 67d5  ......:.........
-	defb 067h,0c1h,0e1h,0c8h,010h,0f6h,0c9h,0e5h,011h,003h,068h,068h,026h,000h,029h,019h	; 67e5  g.........hh&.).
-	defb 05eh,023h,056h,0e1h,013h,01ah,0beh,0c0h,0b7h,0c8h,023h,013h,018h,0f7h,00eh,069h	; 67f5  ^#V.......#....i
-	defb 013h,069h,00bh,069h,00bh,069h,00bh,069h,01dh,069h,027h,069h,030h,069h,03eh,069h	; 6805  .i.i.i.i.i'i0i>i
-	defb 048h,069h,04ch,069h,056h,069h,00bh,069h,00bh,069h,00bh,069h,05fh,069h,069h,069h	; 6815  HiLiVi.i.i.i_iii
-	defb 072h,069h,080h,069h,08ah,069h,091h,069h,00bh,069h,00bh,069h,00bh,069h,00bh,069h	; 6825  ri.i.i.i.i.i.i.i
-	defb 00bh,069h,00bh,069h,00bh,069h,00bh,069h,09bh,069h,0a2h,069h,0aah,069h,0b0h,069h	; 6835  .i.i.i.i.i.i.i.i
-	defb 0b6h,069h,0bch,069h,0c2h,069h,00bh,069h,0cah,069h,0d2h,069h,00bh,069h,00bh,069h	; 6845  .i.i.i.i.i.i.i.i
-	defb 00bh,069h,00bh,069h,0d9h,069h,0e2h,069h,0ebh,069h,0f1h,069h,0fah,069h,003h,06ah	; 6855  .i.i.i.i.i.i.i.j
-	defb 00ch,06ah,015h,06ah,01fh,06ah,026h,06ah,02ch,06ah,036h,06ah,03bh,06ah,043h,06ah	; 6865  .j.j.j&j,j6j.jCj
-	defb 04ch,06ah,053h,06ah,05ah,06ah,064h,06ah,00bh,069h,00bh,069h,00bh,069h,00bh,069h	; 6875  LjSjZjdj.i.i.i.i
-	defb 00bh,069h,00bh,069h,00bh,069h,069h,06ah,072h,06ah,07bh,06ah,084h,06ah,00bh,069h	; 6885  .i.i.iijrj{j.j.i
-	defb 00bh,069h,00bh,069h,00bh,069h,00bh,069h,00bh,069h,08dh,06ah,093h,06ah,099h,06ah	; 6895  .i.i.i.i.i.j.j.j
-	defb 0a1h,06ah,0a6h,06ah,00bh,069h,00bh,069h,00bh,069h,00bh,069h,0adh,06ah,0b3h,06ah	; 68a5  .j.j.i.i.i.i.j.j
-	defb 0bch,06ah,0c4h,06ah,0cdh,06ah,0d7h,06ah,0ddh,06ah,0e2h,06ah,0e9h,06ah,0f2h,06ah	; 68b5  .j.j.j.j.j.j.j.j
-	defb 0fbh,06ah,001h,06bh,009h,06bh,00fh,06bh,019h,06bh,024h,06bh,028h,06bh,02eh,06bh	; 68c5  .j.k.k.k.k$k(k.k
-	defb 033h,06bh,038h,06bh,040h,06bh,04ah,06bh,054h,06bh,05eh,06bh,068h,06bh,072h,06bh	; 68d5  3k8k@kJkTk^khkrk
-	defb 07eh,06bh,08ah,06bh,096h,06bh,0a1h,06bh,0aeh,06bh,0b5h,06bh,0c6h,06bh,0d5h,06bh	; 68e5  ~k.k.k.k.k.k.k.k
-	defb 0dbh,06bh,0e6h,06bh,0edh,06bh,0f7h,06bh,0fdh,06bh,00ah,06ch,012h,06ch,01ch,06ch	; 68f5  .k.k.k.k.k.l.l.l
-	defb 00bh,069h,026h,06ch,00bh,069h,001h,02ah,000h,001h,065h,06eh,064h,000h,001h,074h	; 6905  .i&l.i.*..end..t
-	defb 065h,072h,06dh,05fh,065h,06eh,064h,000h,001h,073h,065h,074h,05fh,073h,062h,06ch	; 6915  erm_end..set_sbl
-	defb 06bh,000h,001h,073h,065h,074h,05fh,072h,06eh,064h,000h,002h,073h,065h,074h,05fh	; 6925  k..set_rnd..set_
-	defb 072h,06eh,064h,05fh,074h,069h,06dh,073h,000h,002h,073h,065h,074h,05fh,074h,069h	; 6935  rnd_tims..set_ti
-	defb 06dh,073h,000h,001h,069h,066h,000h,003h,073h,065h,074h,05fh,070h,072h,06dh,073h	; 6945  ms..if..set_prms
-	defb 000h,002h,069h,066h,06bh,065h,079h,063h,073h,000h,001h,073h,062h,06ch,06bh,05fh	; 6955  ..ifkeycs..sblk_
-	defb 065h,06eh,064h,000h,001h,072h,06eh,064h,05fh,065h,06eh,064h,000h,001h,072h,06eh	; 6965  end..rnd_end..rn
-	defb 064h,05fh,074h,069h,06dh,073h,05fh,065h,06eh,064h,000h,001h,074h,069h,06dh,073h	; 6975  d_tims_end..tims
-	defb 05fh,065h,06eh,064h,000h,001h,069h,066h,065h,06eh,064h,000h,001h,070h,072h,06dh	; 6985  _end..ifend..prm
-	defb 073h,05fh,065h,06eh,064h,000h,001h,063h,06ch,06fh,073h,065h,000h,001h,06dh,061h	; 6995  s_end..close..ma
-	defb 072h,06bh,065h,072h,000h,001h,074h,065h,072h,06dh,000h,001h,074h,069h,06dh,073h	; 69a5  rker..term..tims
-	defb 000h,001h,074h,068h,065h,06eh,000h,001h,065h,06ch,073h,065h,000h,008h,073h,064h	; 69b5  ..then..else..sd
-	defb 05fh,072h,065h,067h,000h,001h,074h,065h,072h,06dh,06eh,06ch,000h,001h,063h,06fh	; 69c5  _reg..termnl..co
-	defb 06ch,06fh,06eh,000h,001h,063h,06eh,073h,05fh,065h,06eh,064h,000h,001h,06eh,065h	; 69d5  lon..cns_end..ne
-	defb 077h,05fh,070h,06fh,073h,000h,001h,063h,067h,072h,032h,000h,001h,073h,065h,074h	; 69e5  w_pos..cgr2..set
-	defb 05fh,063h,06fh,06ch,000h,001h,062h,061h,06bh,05fh,063h,06fh,06ch,000h,001h,073h	; 69f5  _col..bak_col..s
-	defb 065h,074h,05fh,073h,070h,064h,000h,001h,062h,061h,06bh,05fh,073h,070h,064h,000h	; 6a05  et_spd..bak_spd.
-	defb 001h,077h,061h,069h,074h,05fh,072h,065h,074h,000h,002h,073h,06fh,075h,06eh,064h	; 6a15  .wait_ret..sound
-	defb 000h,001h,06ch,065h,066h,074h,000h,001h,065h,06eh,074h,05fh,06dh,06fh,064h,065h	; 6a25  ..left..ent_mode
-	defb 000h,001h,065h,06eh,074h,000h,003h,061h,063h,074h,069h,06fh,06eh,000h,003h,077h	; 6a35  ..ent..action..w
-	defb 061h,063h,074h,069h,06fh,06eh,000h,001h,063h,06eh,074h,05fh,073h,000h,001h,063h	; 6a45  action..cnt_s..c
-	defb 06eh,074h,05fh,065h,000h,003h,064h,061h,074h,061h,05fh,073h,065h,074h,000h,001h	; 6a55  nt_e..data_set..
-	defb 063h,06ch,073h,000h,001h,073h,065h,074h,05fh,063h,06dh,064h,000h,001h,073h,065h	; 6a65  cls..set_cmd..se
-	defb 074h,05fh,065h,06eh,064h,000h,001h,043h,04dh,044h,05fh,073h,065h,074h,000h,001h	; 6a75  t_end..CMD_set..
-	defb 043h,04dh,044h,05fh,061h,070h,064h,000h,001h,069h,06eh,069h,074h,000h,001h,066h	; 6a85  CMD_apd..init..f
-	defb 069h,06eh,064h,000h,008h,06bh,065h,079h,05fh,063h,06bh,000h,003h,063h,06dh,070h	; 6a95  ind..key_ck..cmp
-	defb 000h,003h,06dh,061h,074h,063h,068h,000h,002h,074h,061h,06ch,06bh,000h,002h,06bh	; 6aa5  ..match..talk..k
-	defb 065h,079h,05fh,073h,065h,074h,000h,002h,06bh,065h,079h,05fh,075h,070h,000h,008h	; 6ab5  ey_set..key_up..
-	defb 06bh,065h,079h,05fh,072h,065h,073h,000h,002h,043h,04dh,044h,05fh,063h,061h,06ch	; 6ac5  key_res..CMD_cal
-	defb 06ch,000h,002h,065h,078h,065h,063h,000h,001h,06eh,06fh,070h,000h,001h,064h,075h	; 6ad5  l..exec..nop..du
-	defb 06dh,06dh,079h,000h,002h,073h,065h,074h,05fh,063h,06dh,070h,000h,002h,073h,065h	; 6ae5  mmy..set_cmp..se
-	defb 074h,05fh,073h,074h,070h,000h,001h,077h,061h,069h,074h,000h,008h,061h,063h,074h	; 6af5  t_stp..wait..act
-	defb 069h,076h,065h,000h,008h,06bh,065h,065h,070h,000h,001h,077h,061h,069h,074h,05fh	; 6b05  ive..keep..wait_
-	defb 073h,070h,063h,000h,002h,073h,063h,065h,06eh,065h,05fh,073h,065h,074h,000h,001h	; 6b15  spc..scene_set..
-	defb 06fh,072h,000h,001h,070h,061h,072h,06dh,000h,003h,074h,069h,06dh,000h,001h,06eh	; 6b25  or..parm..tim..n
-	defb 06fh,074h,000h,008h,065h,06eh,074h,05fh,063h,06bh,000h,001h,077h,061h,069h,074h	; 6b35  ot..ent_ck..wait
-	defb 05fh,065h,06eh,074h,000h,002h,077h,061h,069h,074h,05fh,073h,065h,063h,000h,002h	; 6b45  _ent..wait_sec..
-	defb 063h,061h,06ch,06ch,05fh,073h,074h,070h,000h,002h,063h,061h,06ch,06ch,05fh,063h	; 6b55  call_stp..call_c
-	defb 06dh,070h,000h,002h,063h,061h,06ch,06ch,05fh,065h,063h,063h,000h,001h,073h,074h	; 6b65  mp..call_ecc..st
-	defb 070h,05fh,072h,065h,074h,075h,072h,06eh,000h,001h,063h,06dh,070h,05fh,072h,065h	; 6b75  p_return..cmp_re
-	defb 074h,075h,072h,06eh,000h,001h,065h,063h,063h,05fh,072h,065h,074h,075h,072h,06eh	; 6b85  turn..ecc_return
-	defb 000h,003h,073h,063h,065h,06eh,065h,05fh,073h,075h,062h,000h,001h,06bh,065h,079h	; 6b95  ..scene_sub..key
-	defb 05fh,061h,06ch,06ch,05fh,063h,06ch,072h,000h,002h,077h,074h,061h,06ch,06bh,000h	; 6ba5  _all_clr..wtalk.
-	defb 003h,077h,061h,069h,074h,05fh,061h,063h,074h,069h,06fh,06eh,05fh,065h,06eh,064h	; 6bb5  .wait_action_end
-	defb 000h,002h,077h,061h,069h,074h,05fh,074h,061h,06ch,06bh,05fh,065h,06eh,064h,000h	; 6bc5  ..wait_talk_end.
-	defb 002h,064h,069h,073h,063h,000h,001h,065h,06eh,074h,05fh,063h,06bh,05fh,06eh,06fh	; 6bd5  .disc..ent_ck_no
-	defb 000h,002h,065h,06eh,074h,072h,079h,000h,003h,062h,064h,065h,072h,05fh,073h,065h	; 6be5  ..entry..bder_se
-	defb 074h,000h,002h,070h,075h,073h,068h,000h,001h,077h,061h,069h,074h,05fh,073h,070h	; 6bf5  t..push..wait_sp
-	defb 063h,065h,078h,065h,000h,002h,065h,063h,06dh,05fh,06eh,06fh,000h,008h,063h,06dh	; 6c05  cexe..ecm_no..cm
-	defb 064h,05fh,06ch,06fh,061h,064h,000h,002h,063h,06dh,064h,05fh,06ch,06fh,061h,064h	; 6c15  d_load..cmd_load
-	defb 000h,008h,073h,063h,06eh,05fh,06ch,06fh,061h,064h,000h,000h,070h	; 6c25  ..scn_load..p
+
+; ----------------------------------------------------------------------
+; DATOS leido_67D5: lo nombran f44@6727 (2 bytes)
+;   0x67d5..0x67d7  (2 bytes)
+DATA_leido_67D5:
+	defb 000h,000h	; 67d5
+
+; ----------------------------------------------------------------------
+; DATOS leido_67D7: lo nombran f44@6721, f44@6730, f44@6781, f44@678B (44
+;   bytes)
+;   0x67d7..0x6803  (44 bytes)
+DATA_leido_67D7:
+	defb 000h,000h,000h,000h,03ah,000h,011h,006h,084h,0ebh,0e5h,0c5h,0cdh,0ech,067h,0c1h	; 67d7  ....:.........g.
+	defb 0e1h,0c8h,010h,0f6h,0c9h,0e5h,011h,003h,068h,068h,026h,000h,029h,019h,05eh,023h	; 67e7  ........hh&.).^#
+	defb 056h,0e1h,013h,01ah,0beh,0c0h,0b7h,0c8h,023h,013h,018h,0f7h	; 67f7  V.......#...
+
+; ----------------------------------------------------------------------
+; DATOS leido_6803: lo nombran f44@6742 (264 bytes)
+;   0x6803..0x690b  (264 bytes)
+DATA_leido_6803:
+	defb 00eh,069h,013h,069h,00bh,069h,00bh,069h,00bh,069h,01dh,069h,027h,069h,030h,069h	; 6803  .i.i.i.i.i.i'i0i
+	defb 03eh,069h,048h,069h,04ch,069h,056h,069h,00bh,069h,00bh,069h,00bh,069h,05fh,069h	; 6813  >iHiLiVi.i.i.i_i
+	defb 069h,069h,072h,069h,080h,069h,08ah,069h,091h,069h,00bh,069h,00bh,069h,00bh,069h	; 6823  iiri.i.i.i.i.i.i
+	defb 00bh,069h,00bh,069h,00bh,069h,00bh,069h,00bh,069h,09bh,069h,0a2h,069h,0aah,069h	; 6833  .i.i.i.i.i.i.i.i
+	defb 0b0h,069h,0b6h,069h,0bch,069h,0c2h,069h,00bh,069h,0cah,069h,0d2h,069h,00bh,069h	; 6843  .i.i.i.i.i.i.i.i
+	defb 00bh,069h,00bh,069h,00bh,069h,0d9h,069h,0e2h,069h,0ebh,069h,0f1h,069h,0fah,069h	; 6853  .i.i.i.i.i.i.i.i
+	defb 003h,06ah,00ch,06ah,015h,06ah,01fh,06ah,026h,06ah,02ch,06ah,036h,06ah,03bh,06ah	; 6863  .j.j.j.j&j,j6j.j
+	defb 043h,06ah,04ch,06ah,053h,06ah,05ah,06ah,064h,06ah,00bh,069h,00bh,069h,00bh,069h	; 6873  CjLjSjZjdj.i.i.i
+	defb 00bh,069h,00bh,069h,00bh,069h,00bh,069h,069h,06ah,072h,06ah,07bh,06ah,084h,06ah	; 6883  .i.i.i.iijrj{j.j
+	defb 00bh,069h,00bh,069h,00bh,069h,00bh,069h,00bh,069h,00bh,069h,08dh,06ah,093h,06ah	; 6893  .i.i.i.i.i.i.j.j
+	defb 099h,06ah,0a1h,06ah,0a6h,06ah,00bh,069h,00bh,069h,00bh,069h,00bh,069h,0adh,06ah	; 68a3  .j.j.j.i.i.i.i.j
+	defb 0b3h,06ah,0bch,06ah,0c4h,06ah,0cdh,06ah,0d7h,06ah,0ddh,06ah,0e2h,06ah,0e9h,06ah	; 68b3  .j.j.j.j.j.j.j.j
+	defb 0f2h,06ah,0fbh,06ah,001h,06bh,009h,06bh,00fh,06bh,019h,06bh,024h,06bh,028h,06bh	; 68c3  .j.j.k.k.k.k$k(k
+	defb 02eh,06bh,033h,06bh,038h,06bh,040h,06bh,04ah,06bh,054h,06bh,05eh,06bh,068h,06bh	; 68d3  .k3k8k@kJkTk^khk
+	defb 072h,06bh,07eh,06bh,08ah,06bh,096h,06bh,0a1h,06bh,0aeh,06bh,0b5h,06bh,0c6h,06bh	; 68e3  rk~k.k.k.k.k.k.k
+	defb 0d5h,06bh,0dbh,06bh,0e6h,06bh,0edh,06bh,0f7h,06bh,0fdh,06bh,00ah,06ch,012h,06ch	; 68f3  .k.k.k.k.k.k.l.l
+	defb 01ch,06ch,00bh,069h,026h,06ch,00bh,069h	; 6903  .l.i&l.i
+
+; ----------------------------------------------------------------------
+; DATOS nombres_ordenes: 95 nombres de las ordenes del guion: un byte (cuantas
+;   palabras) y el nombre acabado en 0 (805 bytes)
+;   0x690b..0x6c30  (805 bytes)
+DATA_nombres_ordenes:
+	defb 001h,02ah,000h,001h,065h,06eh,064h,000h,001h,074h,065h,072h,06dh,05fh,065h,06eh	; 690b  .*..end..term_en
+	defb 064h,000h,001h,073h,065h,074h,05fh,073h,062h,06ch,06bh,000h,001h,073h,065h,074h	; 691b  d..set_sblk..set
+	defb 05fh,072h,06eh,064h,000h,002h,073h,065h,074h,05fh,072h,06eh,064h,05fh,074h,069h	; 692b  _rnd..set_rnd_ti
+	defb 06dh,073h,000h,002h,073h,065h,074h,05fh,074h,069h,06dh,073h,000h,001h,069h,066h	; 693b  ms..set_tims..if
+	defb 000h,003h,073h,065h,074h,05fh,070h,072h,06dh,073h,000h,002h,069h,066h,06bh,065h	; 694b  ..set_prms..ifke
+	defb 079h,063h,073h,000h,001h,073h,062h,06ch,06bh,05fh,065h,06eh,064h,000h,001h,072h	; 695b  ycs..sblk_end..r
+	defb 06eh,064h,05fh,065h,06eh,064h,000h,001h,072h,06eh,064h,05fh,074h,069h,06dh,073h	; 696b  nd_end..rnd_tims
+	defb 05fh,065h,06eh,064h,000h,001h,074h,069h,06dh,073h,05fh,065h,06eh,064h,000h,001h	; 697b  _end..tims_end..
+	defb 069h,066h,065h,06eh,064h,000h,001h,070h,072h,06dh,073h,05fh,065h,06eh,064h,000h	; 698b  ifend..prms_end.
+	defb 001h,063h,06ch,06fh,073h,065h,000h,001h,06dh,061h,072h,06bh,065h,072h,000h,001h	; 699b  .close..marker..
+	defb 074h,065h,072h,06dh,000h,001h,074h,069h,06dh,073h,000h,001h,074h,068h,065h,06eh	; 69ab  term..tims..then
+	defb 000h,001h,065h,06ch,073h,065h,000h,008h,073h,064h,05fh,072h,065h,067h,000h,001h	; 69bb  ..else..sd_reg..
+	defb 074h,065h,072h,06dh,06eh,06ch,000h,001h,063h,06fh,06ch,06fh,06eh,000h,001h,063h	; 69cb  termnl..colon..c
+	defb 06eh,073h,05fh,065h,06eh,064h,000h,001h,06eh,065h,077h,05fh,070h,06fh,073h,000h	; 69db  ns_end..new_pos.
+	defb 001h,063h,067h,072h,032h,000h,001h,073h,065h,074h,05fh,063h,06fh,06ch,000h,001h	; 69eb  .cgr2..set_col..
+	defb 062h,061h,06bh,05fh,063h,06fh,06ch,000h,001h,073h,065h,074h,05fh,073h,070h,064h	; 69fb  bak_col..set_spd
+	defb 000h,001h,062h,061h,06bh,05fh,073h,070h,064h,000h,001h,077h,061h,069h,074h,05fh	; 6a0b  ..bak_spd..wait_
+	defb 072h,065h,074h,000h,002h,073h,06fh,075h,06eh,064h,000h,001h,06ch,065h,066h,074h	; 6a1b  ret..sound..left
+	defb 000h,001h,065h,06eh,074h,05fh,06dh,06fh,064h,065h,000h,001h,065h,06eh,074h,000h	; 6a2b  ..ent_mode..ent.
+	defb 003h,061h,063h,074h,069h,06fh,06eh,000h,003h,077h,061h,063h,074h,069h,06fh,06eh	; 6a3b  .action..waction
+	defb 000h,001h,063h,06eh,074h,05fh,073h,000h,001h,063h,06eh,074h,05fh,065h,000h,003h	; 6a4b  ..cnt_s..cnt_e..
+	defb 064h,061h,074h,061h,05fh,073h,065h,074h,000h,001h,063h,06ch,073h,000h,001h,073h	; 6a5b  data_set..cls..s
+	defb 065h,074h,05fh,063h,06dh,064h,000h,001h,073h,065h,074h,05fh,065h,06eh,064h,000h	; 6a6b  et_cmd..set_end.
+	defb 001h,043h,04dh,044h,05fh,073h,065h,074h,000h,001h,043h,04dh,044h,05fh,061h,070h	; 6a7b  .CMD_set..CMD_ap
+	defb 064h,000h,001h,069h,06eh,069h,074h,000h,001h,066h,069h,06eh,064h,000h,008h,06bh	; 6a8b  d..init..find..k
+	defb 065h,079h,05fh,063h,06bh,000h,003h,063h,06dh,070h,000h,003h,06dh,061h,074h,063h	; 6a9b  ey_ck..cmp..matc
+	defb 068h,000h,002h,074h,061h,06ch,06bh,000h,002h,06bh,065h,079h,05fh,073h,065h,074h	; 6aab  h..talk..key_set
+	defb 000h,002h,06bh,065h,079h,05fh,075h,070h,000h,008h,06bh,065h,079h,05fh,072h,065h	; 6abb  ..key_up..key_re
+	defb 073h,000h,002h,043h,04dh,044h,05fh,063h,061h,06ch,06ch,000h,002h,065h,078h,065h	; 6acb  s..CMD_call..exe
+	defb 063h,000h,001h,06eh,06fh,070h,000h,001h,064h,075h,06dh,06dh,079h,000h,002h,073h	; 6adb  c..nop..dummy..s
+	defb 065h,074h,05fh,063h,06dh,070h,000h,002h,073h,065h,074h,05fh,073h,074h,070h,000h	; 6aeb  et_cmp..set_stp.
+	defb 001h,077h,061h,069h,074h,000h,008h,061h,063h,074h,069h,076h,065h,000h,008h,06bh	; 6afb  .wait..active..k
+	defb 065h,065h,070h,000h,001h,077h,061h,069h,074h,05fh,073h,070h,063h,000h,002h,073h	; 6b0b  eep..wait_spc..s
+	defb 063h,065h,06eh,065h,05fh,073h,065h,074h,000h,001h,06fh,072h,000h,001h,070h,061h	; 6b1b  cene_set..or..pa
+	defb 072h,06dh,000h,003h,074h,069h,06dh,000h,001h,06eh,06fh,074h,000h,008h,065h,06eh	; 6b2b  rm..tim..not..en
+	defb 074h,05fh,063h,06bh,000h,001h,077h,061h,069h,074h,05fh,065h,06eh,074h,000h,002h	; 6b3b  t_ck..wait_ent..
+	defb 077h,061h,069h,074h,05fh,073h,065h,063h,000h,002h,063h,061h,06ch,06ch,05fh,073h	; 6b4b  wait_sec..call_s
+	defb 074h,070h,000h,002h,063h,061h,06ch,06ch,05fh,063h,06dh,070h,000h,002h,063h,061h	; 6b5b  tp..call_cmp..ca
+	defb 06ch,06ch,05fh,065h,063h,063h,000h,001h,073h,074h,070h,05fh,072h,065h,074h,075h	; 6b6b  ll_ecc..stp_retu
+	defb 072h,06eh,000h,001h,063h,06dh,070h,05fh,072h,065h,074h,075h,072h,06eh,000h,001h	; 6b7b  rn..cmp_return..
+	defb 065h,063h,063h,05fh,072h,065h,074h,075h,072h,06eh,000h,003h,073h,063h,065h,06eh	; 6b8b  ecc_return..scen
+	defb 065h,05fh,073h,075h,062h,000h,001h,06bh,065h,079h,05fh,061h,06ch,06ch,05fh,063h	; 6b9b  e_sub..key_all_c
+	defb 06ch,072h,000h,002h,077h,074h,061h,06ch,06bh,000h,003h,077h,061h,069h,074h,05fh	; 6bab  lr..wtalk..wait_
+	defb 061h,063h,074h,069h,06fh,06eh,05fh,065h,06eh,064h,000h,002h,077h,061h,069h,074h	; 6bbb  action_end..wait
+	defb 05fh,074h,061h,06ch,06bh,05fh,065h,06eh,064h,000h,002h,064h,069h,073h,063h,000h	; 6bcb  _talk_end..disc.
+	defb 001h,065h,06eh,074h,05fh,063h,06bh,05fh,06eh,06fh,000h,002h,065h,06eh,074h,072h	; 6bdb  .ent_ck_no..entr
+	defb 079h,000h,003h,062h,064h,065h,072h,05fh,073h,065h,074h,000h,002h,070h,075h,073h	; 6beb  y..bder_set..pus
+	defb 068h,000h,001h,077h,061h,069h,074h,05fh,073h,070h,063h,065h,078h,065h,000h,002h	; 6bfb  h..wait_spcexe..
+	defb 065h,063h,06dh,05fh,06eh,06fh,000h,008h,063h,06dh,064h,05fh,06ch,06fh,061h,064h	; 6c0b  ecm_no..cmd_load
+	defb 000h,002h,063h,06dh,064h,05fh,06ch,06fh,061h,064h,000h,008h,073h,063h,06eh,05fh	; 6c1b  ..cmd_load..scn_
+	defb 06ch,06fh,061h,064h,000h	; 6c2b
+
+; ----------------------------------------------------------------------
+; DATOS leido_6C30: lo nombran f44@6D4D, f44@6D53, f44@6D6F, f44@6DF8 (2
+;   bytes)
+;   0x6c30..0x6c32  (2 bytes)
+DATA_leido_6C30:
+	defb 000h,070h	; 6c30
 
 ; ======================================================================
 ; CODIGO 0x6c32..0x6c48  (22 bytes)
@@ -1233,8 +1375,9 @@ L_6C32:
 	ret			;6c47
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6c48..0x6c90  (72 bytes)
-DATA_6C48:
+; DATOS suelto_6C48: nadie lo lee ni lo apunta (72 bytes)
+;   0x6c48..0x6c90  (72 bytes)
+DATA_suelto_6C48:
 	defb 07ah,03dh,0feh,002h,03fh,0d0h,0b7h,0cdh,0e0h,06dh,0cdh,05dh,06ch,0d2h,0eah,06dh	; 6c48  z=..?....m.]l..m
 	defb 0cdh,0eah,06dh,037h,0c9h,006h,009h,021h,071h,06ch,07eh,0bbh,020h,005h,023h,07eh	; 6c58  ..m7...!ql~. .#~
 	defb 02bh,0bah,0c8h,023h,023h,010h,0f3h,037h,0c9h,06ah,0a1h,012h,0a2h,066h,0a2h,0beh	; 6c68  +..##..7.j...f..
@@ -1255,8 +1398,10 @@ L_6C90:
 	call 04164h		;6c96
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6c99..0x6ca1  (8 bytes)
-DATA_6C99:
+; DATOS saltos_6C99: tabla de saltos detras de la llamada de 0x6C96 (4
+;   palabras)
+;   0x6c99..0x6ca1  (8 bytes)
+DATA_saltos_6C99:
 	defb 0a1h,06ch,0afh,06ch,0bdh,06ch,0cbh,06ch	; 6c99  .l.l.l.l
 
 ; ======================================================================
@@ -1324,10 +1469,27 @@ L_6D01:
 	jr L_6D01		;6d08
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6d0a..0x6d35  (43 bytes)
-DATA_6D0A:
-	defb 053h,044h,05fh,053h,045h,054h,04dh,03ah,000h,053h,044h,05fh,053h,045h,054h,04dh	; 6d0a  SD_SETM:.SD_SETM
-	defb 05fh,045h,044h,03ah,000h,073h,06fh,075h,06eh,064h,05fh,072h,065h,067h,03ah,000h	; 6d1a  _ED:.sound_reg:.
+; DATOS leido_6D0A: lo nombran f44@6CA4 (9 bytes)
+;   0x6d0a..0x6d13  (9 bytes)
+DATA_leido_6D0A:
+	defb 053h,044h,05fh,053h,045h,054h,04dh,03ah,000h	; 6d0a  SD_SETM:.
+
+; ----------------------------------------------------------------------
+; DATOS leido_6D13: lo nombran f44@6CB2 (12 bytes)
+;   0x6d13..0x6d1f  (12 bytes)
+DATA_leido_6D13:
+	defb 053h,044h,05fh,053h,045h,054h,04dh,05fh,045h,044h,03ah,000h	; 6d13  SD_SETM_ED:.
+
+; ----------------------------------------------------------------------
+; DATOS leido_6D1F: lo nombran f44@6CC0 (11 bytes)
+;   0x6d1f..0x6d2a  (11 bytes)
+DATA_leido_6D1F:
+	defb 073h,06fh,075h,06eh,064h,05fh,072h,065h,067h,03ah,000h	; 6d1f  sound_reg:.
+
+; ----------------------------------------------------------------------
+; DATOS leido_6D2A: lo nombran f44@6CCE (11 bytes)
+;   0x6d2a..0x6d35  (11 bytes)
+DATA_leido_6D2A:
 	defb 064h,069h,073h,063h,05fh,072h,065h,061h,064h,03ah,000h	; 6d2a  disc_read:.
 
 ; ======================================================================
@@ -1505,8 +1667,9 @@ L_6E1A:
 	jp 0cdffh		;6e25
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6e28..0x6e29  (1 bytes)
-DATA_6E28:
+; DATOS relleno_6E28: 0x00 repetido; nadie lo lee (1 bytes)
+;   0x6e28..0x6e29  (1 bytes)
+DATA_relleno_6E28:
 	defb 000h	; 6e28
 
 ; ======================================================================
@@ -1578,61 +1741,92 @@ L_6E83:
 	ret			;6e88
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6e89..0x7200  (887 bytes)
-DATA_6E89:
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 6e89  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 6e99  ................
-	defb 000h,000h,000h,000h,000h,03ah,000h,011h,05bh,06fh,05fh,06fh,06bh,06fh,07bh,06fh	; 6ea9  .....:..[o_oko{o
-	defb 08eh,06fh,09fh,06fh,0ach,06fh,0c1h,06fh,0d2h,06fh,05bh,06fh,05bh,06fh,05bh,06fh	; 6eb9  .o.o.o.o.o[o[o[o
-	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh	; 6ec9  [o[o[o[o[o[o[o[o
-	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh	; 6ed9  [o[o[o[o[o[o[o[o
-	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,0dfh,06fh,0eeh,06fh,0fdh,06fh	; 6ee9  [o[o[o[o[o.o.o.o
-	defb 013h,070h,029h,070h,03ch,070h,04dh,070h,05ch,070h,06fh,070h,05bh,06fh,05bh,06fh	; 6ef9  .p)p<pMp\pop[o[o
-	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,081h,070h,08fh,070h,09ch,070h	; 6f09  [o[o[o[o[o.p.p.p
-	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh	; 6f19  [o[o[o[o[o[o[o[o
-	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,0a7h,070h,05bh,06fh,05bh,06fh	; 6f29  [o[o[o[o[o.p[o[o
-	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh	; 6f39  [o[o[o[o[o[o[o[o
-	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,0b6h,070h,0c2h,070h,0ceh,070h	; 6f49  [o[o[o[o[o.p.p.p
-	defb 0dbh,070h,03fh,03fh,03fh,000h,053h,044h,05fh,042h,055h,046h,05fh,04fh,056h,045h	; 6f59  .p???.SD_BUF_OVE
-	defb 052h,000h,054h,05fh,04fh,042h,04ah,05fh,053h,041h,056h,045h,05fh,04fh,056h,045h	; 6f69  R.T_OBJ_SAVE_OVE
-	defb 052h,000h,04eh,04fh,04eh,05fh,04dh,041h,053h,04bh,05fh,054h,059h,050h,045h,05fh	; 6f79  R.NON_MASK_TYPE_
-	defb 04dh,041h,053h,04bh,000h,046h,04eh,054h,05fh,050h,052h,053h,05fh,04fh,050h,04eh	; 6f89  MASK.FNT_PRS_OPN
-	defb 05fh,04fh,056h,045h,052h,000h,043h,04dh,044h,05fh,042h,055h,046h,05fh,04fh,056h	; 6f99  _OVER.CMD_BUF_OV
-	defb 045h,052h,000h,050h,04fh,053h,045h,05fh,054h,041h,042h,04ch,045h,05fh,057h,04fh	; 6fa9  ER.POSE_TABLE_WO
-	defb 052h,04bh,05fh,04fh,056h,045h,052h,000h,053h,041h,056h,045h,05fh,041h,052h,045h	; 6fb9  RK_OVER.SAVE_ARE
-	defb 041h,05fh,042h,052h,04fh,04bh,045h,04eh,000h,053h,043h,04eh,05fh,042h,055h,046h	; 6fc9  A_BROKEN.SCN_BUF
-	defb 05fh,04fh,056h,045h,052h,000h,045h,043h,04dh,05fh,04eh,04fh,05fh,044h,049h,046h	; 6fd9  _OVER.ECM_NO_DIF
-	defb 05fh,045h,052h,052h,000h,044h,049h,052h,05fh,043h,04dh,044h,05fh,057h,05fh,04fh	; 6fe9  _ERR.DIR_CMD_W_O
-	defb 056h,045h,052h,000h,043h,04dh,044h,05fh,049h,04eh,05fh,043h,04eh,054h,04ch,05fh	; 6ff9  VER.CMD_IN_CNTL_
-	defb 043h,04dh,044h,05fh,046h,049h,04eh,044h,053h,000h,049h,04ch,04ch,049h,047h,041h	; 7009  CMD_FINDS.ILLIGA
-	defb 04ch,05fh,043h,04fh,04dh,04dh,041h,04eh,044h,05fh,046h,049h,04eh,044h,053h,000h	; 7019  L_COMMAND_FINDS.
-	defb 049h,04ch,04ch,045h,047h,041h,04ch,05fh,04bh,045h,059h,05fh,04eh,055h,04dh,042h	; 7029  ILLEGAL_KEY_NUMB
-	defb 045h,052h,000h,044h,049h,052h,05fh,043h,04dh,044h,05fh,04fh,056h,045h,052h,05fh	; 7039  ER.DIR_CMD_OVER_
-	defb 052h,055h,04eh,000h,045h,043h,04dh,05fh,049h,04ch,045h,041h,047h,041h,04ch,05fh	; 7049  RUN.ECM_ILEAGAL_
-	defb 049h,044h,000h,043h,04fh,04dh,04dh,041h,04eh,044h,05fh,052h,045h,04eh,047h,045h	; 7059  ID.COMMAND_RENGE
-	defb 05fh,04fh,056h,045h,052h,000h,043h,04dh,044h,05fh,049h,046h,05fh,04bh,045h,059h	; 7069  _OVER.CMD_IF_KEY
-	defb 043h,053h,05fh,046h,049h,04eh,044h,000h,053h,044h,05fh,04dh,04fh,044h,049h,046h	; 7079  CS_FIND.SD_MODIF
-	defb 059h,05fh,045h,052h,052h,000h,053h,044h,05fh,045h,049h,05fh,048h,041h,050h,050h	; 7089  Y_ERR.SD_EI_HAPP
-	defb 045h,04eh,000h,053h,044h,05fh,056h,045h,052h,05fh,045h,052h,052h,000h,045h,052h	; 7099  EN.SD_VER_ERR.ER
-	defb 052h,05fh,053h,054h,041h,043h,04bh,05fh,04fh,056h,045h,052h,000h,044h,049h,053h	; 70a9  R_STACK_OVER.DIS
-	defb 043h,05fh,049h,04fh,05fh,045h,052h,052h,000h,044h,049h,053h,043h,05fh,049h,044h	; 70b9  C_IO_ERR.DISC_ID
-	defb 05fh,045h,052h,052h,000h,044h,049h,053h,043h,05fh,043h,052h,043h,05fh,045h,052h	; 70c9  _ERR.DISC_CRC_ER
-	defb 052h,000h,044h,049h,053h,043h,05fh,056h,045h,052h,05fh,045h,052h,052h,000h,000h	; 70d9  R.DISC_VER_ERR..
-	defb 020h,001h,0d9h,01ah,013h,0d9h,012h,013h,0f1h,028h,001h,0d9h,010h,0efh,018h,0cfh	; 70e9   ........(......
-	defb 082h,000h,0b7h,03ah,0bch,014h,0edh,06fh,082h,028h,0b5h,030h,0bch,0a0h,090h,0b7h	; 70f9  ...:...o.(.0....
-	defb 000h,0bch,081h,018h,0b5h,032h,0bch,081h,0c9h,0dbh,03ch,0bch,082h,050h,0b5h,034h	; 7109  .....2....<..P.4
-	defb 0bch,082h,05eh,0b5h,036h,0bch,082h,064h,0b5h,038h,0bch,000h,021h,000h,0b9h,011h	; 7119  ..^.6..d.8..!...
-	defb 000h,0d4h,001h,000h,001h,0edh,0b0h,0c9h,011h,000h,0b8h,0cdh,03ah,071h,0c3h,06ah	; 7129  ............:q.j
-	defb 0c3h,021h,000h,001h,03ah,001h,0d2h,084h,067h,001h,000h,001h,03eh,043h,0c9h,021h	; 7139  .!..:...g...>C.!
-	defb 000h,000h,03ah,001h,0d2h,084h,067h,001h,000h,003h,011h,000h,0d3h,03eh,043h,0c9h	; 7149  ..:...g......>C.
-	defb 021h,000h,0bdh,011h,000h,0d5h,001h,080h,000h,0edh,0b0h,0c9h,021h,000h,002h,03ah	; 7159  !...........!..:
-	defb 001h,0d2h,084h,067h,001h,000h,001h,03eh,043h,011h,000h,0bdh,0cdh,06ah,0c3h,021h	; 7169  ...g...>C....j.!
-	defb 000h,0bdh,011h,080h,0bdh,001h,000h,001h,0edh,0b0h,0c9h,0f3h,0ddh,0e5h,0e5h,021h	; 7179  ...............!
-	defb 09ah,0fdh,036h,0c9h,000h,000h,000h,000h,000h,000h,000h,0e1h,0cdh,0aah,071h,0f3h	; 7189  ..6...........q.
-	defb 0ddh,021h,09ah,0fdh,0ddh,036h,000h,0c3h,000h,000h,000h,000h,000h,000h,0ddh,0e1h	; 7199  .!...6..........
-	defb 0c9h,0f3h,032h,000h,0dah,022h,001h,0dah,0edh,053h,003h,0dah,0edh,043h,005h,0dah	; 71a9  ..2.."...S...C..
-	defb 0ddh,021h,000h,0dah,0cdh,03dh,0c4h,0cdh,091h,0c4h,0cdh,0c9h,071h,0c3h,0bbh,0c3h	; 71b9  .!...=......q...
-	defb 0ddh,05eh,003h,0ddh,056h,004h,0ddh,0e5h,00eh,01ah,0cdh,07dh,0f3h,0ddh,0e1h,02eh	; 71c9  .^..V......}....
-	defb 000h,0ddh,066h,00bh,0ddh,05eh,007h,0ddh,056h,008h,0ddh,0e5h,00eh,030h,0cdh,07dh	; 71d9  ..f..^..V....0.}
-	defb 0f3h,0ddh,0e1h,0c9h,0efh,071h,00eh,001h,0c9h,000h,073h,09ah,073h,0a9h,073h,0b4h	; 71e9  .....q....s.s.s.
-	defb 073h,05ch,072h,09fh,072h,00dh,073h	; 71f9
+; DATOS leido_6E89: lo nombran f44@6E47, f44@6E5D, f44@6E6B, f44@6E7D (1
+;   bytes)
+;   0x6e89..0x6e8a  (1 bytes)
+DATA_leido_6E89:
+	defb 000h	; 6e89
+
+; ----------------------------------------------------------------------
+; DATOS leido_6E8A: lo nombran f44@6E60 (39 bytes)
+;   0x6e8a..0x6eb1  (39 bytes)
+DATA_leido_6E8A:
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 6e8a  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 6e9a  ................
+	defb 000h,000h,000h,000h,03ah,000h,011h	; 6eaa
+
+; ----------------------------------------------------------------------
+; DATOS errores: 85 punteros a los nombres de los errores (0x6F5B...): el
+;   numero de error es el indice (170 bytes)
+;   0x6eb1..0x6f5b  (170 bytes)
+DATA_errores:
+	defw 06f5bh,06f5fh,06f6bh,06f7bh,06f8eh,06f9fh,06fach,06fc1h	; 6eb1
+	defw 06fd2h,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh	; 6ec1
+	defw 06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh	; 6ed1
+	defw 06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh	; 6ee1
+	defw 06f5bh,06fdfh,06feeh,06ffdh,07013h,07029h,0703ch,0704dh	; 6ef1
+	defw 0705ch,0706fh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh	; 6f01
+	defw 06f5bh,07081h,0708fh,0709ch,06f5bh,06f5bh,06f5bh,06f5bh	; 6f11
+	defw 06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh	; 6f21
+	defw 06f5bh,070a7h,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh	; 6f31
+	defw 06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh,06f5bh	; 6f41
+	defw 06f5bh,070b6h,070c2h,070ceh,070dbh	; 6f51
+
+; ----------------------------------------------------------------------
+; DATOS resto_6F5B: nadie lo lee; 112 de 112 bytes son copia de f45+11F3 (lo
+;   que habia en la memoria)
+;   0x6f5b..0x6fcb  (112 bytes)
+DATA_resto_6F5B:
+	defb 03fh,03fh,03fh,000h,053h,044h,05fh,042h,055h,046h,05fh,04fh,056h,045h,052h,000h	; 6f5b  ???.SD_BUF_OVER.
+	defb 054h,05fh,04fh,042h,04ah,05fh,053h,041h,056h,045h,05fh,04fh,056h,045h,052h,000h	; 6f6b  T_OBJ_SAVE_OVER.
+	defb 04eh,04fh,04eh,05fh,04dh,041h,053h,04bh,05fh,054h,059h,050h,045h,05fh,04dh,041h	; 6f7b  NON_MASK_TYPE_MA
+	defb 053h,04bh,000h,046h,04eh,054h,05fh,050h,052h,053h,05fh,04fh,050h,04eh,05fh,04fh	; 6f8b  SK.FNT_PRS_OPN_O
+	defb 056h,045h,052h,000h,043h,04dh,044h,05fh,042h,055h,046h,05fh,04fh,056h,045h,052h	; 6f9b  VER.CMD_BUF_OVER
+	defb 000h,050h,04fh,053h,045h,05fh,054h,041h,042h,04ch,045h,05fh,057h,04fh,052h,04bh	; 6fab  .POSE_TABLE_WORK
+	defb 05fh,04fh,056h,045h,052h,000h,053h,041h,056h,045h,05fh,041h,052h,045h,041h,05fh	; 6fbb  _OVER.SAVE_AREA_
+
+; ----------------------------------------------------------------------
+; DATOS leido_6FCB: lo nombran f44@66E7, f44@6E09 (53 bytes)
+;   0x6fcb..0x7000  (53 bytes)
+DATA_leido_6FCB:
+	defb 042h,052h,04fh,04bh,045h,04eh,000h,053h,043h,04eh,05fh,042h,055h,046h,05fh,04fh	; 6fcb  BROKEN.SCN_BUF_O
+	defb 056h,045h,052h,000h,045h,043h,04dh,05fh,04eh,04fh,05fh,044h,049h,046h,05fh,045h	; 6fdb  VER.ECM_NO_DIF_E
+	defb 052h,052h,000h,044h,049h,052h,05fh,043h,04dh,044h,05fh,057h,05fh,04fh,056h,045h	; 6feb  RR.DIR_CMD_W_OVE
+	defb 052h,000h,043h,04dh,044h	; 6ffb
+
+; ----------------------------------------------------------------------
+; DATOS leido_7000: lo nombran f44@6D5A, f44@6D6C, f44@6D80 (512 bytes)
+;   0x7000..0x7200  (512 bytes)
+DATA_leido_7000:
+	defb 05fh,049h,04eh,05fh,043h,04eh,054h,04ch,05fh,043h,04dh,044h,05fh,046h,049h,04eh	; 7000  _IN_CNTL_CMD_FIN
+	defb 044h,053h,000h,049h,04ch,04ch,049h,047h,041h,04ch,05fh,043h,04fh,04dh,04dh,041h	; 7010  DS.ILLIGAL_COMMA
+	defb 04eh,044h,05fh,046h,049h,04eh,044h,053h,000h,049h,04ch,04ch,045h,047h,041h,04ch	; 7020  ND_FINDS.ILLEGAL
+	defb 05fh,04bh,045h,059h,05fh,04eh,055h,04dh,042h,045h,052h,000h,044h,049h,052h,05fh	; 7030  _KEY_NUMBER.DIR_
+	defb 043h,04dh,044h,05fh,04fh,056h,045h,052h,05fh,052h,055h,04eh,000h,045h,043h,04dh	; 7040  CMD_OVER_RUN.ECM
+	defb 05fh,049h,04ch,045h,041h,047h,041h,04ch,05fh,049h,044h,000h,043h,04fh,04dh,04dh	; 7050  _ILEAGAL_ID.COMM
+	defb 041h,04eh,044h,05fh,052h,045h,04eh,047h,045h,05fh,04fh,056h,045h,052h,000h,043h	; 7060  AND_RENGE_OVER.C
+	defb 04dh,044h,05fh,049h,046h,05fh,04bh,045h,059h,043h,053h,05fh,046h,049h,04eh,044h	; 7070  MD_IF_KEYCS_FIND
+	defb 000h,053h,044h,05fh,04dh,04fh,044h,049h,046h,059h,05fh,045h,052h,052h,000h,053h	; 7080  .SD_MODIFY_ERR.S
+	defb 044h,05fh,045h,049h,05fh,048h,041h,050h,050h,045h,04eh,000h,053h,044h,05fh,056h	; 7090  D_EI_HAPPEN.SD_V
+	defb 045h,052h,05fh,045h,052h,052h,000h,045h,052h,052h,05fh,053h,054h,041h,043h,04bh	; 70a0  ER_ERR.ERR_STACK
+	defb 05fh,04fh,056h,045h,052h,000h,044h,049h,053h,043h,05fh,049h,04fh,05fh,045h,052h	; 70b0  _OVER.DISC_IO_ER
+	defb 052h,000h,044h,049h,053h,043h,05fh,049h,044h,05fh,045h,052h,052h,000h,044h,049h	; 70c0  R.DISC_ID_ERR.DI
+	defb 053h,043h,05fh,043h,052h,043h,05fh,045h,052h,052h,000h,044h,049h,053h,043h,05fh	; 70d0  SC_CRC_ERR.DISC_
+	defb 056h,045h,052h,05fh,045h,052h,052h,000h,000h,020h,001h,0d9h,01ah,013h,0d9h,012h	; 70e0  VER_ERR.. ......
+	defb 013h,0f1h,028h,001h,0d9h,010h,0efh,018h,0cfh,082h,000h,0b7h,03ah,0bch,014h,0edh	; 70f0  ..(.........:...
+	defb 06fh,082h,028h,0b5h,030h,0bch,0a0h,090h,0b7h,000h,0bch,081h,018h,0b5h,032h,0bch	; 7100  o.(.0.........2.
+	defb 081h,0c9h,0dbh,03ch,0bch,082h,050h,0b5h,034h,0bch,082h,05eh,0b5h,036h,0bch,082h	; 7110  ...<..P.4..^.6..
+	defb 064h,0b5h,038h,0bch,000h,021h,000h,0b9h,011h,000h,0d4h,001h,000h,001h,0edh,0b0h	; 7120  d.8..!..........
+	defb 0c9h,011h,000h,0b8h,0cdh,03ah,071h,0c3h,06ah,0c3h,021h,000h,001h,03ah,001h,0d2h	; 7130  .....:q.j.!..:..
+	defb 084h,067h,001h,000h,001h,03eh,043h,0c9h,021h,000h,000h,03ah,001h,0d2h,084h,067h	; 7140  .g...>C.!..:...g
+	defb 001h,000h,003h,011h,000h,0d3h,03eh,043h,0c9h,021h,000h,0bdh,011h,000h,0d5h,001h	; 7150  ......>C.!......
+	defb 080h,000h,0edh,0b0h,0c9h,021h,000h,002h,03ah,001h,0d2h,084h,067h,001h,000h,001h	; 7160  .....!..:...g...
+	defb 03eh,043h,011h,000h,0bdh,0cdh,06ah,0c3h,021h,000h,0bdh,011h,080h,0bdh,001h,000h	; 7170  >C....j.!.......
+	defb 001h,0edh,0b0h,0c9h,0f3h,0ddh,0e5h,0e5h,021h,09ah,0fdh,036h,0c9h,000h,000h,000h	; 7180  ........!..6....
+	defb 000h,000h,000h,000h,0e1h,0cdh,0aah,071h,0f3h,0ddh,021h,09ah,0fdh,0ddh,036h,000h	; 7190  .......q..!...6.
+	defb 0c3h,000h,000h,000h,000h,000h,000h,0ddh,0e1h,0c9h,0f3h,032h,000h,0dah,022h,001h	; 71a0  ...........2..".
+	defb 0dah,0edh,053h,003h,0dah,0edh,043h,005h,0dah,0ddh,021h,000h,0dah,0cdh,03dh,0c4h	; 71b0  ..S...C...!...=.
+	defb 0cdh,091h,0c4h,0cdh,0c9h,071h,0c3h,0bbh,0c3h,0ddh,05eh,003h,0ddh,056h,004h,0ddh	; 71c0  .....q....^..V..
+	defb 0e5h,00eh,01ah,0cdh,07dh,0f3h,0ddh,0e1h,02eh,000h,0ddh,066h,00bh,0ddh,05eh,007h	; 71d0  ....}......f..^.
+	defb 0ddh,056h,008h,0ddh,0e5h,00eh,030h,0cdh,07dh,0f3h,0ddh,0e1h,0c9h,0efh,071h,00eh	; 71e0  .V....0.}.....q.
+	defb 001h,0c9h,000h,073h,09ah,073h,0a9h,073h,0b4h,073h,05ch,072h,09fh,072h,00dh,073h	; 71f0  ...s.s.s.s\r.r.s
