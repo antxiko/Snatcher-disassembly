@@ -2,6 +2,138 @@
 # y a 0x9402 (0x4532, con 0xB881 bit 3).
 L 0x9400 f0C_entrada  jr 0x940B
 L 0x9402 f0C_9402  jr 0x9412
+# f0C: OTRO TIROTEO, CON SPRITES: un punto de mira que se mueve solo (0x9404 x, 0x9405 y) y tres
+# disparos (0xBA1E, 3 x 0x18 bytes). Atributos de los sprites en la VRAM 0xF600 (0x7B00 * 2), colores en 0xF400.
+L 0x940B f0C_cada_cuadro  motor 0x699B: mueve el punto de mira (0x943D) y lo demas (0x9506)
+C 0x940B el punto de mira se mueve solo
+C 0x940E disparos, teclas y sprites
+L 0x9412 f0C_sonido  motor 0x4532: cada 16 cuadros, con 0xB881 bit 3, el sonido 4 (0x6D99)
+C 0x9412 0x9407: contador de cuadros
+C 0x9420 A = 4: el sonido
+L 0x9425 f0C_puerto8  SIN LLAMADA: lee el puerto 0x08 (bit 6) y como 0x9506 deja 0xB51E y 0xB5D9
+C 0x9425 puerto 0x08 negado: bit 6
+C 0x942D 0xB51E = 0
+L 0x943D mira_deriva  x entre 0x16 y 0x2C+0x16 con la velocidad 0x9408; y entre 0x0F y 0x1E+0x0F con 0x9409
+C 0x943D B = maximo, C = minimo de x
+C 0x944C cabe: se queda la x y la velocidad nuevas
+C 0x9453 lo mismo en y
+L 0x946A mira_paso  A = posicion, D = velocidad (0x9478 la cambia a veces): CF = 1 si la posicion nueva cabe entre C y B
+C 0x946C la velocidad, quiza nueva
+C 0x9472 posicion + velocidad
+C 0x9474 + minimo, comparado con el maximo
+L 0x9478 velocidad_azar  cada 16 cuadros (0x940A), una velocidad al azar de -3 a +3 (0x4110); 0 pasa a -4
+C 0x9478 0x940A: cuadros
+C 0x9484 0x4110: numero al azar
+C 0x948A de -3 a +4
+L 0x9492 f0C_9492  SIN LLAMADA: con las cifras 1-9 (0xDB15) pone un objeto IX en la casilla de 0x94B4 (0x94C6, 0x94D6)
+C 0x9497 0xDB15: la tecla; '1'-'9' -> 0-8
+C 0x949F la pareja (x, y) de la casilla en 0x94B4
+C 0x94AE cabe: el objeto, y 0x7E01
+D 0x94B4 0x94C6 casillas_f0C  9 parejas (x, y) de una rejilla de 3 x 3, de abajo arriba (18 bytes)
+F 0x94B4 2
+L 0x94C6 f0C_casilla  D, E = la casilla + el punto de mira; CF = 1 si cabe (x < 0x50, y < 0x34)
+C 0x94C6 x
+C 0x94CE y
+L 0x94D6 f0C_objeto  el objeto IX en (D, E) y el 0xBA1E con 0x16 x 0x0D
+C 0x94D6 objeto activo
+C 0x94E4 la caja: x - 0x0B, y - 6
+C 0x94F0 el objeto de 0xBA1E: tamano 0x16 x 0x0D, 8 cuadros
+L 0x9506 f0C_cada_cuadro2  los disparos (0x9637); si no hay ninguno, la tecla 0xDB6C decide si se ve la mira (0xBA00) y se pinta o se borra
+C 0x9506 hay disparos en el aire: no se toca nada
+C 0x950C 0xDB6C bit 0: tecla pulsada -> 5
+C 0x9515 suelta: 0xB51E = 0
+C 0x951A 0xB5D9 bit 7: lo deja; si no, a 0
+L 0x9526 mira_estado  A = estado nuevo de la mira; si cambia, la pinta o la borra
+C 0x9526 0xBA00: el estado de ahora
+C 0x952E pinta la mira en su sitio
+C 0x9536 0xBA05/0xBA06: si hay algo pendiente
+L 0x953E mira_cambia  el estado cambio
+C 0x953E nada pendiente: se apunta el estado
+L 0x9543 mira_pendiente  0xBA05/0xBA06 a 0
+C 0x9543 pendiente = 0
+L 0x954A mira_apunta  el estado nuevo y los sprites que tocan
+C 0x954A 0xBA00 = estado
+L 0x954E mira_disparo  0x9554 y las teclas de disparo (0x96B0)
+C 0x954E 0x9554: f07 en el estado 7
+L 0x9554 f0C_9554  con la mira a la vista y f07 (0x93C4) en el estado 7, 0x93C2 = 1
+C 0x9554 mira a la vista?
+C 0x9559 0x93C4: el estado de f07
+L 0x9565 mira_sprites  con 0xBA00 la pinta (0x956B); sin el, la borra (0x9585)
+C 0x9565 0xBA00 = 0: a borrarla
+L 0x956B mira_pinta_sprites  color 0x0D en los 4 sprites de la mira y sus atributos (0x959C) en la VRAM 0xF610
+C 0x956B colores: 0x40 bytes de 0x0D en 0xF440
+C 0x9576 las posiciones nuevas en 0x959C
+C 0x9579 4 atributos (y, x, dibujo, 0) a la VRAM 0xF610
+L 0x9585 mira_borra_sprites  color 8 en 8 sprites y los atributos de 0x95B4 (fuera de la vista)
+C 0x9585 colores: 0x80 bytes de 8 en 0xF400
+C 0x9590 8 atributos a la VRAM 0xF600
+D 0x959C 0x95AC mira_atributos  4 atributos de sprite (y, x, dibujo, color) de la mira; los rellena 0x95D4 (16 bytes)
+F 0x959C 4
+D 0x95AC 0x95B4 mira_esquinas  (dy, dx) de los 4 sprites de la mira respecto del punto (8 bytes)
+F 0x95AC 2
+D 0x95B4 0x95D4 sprites_fuera  8 atributos de sprite con y = 0xC0 y 0xE0 (fuera de la pantalla) (32 bytes)
+F 0x95B4 4
+L 0x95D4 mira_posiciones  los 4 atributos de 0x959C = punto de mira * 2 + las esquinas de 0x95AC
+C 0x95D4 x * 2
+C 0x95D9 y * 2
+L 0x95E6 mira_esquina  un sprite: y y x de la esquina mas el punto
+C 0x95E7 y
+C 0x95EC x
+C 0x95F1 al siguiente atributo
+L 0x95F8 f0C_pendiente  Z si 0xBA05/0xBA06 son 0
+C 0x95F8 BC = 0xBA05
+L 0x95FF disparo_libre  busca en 0xBA1E (0x18 bytes por disparo) el de numero C o uno libre; CF = 1 si no hay
+C 0x95FF un solo hueco (B = 1)
+L 0x9606 disparo_mira  mira un disparo: el mismo numero -> CF; libre -> vuelve con E
+C 0x9606 ya hay un disparo con ese numero
+C 0x960A libre
+L 0x9614 disparo_ocupado  CF = 1
+C 0x9614 CF = 1: no se dispara
+L 0x9616 f0C_9616  SIN LLAMADA: una vez (0x6A6C), el sonido de la entrada 0 de 0xD139 (0xC8B9)
+C 0x9617 0x6A6C: ya se hizo
+C 0x9626 la peticion de sonido 0 de la tabla de 0xD139
+L 0x9637 disparos  mueve los 3 disparos de 0xBA1E; CF = 1 si alguno sigue en el aire
+C 0x9637 0xD200 = 0: ninguno vivo
+C 0x964D alguno vivo: CF = 1
+L 0x9654 disparo  un disparo: cuenta sus cuadros (+2) y su vida (+5); al acabar borra su sprite
+C 0x9654 +0: activo
+C 0x965E +2: cuadros que faltan para el siguiente paso
+C 0x9662 +5: pasos que le quedan
+C 0x966E en el ultimo paso, +0x16 = 1
+L 0x9672 disparo_dibujo  el dibujo del paso (+5) de la tabla 0x96AB, al atributo del sprite (+1)
+C 0x9672 dibujo segun el paso
+C 0x967B el byte de dibujo del atributo del sprite +1
+L 0x9691 disparo_fin  el sprite fuera (y = 0xE0) y el disparo libre
+C 0x9691 y = 0xE0: sprite oculto
+C 0x96A3 libre
+D 0x96AB 0x96B0 disparo_dibujos  los dibujos de cada paso del disparo (5 bytes)
+L 0x96B0 dispara  con la mira a la vista: '1'-'9' o U I O J K L disparan a esa casilla
+C 0x96B5 cifras 1-9 -> 0-8
+C 0x96BF U I O / J K L: las casillas 6-1
+L 0x96E0 dispara_casilla  C = casilla + 1: un disparo libre, 0x9785 lo cuenta, el sonido 0x7E01, y el sprite en su sitio
+C 0x96E0 C = 1-9
+C 0x96E5 cuenta el disparo
+C 0x96EB los 6 bytes de la casilla en 0x9792
+C 0x96FB punto de mira (x, y) y por 2 en los alternos
+C 0x9708 el disparo: numero, 0, 1
+C 0x9710 +0x12/+0x13: la caja respecto de la mira
+C 0x972A +7: y en pixeles; fuera de 0x80, no hay disparo
+C 0x973B +9: x en pixeles; fuera de 0x90, no hay disparo
+C 0x974B vida 4 pasos de 1 cuadro
+C 0x9756 su atributo de sprite (0x9781: y, x, dibujo, color) a la VRAM 0xF600
+C 0x9767 y sus colores
+L 0x977C disparo_no  fuera de la pantalla: no hay disparo
+C 0x977C libre otra vez
+D 0x9781 0x9785 disparo_atributo  el atributo de sprite del disparo que se esta poniendo (4 bytes)
+L 0x9785 cuenta_disparos  con f07 en los estados 7-9 (0x93C4), 0xB5A2 += 1 en BCD (sin pasar de 99)
+C 0x978D 0xB5A2: disparos, en BCD
+C 0x9793 al pasar de 99 se queda
+L 0x9641 disparos_bucle  los 3 disparos, de 0x18 en 0x18 bytes
+C 0x9642 uno
+C 0x9646 al siguiente
+C 0x96B0 0xBA00 = 0: la mira no se ve, no se dispara
+C 0x96C4 'O' = 6, 'I' = 5, 'U' = 4, 'L' = 3, 'K' = 2, 'J' = 1 (menos 1)
+C 0x96DD otra tecla: nada
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x9404 0x9405 leido_9404  lo nombran f0C@9444, f0C@944C, f0C@94C6, f0C@95D4 y 1 mas (1 bytes)
 D 0x9405 0x9407 leido_9405  lo nombran f0C@945A, f0C@9462, f0C@94CE, f0C@95D9 y 1 mas (2 bytes)
@@ -9,14 +141,6 @@ D 0x9407 0x9408 leido_9407  lo nombran f0C@9412 (1 bytes)
 D 0x9408 0x9409 leido_9408  lo nombran f0C@9440, f0C@9450 (1 bytes)
 D 0x9409 0x940A leido_9409  lo nombran f0C@9456, f0C@9466 (1 bytes)
 D 0x940A 0x940B leido_940A  lo nombran f0C@9478, f0C@947C (1 bytes)
-D 0x94B4 0x94C6 leido_94B4  lo nombran f0C@94A3 (18 bytes)
 D 0x9501 0x9506 suelto_9501  nadie lo lee ni lo apunta (5 bytes)
-D 0x959C 0x95AC leido_959C  lo nombran f0C@9579, f0C@95E1 (16 bytes)
-D 0x95AC 0x95B4 leido_95AC  lo nombran f0C@95DE (8 bytes)
-D 0x95B4 0x95D4 leido_95B4  lo nombran f0C@9590 (32 bytes)
-D 0x96AB 0x96B0 leido_96AB  lo nombran f0C@9675 (5 bytes)
-D 0x9781 0x9782 leido_9781  lo nombran f0C@9731, f0C@975E (1 bytes)
-D 0x9782 0x9784 leido_9782  lo nombran f0C@9742 (2 bytes)
-D 0x9784 0x9785 leido_9784  lo nombran f0C@9773 (1 bytes)
 D 0x9798 0x9800 resto_9798  nadie lo lee; 103 de 104 bytes son copia de f05+3EE8, f3B+49CF (lo que habia en la memoria)
 # --- fin de explica.py ---

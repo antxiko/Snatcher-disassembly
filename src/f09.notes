@@ -1,8 +1,66 @@
 # Notas de f09: GRABAR Y CARGAR PARTIDA (0x7000-0x71FF, encima del motor). El cargador lo lee al
 # banco 1 (0xC538) y llama 0x701C (0xC51A/1E/21: A = 0, 1, 2) o 0x7000 (0xC4DB).
-L 0x7000 f09_entrada  0xC4E1
-L 0x701C f09_partida  A = 0, 1 o 2 (0xC51E, 0xC521, 0xC51A)
 B 0x71D1 ===== ESCRIBE: BDOS 0x1A (bufer) y 0x30 (grabar sectores) =====
+L 0x7000 graba_partida  0xC4E1: graba la partida en la casilla que diga el jugador
+C 0x7000 el directorio y la casilla elegida (0xD205)
+C 0x7003 marca la casilla como usada en el directorio (0xD202 + casilla)
+C 0x700F 0xB900 y 0xBD00 a 0xD400/0xD500, y las variables recogidas en 0xD300 (0x70AD)
+C 0x7018 y el directorio, al sector de la casilla 0
+L 0x701C partida  A = 0 mira una casilla, 1 carga, 2 dice que casillas hay usadas
+L 0x7024 carga_partida  A = 1
+C 0x7027 los 0x300 bytes de la casilla, repartidos a sus variables (0x70B8)
+C 0x702A 0x100 mas a 0xB800 y otros 0x100 a 0xBD00 (copiados a 0xBD80)
+L 0x7031 casillas_usadas  A = 2: pone 1 en las variables 0x1015-0x1017 del guion por cada casilla usada, y su OR en 0x1014
+C 0x7034 un byte del directorio por casilla
+C 0x7049 0x1014 = alguna casilla usada
+L 0x7051 casilla_a_variable  DE = variable del guion (0x5446) = byte de (HL); C |= ese byte
+C 0x7055 0x5446: variable DE del guion = A
+C 0x705B C acumula si hay alguna
+L 0x705F mira_casilla  A = 0: lee los 0x300 bytes de la casilla y pone su primer byte en la variable 0x1013
+C 0x7068 primer byte de la casilla: 0 si esta vacia
+L 0x7072 elige_casilla  lee el directorio y pregunta la casilla (0x53A9 con 0x1083); 0xD201 = casilla * 4 + 2 (su sector * 2)
+C 0x7075 0x53A9: el valor de la variable 0x1083 del guion = la casilla elegida
+L 0x7087 lee_directorio  los 0x80 bytes del principio del fichero 43 en 0xD200; si el primero no es 0, lo borra (directorio nuevo)
+C 0x7090 0 = directorio bueno
+C 0x7092 cualquier otra cosa: disco sin partidas, se pone todo a 0
+L 0x709B graba_directorio  0xD200 (0x80 bytes) al principio del fichero 43
+L 0x70AD graba_casilla  recoge las variables en 0xD300 (C = 0xFF) y graba los 0x300 bytes en la casilla
+C 0x70AD C = 0xFF: de las variables a 0xD300
+L 0x70B8 lee_casilla  lee los 0x300 bytes de la casilla en 0xD300 y los reparte (C = 0)
+C 0x70BE C = 0: de 0xD300 a las variables
+L 0x70C8 reparte  la tabla de 0x70F9: por entrada, un byte (cuantos, bit 7 = otra direccion si se graba) y la direccion
+C 0x70CB 0 = fin de la tabla
+C 0x70CE bit 7: dos direcciones; con C bit 7 (grabar) vale la segunda
+L 0x70EC copia_byte  un byte de DE a DE' (o al reves, segun C): la copia de la tabla
+C 0x70EC un byte de un lado...
+C 0x70EF ...al otro (con exx los dos punteros)
+L 0x7125 b900_a_d400  0x100 bytes de 0xB900 a 0xD400 (para grabarlos con la casilla)
+C 0x7125 0xB900 -> 0xD400
+L 0x7131 lee_b800  0x100 bytes de la casilla + 0x100 a 0xB800
+L 0x713A casilla_mas_100  HL = desplazamiento de la casilla + 0x100, BC = 0x100, A = fichero 43
+L 0x7148 casilla_300  HL = desplazamiento de la casilla, BC = 0x300, DE = 0xD300, A = fichero 43
+L 0x7159 bd00_a_d500  0x80 bytes de 0xBD00 a 0xD500
+C 0x7159 0xBD00 -> 0xD500
+L 0x7165 lee_bd00  0x100 bytes de la casilla + 0x200 a 0xBD00 y copia a 0xBD80
+C 0x7178 copia a 0xBD80
+C 0x7188 H.TIMI = ret mientras se graba
+C 0x7199 H.TIMI = jp otra vez
+L 0x71AA graba  como la lectura del cargador (0xC399), pero con la BDOS 0x30: A fichero, HL desde, DE de donde, BC cuantos
+C 0x71AA el registro de la lectura en 0xDA00
+C 0x71BD sector y cuantos (rutinas del cargador)
+L 0x71C9 graba_bdos  BDOS 0x1A (la direccion de los datos) y 0x30 (escribir H sectores desde DE)
+C 0x71D1 0x1A: de donde
+C 0x71E5 0x30: graba
+C 0x713A desplazamiento = 0x200 + casilla * 0x400, + 0x100
+C 0x7148 desplazamiento = 0x200 + casilla * 0x400
+C 0x7165 desplazamiento = 0x200 + casilla * 0x400, + 0x200
+C 0x707F 0xD201 = casilla * 4 + 2: el byte alto del desplazamiento (0x200 + casilla * 0x400)
+L 0x7184 graba_sin_timi  graba (0x71AA) con H.TIMI apagado (ret en 0xFD9A)
+C 0x718D siete nop: un hueco sin nada
+C 0x71A1 seis nop mas
+C 0x7195 graba
+L 0x70DB direccion_tabla  DE = la direccion de la entrada; HL salta la segunda si la hay
+C 0x70DB DE = direccion de las variables
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x70F9 0x7125 leido_70F9  lo nombran f09@70C5 (44 bytes)
 D 0x71ED 0x7200 resto_71ED  nadie lo lee; 19 de 19 bytes son copia de f44+11ED (lo que habia en la memoria)

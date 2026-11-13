@@ -28,17 +28,17 @@ L_C01E:
 	ldir		;c027
 	ret			;c029
 L_C02A:
-	jp L_C02D		;c02a
-L_C02D:
-	ld de,0b000h		;c02d
+	jp arranque		;c02a
+arranque:		; H.STKE: la BIOS acaba de arrancar y llama aqui (0xC01E dejo jp 0xC02D en 0xFEDA)
+	ld de,0b000h		;c02d   ; bufer de la BDOS en 0xB000
 	ld c,01ah		;c030
 	call 0f37dh		;c032
-	ld l,000h		;c035
+	ld l,000h		;c035   ; H = 1 sector, desde el sector 1 (DE), unidad 0 (L)
 	ld h,001h		;c037
 	ld de,00001h		;c039
 	ld c,02fh		;c03c
 	call 0f37dh		;c03e
-	ld a,(0b000h)		;c041
+	ld a,(0b000h)		;c041   ; un sector 1 vacio (0xE5) es un disco sin formatear: se queda colgado en 0xC04B
 	cp 0e5h		;c044
 	jr z,L_C04B		;c046
 	jp 0b000h		;c048

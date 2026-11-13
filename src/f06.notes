@@ -2,6 +2,21 @@
 # llama 0x806D cada cuadro (estado 1) hasta que 0xDB7A = 1.
 L 0x8000 f06_entrada  pantalla negra, paleta de 0x805A y dibujos del logotipo de Konami
 L 0x806D f06_cada_cuadro  cuenta 0xDB79; al final lee f0B en 0xD200 y lo llama (0xD200, 0xD27D)
+C 0x8000 pantalla apagada y paleta del cargador
+C 0x8006 0xCD80: los 7 colores de 0x805A
+C 0x8012 rectangulo negro (0xCDB7) en (0x40,0x28) de 0x48 x 0xA8
+C 0x801E tres tiras de dibujos a la VRAM (0xCF04: HL datos, DE destino, B filas, C plano)
+C 0x8042 el logotipo con la lista de 0x80CD (0x80AD)
+C 0x804E contadores del estado 1: 0x3C y 0x31 cuadros
+L 0x809C f06_barra  barra que crece: ancho 0x31 - contador, copiada con el VDP (0xCDF6)
+L 0x80AD logotipo  pinta la lista de (HL): cada byte un dibujo de 8x8 (0xCFE6) hacia la derecha; 0xFE salta de fila; 0xFF acaba
+C 0x80B1 0xFF: fin de la lista
+C 0x80B4 0xFE: el byte siguiente se suma a la columna de inicio y baja 8 lineas
+C 0x80C2 un dibujo y 8 pixeles a la derecha (0xD00A)
+C 0x8074 se acabo la espera: 0xDB7A = 1 hace pasar al motor al estado siguiente
+C 0x8079 f0B (la fuente y la parte alta del motor) en 0xD200
+C 0x809C ancho = 0x31 - lo que queda del contador
+C 0x80A2 de (0x40,0x28) a (0x40,0x28): rectangulo de C x 0xA8
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x805A 0x806D leido_805A  lo nombran f06@8006 (19 bytes)
 D 0x80CD 0x810E leido_80CD  lo nombran f06@8045 (65 bytes)

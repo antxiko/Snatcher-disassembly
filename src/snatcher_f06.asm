@@ -15,18 +15,18 @@
 
 
 f06_entrada:		; pantalla negra, paleta de 0x805A y dibujos del logotipo de Konami
-	call 0ccffh		;8000
+	call 0ccffh		;8000   ; pantalla apagada y paleta del cargador
 	call 0cd4ch		;8003
-	ld hl,0805ah		;8006
+	ld hl,0805ah		;8006   ; 0xCD80: los 7 colores de 0x805A
 	call 0cd80h		;8009
 	ld bc,00f07h		;800c
 	call 00047h		;800f   ; BIOS WRTVDP - Writes data in the VDP-register
-	ld hl,02840h		;8012
+	ld hl,02840h		;8012   ; rectangulo negro (0xCDB7) en (0x40,0x28) de 0x48 x 0xA8
 	ld bc,0a848h		;8015
 	xor a			;8018
 	ld d,001h		;8019
 	call 0cdb7h		;801b
-	ld hl,0810eh		;801e
+	ld hl,0810eh		;801e   ; tres tiras de dibujos a la VRAM (0xCF04: HL datos, DE destino, B filas, C plano)
 	ld de,00800h		;8021
 	ld bc,00d01h		;8024
 	call 0cf04h		;8027
@@ -38,11 +38,11 @@ f06_entrada:		; pantalla negra, paleta de 0x805A y dibujos del logotipo de Konam
 	ld de,0d800h		;8039
 	ld bc,01a03h		;803c
 	call 0cf04h		;803f
-	ld de,04040h		;8042
+	ld de,04040h		;8042   ; el logotipo con la lista de 0x80CD (0x80AD)
 	ld hl,080cdh		;8045
-	call L_80AD		;8048
+	call logotipo		;8048
 	call 0cce9h		;804b
-	ld hl,0db78h		;804e
+	ld hl,0db78h		;804e   ; contadores del estado 1: 0x3C y 0x31 cuadros
 	ld (hl),03ch		;8051
 	inc hl			;8053
 	ld (hl),031h		;8054
@@ -66,10 +66,10 @@ f06_cada_cuadro:		; cuenta 0xDB79; al final lee f0B en 0xD200 y lo llama (0xD200
 	ld hl,0db78h		;806d
 	inc hl			;8070
 	dec (hl)			;8071
-	jr nz,L_809C		;8072
-	ld a,001h		;8074
+	jr nz,f06_barra		;8072
+	ld a,001h		;8074   ; se acabo la espera: 0xDB7A = 1 hace pasar al motor al estado siguiente
 	ld (0db7ah),a		;8076
-	ld a,00bh		;8079
+	ld a,00bh		;8079   ; f0B (la fuente y la parte alta del motor) en 0xD200
 	ld hl,00000h		;807b
 	ld bc,00200h		;807e
 	ld de,0d200h		;8081
@@ -81,24 +81,24 @@ f06_cada_cuadro:		; cuenta 0xDB79; al final lee f0B en 0xD200 y lo llama (0xD200
 	call 0cccfh		;8093
 	ld bc,00007h		;8096
 	jp 00047h		;8099   ; BIOS WRTVDP - Writes data in the VDP-register
-L_809C:
-	ld a,031h		;809c
+f06_barra:		; barra que crece: ancho 0x31 - contador, copiada con el VDP (0xCDF6)
+	ld a,031h		;809c   ; ancho = 0x31 - lo que queda del contador
 	sub (hl)			;809e
 	ld c,a			;809f
 	ld b,0a8h		;80a0
-	ld hl,02840h		;80a2
+	ld hl,02840h		;80a2   ; de (0x40,0x28) a (0x40,0x28): rectangulo de C x 0xA8
 	ld de,02840h		;80a5
 	ld a,001h		;80a8
 	jp 0cdf6h		;80aa
-L_80AD:
+logotipo:		; pinta la lista de (HL): cada byte un dibujo de 8x8 (0xCFE6) hacia la derecha; 0xFE salta de fila; 0xFF acaba
 	push de			;80ad
 L_80AE:
 	ld a,(hl)			;80ae
 	inc hl			;80af
 	ld c,a			;80b0
-	inc a			;80b1
+	inc a			;80b1   ; 0xFF: fin de la lista
 	jr z,L_80CB		;80b2
-	inc a			;80b4
+	inc a			;80b4   ; 0xFE: el byte siguiente se suma a la columna de inicio y baja 8 lineas
 	jr nz,L_80C2		;80b5
 	pop de			;80b7
 	ld a,(hl)			;80b8
@@ -108,9 +108,9 @@ L_80AE:
 	ld a,008h		;80bc
 	add a,e			;80be
 	ld e,a			;80bf
-	jr L_80AD		;80c0
+	jr logotipo		;80c0
 L_80C2:
-	ld a,c			;80c2
+	ld a,c			;80c2   ; un dibujo y 8 pixeles a la derecha (0xD00A)
 	call 0cfe6h		;80c3
 	call 0d00ah		;80c6
 	jr L_80AE		;80c9

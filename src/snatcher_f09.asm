@@ -14,124 +14,124 @@
 ; ======================================================================
 
 
-f09_entrada:		; 0xC4E1
-	call L_7072		;7000
-	ld hl,0d202h		;7003
+graba_partida:		; 0xC4E1: graba la partida en la casilla que diga el jugador
+	call elige_casilla		;7000   ; el directorio y la casilla elegida (0xD205)
+	ld hl,0d202h		;7003   ; marca la casilla como usada en el directorio (0xD202 + casilla)
 	ld a,(0d205h)		;7006
 	ld e,a			;7009
 	ld d,000h		;700a
 	add hl,de			;700c
 	ld (hl),001h		;700d
-	call L_7125		;700f
-	call L_7159		;7012
-	call L_70AD		;7015
-	call L_709B		;7018
+	call b900_a_d400		;700f   ; 0xB900 y 0xBD00 a 0xD400/0xD500, y las variables recogidas en 0xD300 (0x70AD)
+	call bd00_a_d500		;7012
+	call graba_casilla		;7015
+	call graba_directorio		;7018   ; y el directorio, al sector de la casilla 0
 	ret			;701b
-f09_partida:		; A = 0, 1 o 2 (0xC51E, 0xC521, 0xC51A)
+partida:		; A = 0 mira una casilla, 1 carga, 2 dice que casillas hay usadas
 	dec a			;701c
-	jr z,L_7024		;701d
-	jp p,L_7031		;701f
-	jr L_705F		;7022
-L_7024:
-	call L_7072		;7024
-	call L_70B8		;7027
-	call L_7131		;702a
-	call L_7165		;702d
+	jr z,carga_partida		;701d
+	jp p,casillas_usadas		;701f
+	jr mira_casilla		;7022
+carga_partida:		; A = 1
+	call elige_casilla		;7024
+	call lee_casilla		;7027   ; los 0x300 bytes de la casilla, repartidos a sus variables (0x70B8)
+	call lee_b800		;702a   ; 0x100 mas a 0xB800 y otros 0x100 a 0xBD00 (copiados a 0xBD80)
+	call lee_bd00		;702d
 	ret			;7030
-L_7031:
-	call L_7072		;7031
-	ld hl,0d202h		;7034
+casillas_usadas:		; A = 2: pone 1 en las variables 0x1015-0x1017 del guion por cada casilla usada, y su OR en 0x1014
+	call elige_casilla		;7031
+	ld hl,0d202h		;7034   ; un byte del directorio por casilla
 	ld de,01015h		;7037
-	call L_7051		;703a
+	call casilla_a_variable		;703a
 	ld de,01016h		;703d
-	call L_7051		;7040
+	call casilla_a_variable		;7040
 	ld de,01017h		;7043
-	call L_7051		;7046
-	ld a,c			;7049
+	call casilla_a_variable		;7046
+	ld a,c			;7049   ; 0x1014 = alguna casilla usada
 	ld de,01014h		;704a
 	call 05446h		;704d
 	ret			;7050
-L_7051:
+casilla_a_variable:		; DE = variable del guion (0x5446) = byte de (HL); C |= ese byte
 	ld a,(hl)			;7051
 	push af			;7052
 	push bc			;7053
 	push hl			;7054
-	call 05446h		;7055
+	call 05446h		;7055   ; 0x5446: variable DE del guion = A
 	pop hl			;7058
 	pop bc			;7059
 	pop af			;705a
-	or c			;705b
+	or c			;705b   ; C acumula si hay alguna
 	ld c,a			;705c
 	inc hl			;705d
 	ret			;705e
-L_705F:
-	call L_7072		;705f
-	call L_7148		;7062
+mira_casilla:		; A = 0: lee los 0x300 bytes de la casilla y pone su primer byte en la variable 0x1013
+	call elige_casilla		;705f
+	call casilla_300		;7062
 	call 0c36ah		;7065
-	ld a,(0d300h)		;7068
+	ld a,(0d300h)		;7068   ; primer byte de la casilla: 0 si esta vacia
 	ld de,01013h		;706b
 	call 05446h		;706e
 	ret			;7071
-L_7072:
-	call L_7087		;7072
-	ld de,01083h		;7075
+elige_casilla:		; lee el directorio y pregunta la casilla (0x53A9 con 0x1083); 0xD201 = casilla * 4 + 2 (su sector * 2)
+	call lee_directorio		;7072
+	ld de,01083h		;7075   ; 0x53A9: el valor de la variable 0x1083 del guion = la casilla elegida
 	call 053a9h		;7078
 	ld (0d205h),a		;707b
 	ld c,a			;707e
-	add a,a			;707f
+	add a,a			;707f   ; 0xD201 = casilla * 4 + 2: el byte alto del desplazamiento (0x200 + casilla * 0x400)
 	add a,a			;7080
 	add a,002h		;7081
 	ld (0d201h),a		;7083
 	ret			;7086
-L_7087:
+lee_directorio:		; los 0x80 bytes del principio del fichero 43 en 0xD200; si el primero no es 0, lo borra (directorio nuevo)
 	call L_70A1		;7087
 	call 0c36ah		;708a
 	ld a,(0d200h)		;708d
-	or a			;7090
+	or a			;7090   ; 0 = directorio bueno
 	ret z			;7091
-	ld hl,0d200h		;7092
+	ld hl,0d200h		;7092   ; cualquier otra cosa: disco sin partidas, se pone todo a 0
 	ld bc,0007fh		;7095
 	jp 040e4h		;7098
-L_709B:
+graba_directorio:		; 0xD200 (0x80 bytes) al principio del fichero 43
 	call L_70A1		;709b
-	jp L_7184		;709e
+	jp graba_sin_timi		;709e
 L_70A1:
 	ld hl,00000h		;70a1
 	ld bc,00080h		;70a4
 	ld de,0d200h		;70a7
 	ld a,043h		;70aa
 	ret			;70ac
-L_70AD:
-	ld c,0ffh		;70ad
+graba_casilla:		; recoge las variables en 0xD300 (C = 0xFF) y graba los 0x300 bytes en la casilla
+	ld c,0ffh		;70ad   ; C = 0xFF: de las variables a 0xD300
 	call L_70C0		;70af
-	call L_7148		;70b2
-	jp L_7184		;70b5
-L_70B8:
-	call L_7148		;70b8
+	call casilla_300		;70b2
+	jp graba_sin_timi		;70b5
+lee_casilla:		; lee los 0x300 bytes de la casilla en 0xD300 y los reparte (C = 0)
+	call casilla_300		;70b8
 	call 0c36ah		;70bb
-	ld c,000h		;70be
+	ld c,000h		;70be   ; C = 0: de 0xD300 a las variables
 L_70C0:
 	exx			;70c0
 	ld de,0d300h		;70c1
 	exx			;70c4
 	ld hl,070f9h		;70c5
-L_70C8:
+reparte:		; la tabla de 0x70F9: por entrada, un byte (cuantos, bit 7 = otra direccion si se graba) y la direccion
 	ld b,(hl)			;70c8
 	inc hl			;70c9
 	ld a,b			;70ca
-	and 07fh		;70cb
+	and 07fh		;70cb   ; 0 = fin de la tabla
 	ret z			;70cd
-	bit 7,b		;70ce
+	bit 7,b		;70ce   ; bit 7: dos direcciones; con C bit 7 (grabar) vale la segunda
 	push af			;70d0
 	push hl			;70d1
-	jr z,L_70DB		;70d2
+	jr z,direccion_tabla		;70d2
 	ld b,a			;70d4
 	bit 7,c		;70d5
-	jr z,L_70DB		;70d7
+	jr z,direccion_tabla		;70d7
 	inc hl			;70d9
 	inc hl			;70da
-L_70DB:
-	ld e,(hl)			;70db
+direccion_tabla:		; DE = la direccion de la entrada; HL salta la segunda si la hay
+	ld e,(hl)			;70db   ; DE = direccion de las variables
 	inc hl			;70dc
 	ld d,(hl)			;70dd
 	pop hl			;70de
@@ -145,20 +145,20 @@ L_70E4:
 L_70E6:
 	bit 7,c		;70e6
 	push af			;70e8
-	jr nz,L_70EC		;70e9
+	jr nz,copia_byte		;70e9
 	exx			;70eb
-L_70EC:
-	ld a,(de)			;70ec
+copia_byte:		; un byte de DE a DE' (o al reves, segun C): la copia de la tabla
+	ld a,(de)			;70ec   ; un byte de un lado...
 	inc de			;70ed
 	exx			;70ee
-	ld (de),a			;70ef
+	ld (de),a			;70ef   ; ...al otro (con exx los dos punteros)
 	inc de			;70f0
 	pop af			;70f1
 	jr z,L_70F5		;70f2
 	exx			;70f4
 L_70F5:
 	djnz L_70E6		;70f5
-	jr L_70C8		;70f7
+	jr reparte		;70f7
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_70F9: lo nombran f09@70C5 (44 bytes)
@@ -173,26 +173,26 @@ DATA_leido_70F9:
 ; ======================================================================
 
 
-L_7125:
-	ld hl,0b900h		;7125
+b900_a_d400:		; 0x100 bytes de 0xB900 a 0xD400 (para grabarlos con la casilla)
+	ld hl,0b900h		;7125   ; 0xB900 -> 0xD400
 	ld de,0d400h		;7128
 	ld bc,00100h		;712b
 	ldir		;712e
 	ret			;7130
-L_7131:
+lee_b800:		; 0x100 bytes de la casilla + 0x100 a 0xB800
 	ld de,0b800h		;7131
-	call L_713A		;7134
+	call casilla_mas_100		;7134
 	jp 0c36ah		;7137
-L_713A:
-	ld hl,00100h		;713a
+casilla_mas_100:		; HL = desplazamiento de la casilla + 0x100, BC = 0x100, A = fichero 43
+	ld hl,00100h		;713a   ; desplazamiento = 0x200 + casilla * 0x400, + 0x100
 	ld a,(0d201h)		;713d
 	add a,h			;7140
 	ld h,a			;7141
 	ld bc,00100h		;7142
 	ld a,043h		;7145
 	ret			;7147
-L_7148:
-	ld hl,00000h		;7148
+casilla_300:		; HL = desplazamiento de la casilla, BC = 0x300, DE = 0xD300, A = fichero 43
+	ld hl,00000h		;7148   ; desplazamiento = 0x200 + casilla * 0x400
 	ld a,(0d201h)		;714b
 	add a,h			;714e
 	ld h,a			;714f
@@ -200,14 +200,14 @@ L_7148:
 	ld de,0d300h		;7153
 	ld a,043h		;7156
 	ret			;7158
-L_7159:
-	ld hl,0bd00h		;7159
+bd00_a_d500:		; 0x80 bytes de 0xBD00 a 0xD500
+	ld hl,0bd00h		;7159   ; 0xBD00 -> 0xD500
 	ld de,0d500h		;715c
 	ld bc,00080h		;715f
 	ldir		;7162
 	ret			;7164
-L_7165:
-	ld hl,00200h		;7165
+lee_bd00:		; 0x100 bytes de la casilla + 0x200 a 0xBD00 y copia a 0xBD80
+	ld hl,00200h		;7165   ; desplazamiento = 0x200 + casilla * 0x400, + 0x200
 	ld a,(0d201h)		;7168
 	add a,h			;716b
 	ld h,a			;716c
@@ -215,18 +215,18 @@ L_7165:
 	ld a,043h		;7170
 	ld de,0bd00h		;7172
 	call 0c36ah		;7175
-	ld hl,0bd00h		;7178
+	ld hl,0bd00h		;7178   ; copia a 0xBD80
 	ld de,0bd80h		;717b
 	ld bc,00100h		;717e
 	ldir		;7181
 	ret			;7183
-L_7184:
+graba_sin_timi:		; graba (0x71AA) con H.TIMI apagado (ret en 0xFD9A)
 	di			;7184
 	push ix		;7185
 	push hl			;7187
-	ld hl,0fd9ah		;7188
+	ld hl,0fd9ah		;7188   ; H.TIMI = ret mientras se graba
 	ld (hl),0c9h		;718b
-	nop			;718d
+	nop			;718d   ; siete nop: un hueco sin nada
 	nop			;718e
 	nop			;718f
 	nop			;7190
@@ -234,11 +234,11 @@ L_7184:
 	nop			;7192
 	nop			;7193
 	pop hl			;7194
-	call L_71AA		;7195
+	call graba		;7195   ; graba
 	di			;7198
-	ld ix,0fd9ah		;7199
+	ld ix,0fd9ah		;7199   ; H.TIMI = jp otra vez
 	ld (ix+000h),0c3h		;719d
-	nop			;71a1
+	nop			;71a1   ; seis nop mas
 	nop			;71a2
 	nop			;71a3
 	nop			;71a4
@@ -246,18 +246,18 @@ L_7184:
 	nop			;71a6
 	pop ix		;71a7
 	ret			;71a9
-L_71AA:
-	di			;71aa
+graba:		; como la lectura del cargador (0xC399), pero con la BDOS 0x30: A fichero, HL desde, DE de donde, BC cuantos
+	di			;71aa   ; el registro de la lectura en 0xDA00
 	ld (0da00h),a		;71ab
 	ld (0da01h),hl		;71ae
 	ld (0da03h),de		;71b1
 	ld (0da05h),bc		;71b5
 	ld ix,0da00h		;71b9
-	call 0c43dh		;71bd
+	call 0c43dh		;71bd   ; sector y cuantos (rutinas del cargador)
 	call 0c491h		;71c0
-	call L_71C9		;71c3
+	call graba_bdos		;71c3
 	jp 0c3bbh		;71c6
-L_71C9:
+graba_bdos:		; BDOS 0x1A (la direccion de los datos) y 0x30 (escribir H sectores desde DE)
 	ld e,(ix+003h)		;71c9
 	ld d,(ix+004h)		;71cc
 	push ix		;71cf
@@ -265,7 +265,7 @@ L_71C9:
 ; ----------------------------------------------------------------------
 ; ===== ESCRIBE: BDOS 0x1A (bufer) y 0x30 (grabar sectores) =====
 ; ----------------------------------------------------------------------
-	ld c,01ah		;71d1
+	ld c,01ah		;71d1   ; 0x1A: de donde
 	call 0f37dh		;71d3
 	pop ix		;71d6
 	ld l,000h		;71d8
@@ -273,7 +273,7 @@ L_71C9:
 	ld e,(ix+007h)		;71dd
 	ld d,(ix+008h)		;71e0
 	push ix		;71e3
-	ld c,030h		;71e5
+	ld c,030h		;71e5   ; 0x30: graba
 	call 0f37dh		;71e7
 	pop ix		;71ea
 	ret			;71ec

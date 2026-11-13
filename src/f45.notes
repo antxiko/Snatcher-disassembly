@@ -1,13 +1,71 @@
 # Notas de f45: se lee en 0x9400 (cargador 0xC5CC; 0xDBBE bits 0 y 7). Solo se leen los 0x400
 # primeros bytes del fichero: el resto es memoria vieja (versiones anteriores del depurador).
-L 0x9400 f45_entrada  HL = la palabra A de la tabla de 0x955B -> 0xBA18 (motor 0x6319)
-L 0x940A f45_940A  motor 0x457F (con 0xDBBE bit 7)
+# f45: LA MIRA DE LOS TIROTEOS (rejilla de 3 x 3).
+L 0x9400 f45_mira_mueve  A = direccion (0-8): BA18 = el paso de la tabla de 0x955B (motor 0x6319)
+C 0x9400 0x414D: HL = la palabra A de la tabla
+L 0x940A f45_mira  cada cuadro, con 0xB5DA (motor 0x457F): lee la tecla, mueve la mira y la pinta
+C 0x940A 0xB5DA = 0: no hay tiroteo
+C 0x9419 0xDB6C bit 0 = 0: se acaba (0x951C)
+C 0x9421 la tecla: U I O / J K L son las casillas 1-6; las cifras 1-9 valen tal cual
+C 0x9444 cifra 1-9 -> 0-8; cualquier otra cosa, el centro (4)
+L 0x9451 mira_limites  suma el paso a la mira (0xBA14 x, 0xBA15 y) sin salirse del recuadro de 0xB586-0xB589
+C 0x9459 si se ha movido, hay que volver a pintarla (0x94A7)
+C 0x9463 el recuadro: 0xB586/0xB587 esquina, 0xB588/0xB589 tamano, en casillas de 4 o 2 pixeles
+C 0x948F lo mismo en vertical
+C 0x94A4 0xBA16/0xBA17 = el centro de la mira (+6)
+L 0x94A7 mira_pinta  el 0 de 0x94A8 es una bandera: se pinta una vez por movimiento
+C 0x94AB y se marca como pintada
+L 0x94AF mira_dibuja  borra 0xD200-0xD5FF, pinta las 24 lineas de 0x952B desde la mira (0x65B1) y lo manda a la VRAM 0xF800
+C 0x94AF 0x400 bytes a 0 y las 0xB0 primeras de cada 0x100 a 0xFF
+C 0x94F0 24 lineas: (desplazamiento x, ancho) de la tabla 0x952B
+C 0x9510 al plano de la VRAM 0xF800 (0x7C00 * 2)
+L 0x94F9 mira_linea  una linea de la mira: x + desplazamiento, ancho B, con 0x65B1
+C 0x9505 0x65B1 la pinta en el bufer de 0xD200
+L 0x951C mira_fuera  se acabo el tiroteo: 0xB51E, 0xB5DD y el paso a 0
+D 0x952B 0x955B mira_lineas  24 parejas (desplazamiento x, ancho) de la mira (48 bytes)
+F 0x952B 2
+D 0x955B 0x956D mira_pasos  9 pasos (dx, dy) de la mira, uno por casilla de la rejilla (18 bytes)
+F 0x955B 2
+L 0x956D mira_centro  0xBA16/0xBA17 = la mira + 6
+C 0x956D x + 6
+L 0x957E disparo  mira que objetos de 0x8E00 tocan la mira, con tres tamanos de acierto (0x95DD) y anota el primero tocado
+C 0x957E primero con un margen de 0x0C x 0x0C
+C 0x958F si toca mas de uno, otra vez con 8 x 8 y 2 de mas
+C 0x95A7 y si aun son varios, 2 x 2 con 5
+C 0x95C3 el primero que toca: 0x964A
+L 0x95D4 objeto_toca  un objeto (0x95F6) y DE = 0x20, el paso al siguiente
+C 0x95D4 0x95F6 mira si toca
+L 0x95DD cuenta_tocados  con el margen HL y el desplazamiento DE, cuenta en 0x9659 los objetos que tocan
+C 0x95DD 0x9659 = 0 y los margenes en 0x9655-0x9658
+C 0x95E8 15 objetos de 0x20 bytes desde 0x8E00
+L 0x95F6 objeto_en_mira  CF = 0 si el objeto IY (con el bit 4 de +0x1D: es blanco) cae dentro de la mira con el margen
+C 0x95F6 bit 4 de +0x1D: el objeto es un blanco
+C 0x95FC su caja en pixeles: +1/+2 posicion y +3/+4 tamano, por 4
+C 0x9616 horizontal: cabe la mira en la caja con el margen?
+C 0x962D vertical
+C 0x9644 toca: uno mas en 0x9659
+L 0x964A tocado  el guion se entera: variable 0xFD00 + (numero del objeto - 1) = 1 (0x5446)
+C 0x964C +0x13: el numero del objeto
+D 0x9655 0x965A margenes  margen x/y y desplazamiento x/y del acierto, y 0x9659 = cuantos objetos tocan (5 bytes)
+C 0x945D el paso ya se ha usado
+C 0x946A limite derecho: (esquina + tamano) * 2 - 0x17
+C 0x9471 limite de abajo: (esquina + tamano) * 4 - 0x17
+C 0x9479 x nueva = x + paso; si pasa del limite, no se mueve
+C 0x9481 ni si queda a la izquierda de la esquina
+C 0x9497 ni por encima de la esquina
+C 0x94A0 y nueva
+C 0x94BC las 4 lineas de 0x100: 0xB0 bytes a 0xFF (0xD200, 0xD300, 0xD400, 0xD500)
+C 0x94F7 B = 24 lineas, DE = mira (x, y)
+C 0x94FB x + desplazamiento de la linea
+C 0x94FF B = ancho
+C 0x950C la siguiente linea, una mas abajo
+C 0x951C se acabo: 0xB51E = 0
+C 0x9520 0xB5DD = 0 y paso a 0
+C 0x9528 y a pintar
+C 0x9602 y la x, menos 8
+C 0x960A ancho y alto de la caja
+C 0x9622 izquierda de la mira (centro - desplazamiento)
+C 0x963E arriba de la mira
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
-D 0x952B 0x955B leido_952B  lo nombran f45@94F4 (48 bytes)
-D 0x955B 0x956D leido_955B  lo nombran f45@9400 (18 bytes)
-D 0x9655 0x9656 leido_9655  lo nombran f45@95BC, f45@95E1, f45@9616 (1 bytes)
-D 0x9656 0x9657 leido_9656  lo nombran f45@962D (1 bytes)
-D 0x9657 0x9658 leido_9657  lo nombran f45@95BF, f45@95E4, f45@9622 (1 bytes)
-D 0x9658 0x9659 leido_9658  lo nombran f45@9639 (1 bytes)
-D 0x9659 0x9800 leido_9659  lo nombran f45@9587, f45@9598, f45@95B0, f45@95DE y 1 mas (423 bytes)
+D 0x965A 0x9800 resto_965A  nadie lo lee; 420 de 422 bytes son copia de f0A+165C, f0A+1702 (lo que habia en la memoria)
 # --- fin de explica.py ---

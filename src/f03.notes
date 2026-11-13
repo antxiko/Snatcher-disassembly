@@ -1,3 +1,8 @@
+L 0xB000 sector1  lo lee el sector 0 en 0xB000: lee el cargador y salta a el
+C 0xB003 pila bajo 0xE000
+C 0xB006 bufer de la BDOS = 0xC000
+C 0xB00E H = 11 sectores desde el 2 (DE), unidad 0: los 0x1600 bytes del cargador
+C 0xB01A al cargador
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0xB01D 0xB200 suelto_B01D  nadie lo lee ni lo apunta (483 bytes)
 # --- fin de explica.py ---

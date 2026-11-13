@@ -1,3 +1,7 @@
+L 0xC02D arranque  H.STKE: la BIOS acaba de arrancar y llama aqui (0xC01E dejo jp 0xC02D en 0xFEDA)
+C 0xC02D bufer de la BDOS en 0xB000
+C 0xC035 H = 1 sector, desde el sector 1 (DE), unidad 0 (L)
+C 0xC041 un sector 1 vacio (0xE5) es un disco sin formatear: se queda colgado en 0xC04B
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0xC000 0xC01E leido_C000  lo nombran f03@B006, f03@B01A (30 bytes)
 D 0xC04D 0xC200 resto_C04D  nadie lo lee; 393 de 435 bytes son copia de f01+4D, f02+1B6, f04+180 (lo que habia en la memoria)
