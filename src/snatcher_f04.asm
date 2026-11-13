@@ -37,7 +37,7 @@ interrupcion:		; H.TIMI (0xFD9A) = jp 0xC007 (lo pone 0xD304): cada cuadro
 	di			;c007   ; RAM principal en la pagina 0 mientras dura
 	ld hl,00000h		;c008
 	ld a,(0fcc1h)		;c00b
-	call 04000h		;c00e
+	call 04000h		;c00e   ; -> f05 enaslt
 	call 0013eh		;c011   ; BIOS RDVDP - Reads VDP status register | lee el estado del VDP (la interrupcion queda atendida)
 	ld hl,0dbc3h		;c014   ; 0xDBC3 bit 0: ha habido interrupcion
 	set 0,(hl)		;c017
@@ -81,7 +81,7 @@ interrupcion_sonido:		; bancos 6-7 y el controlador de sonido de cada cuadro (0x
 	jr nz,interrupcion_motor		;c06f
 	ld a,(0db73h)		;c071   ; 0xDB73 (f0A): su rutina de cada cuadro
 	and a			;c074
-	call nz,0819ah		;c075
+	call nz,0819ah		;c075   ; -> f0A creditos_cuadro
 interrupcion_motor:		; el reloj; y si no se esta ya dentro (0xDB12), el motor cada 2 cuadros
 	call reloj		;c078   ; el reloj de la partida
 	ld hl,0db12h		;c07b   ; 0xDB12: el motor ya esta trabajando
@@ -101,7 +101,7 @@ interrupcion_motor:		; el reloj; y si no se esta ya dentro (0xDB12), el motor ca
 	xor a			;c09b
 	ld (0dba4h),a		;c09c
 	call tecla		;c09f   ; el teclado
-	call 0407ah		;c0a2   ; el motor: su rutina de cada cuadro (0x407A)
+	call 0407ah		;c0a2   ; -> f05 cada_cuadro | el motor: su rutina de cada cuadro (0x407A)
 interrupcion_fin:		; 0xDB12 = 0
 	ld hl,0db12h		;c0a5   ; se acabo el motor
 	ld (hl),000h		;c0a8
@@ -110,12 +110,12 @@ interrupcion_sale:		; lee el estado del VDP y devuelve la pagina 0
 	push af			;c0ad
 	ld hl,00000h		;c0ae   ; la pagina 0 como estaba (0xDB0E)
 	ld a,(0db0eh)		;c0b1
-	call 04000h		;c0b4
+	call 04000h		;c0b4   ; -> f05 enaslt
 	pop af			;c0b7
 	ei			;c0b8
 	ret			;c0b9
 sonido_cuadro:		; jp 0x8585 (el depurador lo cambia por ret para quitar el sonido)
-	jp 08585h		;c0ba
+	jp 08585h		;c0ba   ; -> f0D sonido_cada_cuadro
 tecla_ctrl:		; la fila 7 del teclado: si CTRL (bit 4) esta pulsada, D = 0
 	ld a,007h		;c0bd   ; fila 7
 	call 00141h		;c0bf   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
@@ -140,7 +140,7 @@ depurador:		; MUERTO: 0xC12D llama 0xC0C7 (el ret de antes) en vez de aqui
 	ld a,008h		;c0d9   ; banco 8 en 0x6000
 	ld (07000h),a		;c0db
 	call ram_escribible		;c0de
-	call 06000h		;c0e1   ; el depurador
+	call 06000h		;c0e1   ; -> f44 depurador | el depurador
 	di			;c0e4
 	call registros_banco		;c0e5   ; los bancos como estaban
 	pop bc			;c0e8
@@ -240,7 +240,7 @@ tecla_caracter:		; el caracter de la fila D, columna C (tabla 0xC1F7)
 	add a,a			;c163
 	add a,c			;c164
 	ld hl,0c1f7h		;c165
-	call 04173h		;c168
+	call 04173h		;c168   ; -> f05 suma_hl_a
 	ld a,(hl)			;c16b   ; 0xDB16
 	ld (0db16h),a		;c16c
 	ret			;c16f
@@ -321,7 +321,7 @@ tecla_nueva_car:		; el caracter
 	add a,a			;c1e2
 	add a,c			;c1e3
 	ld hl,0c1f7h		;c1e4   ; la tabla
-	call 04173h		;c1e7
+	call 04173h		;c1e7   ; -> f05 suma_hl_a
 	ld a,(hl)			;c1ea
 	ld (0db15h),a		;c1eb
 	ret			;c1ee
@@ -522,12 +522,12 @@ disco_metido:		; lee el sector 0 del disco que haya y devuelve su numero (byte 0
 	ld (ix+000h),001h		;c31f
 	ld de,0d200h		;c323   ; el sector 0 a 0xD200
 	ld c,01ah		;c326
-	call 0f37dh		;c328
+	call 0f37dh		;c328   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	ld l,000h		;c32b
 	ld h,001h		;c32d
 	ld de,00000h		;c32f
 	ld c,02fh		;c332
-	call 0f37dh		;c334
+	call 0f37dh		;c334   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	call espera_disquetera		;c337   ; espera al motor de la disquetera
 	di			;c33a
 	ld a,(0dbb8h)		;c33b
@@ -607,7 +607,7 @@ lee_sectores:		; BDOS 0x1A (destino - lo de delante) y 0x2F (H sectores desde DE
 	ld d,(ix+00dh)		;c3c8
 	push ix		;c3cb
 	ld c,01ah		;c3cd
-	call 0f37dh		;c3cf
+	call 0f37dh		;c3cf   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	pop ix		;c3d2
 	ld l,000h		;c3d4   ; H = sectores, DE = el primero
 	ld h,(ix+00bh)		;c3d6
@@ -615,7 +615,7 @@ lee_sectores:		; BDOS 0x1A (destino - lo de delante) y 0x2F (H sectores desde DE
 	ld d,(ix+008h)		;c3dc
 	push ix		;c3df
 	ld c,02fh		;c3e1
-	call 0f37dh		;c3e3
+	call 0f37dh		;c3e3   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	pop ix		;c3e6
 	ret			;c3e8
 guarda_bordes:		; los bytes que caen delante del destino (0x09 bytes) a 0xD600 y los de detras (0x10) a 0xD800
@@ -760,7 +760,7 @@ error_disco:		; el manejador de errores de la disquetera: C = 1
 L_C4DB:
 	call musica_fuera		;c4db   ; la musica fuera
 	call carga_f09		;c4de   ; f09 en 0x7000 y su entrada 0x7000 (grabar)
-	call 07000h		;c4e1
+	call 07000h		;c4e1   ; -> f09 graba_partida
 	call motor_de_vram		;c4e4   ; el motor de la VRAM otra vez
 	jp musica_0xEF0B		;c4e7
 orden_5c_c4ea:		; si hay objetos en 0xBD00/0xBD40, los quita (0xCA7F, 0x6E1B); despues el guion de 0xB790
@@ -773,7 +773,7 @@ orden_5c_c4ea:		; si hay objetos en 0xBD00/0xBD40, los quita (0xCA7F, 0x6E1B); d
 	ld a,(hl)			;c4f6
 	dec hl			;c4f7
 	or (hl)			;c4f8
-	call nz,06e1bh		;c4f9
+	call nz,06e1bh		;c4f9   ; -> f05 precarga_escena
 	call musicas_b790		;c4fc   ; 0xC7DF
 	ld de,(0b528h)		;c4ff   ; 0xB528 -> 0xB540
 	ld (0b540h),de		;c503
@@ -797,7 +797,7 @@ L_C521:
 partida_a:		; la musica fuera, f09 y su 0x701C con A
 	call espera_dbc0		;c523   ; espera al sonido
 	call carga_f09		;c526   ; f09
-	call 0701ch		;c529   ; grabar / cargar / mirar
+	call 0701ch		;c529   ; -> f09 partida | grabar / cargar / mirar
 motor_de_vram:		; la parte alta del motor otra vez desde la VRAM 0x19000
 	ld hl,0c800h		;c52c   ; 0xC800 * 2
 	ld de,07000h		;c52f
@@ -870,7 +870,7 @@ creditos:		; OTRO PROGRAMA: fichero 41 a los bancos 0-1, fichero 0A en 0x8000 y 
 	ld de,08000h		;c5c0
 	ld bc,03e00h		;c5c3
 	call lee_desde_0		;c5c6
-	jp 08056h		;c5c9
+	jp 08056h		;c5c9   ; -> f0A creditos
 carga_f45:		; fichero 45 en 0x9400 (0xDBBE bits 0 y 7)
 	ld hl,0dbbeh		;c5cc   ; 0xDBBE bit 0: ya cargado
 	bit 0,(hl)		;c5cf
@@ -885,7 +885,7 @@ carga_f45:		; fichero 45 en 0x9400 (0xDBBE bits 0 y 7)
 textos_a_vram:		; los 0x6000 primeros bytes del fichero de texto (0x0E + disco) a la VRAM 0x1A000, en 12 trozos, y 0x4C79
 	ld a,00eh		;c5e2   ; fichero 0x0E + disco
 	ld hl,00000h		;c5e4
-	call 044eah		;c5e7
+	call 044eah		;c5e7   ; -> f05 fichero_texto
 	ld de,0d000h		;c5ea   ; VRAM 0xD000 * 2
 	ld b,00ch		;c5ed
 textos_trozo:		; 0x800 bytes por 0xD200 a la VRAM
@@ -911,7 +911,7 @@ textos_trozo:		; 0x800 bytes por 0xD200 a la VRAM
 	pop af			;c612
 	pop bc			;c613
 	djnz textos_trozo		;c614
-	jp 04c79h		;c616
+	jp 04c79h		;c616   ; -> f05 listas_borra
 letra_kanji:		; HL = Shift-JIS: busca su dibujo en la fuente de la RAM principal (indice 0x4000, dibujos 0x4E00 de 16 bytes) y lo pinta (0xCF53)
 	push hl			;c619   ; RAM principal en las paginas 1 y 2
 	push bc			;c61a
@@ -1062,13 +1062,13 @@ orden_33:		; orden 0x33 y 0x3D del guion: 0xEEFF o no, a 0x46FC o 0x4706, y la o
 	cp 0eeh		;c75d
 	jr z,orden_33_c		;c75f
 orden_33_b:		; 0x46FC
-	call 046fch		;c761   ; 0x46FC
+	call 046fch		;c761   ; -> f05 L_46FC | 0x46FC
 	jr orden_33_d		;c764
 orden_33_c:		; 0xEEFF: 0x46FC; si no, 0x4706
 	ld a,(hl)			;c766   ; 0xFF?
 	cp 0ffh		;c767
 	jr z,orden_33_b		;c769
-	call 04706h		;c76b
+	call 04706h		;c76b   ; -> f05 L_4706
 orden_33_d:		; la musica
 	jp orden_musica		;c76e   ; 0xC983
 L_C771:
@@ -1080,10 +1080,10 @@ guion_mira:		; si 0xB514 no es 1: 0x4725, y si hay que seguir, 0x532D, 0x5348 y 
 	cp 001h		;c77a
 	ret z			;c77c
 guion_mira2:		; 0x4725
-	call 04725h		;c77d   ; 0x4725
+	call 04725h		;c77d   ; -> f05 guardar_mira | 0x4725
 	ret c			;c780
-	call 0532dh		;c781   ; 0x532D y 0x5348
-	call 05348h		;c784
+	call 0532dh		;c781   ; -> f05 copia_texto | 0x532D y 0x5348
+	call 05348h		;c784   ; -> f05 pon_ff25
 	call guion_pon		;c787
 	scf			;c78a
 	ret			;c78b
@@ -1099,7 +1099,7 @@ guion_pon:		; 0xB702 = DE si es menor que 0xA8FC (si no, error 0x21)
 	ret			;c79d
 orden_23:		; orden 0x23 del guion: si sigue, la lista de musicas al controlador (0x8000, 0xC7A4)
 	call guion_mira		;c79e   ; 0xC777
-	jp c,05301h		;c7a1
+	jp c,05301h		;c7a1   ; -> f05 orden_63
 carga_musicas:		; la musica fuera y la lista de (HL) al controlador (0x8000 de los bancos 6-7) con A = disco
 	call musica_fuera		;c7a4   ; la musica fuera
 	di			;c7a7
@@ -1109,7 +1109,7 @@ carga_musicas:		; la musica fuera y la lista de (HL) al controlador (0x8000 de l
 	call bancos_67		;c7b0
 	ld a,001h		;c7b3   ; 0xA000 = 1
 	ld (0a000h),a		;c7b5
-	call 08000h		;c7b8   ; 0x8000 del controlador: carga las musicas
+	call 08000h		;c7b8   ; -> f0D carga_musicas | 0x8000 del controlador: carga las musicas
 	dec hl			;c7bb
 	dec hl			;c7bc
 	call bancos_normal		;c7bd
@@ -1165,10 +1165,10 @@ estado_sonido2:		; el canal siguiente
 	pop bc			;c80c
 	djnz L_C7EF		;c80d
 	call bancos_normal		;c80f   ; bancos normales y 0x5340
-	jp 05340h		;c812
+	jp 05340h		;c812   ; -> f05 pon_ff2b
 musica_hl:		; HL = datos de una musica: bancos 6-7 y call 0x8315 del controlador (f0A la usa con 0x4200)
 	call bancos_67		;c815   ; bancos 6-7
-	call 08315h		;c818
+	call 08315h		;c818   ; -> f0D sonido_toca
 	jp bancos_normal		;c81b
 
 ; ----------------------------------------------------------------------
@@ -1250,7 +1250,7 @@ sonido:		; HL = peticion; bancos 6-7 y call 0x8252 del controlador
 	ld bc,(0db07h)		;c88d   ; guarda los bancos de la pagina 2
 	push bc			;c891
 	call bancos_67		;c892
-	call 08252h		;c895   ; 0x8252: la peticion
+	call 08252h		;c895   ; -> f0D sonido_peticion | 0x8252: la peticion
 	jr sonido_fin		;c898
 sonido_844E:		; 0xCA01, bancos 6-7 y 0x844E con H.TIMI apagado
 	push hl			;c89a
@@ -1259,7 +1259,7 @@ sonido_844E:		; 0xCA01, bancos 6-7 y 0x844E con H.TIMI apagado
 	di			;c8a1
 	ld a,0c9h		;c8a2   ; H.TIMI = ret
 	ld (0fd9ah),a		;c8a4
-	call 0844eh		;c8a7   ; 0x844E
+	call 0844eh		;c8a7   ; -> f0D sonido_844E | 0x844E
 	di			;c8aa
 	ld a,0c3h		;c8ab
 	ld (0fd9ah),a		;c8ad
@@ -1274,7 +1274,7 @@ sonido_826F:		; bancos 6-7 y call 0x826F del controlador
 	ld bc,(0db07h)		;c8ba   ; guarda los bancos
 	push bc			;c8be
 	call bancos_67		;c8bf
-	call 0826fh		;c8c2   ; 0x826F
+	call 0826fh		;c8c2   ; -> f0D sonido_826F | 0x826F
 sonido_fin:		; los bancos de antes y RAM escribible
 	di			;c8c5   ; los bancos de antes
 	pop bc			;c8c6
@@ -1373,7 +1373,7 @@ DATA_voz_de:
 
 
 orden_musica:		; la palabra del guion: 0xEExx = canal (y otra palabra), 0xEFxx = ordenes de musica (0xCA1F); 0xEEFF = canal 0
-	call 041e3h		;c983   ; la palabra
+	call 041e3h		;c983   ; -> f05 lee_palabra | la palabra
 	ld c,0ffh		;c986   ; C = 0xFF: sin canal
 	ld a,0eeh		;c988
 	cp d			;c98a
@@ -1382,7 +1382,7 @@ orden_musica:		; la palabra del guion: 0xEExx = canal (y otra palabra), 0xEFxx =
 	cp e			;c98f
 	jp z,canal_0		;c990
 	ld c,e			;c993   ; C = canal y la palabra siguiente
-	call 041e3h		;c994
+	call 041e3h		;c994   ; -> f05 lee_palabra
 	jr orden_musica3		;c997
 orden_musica2:		; 0xEFxx
 	ld a,d			;c999   ; 0xEF?
@@ -1422,7 +1422,7 @@ musica_pon:		; DE < 0x8080: musica (0xB550); DE < 0x5780: otra; si ya suena, nad
 	call menor_5780		;c9cd
 	jr c,musica_pon4		;c9d0
 	ld bc,(0b550h)		;c9d2   ; 0xB550: la que suena
-	call 0417dh		;c9d6
+	call 0417dh		;c9d6   ; -> f05 compara_debc
 	ret z			;c9d9
 	ld (0b550h),de		;c9da
 musica_pon2:		; 0xB55E = BC
@@ -1532,15 +1532,15 @@ DATA_ef_cuadros:
 
 orden_7f:		; orden 0x7F del guion: precarga en la cache de los bancos 4-5 (lista de posiciones) y sigue
 	call guion_mira		;ca79   ; 0xC777
-	jp c,05301h		;ca7c
+	jp c,05301h		;ca7c   ; -> f05 orden_63
 precarga:		; 0x551C, la musica fuera y la cache de 0x8000 vacia; la lista (0xCAAB) y despues 0xC851
-	call 0551ch		;ca7f   ; 0x551C
+	call 0551ch		;ca7f   ; -> f05 copia_bd80 | 0x551C
 	call musica_fuera		;ca82
 	call bancos_45		;ca85   ; la cache a 0
 	push hl			;ca88
 	ld hl,08000h		;ca89
 	ld bc,000f7h		;ca8c
-	call 040e4h		;ca8f
+	call 040e4h		;ca8f   ; -> f05 borra
 	ld hl,08200h		;ca92   ; 0x81F1 = 0x8200: lo primero libre
 	ld (081f1h),hl		;ca95
 	pop hl			;ca98
@@ -1555,7 +1555,7 @@ precarga:		; 0x551C, la musica fuera y la cache de 0x8000 vacia; la lista (0xCAA
 	jp tras_guion		;caa8
 precarga_lista:		; palabras: 0xFFFF fin; 0xFExx tipo = xx; otra = posicion de un registro del tipo
 	call banco3_a000		;caab   ; banco 3
-	call 041e3h		;caae   ; la palabra
+	call 041e3h		;caae   ; -> f05 lee_palabra | la palabra
 	call bancos_45		;cab1
 	ld a,d			;cab4   ; 0xFFFF: fin
 	inc a			;cab5
@@ -1584,7 +1584,7 @@ precarga_una:		; segun el tipo, por la tabla de 0xCADE
 	push hl			;cad6   ; BC = posicion
 	pop bc			;cad7
 	ld a,(081f0h)		;cad8
-	call 04158h		;cadb
+	call 04158h		;cadb   ; -> f05 salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_CADE: tabla de saltos detras de la llamada de 0xCADB (4
@@ -1606,7 +1606,7 @@ L_CAE6:
 	ld (ix+003h),h		;caef
 	call banco3_a000		;caf2
 	ld a,017h		;caf5   ; fichero 17 + disco
-	call 044f8h		;caf7
+	call 044f8h		;caf7   ; -> f05 fichero_disco
 	call bancos_45		;cafa
 	ld (ix+001h),a		;cafd
 	ld de,(081f1h)		;cb00
@@ -1625,7 +1625,7 @@ L_CB15:
 	ld (ix+003h),h		;cb1e
 	call banco3_a000		;cb21
 	ld a,01ah		;cb24   ; fichero 1A + disco
-	call 044f8h		;cb26
+	call 044f8h		;cb26   ; -> f05 fichero_disco
 	call bancos_45		;cb29
 	ld (ix+001h),a		;cb2c
 	ld de,(081f1h)		;cb2f
@@ -1644,7 +1644,7 @@ L_CB43:
 	ld (ix+003h),h		;cb4c
 	call banco3_a000		;cb4f
 	ld a,01dh		;cb52   ; fichero 1D + disco
-	call 044f8h		;cb54
+	call 044f8h		;cb54   ; -> f05 fichero_disco
 	call bancos_45		;cb57
 	ld (ix+001h),a		;cb5a
 	ld de,(081f1h)		;cb5d
@@ -1663,7 +1663,7 @@ L_CB71:
 	ld (ix+003h),h		;cb7a
 	call banco3_a000		;cb7d
 	ld a,00eh		;cb80   ; fichero de texto 0x0E/0x11 + disco
-	call 044eah		;cb82
+	call 044eah		;cb82   ; -> f05 fichero_texto
 	call bancos_45		;cb85
 	ld (ix+001h),a		;cb88
 	ld de,(081f1h)		;cb8b
@@ -2458,7 +2458,7 @@ rejilla:		; A y B automodifican 0xD03F y 0xD01F; 0x65C1 y rellena una rejilla de
 	ld (0d03fh),a		;d014   ; automodifica el ld a de 0xD03E
 	ld a,b			;d017
 	ld (0d01fh),a		;d018
-	call 065c1h		;d01b   ; 0x65C1
+	call 065c1h		;d01b   ; -> f05 sprites_lee | 0x65C1
 	ld a,000h		;d01e   ; (automodificado) * 7: la entrada de 0xD0B4
 	ld c,a			;d020
 	add a,a			;d021
@@ -2467,8 +2467,8 @@ rejilla:		; A y B automodifican 0xD03F y 0xD01F; 0x65C1 y rellena una rejilla de
 	add a,b			;d024
 	add a,c			;d025
 	ld hl,0d0b4h		;d026
-	call 04173h		;d029
-	call 041d6h		;d02c
+	call 04173h		;d029   ; -> f05 suma_hl_a
+	call 041d6h		;d02c   ; -> f05 lee_dos
 	ld a,(hl)			;d02f   ; tres bytes a los ld de 0xD04E, 0xD062 y 0xD094
 	inc hl			;d030
 	ld (0d04fh),a		;d031
@@ -2508,7 +2508,7 @@ rejilla_medio:		; al azar
 	dec c			;d06a
 	jr nz,rejilla_col		;d06b
 	call rejilla_fin		;d06d   ; 0xD0CA
-	jp 065a5h		;d070
+	jp 065a5h		;d070   ; -> f05 sprites_a_vram
 rejilla_borra:		; todo a 0 y 0xD0D9
 	xor a			;d073   ; 0xD0CB = 0
 	ld (0d0cbh),a		;d074
@@ -2528,7 +2528,7 @@ rejilla_borra3:		; un byte
 	jr nz,rejilla_borra2		;d087
 	call rejilla_fin2		;d089
 	ld (ix+000h),030h		;d08c   ; IX+0 = 0x30 y 0x65A5
-	jp 065a5h		;d090
+	jp 065a5h		;d090   ; -> f05 sprites_a_vram
 rejilla_sig:		; la siguiente columna; cada 0x10, la fila de 0x100 siguiente
 	inc hl			;d093
 	ld a,000h		;d094   ; (automodificado) cuenta
@@ -2542,10 +2542,10 @@ rejilla_sig:		; la siguiente columna; cada 0x10, la fila de 0x100 siguiente
 	ret			;d0a4
 azar_d0c2:		; un byte al azar de los 8 de 0xD0C2
 	push hl			;d0a5
-	call 04110h		;d0a6   ; 0x4110: al azar
+	call 04110h		;d0a6   ; -> f05 azar | 0x4110: al azar
 	and 007h		;d0a9
 	ld hl,0d0c2h		;d0ab
-	call 04173h		;d0ae
+	call 04173h		;d0ae   ; -> f05 suma_hl_a
 	ld a,(hl)			;d0b1
 	pop hl			;d0b2
 	ret			;d0b3
@@ -2572,7 +2572,7 @@ rejilla_fin:		; una vez (0xD0CB): 0x66B7 con 0x0F
 	and a			;d0cc
 	ret nz			;d0cd
 	ld a,00fh		;d0ce
-	call 066b7h		;d0d0
+	call 066b7h		;d0d0   ; -> f05 sprites_color
 	ld a,001h		;d0d3
 	ld (0d0cbh),a		;d0d5
 	ret			;d0d8
@@ -2581,7 +2581,7 @@ rejilla_fin2:		; una vez (0xD0DA): 0x66B7 con 8
 	and a			;d0db
 	ret nz			;d0dc
 	ld a,008h		;d0dd
-	call 066b7h		;d0df
+	call 066b7h		;d0df   ; -> f05 sprites_color
 	ld a,001h		;d0e2
 	ld (0d0dah),a		;d0e4
 	ret			;d0e7
@@ -2711,17 +2711,17 @@ transicion_a:		; 0x42FA
 	ld hl,(0b58eh)		;d1bb   ; 0x42FA
 	ld a,(0b58bh)		;d1be
 	ld bc,(0b58ch)		;d1c1
-	jp 042fah		;d1c5
+	jp 042fah		;d1c5   ; -> f05 transicion_a_paso
 transicion_b:		; 0x4341
 	ld a,(0b58bh)		;d1c8   ; 0x4341
 	ld de,(0b58eh)		;d1cb
 	ld bc,(0b58ch)		;d1cf
-	jp 04341h		;d1d3
+	jp 04341h		;d1d3   ; -> f05 transicion_b_paso
 transicion_c:		; 0x43A3
 	ld a,(0b58bh)		;d1d6   ; 0x43A3
 	ld de,(0b58eh)		;d1d9
 	ld bc,(0b58ch)		;d1dd
-	jp 043a3h		;d1e1
+	jp 043a3h		;d1e1   ; -> f05 transicion_c_paso
 transicion_copia:		; copia del VDP con los datos de 0xD200
 	ld hl,(0d200h)		;d1e4   ; SX/SY, DX/DY, NX/NY
 	ld de,(0d202h)		;d1e7
@@ -2829,9 +2829,9 @@ inicio:		; borra 0xDA00, guarda H.TIMI, DISKVE = 0xC4D6, busca el cartucho, lee 
 	ld de,08000h		;d2d5
 	call lee_fichero		;d2d8
 	call sonido_y_pantalla		;d2db   ; el sonido y la pantalla
-	call 08000h		;d2de   ; las tres entradas de f46
-	call 08164h		;d2e1
-	call 080b8h		;d2e4
+	call 08000h		;d2de   ; -> f46 f46_entrada | las tres entradas de f46
+	call 08164h		;d2e1   ; -> f46 f46_8164
+	call 080b8h		;d2e4   ; -> f46 f46_80B8
 	xor a			;d2e7   ; 0x8000-0x8FFF y 0xA000-0xBFFC a 0
 	ld hl,08000h		;d2e8
 	ld de,08001h		;d2eb
@@ -2857,7 +2857,7 @@ sonido_y_pantalla:		; 0x8229 del controlador, la VRAM a 0, SCREEN 7, colores y l
 	ld a,006h		;d317
 	call bancos_p2		;d319
 	call ram_escribible		;d31c
-	call 08229h		;d31f   ; 0x8229
+	call 08229h		;d31f   ; -> f0D sonido_inicio | 0x8229
 	call registros_banco		;d322
 	ld a,002h		;d325
 	call bancos_p2		;d327
@@ -2911,14 +2911,14 @@ int_en_ram:		; la interrupcion de 0xD38E a 0x0038 de la RAM de la pagina 0
 	di			;d36f
 	ld hl,00000h		;d370   ; RAM en la pagina 0
 	ld a,(0f341h)		;d373
-	call 04000h		;d376
+	call 04000h		;d376   ; -> f05 enaslt
 	ld hl,L_D38E		;d379   ; 0x41 bytes
 	ld de,00038h		;d37c
 	ld bc,00041h		;d37f
 	ldir		;d382
 	ld a,(0fcc1h)		;d384   ; la BIOS otra vez
 	ld hl,00000h		;d387
-	call 04000h		;d38a
+	call 04000h		;d38a   ; -> f05 enaslt
 	ret			;d38d
 
 ; ----------------------------------------------------------------------

@@ -15,33 +15,33 @@
 
 
 f06_entrada:		; pantalla negra, paleta de 0x805A y dibujos del logotipo de Konami
-	call 0ccffh		;8000   ; pantalla apagada y paleta del cargador
-	call 0cd4ch		;8003
+	call 0ccffh		;8000   ; -> f04 pantalla_no | pantalla apagada y paleta del cargador
+	call 0cd4ch		;8003   ; -> f04 paleta
 	ld hl,0805ah		;8006   ; 0xCD80: los 7 colores de 0x805A
-	call 0cd80h		;8009
+	call 0cd80h		;8009   ; -> f04 paleta_lista
 	ld bc,00f07h		;800c
 	call 00047h		;800f   ; BIOS WRTVDP - Writes data in the VDP-register
 	ld hl,02840h		;8012   ; rectangulo negro (0xCDB7) en (0x40,0x28) de 0x48 x 0xA8
 	ld bc,0a848h		;8015
 	xor a			;8018
 	ld d,001h		;8019
-	call 0cdb7h		;801b
+	call 0cdb7h		;801b   ; -> f04 vdp_rellena
 	ld hl,0810eh		;801e   ; tres tiras de dibujos a la VRAM (0xCF04: HL datos, DE destino, B filas, C plano)
 	ld de,00800h		;8021
 	ld bc,00d01h		;8024
-	call 0cf04h		;8027
+	call 0cf04h		;8027   ; -> f04 tiras
 	ld hl,081deh		;802a
 	ld de,07000h		;802d
 	ld bc,00d02h		;8030
-	call 0cf04h		;8033
+	call 0cf04h		;8033   ; -> f04 tiras
 	ld hl,082aeh		;8036
 	ld de,0d800h		;8039
 	ld bc,01a03h		;803c
-	call 0cf04h		;803f
+	call 0cf04h		;803f   ; -> f04 tiras
 	ld de,04040h		;8042   ; el logotipo con la lista de 0x80CD (0x80AD)
 	ld hl,080cdh		;8045
 	call logotipo		;8048
-	call 0cce9h		;804b
+	call 0cce9h		;804b   ; -> f04 pantalla_si
 	ld hl,0db78h		;804e   ; contadores del estado 1: 0x3C y 0x31 cuadros
 	ld (hl),03ch		;8051
 	inc hl			;8053
@@ -73,12 +73,12 @@ f06_cada_cuadro:		; cuenta 0xDB79; al final lee f0B en 0xD200 y lo llama (0xD200
 	ld hl,00000h		;807b
 	ld bc,00200h		;807e
 	ld de,0d200h		;8081
-	call 0c373h		;8084
-	call 0d200h		;8087
-	call 0d27dh		;808a
-	call 0ccffh		;808d
-	call 0cd4ch		;8090
-	call 0cccfh		;8093
+	call 0c373h		;8084   ; -> f04 lee_fichero_sin_timi2
+	call 0d200h		;8087   ; -> f0B f0B_fuente
+	call 0d27dh		;808a   ; -> f0B f0B_motor7
+	call 0ccffh		;808d   ; -> f04 pantalla_no
+	call 0cd4ch		;8090   ; -> f04 paleta
+	call 0cccfh		;8093   ; -> f04 pantalla_negra
 	ld bc,00007h		;8096
 	jp 00047h		;8099   ; BIOS WRTVDP - Writes data in the VDP-register
 f06_barra:		; barra que crece: ancho 0x31 - contador, copiada con el VDP (0xCDF6)
@@ -89,7 +89,7 @@ f06_barra:		; barra que crece: ancho 0x31 - contador, copiada con el VDP (0xCDF6
 	ld hl,02840h		;80a2   ; de (0x40,0x28) a (0x40,0x28): rectangulo de C x 0xA8
 	ld de,02840h		;80a5
 	ld a,001h		;80a8
-	jp 0cdf6h		;80aa
+	jp 0cdf6h		;80aa   ; -> f04 vdp_copia
 logotipo:		; pinta la lista de (HL): cada byte un dibujo de 8x8 (0xCFE6) hacia la derecha; 0xFE salta de fila; 0xFF acaba
 	push de			;80ad
 L_80AE:
@@ -111,8 +111,8 @@ L_80AE:
 	jr logotipo		;80c0
 L_80C2:
 	ld a,c			;80c2   ; un dibujo y 8 pixeles a la derecha (0xD00A)
-	call 0cfe6h		;80c3
-	call 0d00ah		;80c6
+	call 0cfe6h		;80c3   ; -> f04 L_CFE6
+	call 0d00ah		;80c6   ; -> f04 L_D00A
 	jr L_80AE		;80c9
 L_80CB:
 	pop de			;80cb

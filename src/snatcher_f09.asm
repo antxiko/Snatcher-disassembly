@@ -49,14 +49,14 @@ casillas_usadas:		; A = 2: pone 1 en las variables 0x1015-0x1017 del guion por c
 	call casilla_a_variable		;7046
 	ld a,c			;7049   ; 0x1014 = alguna casilla usada
 	ld de,01014h		;704a
-	call 05446h		;704d
+	call 05446h		;704d   ; -> f05 pon_variable
 	ret			;7050
 casilla_a_variable:		; DE = variable del guion (0x5446) = byte de (HL); C |= ese byte
 	ld a,(hl)			;7051
 	push af			;7052
 	push bc			;7053
 	push hl			;7054
-	call 05446h		;7055   ; 0x5446: variable DE del guion = A
+	call 05446h		;7055   ; -> f05 pon_variable | 0x5446: variable DE del guion = A
 	pop hl			;7058
 	pop bc			;7059
 	pop af			;705a
@@ -67,15 +67,15 @@ casilla_a_variable:		; DE = variable del guion (0x5446) = byte de (HL); C |= ese
 mira_casilla:		; A = 0: lee los 0x300 bytes de la casilla y pone su primer byte en la variable 0x1013
 	call elige_casilla		;705f
 	call casilla_300		;7062
-	call 0c36ah		;7065
+	call 0c36ah		;7065   ; -> f04 lee_fichero_sin_timi
 	ld a,(0d300h)		;7068   ; primer byte de la casilla: 0 si esta vacia
 	ld de,01013h		;706b
-	call 05446h		;706e
+	call 05446h		;706e   ; -> f05 pon_variable
 	ret			;7071
 elige_casilla:		; lee el directorio y pregunta la casilla (0x53A9 con 0x1083); 0xD201 = casilla * 4 + 2 (su sector * 2)
 	call lee_directorio		;7072
 	ld de,01083h		;7075   ; 0x53A9: el valor de la variable 0x1083 del guion = la casilla elegida
-	call 053a9h		;7078
+	call 053a9h		;7078   ; -> f05 lee_variable
 	ld (0d205h),a		;707b
 	ld c,a			;707e
 	add a,a			;707f   ; 0xD201 = casilla * 4 + 2: el byte alto del desplazamiento (0x200 + casilla * 0x400)
@@ -85,13 +85,13 @@ elige_casilla:		; lee el directorio y pregunta la casilla (0x53A9 con 0x1083); 0
 	ret			;7086
 lee_directorio:		; los 0x80 bytes del principio del fichero 43 en 0xD200; si el primero no es 0, lo borra (directorio nuevo)
 	call L_70A1		;7087
-	call 0c36ah		;708a
+	call 0c36ah		;708a   ; -> f04 lee_fichero_sin_timi
 	ld a,(0d200h)		;708d
 	or a			;7090   ; 0 = directorio bueno
 	ret z			;7091
 	ld hl,0d200h		;7092   ; cualquier otra cosa: disco sin partidas, se pone todo a 0
 	ld bc,0007fh		;7095
-	jp 040e4h		;7098
+	jp 040e4h		;7098   ; -> f05 borra
 graba_directorio:		; 0xD200 (0x80 bytes) al principio del fichero 43
 	call L_70A1		;709b
 	jp graba_sin_timi		;709e
@@ -108,7 +108,7 @@ graba_casilla:		; recoge las variables en 0xD300 (C = 0xFF) y graba los 0x300 by
 	jp graba_sin_timi		;70b5
 lee_casilla:		; lee los 0x300 bytes de la casilla en 0xD300 y los reparte (C = 0)
 	call casilla_300		;70b8
-	call 0c36ah		;70bb
+	call 0c36ah		;70bb   ; -> f04 lee_fichero_sin_timi
 	ld c,000h		;70be   ; C = 0: de 0xD300 a las variables
 L_70C0:
 	exx			;70c0
@@ -182,7 +182,7 @@ b900_a_d400:		; 0x100 bytes de 0xB900 a 0xD400 (para grabarlos con la casilla)
 lee_b800:		; 0x100 bytes de la casilla + 0x100 a 0xB800
 	ld de,0b800h		;7131
 	call casilla_mas_100		;7134
-	jp 0c36ah		;7137
+	jp 0c36ah		;7137   ; -> f04 lee_fichero_sin_timi
 casilla_mas_100:		; HL = desplazamiento de la casilla + 0x100, BC = 0x100, A = fichero 43
 	ld hl,00100h		;713a   ; desplazamiento = 0x200 + casilla * 0x400, + 0x100
 	ld a,(0d201h)		;713d
@@ -214,7 +214,7 @@ lee_bd00:		; 0x100 bytes de la casilla + 0x200 a 0xBD00 y copia a 0xBD80
 	ld bc,00100h		;716d
 	ld a,043h		;7170
 	ld de,0bd00h		;7172
-	call 0c36ah		;7175
+	call 0c36ah		;7175   ; -> f04 lee_fichero_sin_timi
 	ld hl,0bd00h		;7178   ; copia a 0xBD80
 	ld de,0bd80h		;717b
 	ld bc,00100h		;717e
@@ -253,10 +253,10 @@ graba:		; como la lectura del cargador (0xC399), pero con la BDOS 0x30: A ficher
 	ld (0da03h),de		;71b1
 	ld (0da05h),bc		;71b5
 	ld ix,0da00h		;71b9
-	call 0c43dh		;71bd   ; sector y cuantos (rutinas del cargador)
-	call 0c491h		;71c0
+	call 0c43dh		;71bd   ; -> f04 sector_del_fichero | sector y cuantos (rutinas del cargador)
+	call 0c491h		;71c0   ; -> f04 L_C491
 	call graba_bdos		;71c3
-	jp 0c3bbh		;71c6
+	jp 0c3bbh		;71c6   ; -> f04 espera_disquetera
 graba_bdos:		; BDOS 0x1A (la direccion de los datos) y 0x30 (escribir H sectores desde DE)
 	ld e,(ix+003h)		;71c9
 	ld d,(ix+004h)		;71cc
@@ -266,7 +266,7 @@ graba_bdos:		; BDOS 0x1A (la direccion de los datos) y 0x30 (escribir H sectores
 ; ===== ESCRIBE: BDOS 0x1A (bufer) y 0x30 (grabar sectores) =====
 ; ----------------------------------------------------------------------
 	ld c,01ah		;71d1   ; 0x1A: de donde
-	call 0f37dh		;71d3
+	call 0f37dh		;71d3   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	pop ix		;71d6
 	ld l,000h		;71d8
 	ld h,(ix+00bh)		;71da
@@ -274,7 +274,7 @@ graba_bdos:		; BDOS 0x1A (la direccion de los datos) y 0x30 (escribir H sectores
 	ld d,(ix+008h)		;71e0
 	push ix		;71e3
 	ld c,030h		;71e5   ; 0x30: graba
-	call 0f37dh		;71e7
+	call 0f37dh		;71e7   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	pop ix		;71ea
 	ret			;71ec
 

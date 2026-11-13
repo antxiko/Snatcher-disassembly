@@ -23,20 +23,20 @@ depurador:		; el cargador la llamaba en 0xC0E1 (banco 8 en 0x6000)
 	ld a,d			;6001   ; D distinto de 0: solo el historial
 	or a			;6002
 	jp nz,historial		;6003
-	call 0cd13h		;6006   ; guarda la VRAM entera (7 x 8 KB) en los bancos 9-15 del cartucho (el de desarrollo tenia 128 KB)
+	call 0cd13h		;6006   ; -> f04 L_CD13 | guarda la VRAM entera (7 x 8 KB) en los bancos 9-15 del cartucho (el de desarrollo tenia 128 KB)
 	ld b,007h		;6009
 	ld c,009h		;600b
 	ld hl,00000h		;600d
 guarda_vram:		; un banco: 0x2000 bytes de la VRAM
 	push bc			;6010
 	push hl			;6011
-	call 0c2edh		;6012
+	call 0c2edh		;6012   ; -> f04 registros_banco
 	ld a,c			;6015   ; banco C en 0x8000
 	ld (09000h),a		;6016
-	call 0c2fbh		;6019
+	call 0c2fbh		;6019   ; -> f04 ram_escribible
 	ld bc,02000h		;601c   ; 0x2000 bytes de la VRAM HL*2 (0xCC27)
 	ld de,08000h		;601f
-	call 0cc27h		;6022
+	call 0cc27h		;6022   ; -> f04 vram_lee
 	pop hl			;6025   ; VRAM + 0x2000 (HL va en mitades)
 	ld de,01000h		;6026
 	add hl,de			;6029
@@ -46,13 +46,13 @@ guarda_vram:		; un banco: 0x2000 bytes de la VRAM
 	ld hl,00000h		;602e   ; borra la pantalla (0xCDC0)
 	ld bc,000d0h		;6031
 	ld a,000h		;6034
-	call 0cdc0h		;6036
-	call 0c2edh		;6039   ; bancos 2-3 otra vez en la pagina 2
+	call 0cdc0h		;6036   ; -> f04 vdp_rellena2
+	call 0c2edh		;6039   ; -> f04 registros_banco | bancos 2-3 otra vez en la pagina 2
 	ld a,002h		;603c
 	ld (09000h),a		;603e
 	inc a			;6041
 	ld (0b000h),a		;6042
-	call 0c2fbh		;6045
+	call 0c2fbh		;6045   ; -> f04 ram_escribible
 	di			;6048
 	call depurador_menu		;6049   ; el depurador (0x6089)
 	ld b,007h		;604c   ; y la VRAM de vuelta desde los bancos 9-15 (0xCC45)
@@ -61,13 +61,13 @@ guarda_vram:		; un banco: 0x2000 bytes de la VRAM
 repon_vram:		; un banco de vuelta a la VRAM
 	push bc			;6053
 	push de			;6054
-	call 0c2edh		;6055
+	call 0c2edh		;6055   ; -> f04 registros_banco
 	ld a,c			;6058
 	ld (09000h),a		;6059
-	call 0c2fbh		;605c
+	call 0c2fbh		;605c   ; -> f04 ram_escribible
 	ld hl,08000h		;605f
 	ld bc,02000h		;6062
-	call 0cc45h		;6065   ; 0xCC45: de la RAM a la VRAM
+	call 0cc45h		;6065   ; -> f04 L_CC45 | 0xCC45: de la RAM a la VRAM
 	pop de			;6068   ; VRAM + 0x2000
 	ld hl,01000h		;6069
 	add hl,de			;606c
@@ -75,13 +75,13 @@ repon_vram:		; un banco de vuelta a la VRAM
 	pop bc			;606e
 	inc c			;606f
 	djnz repon_vram		;6070
-	call 0ccfdh		;6072   ; pantalla encendida y los bancos como estaban (0xDB07/0xDB08)
-	call 0c2edh		;6075
+	call 0ccfdh		;6072   ; -> f04 L_CCFD | pantalla encendida y los bancos como estaban (0xDB07/0xDB08)
+	call 0c2edh		;6075   ; -> f04 registros_banco
 	ld a,(0db07h)		;6078
 	ld (09000h),a		;607b
 	ld a,(0db08h)		;607e
 	ld (0b000h),a		;6081
-	call 0c2fbh		;6084
+	call 0c2fbh		;6084   ; -> f04 ram_escribible
 	ret			;6087
 
 ; ----------------------------------------------------------------------
@@ -152,7 +152,7 @@ DATA_leido_60E5:
 
 menu_orden:		; la orden elegida (0x6088) por la tabla de saltos de 0x60EF
 	ld a,(06088h)		;60e9   ; 0x6088: la orden (0x62DF)
-	call 04158h		;60ec
+	call 04158h		;60ec   ; -> f05 salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_60EF: tabla de saltos detras de la llamada de 0x60EC (22
@@ -269,12 +269,12 @@ DATA_leido_61A5:
 
 banco_p2_dep:		; bancos A y A+1 en la pagina 2
 	push af			;61c3
-	call 0c2edh		;61c4   ; escrituras a los registros de banco
+	call 0c2edh		;61c4   ; -> f04 registros_banco | escrituras a los registros de banco
 	pop af			;61c7
 	ld (09000h),a		;61c8
 	inc a			;61cb
 	ld (0b000h),a		;61cc
-	call 0c2fbh		;61cf
+	call 0c2fbh		;61cf   ; -> f04 ram_escribible
 	ret			;61d2
 orden_E:		; "CLOSE MODE (Y?)": con Y se sale del depurador
 	ld hl,061e4h		;61d3   ; el letrero
@@ -390,7 +390,7 @@ orden_A:		; "KEY ALL CLEAR? (Y)": con Y borra las variables (0x4C22)
 	call letrero		;62b4
 	call tecla_dep		;62b7
 	cp 059h		;62ba
-	call z,04c22h		;62bc
+	call z,04c22h		;62bc   ; -> f05 orden_74
 	jp menu		;62bf
 
 ; ----------------------------------------------------------------------
@@ -494,8 +494,8 @@ vuelca_memoria:		; "XXXX: +0 +1 ... +7" y 16 filas de 8 bytes desde DE
 	ld hl,00030h		;634e   ; borra el recuadro
 	ld bc,000a0h		;6351
 	ld a,000h		;6354
-	call 0cdc0h		;6356
-	call 0cd97h		;6359
+	call 0cdc0h		;6356   ; -> f04 vdp_rellena2
+	call 0cd97h		;6359   ; -> f04 vdp_estado
 	ld hl,00700h		;635c
 	ld c,010h		;635f
 	pop de			;6361
@@ -505,11 +505,11 @@ vuelca_fila:		; la direccion y 8 bytes
 	ld a,d			;6365
 	call L_642B		;6366   ; la direccion en hexadecimal
 	ld a,010h		;6369
-	call 04173h		;636b
+	call 04173h		;636b   ; -> f05 suma_hl_a
 	ld a,e			;636e
 	call L_642B		;636f   ; la segunda mitad de la direccion
 	ld a,010h		;6372
-	call 04173h		;6374
+	call 04173h		;6374   ; -> f05 suma_hl_a
 	ld a,03ah		;6377   ; ':' detras
 	ld (06443h),a		;6379
 	push de			;637c
@@ -552,8 +552,8 @@ vuelca_variables:		; 8 filas de 8 variables del guion desde DE (0x66B1)
 	ld hl,00028h		;63b3   ; borra el recuadro
 	ld bc,000a0h		;63b6
 	ld a,000h		;63b9
-	call 0cdc0h		;63bb
-	call 0cd97h		;63be
+	call 0cdc0h		;63bb   ; -> f04 vdp_rellena2
+	call 0cd97h		;63be   ; -> f04 vdp_estado
 	ld hl,00700h		;63c1
 	ld c,008h		;63c4
 	pop de			;63c6
@@ -563,11 +563,11 @@ variables_fila:		; el numero de la variable y 8 valores
 	ld a,d			;63ca
 	call L_642B		;63cb   ; el numero en hexadecimal
 	ld a,010h		;63ce
-	call 04173h		;63d0
+	call 04173h		;63d0   ; -> f05 suma_hl_a
 	ld a,e			;63d3
 	call L_642B		;63d4   ; la segunda mitad
 	ld a,010h		;63d7
-	call 04173h		;63d9
+	call 04173h		;63d9   ; -> f05 suma_hl_a
 	ld a,03ah		;63dc   ; ':' detras
 	ld (06443h),a		;63de
 	push de			;63e1
@@ -672,7 +672,7 @@ DATA_leido_6445:
 letrero:		; el texto HL en la fila 3
 	ld de,00300h		;6463   ; fila 3
 pinta_texto:		; el texto ASCII de (HL) hasta 0 en la posicion DE (fila D, columna E), con la fuente kanji (0xC622)
-	call 0cd97h		;6466   ; espera al VDP
+	call 0cd97h		;6466   ; -> f04 vdp_estado | espera al VDP
 	call posicion_pantalla		;6469
 	ld a,00fh		;646c   ; color 0x0F
 	ld (0db7bh),a		;646e
@@ -687,7 +687,7 @@ L_6473:
 	push bc			;647b
 	ld a,(0db7bh)		;647c
 	ld c,a			;647f
-	call 0c622h		;6480
+	call 0c622h		;6480   ; -> f04 L_C622
 	pop bc			;6483
 	pop hl			;6484
 	ld a,d			;6485   ; 8 pixeles a la derecha; al dar la vuelta, 8 abajo
@@ -1053,8 +1053,8 @@ tecla_o_fuera:		; el puerto 0x09 bit 7 = 0 (una tecla del equipo de desarrollo?)
 	in a,(009h)		;669e   ; puerto 0x09
 	bit 7,a		;66a0
 	jr z,vuelta_menu		;66a2
-	call 0c170h		;66a4
-	jp 0c149h		;66a7
+	call 0c170h		;66a4   ; -> f04 teclado_lee
+	jp 0c149h		;66a7   ; -> f04 tecla_pulsada
 vuelta_menu:		; la pila de 0x611B y al menu
 	ld sp,(0611bh)		;66aa   ; la pila del menu
 	jp menu		;66ae
@@ -1068,7 +1068,7 @@ lee_variable:		; A = la variable DE del guion (0x53A9); CF si no existe (D entre
 	cp 011h		;66b9
 	jr nc,L_66C5		;66bb
 L_66BD:
-	call 053a9h		;66bd
+	call 053a9h		;66bd   ; -> f05 lee_variable
 	or a			;66c0
 L_66C1:
 	pop bc			;66c1
@@ -1082,7 +1082,7 @@ pon_variable:		; la variable DE = A (0x5446)
 	push hl			;66c8
 	push de			;66c9
 	push bc			;66ca
-	call 05446h		;66cb   ; 0x5446
+	call 05446h		;66cb   ; -> f05 pon_variable | 0x5446
 	or a			;66ce
 	jr L_66C1		;66cf
 lista_8:		; 8 ordenes mas
@@ -1117,7 +1117,7 @@ borra_ventana:		; el recuadro de 0x30,0x38 de 0xA0
 	ld de,00030h		;6700
 	ld bc,000a0h		;6703
 	ld a,000h		;6706
-	jp 0cdffh		;6708
+	jp 0cdffh		;6708   ; -> f04 vdp_copia_c
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_670B: lo nombran f44@670D, f44@6716, f44@67B2 (1 bytes)
@@ -1165,7 +1165,7 @@ pinta_orden:		; direccion, 0xB50D y el nombre de la orden (tabla de 0x6803) con 
 	jr c,L_674B		;6747
 	ld a,084h		;6749
 L_674B:
-	call 0414dh		;674b
+	call 0414dh		;674b   ; -> f05 tabla_palabra
 	ld a,(hl)			;674e   ; cuantas palabras lleva
 	and 007h		;674f
 	ld b,a			;6751
@@ -1203,7 +1203,7 @@ pinta_parametro:		; una palabra en hexadecimal; 0xFFxx acaba
 	dec hl			;6778
 	ld a,b			;6779   ; 0xFFxx: fin
 	inc a			;677a
-	jp z,041c9h		;677b
+	jp z,041c9h		;677b   ; -> f05 sale_dos
 	inc hl			;677e
 	inc hl			;677f
 	push hl			;6780
@@ -1399,7 +1399,7 @@ historial_linea:		; D = 1 "SD_SETM:", 2 "SD_SETM_ED:" (HL), 3 "sound_reg:" (pala
 	dec a			;6c92
 	cp 004h		;6c93
 	ret nc			;6c95
-	call 04164h		;6c96
+	call 04164h		;6c96   ; -> f05 salta_tabla_guarda
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_6C99: tabla de saltos detras de la llamada de 0x6C96 (4
@@ -1668,7 +1668,7 @@ borra_ventana2:		; como 0x66FD
 	ld de,00030h		;6e1d
 	ld bc,000a0h		;6e20
 	ld a,000h		;6e23
-	jp 0cdffh		;6e25
+	jp 0cdffh		;6e25   ; -> f04 vdp_copia_c
 
 ; ----------------------------------------------------------------------
 ; DATOS relleno_6E28: 0x00 repetido; nadie lo lee (1 bytes)

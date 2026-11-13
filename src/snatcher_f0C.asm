@@ -76,7 +76,7 @@ f0C_sonido:		; motor 0x4532: cada 16 cuadros, con 0xB881 bit 3, el sonido 4 (0x6
 	bit 3,a		;941d
 	ret z			;941f
 	ld a,004h		;9420   ; A = 4: el sonido
-	jp 06d99h		;9422
+	jp 06d99h		;9422   ; -> f05 dano
 f0C_puerto8:		; SIN LLAMADA: lee el puerto 0x08 (bit 6) y como 0x9506 deja 0xB51E y 0xB5D9
 	in a,(008h)		;9425   ; puerto 0x08 negado: bit 6
 	cpl			;9427
@@ -134,7 +134,7 @@ velocidad_azar:		; cada 16 cuadros (0x940A), una velocidad al azar de -3 a +3 (0
 	ld a,d			;9481
 	ret nz			;9482
 	push de			;9483
-	call 04110h		;9484   ; 0x4110: numero al azar
+	call 04110h		;9484   ; -> f05 azar | 0x4110: numero al azar
 	pop de			;9487
 	and 007h		;9488
 	sub 003h		;948a   ; de -3 a +4
@@ -162,7 +162,7 @@ f0C_9492:		; SIN LLAMADA: con las cifras 1-9 (0xDB15) pone un objeto IX en la ca
 	call f0C_casilla		;94aa
 	ret nc			;94ad
 	call f0C_objeto		;94ae   ; cabe: el objeto, y 0x7E01
-	jp 07e01h		;94b1
+	jp 07e01h		;94b1   ; -> f05 sonido_disparo
 
 ; ----------------------------------------------------------------------
 ; DATOS casillas_f0C: 9 parejas (x, y) de una rejilla de 3 x 3, de abajo
@@ -283,21 +283,21 @@ mira_pinta_sprites:		; color 0x0D en los 4 sprites de la mira y sus atributos (0
 	ld hl,07a20h		;956b   ; colores: 0x40 bytes de 0x0D en 0xF440
 	ld a,00dh		;956e
 	ld bc,00040h		;9570
-	call 0cc52h		;9573
+	call 0cc52h		;9573   ; -> f04 rellena_vram
 	call mira_posiciones		;9576   ; las posiciones nuevas en 0x959C
 	ld hl,0959ch		;9579   ; 4 atributos (y, x, dibujo, 0) a la VRAM 0xF610
 	ld de,07b08h		;957c
 	ld bc,00010h		;957f
-	jp 0cc3ch		;9582
+	jp 0cc3ch		;9582   ; -> f04 ram_a_vram
 mira_borra_sprites:		; color 8 en 8 sprites y los atributos de 0x95B4 (fuera de la vista)
 	ld hl,07a00h		;9585   ; colores: 0x80 bytes de 8 en 0xF400
 	ld a,008h		;9588
 	ld bc,00080h		;958a
-	call 0cc52h		;958d
+	call 0cc52h		;958d   ; -> f04 rellena_vram
 	ld hl,095b4h		;9590   ; 8 atributos a la VRAM 0xF600
 	ld de,07b00h		;9593
 	ld bc,00020h		;9596
-	jp 0cc3ch		;9599
+	jp 0cc3ch		;9599   ; -> f04 ram_a_vram
 
 ; ----------------------------------------------------------------------
 ; DATOS mira_atributos: 4 atributos de sprite (y, x, dibujo, color) de la
@@ -383,7 +383,7 @@ disparo_mira:		; mira un disparo: el mismo numero -> CF; libre -> vuelve con E
 	ret z			;960b
 	inc e			;960c
 	ld a,018h		;960d
-	call 04173h		;960f
+	call 04173h		;960f   ; -> f05 suma_hl_a
 	djnz disparo_mira		;9612
 disparo_ocupado:		; CF = 1
 	scf			;9614   ; CF = 1: no se dispara
@@ -400,12 +400,12 @@ f0C_9616:		; SIN LLAMADA: una vez (0x6A6C), el sonido de la entrada 0 de 0xD139 
 	push hl			;9624
 	add a,a			;9625
 	ld hl,0d139h		;9626   ; la peticion de sonido 0 de la tabla de 0xD139
-	call 04173h		;9629
+	call 04173h		;9629   ; -> f05 suma_hl_a
 	ld a,(hl)			;962c
 	inc hl			;962d
 	ld h,(hl)			;962e
 	ld l,a			;962f
-	call 0c8b9h		;9630
+	call 0c8b9h		;9630   ; -> f04 sonido_826F
 	pop hl			;9633
 	pop ix		;9634
 	ret			;9636
@@ -443,24 +443,24 @@ disparo:		; un disparo: cuenta sus cuadros (+2) y su vida (+5); al acabar borra 
 disparo_dibujo:		; el dibujo del paso (+5) de la tabla 0x96AB, al atributo del sprite (+1)
 	ld a,(ix+005h)		;9672   ; dibujo segun el paso
 	ld de,096abh		;9675
-	call 04178h		;9678
+	call 04178h		;9678   ; -> f05 suma_de_a
 	ld a,(ix+001h)		;967b   ; el byte de dibujo del atributo del sprite +1
 	add a,a			;967e
 	ld hl,07b01h		;967f
-	call 04173h		;9682
+	call 04173h		;9682   ; -> f05 suma_hl_a
 	ld a,(de)			;9685
 	ld bc,00001h		;9686
-	call 0cc52h		;9689
+	call 0cc52h		;9689   ; -> f04 rellena_vram
 	ld (ix+002h),001h		;968c
 	ret			;9690
 disparo_fin:		; el sprite fuera (y = 0xE0) y el disparo libre
 	ld a,(ix+001h)		;9691   ; y = 0xE0: sprite oculto
 	add a,a			;9694
 	ld hl,07b00h		;9695
-	call 04173h		;9698
+	call 04173h		;9698   ; -> f05 suma_hl_a
 	ld a,0e0h		;969b
 	ld bc,00001h		;969d
-	call 0cc52h		;96a0
+	call 0cc52h		;96a0   ; -> f04 rellena_vram
 	xor a			;96a3   ; libre
 	ld (ix+000h),a		;96a4
 	ld (ix+016h),a		;96a7
@@ -510,7 +510,7 @@ dispara_casilla:		; C = casilla + 1: un disparo libre, 0x9785 lo cuenta, el soni
 	call disparo_libre		;96e1
 	ret c			;96e4
 	call cuenta_disparos		;96e5   ; cuenta el disparo
-	call 07e01h		;96e8
+	call 07e01h		;96e8   ; -> f05 sonido_disparo
 	ld b,e			;96eb   ; los 6 bytes de la casilla en 0x9792
 	ld a,c			;96ec
 	add a,a			;96ed
@@ -518,7 +518,7 @@ dispara_casilla:		; C = casilla + 1: un disparo libre, 0x9785 lo cuenta, el soni
 	add a,a			;96ef
 	add a,d			;96f0
 	ld de,09792h		;96f1
-	call 04178h		;96f4
+	call 04178h		;96f4   ; -> f05 suma_de_a
 	push hl			;96f7
 	pop ix		;96f8
 	exx			;96fa
@@ -580,19 +580,19 @@ dispara_casilla:		; C = casilla + 1: un disparo libre, 0x9785 lo cuenta, el soni
 	ld a,b			;9756   ; su atributo de sprite (0x9781: y, x, dibujo, color) a la VRAM 0xF600
 	add a,a			;9757
 	ld de,07b00h		;9758
-	call 04178h		;975b
+	call 04178h		;975b   ; -> f05 suma_de_a
 	ld hl,09781h		;975e
 	ld bc,00004h		;9761
-	call 0cc3ch		;9764
+	call 0cc3ch		;9764   ; -> f04 ram_a_vram
 	ld a,(ix+001h)		;9767   ; y sus colores
 	add a,a			;976a
 	add a,a			;976b
 	add a,a			;976c
 	ld hl,07a00h		;976d
-	call 04173h		;9770
+	call 04173h		;9770   ; -> f05 suma_hl_a
 	ld a,(09784h)		;9773
 	ld bc,00010h		;9776
-	jp 0cc52h		;9779
+	jp 0cc52h		;9779   ; -> f04 rellena_vram
 disparo_no:		; fuera de la pantalla: no hay disparo
 	ld (ix+000h),000h		;977c   ; libre otra vez
 	ret			;9780

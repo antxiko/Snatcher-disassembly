@@ -34,7 +34,7 @@ objeto_carga:		; HL = posicion en el fichero 20 (+disco): su largo (cabecera de 
 	ld bc,00002h		;7015   ; los 2 bytes de la cabecera = largo del registro
 	ld de,0d200h		;7018
 	ld a,020h		;701b
-	call 044f8h		;701d
+	call 044f8h		;701d   ; -> f05 fichero_disco
 	call lee_fichero20		;7020
 	pop hl			;7023
 	ld bc,(0d200h)		;7024   ; el registro entero en el sitio libre
@@ -43,7 +43,7 @@ objeto_carga:		; HL = posicion en el fichero 20 (+disco): su largo (cabecera de 
 	push hl			;702d
 	call lee_fichero20		;702e
 	pop de			;7031
-	call 06216h		;7032   ; 0x6216: un hueco en la tabla de objetos (IX)
+	call 06216h		;7032   ; -> f05 objeto_hueco | 0x6216: un hueco en la tabla de objetos (IX)
 	pop hl			;7035
 	push hl			;7036
 	pop iy		;7037
@@ -69,10 +69,10 @@ objeto_graficos:		; la capa (0xB5D5), los colores del registro (+0x15) y los gra
 	add hl,de			;705f
 	call colores_registro		;7060
 	ld a,(iy+008h)		;7063   ; fichero de graficos (con el bit 7, + disco) y su posicion
-	call 044f3h		;7066
+	call 044f3h		;7066   ; -> f05 fichero_disco7
 	ld l,(iy+009h)		;7069
 	ld h,(iy+00ah)		;706c
-	call 0c275h		;706f
+	call 0c275h		;706f   ; -> f04 bancos_45
 	push hl			;7072
 	call d200_a_8000		;7073
 	ld hl,0dbabh		;7076
@@ -80,17 +80,17 @@ objeto_graficos:		; la capa (0xB5D5), los colores del registro (+0x15) y los gra
 	pop hl			;707b
 	ld de,09000h		;707c   ; 0x2E00 bytes a 0x9000 por la cache (0x6B4C)
 	ld bc,02e00h		;707f
-	call 06b4ch		;7082
-	call 0c289h		;7085
+	call 06b4ch		;7082   ; -> f05 lee_con_cache2
+	call 0c289h		;7085   ; -> f04 bancos_normal
 	ld c,(ix+008h)		;7088   ; C = capa: descomprime en dibujos de 8x8 (0x7566)
-	call 0c275h		;708b
+	call 0c275h		;708b   ; -> f04 bancos_45
 	push ix		;708e
 	call descomprime_objeto		;7090
 	ld a,(0dbabh)		;7093
 	and a			;7096
-	call nz,06be3h		;7097
+	call nz,06be3h		;7097   ; -> f05 cache_cambia
 	pop ix		;709a
-	call 0c289h		;709c
+	call 0c289h		;709c   ; -> f04 bancos_normal
 	ld a,(0da09h)		;709f   ; la capa siguiente: + los dibujos que ha ocupado (0xDA09)
 	ld b,a			;70a2
 	ld a,(0b5d5h)		;70a3
@@ -122,7 +122,7 @@ escena_carga:		; HL = posicion en el fichero 20 (+disco): el registro de la esce
 	exx			;70de
 	ld hl,0b770h		;70df   ; 0xB770: 0x0F bytes a 0
 	ld bc,0000fh		;70e2
-	call 040e4h		;70e5
+	call 040e4h		;70e5   ; -> f05 borra
 	exx			;70e8
 	ld bc,00800h		;70e9   ; 0x800 bytes del fichero 20 en 0x9800
 	ld de,09800h		;70ec
@@ -131,15 +131,15 @@ escena_carga:		; HL = posicion en el fichero 20 (+disco): el registro de la esce
 	and a			;70f5
 	call z,escena_colores		;70f6
 	ld a,(09808h)		;70f9   ; fichero de graficos (0x9808) y posicion (0x9809)
-	call 044f3h		;70fc
+	call 044f3h		;70fc   ; -> f05 fichero_disco7
 	ld hl,0dbabh		;70ff
 	ld (hl),000h		;7102
 	ld hl,(09809h)		;7104
-	call 0c275h		;7107
+	call 0c275h		;7107   ; -> f04 bancos_45
 	ld de,09000h		;710a   ; 0x2E00 a 0x9000 (bancos 4-5)
 	ld bc,02e00h		;710d
-	call 06b4ch		;7110
-	call 0c289h		;7113
+	call 06b4ch		;7110   ; -> f05 lee_con_cache2
+	call 0c289h		;7113   ; -> f04 bancos_normal
 	ld a,(0b5d4h)		;7116   ; 0xB5D4 = 1: sin recuadro
 	dec a			;7119
 	jr z,escena_fondo		;711a
@@ -158,7 +158,7 @@ escena_fondo:		; pinta el fondo: 0x9825 a 0xB596, y el dibujo descomprimido (0x7
 	ld de,(09828h)		;7140
 	call casilla_a_vram		;7144
 	ld a,(09804h)		;7147   ; 0x9804: dos formas de comprimir
-	call 0c275h		;714a
+	call 0c275h		;714a   ; -> f04 bancos_45
 	and a			;714d
 	jr z,escena_fondo2		;714e
 	call fondo_forma2		;7150
@@ -168,8 +168,8 @@ escena_fondo2:		; la forma de 0x7717
 escena_fin:		; cache y bancos normales
 	ld a,(0dbabh)		;7158   ; 0xDBAB: lo leido se queda en la cache (0x6BE3)
 	and a			;715b
-	call nz,06be3h		;715c
-	jp 0c289h		;715f   ; bancos normales
+	call nz,06be3h		;715c   ; -> f05 cache_cambia
+	jp 0c289h		;715f   ; -> f04 bancos_normal | bancos normales
 escena_pinta:		; borra el recuadro (0x7429), los colores (0x748A), el dibujo a la pantalla (0x7A9C) y el sitio libre detras del registro
 	ld a,(0b5d4h)		;7162   ; 0xB5D4 = 2: sin borrar
 	dec a			;7165
@@ -201,9 +201,9 @@ escena_colores:		; los colores por defecto y los del registro de la escena (0x98
 	call colores_defecto		;718c   ; por defecto
 	ld hl,09815h		;718f   ; los del registro
 	call colores_registro		;7192
-	call 0c275h		;7195
+	call 0c275h		;7195   ; -> f04 bancos_45
 	call d200_a_8000		;7198
-	jp 0c289h		;719b
+	jp 0c289h		;719b   ; -> f04 bancos_normal
 d200_a_8000:		; 0x800 bytes de 0xD200 a 0x8000 (bancos 4-5)
 	ld hl,0d200h		;719e   ; la tabla de colores, al banco
 	ld de,08000h		;71a1
@@ -226,7 +226,7 @@ orden_escena:		; la orden siguiente de la lista (HL): 0 acaba (0x7447); 1-0x26 p
 	ret nc			;71be
 	ld bc,orden_escena		;71bf
 	push bc			;71c2
-	call 04164h		;71c3
+	call 04164h		;71c3   ; -> f05 salta_tabla_guarda
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_71C6: tabla de saltos detras de la llamada de 0x71C3 (11
@@ -255,17 +255,17 @@ L_7212:
 	ret			;7212
 orden_escena_25:		; 0x5A4D, 0x5768 (si 0xB5D4 = 0) y borra la tabla de sprites (0x721F)
 	push hl			;7213
-	call 05a4dh		;7214   ; 0x5A4D
+	call 05a4dh		;7214   ; -> f05 objetos_quitar | 0x5A4D
 	ld a,(0b5d4h)		;7217
 	and a			;721a
-	call z,05768h		;721b
+	call z,05768h		;721b   ; -> f05 pinta_cambios
 	pop hl			;721e
 borra_sprites:		; 0x400 bytes a 0 en la VRAM 0xF800 (0x7C00 * 2)
 	push hl			;721f
 	ld hl,07c00h		;7220   ; 0x7C00 * 2 = 0xF800
 	ld bc,00400h		;7223
 	xor a			;7226
-	call 0cc52h		;7227
+	call 0cc52h		;7227   ; -> f04 rellena_vram
 	pop hl			;722a
 	ret			;722b
 orden_escena_11:		; escena nueva (palabra) con 0xB5D4 = 2
@@ -274,7 +274,7 @@ orden_escena_11:		; escena nueva (palabra) con 0xB5D4 = 2
 orden_escena_06:		; escena nueva (palabra) con 0xB5D4 = 1
 	ld a,001h		;7230   ; 0xB5D4 = 1
 escena_nueva:		; la palabra = posicion en el fichero 20; 0xDB1E = 1; carga la escena (0x70C2)
-	call 041e3h		;7232   ; la posicion
+	call 041e3h		;7232   ; -> f05 lee_palabra | la posicion
 	push hl			;7235
 	ex de,hl			;7236
 	ld (0b5d4h),a		;7237
@@ -306,19 +306,19 @@ orden_escena_01:		; ESCENA: la palabra = su posicion en el fichero 20; la carga 
 L_7269:
 	ld (0b5d6h),a		;7269
 escena_y_pinta:		; la palabra: carga y pinta (0x728E)
-	call 041e3h		;726c   ; la posicion
+	call 041e3h		;726c   ; -> f05 lee_palabra | la posicion
 	push hl			;726f
 	call escena_completa		;7270
 escena_objeto:		; 0x574F, 0x5A44, y la escena como objeto 0 de la tabla (0x6216) con su registro en 0x9800
-	call 0574fh		;7273   ; 0x574F
+	call 0574fh		;7273   ; -> f05 repinta_todo | 0x574F
 L_7276:
-	call 05a44h		;7276
-	call 06216h		;7279
+	call 05a44h		;7276   ; -> f05 objetos_vacios
+	call 06216h		;7279   ; -> f05 objeto_hueco
 	ld (ix+000h),080h		;727c   ; activo, registro 0x9800
 	ld de,09800h		;7280
 	ld (ix+00ah),d		;7283
 	ld (ix+009h),e		;7286
-	call 05a76h		;7289
+	call 05a76h		;7289   ; -> f05 objeto_empieza
 	pop hl			;728c
 	ret			;728d
 escena_completa:		; carga (0x70C2) y pinta (0x7162) la escena DE; 0x5ABD
@@ -327,13 +327,13 @@ escena_completa:		; carga (0x70C2) y pinta (0x7162) la escena DE; 0x5ABD
 	ld (0b5d4h),a		;7290
 	call escena_carga		;7293
 	call escena_pinta		;7296
-	jp 05abdh		;7299
+	jp 05abdh		;7299   ; -> f05 escena_ordenes
 orden_escena_16:		; borra objetos (0x74A7) y pone uno (0x72B4) con 0x597D
 	call objetos_borra		;729c   ; sin objetos
 orden_escena_1C:		; pone un objeto (0x72B4) y 0x597D
 	call objeto_pon		;729f   ; el objeto
 	push hl			;72a2
-	call 0597dh		;72a3
+	call 0597dh		;72a3   ; -> f05 capa_00
 	pop hl			;72a6
 	ret			;72a7
 orden_escena_10:		; borra objetos y pone uno, 0xB5A7 = 0
@@ -346,7 +346,7 @@ orden_escena_22:		; 0xB5A7 = 0
 	pop hl			;72b2
 	ret			;72b3
 objeto_pon:		; dos palabras (0x41D6): DE = posicion en el fichero 20, BC = sitio (fila, columna)
-	call 041d6h		;72b4   ; DE, BC
+	call 041d6h		;72b4   ; -> f05 lee_dos | DE, BC
 	push hl			;72b7
 	push bc			;72b8
 	ex de,hl			;72b9
@@ -359,14 +359,14 @@ objeto_pon2:		; carga el objeto (0x7010) y le pone el sitio
 	pop bc			;72c5
 	ld (ix+001h),b		;72c6   ; +1/+2 = sitio
 	ld (ix+002h),c		;72c9
-	call 05a76h		;72cc
+	call 05a76h		;72cc   ; -> f05 objeto_empieza
 	pop hl			;72cf
 	ret			;72d0
 orden_escena_03:		; como la 0x02 sin ocupar sitio (0xB5D3 = 1)
 	call objeto_pon_aparte		;72d1   ; 0x72D6
 	jr orden_escena_22		;72d4
 objeto_pon_aparte:		; dos palabras y 0xB5D3 = 1
-	call 041d6h		;72d6   ; DE, BC
+	call 041d6h		;72d6   ; -> f05 lee_dos | DE, BC
 	push hl			;72d9
 	push bc			;72da
 	ex de,hl			;72db
@@ -376,9 +376,9 @@ orden_escena_04:		; 0x7B88 (tambien la 0x0D)
 	jp orden_escena_0D		;72e1   ; 0x7B88
 orden_escena_09:		; quita el objeto IX (0x6264) y vuelve a la capa 1
 	push hl			;72e4
-	call 06264h		;72e5   ; 0x6264
-	call 05768h		;72e8
-	call 05753h		;72eb
+	call 06264h		;72e5   ; -> f05 objeto_cuadro | 0x6264
+	call 05768h		;72e8   ; -> f05 pinta_cambios
+	call 05753h		;72eb   ; -> f05 repinta_todo2
 	call objetos_capa		;72ee
 	ld (ix+000h),000h		;72f1   ; libre
 	pop hl			;72f5
@@ -392,14 +392,14 @@ orden_escena_14:		; borra objetos y como la 0x0B
 orden_escena_0B:		; pone un objeto, 0x5977 y 0xB5A7 = 1
 	call objeto_pon		;7301   ; el objeto
 	push hl			;7304
-	call 05977h		;7305   ; 0x5977
+	call 05977h		;7305   ; -> f05 capa_80 | 0x5977
 	call capa_1		;7308
 	pop hl			;730b
 	ret			;730c
 orden_escena_1D:		; pone un objeto, 0xB5A7 = 1 y 0x5977
 	call objeto_pon		;730d   ; el objeto
 	call capa_1		;7310
-	call 05977h		;7313
+	call 05977h		;7313   ; -> f05 capa_80
 	ret			;7316
 orden_escena_0E:		; pantalla en negro de color 0x88 (tambien la 0x21)
 	ld c,088h		;7317   ; C = 0x88
@@ -412,16 +412,16 @@ pantalla_borra:		; pantalla apagada, rectangulo de C de 0xE0 lineas y sin sprite
 	push hl			;7321
 	push bc			;7322
 	call desplazamiento_0		;7323   ; 0x7530: desplazamiento 0
-	call 05a44h		;7326
-	call 0ccffh		;7329
+	call 05a44h		;7326   ; -> f05 objetos_vacios
+	call 0ccffh		;7329   ; -> f04 pantalla_no
 	pop bc			;732c
 	ld a,c			;732d   ; el color
 	ld bc,000e0h		;732e
 	ld d,000h		;7331
 	ld h,d			;7333
 	ld l,d			;7334
-	call 0cdb7h		;7335   ; 0xCDB7
-	call 0cd8eh		;7338
+	call 0cdb7h		;7335   ; -> f04 vdp_rellena | 0xCDB7
+	call 0cd8eh		;7338   ; -> f04 vdp_espera
 	call borra_sprites		;733b   ; sin sprites
 	pop hl			;733e
 	ret			;733f
@@ -438,16 +438,16 @@ color_pon:		; C = numero
 	push hl			;734b
 	add a,a			;734c
 	ld hl,0cd70h		;734d
-	call 04173h		;7350
+	call 04173h		;7350   ; -> f05 suma_hl_a
 	ld d,(hl)			;7353
 	inc hl			;7354
 	ld e,(hl)			;7355
 	pop hl			;7356
 	ld a,c			;7357
-	jp 0cd2eh		;7358   ; 0xCD2E lo pone
+	jp 0cd2eh		;7358   ; -> f04 color_pon_vdp | 0xCD2E lo pone
 orden_escena_13:		; pantalla encendida
 	push hl			;735b
-	call 0cce9h		;735c   ; 0xCCE9
+	call 0cce9h		;735c   ; -> f04 pantalla_si | 0xCCE9
 	pop hl			;735f
 	ret			;7360
 orden_escena_26:		; como la 0x15 con el desplazamiento 0x9802 a 0
@@ -455,7 +455,7 @@ orden_escena_26:		; como la 0x15 con el desplazamiento 0x9802 a 0
 	ld (09802h),a		;7362
 	ld (09803h),a		;7365
 orden_escena_15:		; RECUADRO: dos palabras = esquina y tamano (0xB586/0xB588)
-	call 041d6h		;7368   ; BC tamano, DE esquina
+	call 041d6h		;7368   ; -> f05 lee_dos | BC tamano, DE esquina
 	ld (0b588h),bc		;736b
 	ld (0b586h),de		;736f
 	push hl			;7373
@@ -468,7 +468,7 @@ orden_escena_0F:		; la cortina (0x7AD0) y 0xB5D4 = 0xDB1E = 0
 	ld (0b5d4h),a		;737e
 	ld (0db1eh),a		;7381
 escena_574F:		; 0x574F
-	call 0574fh		;7384   ; 0x574F
+	call 0574fh		;7384   ; -> f05 repinta_todo | 0x574F
 	pop hl			;7387
 	ret			;7388
 orden_escena_17:		; como la 0x0B, 0xB5AA = 1 y 0x5982
@@ -477,7 +477,7 @@ orden_escena_17:		; como la 0x0B, 0xB5AA = 1 y 0x5982
 	ld a,001h		;738d   ; 0xB5AA = 1
 	ld (0b5aah),a		;738f
 	call objetos_capa		;7392
-	call 05982h		;7395
+	call 05982h		;7395   ; -> f05 copia_40_0
 	pop hl			;7398
 	ret			;7399
 orden_escena_18:		; borra el recuadro (0x7429) con 0xB5D6 = 1
@@ -497,7 +497,7 @@ orden_escena_19:		; pinta el recuadro (0x7447) con 0xB5D6 = 1
 	pop hl			;73b2
 	ret			;73b3
 orden_escena_1A:		; dos palabras, un byte y otra palabra: copia de un trozo de pantalla (0x7A91)
-	call 041d6h		;73b4   ; BC, DE
+	call 041d6h		;73b4   ; -> f05 lee_dos | BC, DE
 	ld a,(hl)			;73b7   ; A
 	inc hl			;73b8
 	push hl			;73b9
@@ -515,8 +515,8 @@ orden_escena_1A:		; dos palabras, un byte y otra palabra: copia de un trozo de p
 orden_escena_1E:		; el recuadro (0xB586/0xB588) en negro de color 0x88
 	push hl			;73c7
 	call desplazamiento_0		;73c8   ; 0x7530
-	call 0574fh		;73cb
-	call 05a44h		;73ce
+	call 0574fh		;73cb   ; -> f05 repinta_todo
+	call 05a44h		;73ce   ; -> f05 objetos_vacios
 	ld bc,(0b588h)		;73d1   ; tamano en pixeles
 	ld a,b			;73d5
 	add a,a			;73d6
@@ -539,7 +539,7 @@ orden_escena_1E:		; el recuadro (0xB586/0xB588) en negro de color 0x88
 	ld l,a			;73e9
 	ld a,088h		;73ea
 	ld d,000h		;73ec
-	call 0cdb7h		;73ee
+	call 0cdb7h		;73ee   ; -> f04 vdp_rellena
 	pop hl			;73f1
 	ret			;73f2
 orden_escena_1F:		; rectangulo negro de 0xA0 x 0x68 en (8, 8)
@@ -548,13 +548,13 @@ orden_escena_1F:		; rectangulo negro de 0xA0 x 0x68 en (8, 8)
 	ld hl,00808h		;73f7
 	xor a			;73fa
 	ld d,a			;73fb
-	call 0cdb7h		;73fc
+	call 0cdb7h		;73fc   ; -> f04 vdp_rellena
 	pop hl			;73ff
 	ret			;7400
 orden_escena_20:		; la paleta de 0x740A (0xCD80)
 	push hl			;7401
 	ld hl,0740ah		;7402   ; 0x740A
-	call 0cd80h		;7405
+	call 0cd80h		;7405   ; -> f04 paleta_lista
 	pop hl			;7408
 	ret			;7409
 
@@ -589,7 +589,7 @@ recuadro_borra:		; con 0xB5D6, el recuadro de 0xB586/0xB588 en color 0 (0x6732)
 	ld d,a			;7440
 	sla b		;7441
 	xor a			;7443
-	jp 06732h		;7444
+	jp 06732h		;7444   ; -> f05 rectangulo
 recuadro_pinta:		; fin de la lista de la escena: 0xBA01-0xBA08 (0x7548) y, con 0xB5D6 bit 0, el recuadro con 0x67A7 y 0x67ED
 	push hl			;7447
 	call caja_mira		;7448   ; la caja de la mira
@@ -598,10 +598,10 @@ recuadro_pinta:		; fin de la lista de la escena: 0xBA01-0xBA08 (0x7548) y, con 0
 	bit 0,a		;744f
 	ret z			;7451
 	push hl			;7452
-	call 05a4dh		;7453
+	call 05a4dh		;7453   ; -> f05 objetos_quitar
 	ld a,(0b5d4h)		;7456
 	and a			;7459
-	call z,05768h		;745a
+	call z,05768h		;745a   ; -> f05 pinta_cambios
 	ld hl,00300h		;745d   ; esquina y tamano en pixeles
 	ld bc,(0b586h)		;7460
 	ld de,(0b588h)		;7464
@@ -619,9 +619,9 @@ recuadro_pinta:		; fin de la lista de la escena: 0xBA01-0xBA08 (0x7548) y, con 0
 	sla b		;7473
 	sla c		;7475
 	sla c		;7477
-	call 067a7h		;7479   ; 0x67A7
+	call 067a7h		;7479   ; -> f05 rectangulo_mueve | 0x67A7
 recuadro_espera:		; 0x67ED hasta que 0xB585 = 0
-	call 067edh		;747c   ; 0x67ED
+	call 067edh		;747c   ; -> f05 rectangulo_paso | 0x67ED
 	ld a,(0b585h)		;747f
 	and a			;7482
 	jr nz,recuadro_espera		;7483
@@ -637,12 +637,12 @@ color_escena:		; un color
 	ld a,(hl)			;7492   ; de la tabla de 0xCD70
 	add a,a			;7493
 	ld hl,0cd70h		;7494
-	call 04173h		;7497
+	call 04173h		;7497   ; -> f05 suma_hl_a
 	ld d,(hl)			;749a   ; el color (dos bytes)
 	inc hl			;749b
 	ld e,(hl)			;749c
 	ld a,c			;749d
-	call 0cd2eh		;749e   ; al registro de paleta C
+	call 0cd2eh		;749e   ; -> f04 color_pon_vdp | al registro de paleta C
 	inc c			;74a1   ; el siguiente numero
 	pop hl			;74a2
 	inc hl			;74a3
@@ -657,10 +657,10 @@ objetos_borra:		; vuelve al sitio libre de la escena y borra los objetos de 0x8E
 	ld hl,08100h		;74b3   ; 0x200 bytes a 0 en 0x8100 y en 0x8900
 	ld bc,00200h		;74b6
 	push bc			;74b9
-	call 040e4h		;74ba
+	call 040e4h		;74ba   ; -> f05 borra
 	ld hl,08900h		;74bd
 	pop bc			;74c0
-	call 040e4h		;74c1
+	call 040e4h		;74c1   ; -> f05 borra
 	pop hl			;74c4
 	ret			;74c5
 objeto_borra:		; 0x1F bytes a 0, salvo los de 0x40
@@ -670,7 +670,7 @@ objeto_borra:		; 0x1F bytes a 0, salvo los de 0x40
 	cp 040h		;74c9
 	jr z,objeto_borra2		;74cb
 	ld bc,0001fh		;74cd
-	call 040e4h		;74d0
+	call 040e4h		;74d0   ; -> f05 borra
 objeto_borra2:		; el siguiente
 	pop bc			;74d3
 	pop hl			;74d4
@@ -679,8 +679,8 @@ objeto_borra2:		; el siguiente
 	djnz objeto_borra		;74d9
 	ret			;74db
 lee_fichero20:		; BC bytes del fichero 20 (+disco) en DE por la cache (0x6B4C); salva 0xBE00 en 0x8000
-	call 0c275h		;74dc   ; bancos 4-5 y banco 3
-	call 0c2b0h		;74df
+	call 0c275h		;74dc   ; -> f04 bancos_45 | bancos 4-5 y banco 3
+	call 0c2b0h		;74df   ; -> f04 banco3_a000
 	push hl			;74e2
 	push de			;74e3
 	push bc			;74e4
@@ -691,10 +691,10 @@ lee_fichero20:		; BC bytes del fichero 20 (+disco) en DE por la cache (0x6B4C); 
 	pop bc			;74f0
 	pop de			;74f1
 	pop hl			;74f2
-	call 0c289h		;74f3
+	call 0c289h		;74f3   ; -> f04 bancos_normal
 	ld a,020h		;74f6   ; fichero 20 + disco
-	call 044f8h		;74f8
-	jp 06b4ch		;74fb
+	call 044f8h		;74f8   ; -> f05 fichero_disco
+	jp 06b4ch		;74fb   ; -> f05 lee_con_cache2
 recuadro_centro:		; 0x5969 con la mitad del tamano menos el desplazamiento de 0x9803
 	ld a,(0b589h)		;74fe   ; tamano / 2
 	srl a		;7501
@@ -703,7 +703,7 @@ recuadro_centro:		; 0x5969 con la mitad del tamano menos el desplazamiento de 0x
 	neg		;7507
 	add a,d			;7509
 	ld d,a			;750a
-	jp 05969h		;750b
+	jp 05969h		;750b   ; -> f05 limite_columnas
 capa_0:		; 0xB5A7 = 0
 	xor a			;750e   ; 0
 	jr capa_pon		;750f
@@ -787,7 +787,7 @@ descomprime_objeto:		; C = capa: descomprime los graficos de 0x9000 a dibujos de
 	ld (0da02h),hl		;7592
 	ld a,c			;7595   ; 0x8D00 + C: la marca de cada dibujo
 	ld hl,08d00h		;7596
-	call 04173h		;7599
+	call 04173h		;7599   ; -> f05 suma_hl_a
 	ld (0da06h),hl		;759c
 	ld a,c			;759f   ; dibujos que caben en la fila (0x20 - columna)
 	and 01fh		;75a0
@@ -1004,7 +1004,7 @@ marca_byte2:		; el siguiente
 	ld de,00008h		;76e5
 	add hl,de			;76e8
 	ld (0da0ch),hl		;76e9
-	call 0c289h		;76ec
+	call 0c289h		;76ec   ; -> f04 bancos_normal
 	ld a,(0da08h)		;76ef   ; opaco = 0x80; con transparentes = 0
 	and a			;76f2
 	ld a,000h		;76f3
@@ -1015,7 +1015,7 @@ marca_pon:		; la marca en 0x8D00 y el siguiente
 	ld (de),a			;76fd
 	inc de			;76fe
 	ld (0da06h),de		;76ff
-	call 0c275h		;7703
+	call 0c275h		;7703   ; -> f04 bancos_45
 	xor a			;7706
 	ld (0da08h),a		;7707
 	dec c			;770a
@@ -1478,7 +1478,7 @@ colores_defecto2:		; una fila
 colores_defecto3:		; 8 veces el color
 	push bc			;79cb
 	ld bc,00008h		;79cc   ; 0x40E5
-	call 040e5h		;79cf
+	call 040e5h		;79cf   ; -> f05 rellena
 	pop bc			;79d2
 	inc a			;79d3   ; el color siguiente (0-15)
 	and 00fh		;79d4
@@ -1510,7 +1510,7 @@ bloque_vram:		; 8 filas del bloque a la VRAM (0xCC3C), con los sprites apagados 
 	push bc			;7a08   ; bit 6: sprites fuera
 	push de			;7a09
 	push hl			;7a0a
-	call 0cd0ah		;7a0b
+	call 0cd0ah		;7a0b   ; -> f04 sprites_fuera
 	pop hl			;7a0e
 	pop de			;7a0f
 	pop bc			;7a10
@@ -1529,7 +1529,7 @@ bloque_fila:		; una fila: B * 8 bytes (o 0x100)
 	jr nz,bloque_fila2		;7a1e
 	inc b			;7a20
 bloque_fila2:		; a la VRAM
-	call 0cc3ch		;7a21   ; 0xCC3C
+	call 0cc3ch		;7a21   ; -> f04 ram_a_vram | 0xCC3C
 	ld hl,00080h		;7a24   ; la fila siguiente de la VRAM
 	add hl,de			;7a27
 	ex de,hl			;7a28
@@ -1560,7 +1560,7 @@ tabla_fila:		; una fila
 	inc b			;7a46
 tabla_fila2:		; a la VRAM
 	ex de,hl			;7a47
-	call 0cc3ch		;7a48   ; 0xCC3C
+	call 0cc3ch		;7a48   ; -> f04 ram_a_vram | 0xCC3C
 	ex de,hl			;7a4b
 	ld bc,00080h		;7a4c
 	add hl,bc			;7a4f
@@ -1658,10 +1658,10 @@ copia_rect:		; HL origen (automodificado en 0x7AAB), DE destino, BC tamano: copi
 	and a			;7ac2
 	jp nz,copia_rect2		;7ac3
 	ld a,001h		;7ac6
-	jp 0cdf6h		;7ac8
+	jp 0cdf6h		;7ac8   ; -> f04 vdp_copia
 copia_rect2:		; 0xCEA0 con 0x28
 	ld a,028h		;7acb   ; 0x28
-	jp 0cea0h		;7acd
+	jp 0cea0h		;7acd   ; -> f04 vdp_copia2
 cortina:		; las 30 posiciones de 0x7ADE a 0xDB82 y la cortina que se abre (0x7D97)
 	ld hl,07adeh		;7ad0   ; 0x1E bytes
 	ld de,0db82h		;7ad3
@@ -1762,16 +1762,16 @@ orden_escena_0D:		; quita objetos (0x7BAD) y otros cambian de dibujo (0x7B9D)
 	push ix		;7b88
 	push hl			;7b8a
 	call objetos_quita		;7b8b   ; 0x7BAD
-	call 056edh		;7b8e   ; 0x56ED
+	call 056edh		;7b8e   ; -> f05 pinta_todo | 0x56ED
 	pop hl			;7b91
 	call objetos_cambia		;7b92   ; los cambios
 	pop ix		;7b95
 	push hl			;7b97
-	call 05768h		;7b98   ; 0x5768
+	call 05768h		;7b98   ; -> f05 pinta_cambios | 0x5768
 	pop hl			;7b9b
 	ret			;7b9c
 objetos_cambia:		; pares (palabra, byte) hasta 0: el objeto de esa palabra pasa a la capa del byte
-	call 041e3h		;7b9d   ; la palabra
+	call 041e3h		;7b9d   ; -> f05 lee_palabra | la palabra
 	ld a,d			;7ba0   ; 0: fin
 	or e			;7ba1
 	ret z			;7ba2
@@ -1783,7 +1783,7 @@ objetos_cambia:		; pares (palabra, byte) hasta 0: el objeto de esa palabra pasa 
 	pop hl			;7baa
 	jr objetos_cambia		;7bab
 objetos_quita:		; palabras hasta 0: quita los objetos con ese numero (0x7BBC)
-	call 041e3h		;7bad   ; la palabra
+	call 041e3h		;7bad   ; -> f05 lee_palabra | la palabra
 	ld a,d			;7bb0
 	or e			;7bb1
 	ret z			;7bb2
@@ -1795,7 +1795,7 @@ objetos_quita:		; palabras hasta 0: quita los objetos con ese numero (0x7BBC)
 	jr objetos_quita		;7bba
 objeto_quita:		; 0x5A68 y busca en los 15 objetos de 0x8E00 el de numero L+1 (+0x13)
 	push hl			;7bbc   ; 0x5A68
-	call 05a68h		;7bbd
+	call 05a68h		;7bbd   ; -> f05 movimiento_vacio
 	pop hl			;7bc0
 	ld ix,08e00h		;7bc1
 	ld b,00fh		;7bc5
@@ -1815,7 +1815,7 @@ objeto_quita3:		; si es el, 0x6264
 	cp (ix+013h)		;7bdb
 	ret nz			;7bde
 	push hl			;7bdf
-	call 06264h		;7be0
+	call 06264h		;7be0   ; -> f05 objeto_cuadro
 	pop hl			;7be3
 	ret			;7be4
 objeto_cambia:		; 0x7BEF hasta que no haya mas
@@ -1829,7 +1829,7 @@ objeto_cambia:		; 0x7BEF hasta que no haya mas
 objeto_capa:		; mueve los dibujos de un objeto a otra capa y recoloca los demas
 	ld a,c			;7bef   ; la capa nueva
 	ld (0d200h),a		;7bf0
-	call 06241h		;7bf3   ; 0x6241: el objeto
+	call 06241h		;7bf3   ; -> f05 L_6241 | 0x6241: el objeto
 	ret nz			;7bf6
 	ld a,(ix+008h)		;7bf7   ; su capa
 	ld (0d201h),a		;7bfa
@@ -1879,13 +1879,13 @@ objeto_capa2:		; posiciones de origen y destino en la VRAM
 	pop bc			;7c3e
 	ld a,(0d202h)		;7c3f
 	ld de,08d00h		;7c42   ; y sus marcas en 0x8D00
-	call 04178h		;7c45
+	call 04178h		;7c45   ; -> f05 suma_de_a
 	ld h,d			;7c48
 	ld l,e			;7c49
 	ld a,b			;7c4a
 	ld b,c			;7c4b
 	ld c,a			;7c4c
-	call 04173h		;7c4d
+	call 04173h		;7c4d   ; -> f05 suma_hl_a
 	ldir		;7c50
 objeto_capa3:		; la capa siguiente libre
 	ld a,(0d200h)		;7c52   ; 0xD200
@@ -1910,7 +1910,7 @@ objeto_capa5:		; la altura
 	jp z,objeto_marcas		;7c77
 	push hl			;7c7a
 	ld (0d204h),hl		;7c7b   ; 0xD204: su registro; 0xD206 su largo (0x41DA)
-	call 041dah		;7c7e
+	call 041dah		;7c7e   ; -> f05 lee_bc
 	pop hl			;7c81
 	push hl			;7c82
 	add hl,bc			;7c83
@@ -1939,7 +1939,7 @@ objeto_registro:		; quita su registro del sitio libre
 	jr objetos_recoloca		;7cac
 objeto_marcas:		; las marcas de transparencia que tocan a 0
 	push hl			;7cae   ; las dos palabras del registro
-	call 041d6h		;7caf
+	call 041d6h		;7caf   ; -> f05 lee_dos
 	pop hl			;7cb2
 	push hl			;7cb3   ; +0 del registro: el largo
 	add hl,bc			;7cb4
@@ -2063,12 +2063,12 @@ mueve_dibujos:		; B dibujos de 8x8 de HL a DE en la VRAM
 	ld a,003h		;7d83
 	push de			;7d85
 	push hl			;7d86
-	call 0cdf6h		;7d87   ; 0xCDF6: copia
+	call 0cdf6h		;7d87   ; -> f04 vdp_copia | 0xCDF6: copia
 	pop de			;7d8a
-	call 0d00ah		;7d8b   ; siguiente columna en el origen
+	call 0d00ah		;7d8b   ; -> f04 L_D00A | siguiente columna en el origen
 	ex de,hl			;7d8e
 	pop de			;7d8f
-	call 0d00ah		;7d90   ; y en el destino
+	call 0d00ah		;7d90   ; -> f04 L_D00A | y en el destino
 	pop bc			;7d93
 	djnz mueve_dibujos		;7d94
 	ret			;7d96
@@ -2078,7 +2078,7 @@ cortina_abre:		; 15 pares de franjas que se abren hacia los lados (0xDB82-0xDB9F
 	ld bc,03010h		;7d9b
 	ld a,000h		;7d9e
 	ld d,000h		;7da0
-	call 0cdb7h		;7da2
+	call 0cdb7h		;7da2   ; -> f04 vdp_rellena
 cortina_paso:		; pinta las 30 franjas y las mueve 2 pixeles
 	call cortina_i1		;7da5   ; franjas izquierdas y derechas
 	call cortina_d1		;7da8   ; derecha 1
@@ -2176,7 +2176,7 @@ cortina_franja_i:		; una franja de 2 x 8 si no ha pasado de 0xA1
 	ld d,a			;7e67
 	ld bc,00208h		;7e68
 	ld a,001h		;7e6b
-	jp 0cdf6h		;7e6d
+	jp 0cdf6h		;7e6d   ; -> f04 vdp_copia
 cortina_i9:		; franja izquierda 9
 	ld a,(0db92h)		;7e70   ; 0xDB92
 	ld l,040h		;7e73
@@ -2258,7 +2258,7 @@ cortina_franja_d:		; una franja de 2 x 8 si ha pasado de 0xA2
 	ld d,a			;7ef9
 	ld bc,00208h		;7efa
 	ld a,001h		;7efd
-	jp 0cdf6h		;7eff
+	jp 0cdf6h		;7eff   ; -> f04 vdp_copia
 cortina_d9:		; franja derecha 9
 	ld a,(0db93h)		;7f02   ; 0xDB93
 	ld l,040h		;7f05

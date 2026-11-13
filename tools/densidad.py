@@ -11,6 +11,16 @@ import re
 import sys
 
 
+def escrito(resto):
+    """El comentario de la linea, sin lo que pone mkasm.py solo (el nombre de la BIOS o
+    el destino en otro modulo, "-> f04 ..."): eso ayuda a leer, pero no cuenta como
+    explicado."""
+    if ";" not in resto:
+        return False
+    trozos = [t.strip() for t in resto.split(";", 1)[1].split(" | ")]
+    return any(t and not t.startswith("-> ") and not t.startswith("BIOS ") and not t.startswith("MSX-DOS ") for t in trozos)
+
+
 def main():
     lineas = open(sys.argv[1], encoding="utf-8").read().splitlines()
     minimo = int(sys.argv[2]) if len(sys.argv) > 2 else 6
@@ -28,7 +38,7 @@ def main():
         if not ini:
             ini = int(m.group(1), 16)
         n += 1
-        if ";" in m.group(2):
+        if escrito(m.group(2)):
             c += 1
     if n:
         bloques.append((nombre, ini, n, c))

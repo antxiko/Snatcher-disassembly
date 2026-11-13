@@ -156,3 +156,14 @@ class Listados(unittest.TestCase):
         for i, dd, s, k in disco.ficheros(D):
             t, txt = mapa.describe(i, dd)
             self.assertNotEqual(t, "?", "f%02X" % i)
+
+    def test_saltos_fuera_del_modulo_con_nombre(self):
+        """Todo call/jp a una direccion fija lleva el nombre del destino: el de otro modulo
+        (tools/externos.py), el de la BIOS o el del sistema (src/sistema.sym), o una nota."""
+        sin = []
+        for m in MODULOS:
+            for ln in open(os.path.join(RAIZ, "src", "snatcher_%s.asm" % m), encoding="utf-8"):
+                if re.match(r"^\s+(call|jp)\s+([a-z]+,)?0[0-9a-f]{4}h", ln):
+                    if not re.search(r";[0-9a-f]{4}\s+;", ln):
+                        sin.append((m, ln.strip()))
+        self.assertEqual(sin, [])

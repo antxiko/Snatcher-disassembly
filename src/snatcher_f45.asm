@@ -16,7 +16,7 @@
 
 f45_mira_mueve:		; A = direccion (0-8): BA18 = el paso de la tabla de 0x955B (motor 0x6319)
 	ld hl,0955bh		;9400   ; 0x414D: HL = la palabra A de la tabla
-	call 0414dh		;9403
+	call 0414dh		;9403   ; -> f05 tabla_palabra
 	ld (0ba18h),hl		;9406
 	ret			;9409
 f45_mira:		; cada cuadro, con 0xB5DA (motor 0x457F): lee la tecla, mueve la mira y la pinta
@@ -31,7 +31,7 @@ f45_mira:		; cada cuadro, con 0xB5DA (motor 0x457F): lee la tecla, mueve la mira
 	ld a,(0db6ch)		;9419   ; 0xDB6C bit 0 = 0: se acaba (0x951C)
 	bit 0,a		;941c
 	jp z,mira_fuera		;941e
-	call 0c143h		;9421   ; la tecla: U I O / J K L son las casillas 1-6; las cifras 1-9 valen tal cual
+	call 0c143h		;9421   ; -> f04 tecla | la tecla: U I O / J K L son las casillas 1-6; las cifras 1-9 valen tal cual
 	cp 04fh		;9424
 	ld c,036h		;9426
 	jr z,L_9443		;9428
@@ -164,7 +164,7 @@ mira_linea:		; una linea de la mira: x + desplazamiento, ancho B, con 0x65B1
 	ld c,001h		;9502
 	push hl			;9504
 	ld a,001h		;9505   ; 0x65B1 la pinta en el bufer de 0xD200
-	call 065b1h		;9507
+	call 065b1h		;9507   ; -> f05 sprites_rect
 	pop hl			;950a
 	pop de			;950b
 	inc e			;950c   ; la siguiente linea, una mas abajo
@@ -173,7 +173,7 @@ mira_linea:		; una linea de la mira: x + desplazamiento, ancho B, con 0x65B1
 	ld hl,0d200h		;9510   ; al plano de la VRAM 0xF800 (0x7C00 * 2)
 	ld de,07c00h		;9513
 	ld bc,00400h		;9516
-	jp 0cc3ch		;9519
+	jp 0cc3ch		;9519   ; -> f04 ram_a_vram
 mira_fuera:		; se acabo el tiroteo: 0xB51E, 0xB5DD y el paso a 0
 	xor a			;951c   ; se acabo: 0xB51E = 0
 	ld (0b51eh),a		;951d
@@ -362,7 +362,7 @@ tocado:		; el guion se entera: variable 0xFD00 + (numero del objeto - 1) = 1 (0x
 	ld e,(iy+013h)		;964c   ; +0x13: el numero del objeto
 	dec e			;964f
 	ld d,0fdh		;9650
-	jp 05446h		;9652
+	jp 05446h		;9652   ; -> f05 pon_variable
 
 ; ----------------------------------------------------------------------
 ; DATOS margenes: margen x/y y desplazamiento x/y del acierto, y 0x9659 =

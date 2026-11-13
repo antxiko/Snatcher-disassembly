@@ -1,0 +1,2 @@
+; Simbolos del sistema que no estan en work/msx.sym (mismo formato; mkasm.py lee los dos)
+BDOS:	equ 0xF37D	; llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)

@@ -57,6 +57,23 @@ ASIGNADAS = {
 }
 
 
+def duenos_de(m, desde, a):
+    """Los modulos donde cae el destino `a` de la llamada de `m` en `desde`: los que
+    estan en memoria con `m` (fijos o de su grupo) o los comprobados en ASIGNADAS."""
+    g = MODULOS[m][4]
+    asignados = [m2 for m2, s2 in ASIGNADAS.items() if (m, desde) in s2]
+    r = []
+    for m2, (f2, d2, largo2, org2, g2, _) in MODULOS.items():
+        if m2 == m or not org2 <= a < org2 + largo2:
+            continue
+        if asignados and m2 not in asignados:
+            continue      # la llamada tiene dueno comprobado: solo va a el
+        if (g2 is not None and g != g2) and (m, desde) not in ASIGNADAS.get(m2, ()):
+            continue
+        r.append(m2)
+    return r
+
+
 def lee_entradas(p):
     s = set()
     if os.path.exists(p):
@@ -91,17 +108,9 @@ def main():
         externos = {m: traza(m, extra[m]) for m in MODULOS}
         sinsitio = {}
         for m, ex in externos.items():
-            g = MODULOS[m][4]
             for desde, a in ex:
                 hecho = False
-                duenos = [m2 for m2, s2 in ASIGNADAS.items() if (m, desde) in s2]
-                for m2, (f2, d2, largo2, org2, g2, _) in MODULOS.items():
-                    if m2 == m or not org2 <= a < org2 + largo2:
-                        continue
-                    if duenos and m2 not in duenos:
-                        continue      # la llamada tiene dueno comprobado: solo va a el
-                    if (g2 is not None and g != g2) and (m, desde) not in ASIGNADAS.get(m2, ()):
-                        continue
+                for m2 in duenos_de(m, desde, a):
                     hecho = True
                     if a not in extra[m2]:
                         extra[m2].add(a)
@@ -119,6 +128,7 @@ def main():
         print("%-4s codigo %5d de %5d (%5.1f %%), ciegos %d" % (m, r["code_bytes"], r["code_bytes"] + r["data_bytes"],
                                                              100 * r["coverage"], r["blind_jumps"]))
     print("total codigo %d de %d" % (tot_c, tot))
+    subprocess.run([sys.executable, "tools/externos.py"], check=True)
     print("destinos sin modulo:")
     for a in sorted(sinsitio):
         print("  %04X <- %s" % (a, " ".join(sinsitio[a][:6])))

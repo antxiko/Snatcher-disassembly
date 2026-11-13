@@ -25,9 +25,9 @@ carga_musicas:		; lee del fichero 3E (+disco) las musicas de la lista (0x8068 ca
 	call marca_cargadas		;8007
 	pop hl			;800a
 carga_lista:		; las palabras de la lista (0 se salta, 0xFFxx acaba): cada una, a cargar si no lo esta
-	call 0c2b0h		;800b   ; banco 3 para leer el guion
-	call 041e3h		;800e   ; la palabra
-	call 0c27fh		;8011
+	call 0c2b0h		;800b   ; -> f04 banco3_a000 | banco 3 para leer el guion
+	call 041e3h		;800e   ; -> f05 lee_palabra | la palabra
+	call 0c27fh		;8011   ; -> f04 bancos_67
 	ld a,d			;8014   ; 0: la siguiente
 	or e			;8015
 	jr z,carga_lista		;8016
@@ -63,13 +63,13 @@ carga_musica:		; la musica HL (posicion en el fichero 3E + disco): 2 bytes de la
 	push iy		;8052
 	push ix		;8054
 	ld a,03eh		;8056   ; fichero 3E + disco
-	call 0c2b0h		;8058
-	call 044f8h		;805b
-	call 0c27fh		;805e
+	call 0c2b0h		;8058   ; -> f04 banco3_a000
+	call 044f8h		;805b   ; -> f05 fichero_disco
+	call 0c27fh		;805e   ; -> f04 bancos_67
 	ld de,0d200h		;8061   ; los 2 bytes del largo a 0xD200
 	ld bc,00002h		;8064
 	push hl			;8067
-	call 0c36ah		;8068
+	call 0c36ah		;8068   ; -> f04 lee_fichero_sin_timi
 	ld bc,(0d200h)		;806b   ; cabe? (0x80AB)
 	call cabe		;806f
 	pop hl			;8072
@@ -89,10 +89,10 @@ carga_musica:		; la musica HL (posicion en el fichero 3E + disco): 2 bytes de la
 	inc hl			;8096   ; los datos, detras de la cabecera
 	inc hl			;8097
 	ld a,03eh		;8098
-	call 0c2b0h		;809a
-	call 044f8h		;809d
-	call 0c27fh		;80a0
-	call 0c36ah		;80a3
+	call 0c2b0h		;809a   ; -> f04 banco3_a000
+	call 044f8h		;809d   ; -> f05 fichero_disco
+	call 0c27fh		;80a0   ; -> f04 bancos_67
+	call 0c36ah		;80a3   ; -> f04 lee_fichero_sin_timi
 	pop ix		;80a6
 	pop iy		;80a8
 	ret			;80aa
@@ -106,7 +106,7 @@ cabe:		; CF = 0 si BC bytes caben antes de 0xBE00
 	ret nc			;80b8
 no_cabe:		; error 1
 	ld a,001h		;80b9   ; error 1 (0xC26C)
-	jp 0c26ch		;80bb
+	jp 0c26ch		;80bb   ; -> f04 error
 marca_quedan:		; las musicas: solo queda el bit 2; las peticiones a 0
 	call tabla_musicas		;80be   ; las 16
 marca_quedan2:		; una
@@ -349,7 +349,7 @@ sonido_peticion:		; HL = peticion (0xC88C)
 	ret c			;8255
 	push de			;8256
 	ld d,001h		;8257   ; al historial (va al ret)
-	call 0c102h		;8259
+	call 0c102h		;8259   ; -> f04 depurador_nada
 	pop de			;825c
 	di			;825d   ; todo guardado
 	push hl			;825e
@@ -370,7 +370,7 @@ sonido_826F:		; 0xC8B9
 	ret c			;8272
 	push de			;8273
 	ld d,002h		;8274   ; al historial
-	call 0c102h		;8276
+	call 0c102h		;8276   ; -> f04 depurador_nada
 	pop de			;8279
 	di			;827a
 	push hl			;827b
@@ -422,7 +422,7 @@ filtro_disco3:		; se acaba la lectura: 0xDBC4 bit 0 = 0 y 0xEF0B
 	push ix		;82c0
 	ld hl,0dbc4h		;82c2   ; bit 0
 	res 0,(hl)		;82c5
-	call 0c86dh		;82c7   ; 0xC86D
+	call 0c86dh		;82c7   ; -> f04 musica_0xEF0B | 0xC86D
 	pop ix		;82ca
 	pop bc			;82cc
 	pop de			;82cd
@@ -729,14 +729,14 @@ devuelve_volumenes:		; los nibbles guardados en 0x9FF2/0x9FF3 a los canales 1-3,
 	or e			;84e3
 	ld (09e5fh),a		;84e4
 	di			;84e7   ; banco 0x80: los registros del SCC
-	call 0c2edh		;84e8
+	call 0c2edh		;84e8   ; -> f04 registros_banco
 	ld a,080h		;84eb
 	ld (0b000h),a		;84ed
 	ld a,(09ff1h)		;84f0   ; 0x9FF1 al registro de canales del SCC
 	ld (0b8afh),a		;84f3
 	ld a,007h		;84f6
 	ld (0b000h),a		;84f8
-	call 0c2fbh		;84fb
+	call 0c2fbh		;84fb   ; -> f04 ram_escribible
 	ld a,0ffh		;84fe   ; 0x9FE0, 0x9FE1 = 0xFF
 	ld hl,09fe0h		;8500
 	ld (hl),a			;8503
@@ -791,7 +791,7 @@ todo_calla:		; 0x9235 y el SCC callado
 	call L_9235		;8562   ; 0x9235
 scc_calla:		; los registros 0xB8AA-0xB8AF del SCC a 0 (volumenes y canales)
 	di			;8565
-	call 0c2edh		;8566   ; banco 0x80
+	call 0c2edh		;8566   ; -> f04 registros_banco | banco 0x80
 	ld a,080h		;8569
 	ld (0b000h),a		;856b
 	push hl			;856e
@@ -802,7 +802,7 @@ scc_calla:		; los registros 0xB8AA-0xB8AF del SCC a 0 (volumenes y canales)
 	pop hl			;857b
 	ld a,007h		;857c   ; banco 7 otra vez
 	ld (0b000h),a		;857e
-	call 0c2fbh		;8581
+	call 0c2fbh		;8581   ; -> f04 ram_escribible
 	ret			;8584
 sonido_cada_cuadro:		; desde la interrupcion del cargador (0xC0BA, con los bancos 6-7)
 	ld a,(0dbc0h)		;8585   ; 0xDBC0: cuenta atras
@@ -3093,14 +3093,14 @@ scc_r15:		; el 15
 scc_pon:		; (DE) del SCC = (HL): banco 0x80 en 0xA000 (los registros), escribe y banco 7 otra vez
 	ld a,(hl)			;95c8   ; el valor
 	ld c,a			;95c9
-	call 0c2edh		;95ca
+	call 0c2edh		;95ca   ; -> f04 registros_banco
 	ld a,080h		;95cd   ; banco 0x80 = los registros del SCC
 	ld (0b000h),a		;95cf
 	ld a,c			;95d2
 	ld (de),a			;95d3
 	ld a,007h		;95d4   ; banco 7 otra vez
 	ld (0b000h),a		;95d6
-	jp 0c2fbh		;95d9
+	jp 0c2fbh		;95d9   ; -> f04 ram_escribible
 scc_ondas:		; la forma de onda (32 bytes) de los canales 4-8 que la cambiaron (+0x0F bit 7), a 0xB800-0xB880
 	ld ix,09e8fh		;95dc   ; canal 4
 	bit 7,(ix+00fh)		;95e0
@@ -3190,7 +3190,7 @@ scc_onda8b:		; sin barrido
 	ex de,hl			;96b7   ; 0xB880
 	ld de,0b880h		;96b8
 onda_copia:		; 32 bytes de onda al SCC con los canales callados mientras (0xB8AF)
-	call 0c2edh		;96bb   ; banco 0x80
+	call 0c2edh		;96bb   ; -> f04 registros_banco | banco 0x80
 	ld a,080h		;96be
 	ld (0b000h),a		;96c0
 	xor a			;96c3   ; canales callados
@@ -3208,9 +3208,9 @@ onda_copia2:		; un byte
 	ld (hl),a			;96d6
 	ld a,007h		;96d7
 	ld (0b000h),a		;96d9
-	jp 0c2fbh		;96dc
+	jp 0c2fbh		;96dc   ; -> f04 ram_escribible
 onda_barrido:		; 32 bytes de la onda leyendo con el paso +0x31
-	call 0c2edh		;96df   ; banco 0x80
+	call 0c2edh		;96df   ; -> f04 registros_banco | banco 0x80
 	ld a,080h		;96e2
 	ld (0b000h),a		;96e4
 	ld b,020h		;96e7
@@ -3227,7 +3227,7 @@ onda_barrido3:		; el siguiente
 	djnz onda_barrido2		;96f4
 	ld a,007h		;96f6   ; banco 7
 	ld (0b000h),a		;96f8
-	jp 0c2fbh		;96fb
+	jp 0c2fbh		;96fb   ; -> f04 ram_escribible
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_96FE: lo nombran f0D@917E (1116 bytes)

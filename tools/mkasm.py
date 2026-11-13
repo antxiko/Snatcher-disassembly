@@ -39,13 +39,15 @@ import textwrap
 TMPCHUNK = "_mkasm_chunk.bin"
 
 BIOS = {}
+# Destinos en OTRO modulo: direccion de la instruccion -> "f04 vdp_copia" (tools/externos.py)
+EXT = {}
 
 
-def load_bios(path):
+def load_bios(path, quien="BIOS"):
     for ln in open(path, encoding="utf-8"):
         m = re.match(r"^(\w+):\s*equ\s+(0x[0-9a-fA-F]+)\s*(?:;\s*(.*))?$", ln.strip())
         if m:
-            BIOS.setdefault(int(m.group(2), 16), (m.group(1), (m.group(3) or "").strip()))
+            BIOS.setdefault(int(m.group(2), 16), (quien + " " + m.group(1), (m.group(3) or "").strip()))
 
 
 def parse_fmt(spec):
@@ -137,6 +139,12 @@ def main():
     tr = json.load(open(tracepath))
     notes = Notes.load(notespath)
     load_bios(symspath)
+    psis = os.path.join(os.path.dirname(os.path.abspath(notespath)), "sistema.sym")
+    if os.path.exists(psis):
+        load_bios(psis, "MSX-DOS")
+    pext = tracepath.replace(".trace.json", ".ext.json")
+    if os.path.exists(pext):
+        EXT.update({int(k): v for k, v in json.load(open(pext)).items()})
 
     # Etiqueta para cada destino de salto que el trazador encontro.
     auto = {a for a in tr["entries"]}
@@ -464,7 +472,9 @@ def emit_code(data, org, a, b, names, notes):
             tgt = int(mb.group(2), 16)
             if tgt in BIOS:
                 nm, desc = BIOS[tgt]
-                extra.append(f"BIOS {nm}" + (f" - {desc}" if desc else ""))
+                extra.append(nm + (f" - {desc}" if desc else ""))
+        if cur is not None and cur in EXT:
+            extra.append("-> " + EXT[cur])
         if cur is not None and cur in notes.line:
             extra.append(notes.line[cur])
         if extra:

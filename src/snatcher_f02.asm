@@ -32,13 +32,13 @@ L_C02A:
 arranque:		; H.STKE: como el del disco 1, pero salta a 0xB000 sin mirar lo leido
 	ld de,0b000h		;c02d   ; bufer de la BDOS en 0xB000
 	ld c,01ah		;c030
-	call 0f37dh		;c032
+	call 0f37dh		;c032   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	ld l,000h		;c035   ; H = 1 sector, desde el sector 1 (DE), unidad 0 (L)
 	ld h,001h		;c037
 	ld de,00001h		;c039
 	ld c,02fh		;c03c
-	call 0f37dh		;c03e
-	jp 0b000h		;c041   ; en este disco el sector 1 no es el arranque (es el fichero 07 o el 25): no se arranca desde aqui
+	call 0f37dh		;c03e   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
+	jp 0b000h		;c041   ; -> f03 sector1 | en este disco el sector 1 no es el arranque (es el fichero 07 o el 25): no se arranca desde aqui
 
 ; ----------------------------------------------------------------------
 ; DATOS resto_C044: nadie lo lee; 424 de 444 bytes son copia de f00+1B8,

@@ -61,13 +61,13 @@ creditos:		; arranque
 	ld a,001h		;8056   ; 0xDBC8 = 1
 	ld (0dbc8h),a		;8058
 	ld hl,04200h		;805b   ; la musica de los creditos, en 0x4200 (fichero 41), al controlador
-	call 0c815h		;805e
-	call 0cd0ah		;8061   ; sprites apagados y la pantalla borrada con el VDP
+	call 0c815h		;805e   ; -> f04 musica_hl
+	call 0cd0ah		;8061   ; -> f04 sprites_fuera | sprites apagados y la pantalla borrada con el VDP
 	ld hl,00000h		;8064
 	ld bc,00000h		;8067
 	ld a,000h		;806a
 	ld d,000h		;806c
-	call 0cdb7h		;806e
+	call 0cdb7h		;806e   ; -> f04 vdp_rellena
 	di			;8071
 	xor a			;8072
 	ld (0dba3h),a		;8073

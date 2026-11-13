@@ -27,7 +27,7 @@ f0B_fuente:		; la fuente kanji a la RAM principal: 3D a 0x4000, 3B a 0x4E00-0xB5
 	ld hl,00000h		;d219
 	ld de,08000h		;d21c
 	ld bc,00e00h		;d21f
-	call 0c373h		;d222
+	call 0c373h		;d222   ; -> f04 lee_fichero_sin_timi2
 	ld hl,08000h		;d225
 	ld de,04000h		;d228
 	ld bc,00e00h		;d22b
@@ -36,7 +36,7 @@ f0B_fuente:		; la fuente kanji a la RAM principal: 3D a 0x4000, 3B a 0x4E00-0xB5
 	ld hl,00000h		;d232
 	ld de,08000h		;d235
 	ld bc,03200h		;d238
-	call 0c373h		;d23b
+	call 0c373h		;d23b   ; -> f04 lee_fichero_sin_timi2
 	ld hl,08000h		;d23e
 	ld de,04e00h		;d241
 	ld bc,03200h		;d244
@@ -48,12 +48,12 @@ f0B_fuente:		; la fuente kanji a la RAM principal: 3D a 0x4000, 3B a 0x4E00-0xB5
 	ld hl,03200h		;d254
 	ld de,08000h		;d257
 	ld bc,03600h		;d25a
-	call 0c373h		;d25d
+	call 0c373h		;d25d   ; -> f04 lee_fichero_sin_timi2
 	ld a,03ch		;d260   ; fichero 3C a 0xBA00
 	ld hl,00000h		;d262
 	ld de,0ba00h		;d265
 	ld bc,00600h		;d268
-	call 0c373h		;d26b
+	call 0c373h		;d26b   ; -> f04 lee_fichero_sin_timi2
 	ld hl,08000h		;d26e   ; el cartucho otra vez en la pagina 2
 	ld a,(0db03h)		;d271
 	call 00024h		;d274   ; BIOS ENASLT - Switches to specified slot and page definitively
@@ -65,15 +65,15 @@ f0B_motor7:		; f08 a la VRAM 0x18000 (0xC000*2) y la parte alta del motor (0x700
 	ld hl,00000h		;d27f
 	ld de,09000h		;d282
 	ld bc,01000h		;d285
-	call 0c373h		;d288
+	call 0c373h		;d288   ; -> f04 lee_fichero_sin_timi2
 	ld hl,09000h		;d28b   ; ...y a la VRAM 0x18000 (0xCC3C dobla la direccion)
 	ld de,0c000h		;d28e
 	ld bc,01000h		;d291
-	call 0cc3ch		;d294
+	call 0cc3ch		;d294   ; -> f04 ram_a_vram
 	ld hl,07000h		;d297   ; la parte alta del motor de ahora, a la VRAM 0x19000, para volver a ponerla
 	ld de,0c800h		;d29a
 	ld bc,01000h		;d29d
-	jp 0cc3ch		;d2a0
+	jp 0cc3ch		;d2a0   ; -> f04 ram_a_vram
 
 ; ----------------------------------------------------------------------
 ; DATOS resto_D2A3: nadie lo lee; 256 de 349 bytes son copia de f04+1500 (lo

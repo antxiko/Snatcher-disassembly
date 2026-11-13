@@ -32,16 +32,16 @@ L_C02A:
 arranque:		; H.STKE: la BIOS acaba de arrancar y llama aqui (0xC01E dejo jp 0xC02D en 0xFEDA)
 	ld de,0b000h		;c02d   ; bufer de la BDOS en 0xB000
 	ld c,01ah		;c030
-	call 0f37dh		;c032
+	call 0f37dh		;c032   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	ld l,000h		;c035   ; H = 1 sector, desde el sector 1 (DE), unidad 0 (L)
 	ld h,001h		;c037
 	ld de,00001h		;c039
 	ld c,02fh		;c03c
-	call 0f37dh		;c03e
+	call 0f37dh		;c03e   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	ld a,(0b000h)		;c041   ; un sector 1 vacio (0xE5) es un disco sin formatear: se queda colgado en 0xC04B
 	cp 0e5h		;c044
 	jr z,L_C04B		;c046
-	jp 0b000h		;c048
+	jp 0b000h		;c048   ; -> f03 sector1
 L_C04B:
 	jr L_C04B		;c04b
 

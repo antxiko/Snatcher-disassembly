@@ -18,11 +18,11 @@ f46_entrada:		; colores y dibujos a la VRAM
 	ld hl,000f0h		;8000   ; dos rectangulos negros (0xCDB7) en las filas 0xF0 y 0xF8
 	ld bc,00007h		;8003
 	xor a			;8006
-	call 0cdb7h		;8007
+	call 0cdb7h		;8007   ; -> f04 vdp_rellena
 	ld hl,000f8h		;800a
 	ld bc,00008h		;800d
 	xor a			;8010
-	call 0cdb7h		;8011
+	call 0cdb7h		;8011   ; -> f04 vdp_rellena
 	ld hl,0d600h		;8014   ; 0x200 bytes de 0x08 en 0xD600 y los 0x80 de 0x8038 detras
 	ld de,0d601h		;8017
 	ld bc,001ffh		;801a
@@ -35,7 +35,7 @@ f46_entrada:		; colores y dibujos a la VRAM
 	ld hl,0d600h		;802c   ; y los 0x280 a la VRAM 0xF400 (0x7A00 * 2)
 	ld de,07a00h		;802f
 	ld bc,00280h		;8032
-	jp 0cc3ch		;8035
+	jp 0cc3ch		;8035   ; -> f04 ram_a_vram
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_8038: lo nombran f46@8021 (128 bytes)
@@ -59,7 +59,7 @@ f46_80B8:		; 0xA0 bytes de 0x80C4 a la VRAM
 	ld hl,080c4h		;80b8
 	ld de,07e00h		;80bb
 	ld bc,000a0h		;80be
-	jp 0cc3ch		;80c1
+	jp 0cc3ch		;80c1   ; -> f04 ram_a_vram
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_80C4: lo nombran f46@80B8 (160 bytes)
@@ -90,7 +90,7 @@ f46_tiras:		; 4 veces: 0x80 bytes de 0x81C1 y 0x80 de 0x8241 a la VRAM, uno tras
 	ld de,081c1h		;816b   ; 0x80 bytes de 0x81C1 a la VRAM HL
 	ld bc,00080h		;816e
 	ex de,hl			;8171
-	call 0cc3ch		;8172
+	call 0cc3ch		;8172   ; -> f04 ram_a_vram
 	pop hl			;8175
 	ld de,00080h		;8176
 	add hl,de			;8179
@@ -98,7 +98,7 @@ f46_tiras:		; 4 veces: 0x80 bytes de 0x81C1 y 0x80 de 0x8241 a la VRAM, uno tras
 	ld de,08241h		;817b   ; y 0x80 de 0x8241 a continuacion
 	ld bc,00080h		;817e
 	ex de,hl			;8181
-	call 0cc3ch		;8182
+	call 0cc3ch		;8182   ; -> f04 ram_a_vram
 	pop hl			;8185
 	ld de,00080h		;8186
 	add hl,de			;8189
@@ -115,7 +115,7 @@ f46_franja:		; una franja de 0x00 (D*2 bytes) y otra de 0xFF (E*2 bytes); la sig
 	ld c,a			;8199
 	ld b,000h		;819a
 	xor a			;819c
-	call 0cc52h		;819d
+	call 0cc52h		;819d   ; -> f04 rellena_vram
 	pop hl			;81a0
 	push hl			;81a1
 	ld a,l			;81a2
@@ -126,10 +126,10 @@ f46_franja:		; una franja de 0x00 (D*2 bytes) y otra de 0xFF (E*2 bytes); la sig
 	ld c,a			;81a7
 	ld b,000h		;81a8
 	ld a,0ffh		;81aa
-	call 0cc52h		;81ac
+	call 0cc52h		;81ac   ; -> f04 rellena_vram
 	pop hl			;81af
 	ld a,080h		;81b0   ; siguiente linea de la VRAM (HL += 0x80)
-	call 04173h		;81b2
+	call 04173h		;81b2   ; -> f05 suma_hl_a
 	ld a,e			;81b5   ; la franja de 0xFF, 8 menos; la de 0x00, 8 mas
 	sub 008h		;81b6
 	ld e,a			;81b8
