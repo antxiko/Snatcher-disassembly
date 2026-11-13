@@ -1,7 +1,7 @@
 # Puntos de entrada del cargador (disco 1, sectores 2-12, en 0xC000; el sector 1 salta a 0xC000).
 0xC000   # el sector 1 (0xB01A) salta aqui
 0xC007   # H.TIMI (0xFD9A) = jp 0xC007, lo pone 0xD304
-0xC4D6   # DISKVE (0xF323) = 0xC4D6, lo pone 0xD215: errores del disco
+0xC4D8   # errores del disco: DISKVE (0xF323) = 0xC4D6 (0xD215), y en 0xC4D6 esta la palabra 0xC4D8
 # Orden 0x5C del guion (cmd_load, motor 0x4B61): destinos de la tabla 0x7927 del motor
 0xC4DB   # tabla 0x7927 del motor
 0xC4EA   # tabla 0x7927 del motor
