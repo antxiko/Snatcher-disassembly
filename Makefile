@@ -90,4 +90,25 @@ clean:
 	rm -f $(WORK)/*.trace.json $(WORK)/*.blocks $(WORK)/*.out.bin $(WORK)/verify_*.log \
 	      $(WORK)/reensamblado*.dsk $(WORK)/pasmo.err
 
-.PHONY: all comprueba ficheros trace huecos listado verify sanity densidad test clean
+# LA WEB. Los dibujos los pinta el motor ejecutado desde los discos (tools/dibujos.py, uno por
+# disco: unos 15 minutos cada uno); el mapa sale del guion (tools/mapa_web.py); las paginas .md
+# las convierte Jekyll (tools/jekyll.py escribe su configuracion y plantillas); la portada la monta
+# make_web.py con lo de tools/contenido_web.py.
+JEKYLL ?= C:/msys64/mingw64/bin/ruby C:/msys64/mingw64/bin/jekyll
+dibujos:
+	python3 tools/dibujos.py 1
+	python3 tools/dibujos.py 2
+	python3 tools/dibujos.py 3
+
+mapa:
+	python3 tools/mapa_web.py
+
+web: mapa
+	python3 tools/jekyll.py docs
+	python3 tools/make_web.py docs/imagenes docs/index.html en
+	python3 tools/make_web.py docs/imagenes docs/es/index.html es
+	rm -rf $(WORK)/_site
+	$(JEKYLL) build -s docs -d $(WORK)/_site
+	python3 tools/check_enlaces.py $(WORK)/_site
+
+.PHONY: all comprueba ficheros trace huecos listado verify sanity densidad test clean dibujos mapa web

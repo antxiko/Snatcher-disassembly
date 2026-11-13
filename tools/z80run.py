@@ -667,8 +667,8 @@ class Z80:
             if op in (0x57, 0x5F):
                 # ld a,i da 0 (no hay modo 2). ld a,r da el refresco: uno por
                 # instruccion (el Z80 sube uno por M1, dos con prefijo), lo
-                # bastante para los que lo usan de azar (la omikuji, p1A 0x9EF3,
-                # se quedaba buscando para siempre con R = 0).
+                # bastante para los que lo usan de azar (con R = 0, un bucle que
+                # busca un numero al azar distinto se queda para siempre).
                 self.a = self.refresco if op == 0x5F else 0
                 self._sz(self.a)
             return
