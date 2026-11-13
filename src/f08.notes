@@ -164,7 +164,6 @@ C 0x73C8 0x7530
 C 0x73D1 tamano en pixeles
 C 0x73DE esquina en pixeles
 L 0x73F3 orden_escena_1F  rectangulo negro de 0xA0 x 0x68 en (8, 8)
-C 0x73F4 0xA0 x 0x68
 L 0x7401 orden_escena_20  la paleta de 0x740A (0xCD80)
 C 0x7402 0x740A
 L 0x7429 recuadro_borra  con 0xB5D6, el recuadro de 0xB586/0xB588 en color 0 (0x6732)
@@ -413,7 +412,6 @@ L 0x79E4 bloque_vram  8 filas del bloque a la VRAM (0xCC3C), con los sprites apa
 C 0x79E4 origen y destino
 C 0x79EC banco 3 para mirar 0xB880 y otra vez el 5
 C 0x7A08 bit 6: sprites fuera
-L 0x7A13 bloque_vram2  8 filas
 C 0x7A13 8
 L 0x7A15 bloque_fila  una fila: B * 8 bytes (o 0x100)
 C 0x7A17 bytes
@@ -422,7 +420,6 @@ L 0x7A21 bloque_fila2  a la VRAM
 C 0x7A21 0xCC3C
 L 0x7A31 tabla_vram  colores (0x7A55) y a la VRAM (0x7A38)
 C 0x7A33 0x7A55
-L 0x7A38 tabla_vram2  8 filas de B * 4 bytes de 0x8800 a la VRAM HL
 C 0x7A38 8
 L 0x7A3D tabla_fila  una fila
 C 0x7A3E bytes
@@ -644,6 +641,630 @@ C 0x7E15 0xFE: la cortina se ha abierto del todo
 C 0x7C70 C = 1: el objeto se queda; si no, se quita su registro
 C 0x7C7B 0xD204: su registro; 0xD206 su largo (0x41DA)
 C 0x7C8C lo que hay detras, hasta el sitio libre, se corre hacia atras
+C 0x7011 0xB5D4 = 0
+C 0x7018 a 0xD200
+C 0x701B el fichero 0x20 (+ el disco)
+C 0x7020 lee los 2 bytes
+C 0x7028 a donde diga 0xB582 (el sitio libre)
+C 0x702E lee el registro
+C 0x7037 IY = el registro
+C 0x7047 HL = detras del registro
+C 0x704D 0xB5D3: no avanza
+C 0x704F 0xB582 = el sitio libre nuevo
+C 0x705C los colores del registro, en +0x15
+C 0x7069 HL = la posicion (+9/+0x0A)
+C 0x706F bancos 4-5 en la pagina 2
+C 0x7073 la tabla de colores al banco
+C 0x7079 0xDBAB = 0
+C 0x7090 a dibujos de 8x8
+C 0x7097 la cache se movio: a ponerla al dia
+C 0x70A7 0xB5D5 = la capa siguiente
+C 0x70AA +8 = la capa - 1
+C 0x70B0 +0x1E = cuantos dibujos
+C 0x70BE +0x1F
+C 0x70C6 0xB5D9 = 0
+C 0x70C9 sin mira
+C 0x70CF 0xDB81 = 0 (f07 fuera)
+C 0x70D2 0xDBBE = 0 (f45 fuera)
+C 0x70DA libera los disparos
+C 0x70DE HL a los alternativos
+C 0x70E5 0xB770-0xB77E a 0
+C 0x70EF lee el registro de la escena
+C 0x70FC A = el fichero de graficos (+ disco)
+C 0x7102 0xDBAB = 0
+C 0x7104 HL = la posicion en el fichero
+C 0x7110 por la cache
+C 0x711A 1: directo al fondo
+C 0x7123 0xB588 = alto (L) y ancho (H)
+C 0x7127 0xB586 = fila (L) y columna (H)
+C 0x712A el centro del recuadro
+C 0x7136 0xB596 = 0x9825
+C 0x7140 DE = el tamano
+C 0x7144 HL = la VRAM / 2 de la casilla
+C 0x714E 0: la primera forma
+C 0x7150 la segunda
+C 0x7153 y al final
+C 0x7167 1 o 0: borra el recuadro
+C 0x716D el dibujo a la pantalla
+C 0x7170 los objetos desde 0
+C 0x717B detras del registro: el sitio libre de los objetos
+C 0x7182 H = L de antes
+C 0x7183 L = columna * 4
+C 0x718A H = fila * 8 + 0x80
+C 0x7192 los del registro
+C 0x7198 la tabla de colores al banco
+C 0x71A4 0x800 bytes
+C 0x71AB 0xB5D6 = 0
+C 0x71AE 0xB5AA = 0
+C 0x71B8 0: se acaba la lista y se pinta el recuadro
+C 0x71BE 0x27 o mas: fuera
+C 0x71BF la vuelta: la orden siguiente
+C 0x71C3 salta por la tabla de detras
+L 0x7212 orden_nada  las ordenes que no hacen nada
+C 0x7212 nada
+C 0x721B y pinta lo que cambio
+C 0x7227 a 0
+C 0x7236 HL = la posicion
+C 0x7237 0xB5D4 = A
+C 0x723F carga la escena
+C 0x724A 0xB5D4 = 1
+C 0x7257 carga y pinta
+C 0x725A y el objeto de la escena
+C 0x7261 carga y pinta
+L 0x7269 escena_y_pinta_a  0xB5D6 = A y la orden 0x01
+C 0x7269 0xB5D6 = A
+C 0x7270 carga y pinta
+L 0x7276 escena_objeto2  la escena como objeto: un hueco con su registro en 0x9800, y a empezar
+C 0x7276 0x5A44: objetos vacios
+C 0x7279 un hueco (IX)
+C 0x7289 a empezar
+C 0x7293 carga
+C 0x7296 pinta
+C 0x7299 y las ordenes de la escena
+C 0x72A3 0x597D
+C 0x72BE 0xB5D4 = 0
+C 0x72C5 BC = el sitio
+C 0x72CC a empezar
+C 0x72DA DE = el objeto, BC = el sitio
+C 0x72E8 pinta lo que cambio
+C 0x72EB repinta
+C 0x72EE la capa otra vez
+C 0x7308 0xB5A7 = 1
+C 0x7310 0xB5A7 = 1
+C 0x7313 0x5977
+C 0x7326 sin objetos
+C 0x7329 pantalla apagada
+C 0x732E B = 0: NX = 0, la linea entera; C = 0xE0 lineas
+C 0x7331 desde X 0, Y 0 de la pagina 0
+C 0x7338 espera al VDP
+C 0x7343 con el bit 7: el numero tal cual
+C 0x7345 sin el: 8 mas (los colores de la escena)
+C 0x734C la palabra A de 0xCD70
+C 0x7353 D, E = el color
+C 0x7357 A = el numero
+C 0x7365 0x9803 = 0
+C 0x736B 0xB588 = el tamano
+C 0x736F 0xB586 = la esquina
+C 0x7377 y a repintar
+C 0x737E 0xB5D4 = 0
+C 0x7381 0xDB1E = 0
+C 0x7392 la capa
+C 0x7395 0x5982
+C 0x73A0 borra
+C 0x73A5 0xB5D6 = 0
+C 0x73AF pinta
+C 0x73C0 copia (0x7A91)
+C 0x73C4 salta la palabra
+C 0x73CB repinta
+C 0x73CE sin objetos
+C 0x73D8 B = ancho * 4 (parejas)
+C 0x73DD C = alto * 8 (lineas)
+C 0x73E4 H = columna * 4 (parejas)
+C 0x73E9 L = fila * 8 (lineas)
+C 0x73EA color 0x88
+C 0x73EC pagina 0
+C 0x73F4 NX = 0xA0 parejas (0x140 pixeles), NY = 0x68 lineas...
+C 0x73F7 ...en X 8 parejas (0x10 pixeles), Y 8
+C 0x73FB color 0, pagina 0
+C 0x7432 C = fila, B = columna; E = alto, D = ancho
+C 0x7439 C = (fila + alto) * 2
+C 0x743B E = la ultima
+C 0x7440 D = (columna + ancho) * 2 - 1
+C 0x7441 B = columna * 2
+C 0x7443 color 0
+C 0x744F bit 0 = 0: sin pintar
+C 0x7456 0xB5D4 = 0: pinta lo que cambio
+C 0x746D E = (fila + alto) * 4 - 1
+C 0x7472 D = (columna + ancho) * 2 - 1
+C 0x7473 B = columna * 2
+C 0x7477 C = fila * 4
+C 0x7483 0xB585: aun se mueve
+C 0x7485 0xB5D6 = 0
+C 0x748E desde 0x980D
+C 0x74A4 los 8
+C 0x74AE 14 objetos
+C 0x74B0 los borra
+C 0x74BA 0x8100
+C 0x74C1 0x8900
+C 0x74CD 0x1F bytes a 0
+C 0x74D9 los B
+C 0x74E2 guarda HL, DE, BC
+C 0x74EE 0xBE00 -> 0x8000
+C 0x74F3 bancos normales
+C 0x74FB por la cache
+C 0x7509 D = ancho / 2 - 0x9803
+C 0x750B al motor
+C 0x751D 3 disparos
+C 0x751F de 0x18 bytes
+C 0x7529 el siguiente
+C 0x752B los 3
+C 0x753E L = 0xB5AD * 8
+C 0x7543 H = 0xB5AC * 8
+C 0x7544 0xDB7E = las dos
+C 0x7551 0xBA01 = fila * 4, 0xBA02 = columna * 2
+C 0x7554 y en 0xBA08
+C 0x7561 0xBA03 = alto * 4, 0xBA04 = ancho * 2
+C 0x756B 0xDA05 = 0
+C 0x756E 0xDA09 = 0: dibujos hechos
+C 0x7578 HL = (C & 0xE0) / 8 * 0x100
+C 0x7584 L = columna * 4
+C 0x7589 0xDA00 = 0x8000 + fila * 0x400 + columna * 4
+C 0x759C 0xDA06 = 0x8D00 + C
+C 0x75A4 columna 0: 0x20 dibujos
+C 0x75AA D = 0x20 - columna
+L 0x75AB descomprime_bloque  D = dibujos del bloque: fin en 0xD200 + D * 0x40
+C 0x75AC 0xDA04 = D
+C 0x75B7 HL = D * 0x40
+C 0x75BC 0xDA0A = el fin del bloque
+C 0x75C2 E = 8
+C 0x75CB C = B = 0xF0: la mascara del nibble
+C 0x75D3 0: cabecera larga (dos nibbles mas)
+C 0x75D7 bit 3 a 0: repeticion
+C 0x75D9 B = N (sin el bit 3): copia de N nibbles
+C 0x75DF al bufer
+C 0x75E2 los N
+C 0x75E4 el control siguiente
+C 0x75EA C = el nibble a repetir
+C 0x75EC al bufer
+C 0x75EF las N veces
+C 0x75F1 el control siguiente
+C 0x75FA C = nibble alto * 16
+C 0x75FE A = el byte de los dos
+C 0x7600 0: fin de los graficos
+C 0x7604 bit 7 a 0: repeticion de A (1-0x7F)
+C 0x7606 bit 7: copia de A & 0x7F
+C 0x760E ninguno pendiente
+C 0x760F 0xDA04 = los pendientes
+C 0x761D 0xDA09 += los del bloque
+C 0x7626 marca opacos y transparentes
+C 0x762A y a la VRAM
+C 0x7630 B' bit 0 = 1: la mitad baja
+C 0x7632 nibble a la mitad alta
+C 0x7636 solo esa mitad
+C 0x7644 bit 7 = 1: acabo de escribir la alta; vuelve
+C 0x7647 la alta: nada mas
+C 0x764D no es un dibujo entero
+C 0x764F 0xDA05 + 1: un dibujo mas
+C 0x7658 el puntero llego al fin del bloque?
+C 0x765B si: lo pasa y empieza otro
+C 0x7674 0xDA05 = 0
+C 0x7677 +4 = 0x20 dibujos por bloque
+C 0x767E 0xDA0A = 0xDA00: el fin del bloque, de nuevo
+C 0x7684 0xDA02 = 0x8800
+C 0x7687 HL' = 0xD200: el bufer desde el principio
+C 0x768E desde 0xD200
+C 0x7694 B = dibujos
+C 0x76A5 las 8 filas
+C 0x76A7 el dibujo siguiente: 8 bytes a la derecha
+C 0x76AC sin acarreo
+C 0x76AE con acarreo: H + 1
+C 0x76B0 los B dibujos
+C 0x76B4 0xDA08 = 0
+C 0x76BA 0xDA0C = el primero
+C 0x76C0 C = cuantos
+C 0x76CD 0: transparente
+C 0x76D2 alto 0: transparente (0x76D4 cuenta)
+C 0x76D9 los B bytes de la fila
+C 0x76DE la fila siguiente (0x100 - 8)
+C 0x76E0 las filas
+C 0x76E9 0xDA0C = el siguiente
+C 0x76F2 contado algun transparente?
+C 0x76F5 si: 0
+C 0x76F7 no: 0x80 (opaco)
+C 0x76FD al 0x8D00 + dibujo
+C 0x76FF 0xDA06 + 1
+C 0x7707 0xDA08 = 0
+C 0x770B los C dibujos
+C 0x7712 0 como minimo
+C 0x771F HL = D * 0x20
+C 0x7724 0xDA00 = 0x8800 + D * 0x20: el final del bufer
+C 0x772F C' = B' = 0xF0: empieza por el nibble alto
+C 0x7737 0: cabecera larga
+C 0x773B bit 3 a 0: repeticion
+C 0x773D B = N: copia de N
+C 0x7743 al bufer
+C 0x7746 los N
+C 0x774E C = el nibble a repetir
+C 0x7750 al bufer
+C 0x7753 las N
+C 0x775E C = nibble alto * 16
+C 0x7762 el byte
+C 0x7764 0: fin
+C 0x7767 bit 7 a 0: repeticion
+C 0x7769 bit 7: copia
+C 0x7770 la mitad baja
+C 0x7772 a la mitad alta
+C 0x7784 bit 7: acabo de escribir la alta
+C 0x7787 nada mas
+C 0x7793 si: a la VRAM y desde 0x8800 otra vez
+C 0x779C bit 0 = 1: el nibble bajo
+C 0x77A0 la mascara al bajo
+C 0x77A8 a los bits 0-3
+C 0x77B0 la mascara otra vez al alto
+C 0x77BE B = D: las filas
+C 0x77C5 HL' = 0x8800
+C 0x77D6 0xDA00 = 0x8800 + D * 0x20
+C 0x77E5 0xD200-0xD207 a 0
+C 0x77F0 0x9000-0x900F -> 0xD208-0xD217
+C 0x77F9 0xD210 = 0x9000 + el primero (plano de 8)
+C 0x7806 0xD212 = 0x9000 + el segundo (4)
+C 0x780D 0xD214 (2)
+C 0x7814 0xD216 (1)
+C 0x781F los 8
+C 0x782C 0x800 bytes a 0
+C 0x7831 C' = 8: el valor del plano
+C 0x7837 su estado en 0xD218
+C 0x7841 no es 0x80: bits
+C 0x7843 0x80: el plano entero de 1 (0x7948)
+C 0x7846 los otros
+C 0x784D desde 0xD212
+C 0x7851 estado en 0xD220
+C 0x7857 su tanda
+C 0x785C desde 0xD214
+C 0x7860 estado en 0xD228
+C 0x7866 su tanda
+C 0x786B desde 0xD216
+C 0x786F estado en 0xD230
+C 0x7875 su tanda
+C 0x787B y a la VRAM
+C 0x7880 estado en 0xD218
+C 0x788A bits
+C 0x788C lleno
+C 0x7899 estado en 0xD220
+C 0x789F sigue
+C 0x78A3 se acabo
+C 0x78A7 estado en 0xD228
+C 0x78AD sigue
+C 0x78B2 estado en 0xD230
+C 0x78B8 sigue
+C 0x78BB los colores
+C 0x78BE a la VRAM
+C 0x78C1 la tanda siguiente
+C 0x78C8 DE = el puntero
+C 0x78CB HL = 0x8800 otra vez
+C 0x78CE B = el contador
+C 0x78D1 0: a leer un control nuevo
+C 0x78D5 bit 7 a 0: estaba en una repeticion
+C 0x78D7 B = lo que quedaba de la copia
+C 0x78E0 0: fin del plano
+C 0x78E6 sin el bit 7: repeticion
+C 0x78E8 con el: copia de N bytes
+C 0x78EC 4 pixeles de este plano
+C 0x78F9 lleno: guarda donde iba
+C 0x78FB los N
+C 0x78FD el control siguiente
+C 0x7911 lleno: guarda donde iba
+C 0x7913 las N
+C 0x7915 el control siguiente
+C 0x791B ...y la cuenta, la que queda
+C 0x791E quedan: el puntero en el byte
+C 0x7920 no: detras
+L 0x7921 plano_guarda2  (0xDA02) = B, DE; NZ: hay mas
+C 0x7924 contador
+C 0x7926 puntero
+C 0x792A NZ: queda plano
+C 0x7933 E = C * 16 (el plano en el nibble alto)
+C 0x7936 A = 0
+C 0x7939 bit a 0: nada en el pixel izquierdo
+C 0x793B C * 16
+C 0x793E bit a 0: nada en el derecho
+C 0x7940 + C
+C 0x7943 el byte siguiente
+C 0x7944 los 4
+C 0x795B no: otro
+C 0x795D Z: fin
+C 0x7963 0x800 bytes
+C 0x7971 ...L = el nibble: el color de la tabla
+C 0x7972 el color...
+C 0x7977 ...al nibble alto
+C 0x797E el color del bajo
+C 0x7980 guardado
+C 0x7986 los 0x800
+C 0x798C B = D: las filas
+C 0x79A3 C = fila * 8
+C 0x79A4 H = 0xD2: la tabla
+C 0x79A6 8 lineas
+C 0x79AA 4 bytes = 8 colores
+C 0x79B3 el color del nibble alto
+C 0x79B8 el del bajo
+C 0x79BB los 4
+C 0x79BE la linea siguiente de la tabla (0x100 mas)
+C 0x79BF las 8
+C 0x79C4 en 0xD200
+C 0x79C7 desde el color 0
+C 0x79CF 8 bytes del color A
+C 0x79D6 8 filas de la tabla
+C 0x79D9 la linea siguiente (0x100 mas)
+C 0x79DC las 8
+C 0x79EE modo del cartucho 0x20 en 0xBFFE...
+C 0x79F3 ...para leer el banco 3 en 0xA000
+C 0x79FD el banco 5 otra vez
+C 0x7A02 0xBFFE = 0x30
+C 0x7A06 bit 6 a 0: sin tocar los sprites
+C 0x7A11 la RAM por 0x0000-0x7FFF
+L 0x7A13 bloque_vram2  C = 8 filas; DE = VRAM / 2, HL = RAM
+C 0x7A1B C = B * 8 bytes
+C 0x7A1E distinto de 0
+C 0x7A20 B = 0: 0x100 bytes
+C 0x7A27 la VRAM 0x100 mas alla (0x80 * 2): la linea siguiente
+C 0x7A2A la RAM 0x100 mas alla
+C 0x7A2D las C filas
+L 0x7A38 tabla_vram2  la tabla de 0x8800 (C = 8 filas de B * 4 bytes) a la VRAM DE
+C 0x7A41 C = B * 4
+C 0x7A44 distinto de 0
+C 0x7A46 0: 0x100
+C 0x7A4F la linea siguiente
+C 0x7A52 las C
+C 0x7A5B B = bytes por fila
+C 0x7A5C D = columna (0-7), E = fila (0-7) en el patron
+C 0x7A5F 8 filas
+C 0x7A66 nibble alto * 8 + columna...
+C 0x7A6C ...en la fila 0x80 + E: la tabla de 0x8000 (un patron de 8x8 por color)
+C 0x7A6D el color de verdad
+C 0x7A71 al nibble alto
+C 0x7A73 la columna siguiente
+C 0x7A79 nibble bajo * 8
+C 0x7A7A + columna
+C 0x7A87 los B bytes
+C 0x7A8A la fila del patron siguiente
+C 0x7A8B de 0 a 7
+C 0x7A8E las 8
+C 0x7A94 H = columna * 4 (parejas)
+C 0x7A99 L = fila * 8 (lineas)
+C 0x7AAA (el 0 lo pisa 0x7AA7)
+C 0x7AB1 E = fila * 8
+C 0x7AB5 D = columna * 4
+C 0x7ABA C = alto * 8
+C 0x7ABE B = ancho * 4
+C 0x7AC3 0xB59C: la copia de 0xCEA0
+C 0x7AC6 de la pagina 1 a la 0
+C 0x7AD6 30 bytes
+C 0x7ADB y se abre
+C 0x7B0F el color siguiente
+C 0x7B10 los B
+C 0x7B12 C = 0
+C 0x7B1B 0xFFFF: nada
+C 0x7B1E los colores N
+C 0x7B25 RAMAD2: la RAM principal
+C 0x7B32 N * 4
+C 0x7B36 HL = 0xBA00 + N * 4
+C 0x7B3A a 0xDA10
+C 0x7B4A (ENASLT deja DI)
+C 0x7B4F BC = los bytes 3 y 4
+C 0x7B64 0xDA10 -> 0xDA18 (8 bytes)
+C 0x7B6F 0xDA18 -> 0xDA20
+C 0x7B7A 0xDA20 -> 0xDA28
+C 0x7B82 los 32 bytes = 8 filas de 8 colores (en nibbles)
+C 0x7B95 IX otra vez
+C 0x7BA2 0: fin
+C 0x7BA7 a la capa C
+C 0x7BAB el siguiente
+C 0x7BB2 0: fin
+C 0x7BB3 salta un byte
+C 0x7BB6 lo quita
+C 0x7BBA el siguiente
+C 0x7BC1 15 objetos de 0x8E00
+C 0x7BCA activo (sin el bit 7)?
+C 0x7BCD si: es el?
+C 0x7BD4 el siguiente (0x20 bytes)
+C 0x7BD6 los 15
+C 0x7BDE no: nada
+C 0x7BE0 lo quita
+C 0x7BEC NZ: no hay mas
+C 0x7BED otro
+C 0x7BF0 0xD200 = la capa nueva
+C 0x7BF6 no esta: NZ
+C 0x7BFA 0xD201 = su capa
+C 0x7BFE B = capa + 1
+C 0x7C00 capa nueva 0?
+C 0x7C02 si: destino = capa + 1
+C 0x7C04 si no: + sus dibujos (+0x1F)
+C 0x7C11 E = fila * 8 (lineas)
+C 0x7C18 D = columna * 8 (parejas)
+C 0x7C25 L = fila * 8
+C 0x7C2C H = columna * 8
+C 0x7C31 cuantos quedan entre la capa y la libre
+C 0x7C32 ninguno
+C 0x7C38 C = 0
+C 0x7C49 HL = DE...
+C 0x7C4C ...BC = cuantos...
+C 0x7C4D ...+ el origen
+C 0x7C50 las marcas, al destino
+C 0x7C56 A = sus dibujos (+0x1E)
+C 0x7C59 0xD200 = 0: todos
+C 0x7C5B si no: menos los de +0x1F
+C 0x7C62 0xB5D5 - eso
+C 0x7C66 no da 0
+C 0x7C68 0 -> 1
+C 0x7C71 HL = su registro
+C 0x7C83 HL = detras de su registro
+C 0x7C85 0xD206 = su largo
+C 0x7C90 BC = lo que hay de ahi al sitio libre
+C 0x7C97 nada: solo se quita
+C 0x7C99 lo de detras, al sitio del registro
+C 0x7CA5 0xB582 = el sitio libre nuevo
+C 0x7CA8 libre
+C 0x7CAC y los demas se recolocan
+C 0x7CB6 BC = el largo de lo de detras
+C 0x7CB9 HL = su final
+C 0x7CBE BC = cuantas marcas
+C 0x7CC5 menor: se deja
+C 0x7CC8 si no: a 0
+C 0x7CCD todas
+C 0x7CD5 HL = 0xD201: la capa del quitado
+C 0x7CDD si: se recoloca
+C 0x7CE4 el siguiente
+C 0x7CE6 los 15
+C 0x7CEC su capa >= la del quitado?
+C 0x7CF4 solo se movia: nada mas
+C 0x7D00 registro del quitado - el suyo
+C 0x7D03 el suyo estaba antes: nada
+C 0x7D0F +9/+0x0A = el registro - largo
+C 0x7D1E +5/+6 - largo
+C 0x7D25 1: solo +0x0E
+C 0x7D28 ni 1 ni 2: solo +0x0B
+C 0x7D36 +0x10/+0x11 - largo
+C 0x7D45 +0x0E/+0x0F - largo
+C 0x7D54 +0x0B/+0x0C - largo
+C 0x7D67 +0x1B/+0x1C - largo
+C 0x7D70 B = 0xD203
+C 0x7D75 la capa baja
+C 0x7D7D (el BC que se empujo)
+C 0x7D94 los B
+C 0x7D99 X 0x90 parejas (0x120 pixeles), Y 0x98
+C 0x7D9B NX 0x30 parejas, NY 0x10 lineas
+C 0x7D9E color 0, pagina 0
+C 0x7DAB izquierda 2
+C 0x7DB4 derecha 3
+C 0x7DB7 izquierda 4
+C 0x7DBA derecha 4
+C 0x7DBD izquierda 5
+C 0x7DC0 derecha 5
+C 0x7DC6 derecha 6
+C 0x7DC9 izquierda 7
+C 0x7DCC derecha 7
+C 0x7DCF izquierda 8
+C 0x7DD2 derecha 8
+C 0x7E20 Y de origen 0x0 (pagina 1)
+C 0x7E22 Y de destino 0x20 (0x20 mas abajo, pagina 0)
+C 0x7E24 la franja
+C 0x7E29 Y de origen 0x8 (pagina 1)
+C 0x7E2B Y de destino 0x28 (0x20 mas abajo, pagina 0)
+C 0x7E2D la franja
+C 0x7E32 Y de origen 0x10 (pagina 1)
+C 0x7E34 Y de destino 0x30 (0x20 mas abajo, pagina 0)
+C 0x7E36 la franja
+C 0x7E3B Y de origen 0x18 (pagina 1)
+C 0x7E3D Y de destino 0x38 (0x20 mas abajo, pagina 0)
+C 0x7E3F la franja
+C 0x7E44 Y de origen 0x20 (pagina 1)
+C 0x7E46 Y de destino 0x40 (0x20 mas abajo, pagina 0)
+C 0x7E48 la franja
+C 0x7E4D Y de origen 0x28 (pagina 1)
+C 0x7E4F Y de destino 0x48 (0x20 mas abajo, pagina 0)
+C 0x7E51 la franja
+C 0x7E56 Y de origen 0x30 (pagina 1)
+C 0x7E58 Y de destino 0x50 (0x20 mas abajo, pagina 0)
+C 0x7E5A la franja
+C 0x7E5F Y de origen 0x38 (pagina 1)
+C 0x7E61 Y de destino 0x58 (0x20 mas abajo, pagina 0)
+C 0x7E73 Y de origen 0x40 (pagina 1)
+C 0x7E75 Y de destino 0x60 (0x20 mas abajo, pagina 0)
+C 0x7E77 la franja
+C 0x7E7C Y de origen 0x48 (pagina 1)
+C 0x7E7E Y de destino 0x68 (0x20 mas abajo, pagina 0)
+C 0x7E80 la franja
+C 0x7E85 Y de origen 0x50 (pagina 1)
+C 0x7E87 Y de destino 0x70 (0x20 mas abajo, pagina 0)
+C 0x7E89 la franja
+C 0x7E8E Y de origen 0x58 (pagina 1)
+C 0x7E90 Y de destino 0x78 (0x20 mas abajo, pagina 0)
+C 0x7E92 la franja
+C 0x7E97 Y de origen 0x60 (pagina 1)
+C 0x7E99 Y de destino 0x80 (0x20 mas abajo, pagina 0)
+C 0x7E9B la franja
+C 0x7EA0 Y de origen 0x68 (pagina 1)
+C 0x7EA2 Y de destino 0x88 (0x20 mas abajo, pagina 0)
+C 0x7EA4 la franja
+C 0x7EA9 Y de origen 0x70 (pagina 1)
+C 0x7EAB Y de destino 0x90 (0x20 mas abajo, pagina 0)
+C 0x7EAD la franja
+C 0x7EB2 Y de origen 0x0 (pagina 1)
+C 0x7EB4 Y de destino 0x20 (0x20 mas abajo, pagina 0)
+C 0x7EB6 la franja
+C 0x7EBB Y de origen 0x8 (pagina 1)
+C 0x7EBD Y de destino 0x28 (0x20 mas abajo, pagina 0)
+C 0x7EBF la franja
+C 0x7EC4 Y de origen 0x10 (pagina 1)
+C 0x7EC6 Y de destino 0x30 (0x20 mas abajo, pagina 0)
+C 0x7EC8 la franja
+C 0x7ECD Y de origen 0x18 (pagina 1)
+C 0x7ECF Y de destino 0x38 (0x20 mas abajo, pagina 0)
+C 0x7ED1 la franja
+C 0x7ED6 Y de origen 0x20 (pagina 1)
+C 0x7ED8 Y de destino 0x40 (0x20 mas abajo, pagina 0)
+C 0x7EDA la franja
+C 0x7EDF Y de origen 0x28 (pagina 1)
+C 0x7EE1 Y de destino 0x48 (0x20 mas abajo, pagina 0)
+C 0x7EE3 la franja
+C 0x7EE8 Y de origen 0x30 (pagina 1)
+C 0x7EEA Y de destino 0x50 (0x20 mas abajo, pagina 0)
+C 0x7EEC la franja
+C 0x7EF1 Y de origen 0x38 (pagina 1)
+C 0x7EF3 Y de destino 0x58 (0x20 mas abajo, pagina 0)
+C 0x7F05 Y de origen 0x40 (pagina 1)
+C 0x7F07 Y de destino 0x60 (0x20 mas abajo, pagina 0)
+C 0x7F09 la franja
+C 0x7F0E Y de origen 0x48 (pagina 1)
+C 0x7F10 Y de destino 0x68 (0x20 mas abajo, pagina 0)
+C 0x7F12 la franja
+C 0x7F17 Y de origen 0x50 (pagina 1)
+C 0x7F19 Y de destino 0x70 (0x20 mas abajo, pagina 0)
+C 0x7F1B la franja
+C 0x7F20 Y de origen 0x58 (pagina 1)
+C 0x7F22 Y de destino 0x78 (0x20 mas abajo, pagina 0)
+C 0x7F24 la franja
+C 0x7F29 Y de origen 0x60 (pagina 1)
+C 0x7F2B Y de destino 0x80 (0x20 mas abajo, pagina 0)
+C 0x7F2D la franja
+C 0x7F32 Y de origen 0x68 (pagina 1)
+C 0x7F34 Y de destino 0x88 (0x20 mas abajo, pagina 0)
+C 0x7F36 la franja
+C 0x7F3B Y de origen 0x70 (pagina 1)
+C 0x7F3D Y de destino 0x90 (0x20 mas abajo, pagina 0)
+C 0x7F3F la franja
+C 0x7DD8 derecha 9
+C 0x7DDB izquierda 10
+C 0x7DDE derecha 10
+C 0x7DE1 izquierda 11
+C 0x7DE4 derecha 11
+C 0x7DEA derecha 12
+C 0x7DED izquierda 13
+C 0x7DF0 derecha 13
+C 0x7DF3 izquierda 14
+C 0x7DF6 derecha 14
+C 0x7DFC derecha 15
+C 0x7E02 15 franjas
+C 0x7E06 la siguiente izquierda (de 2 en 2)
+C 0x7E08 las 15
+C 0x7E0D 15 franjas
+C 0x7E11 la siguiente derecha
+C 0x7E13 las 15
+C 0x7E1B otro paso
+C 0x7E65 0xA1 o mas: ya no se pinta
+C 0x7E67 H = D = la X (parejas): mismo sitio en las dos paginas
+C 0x7E68 2 parejas x 8 lineas
+C 0x7E6B de la pagina 1 a la 0
+C 0x7EF7 menos de 0xA2: no se pinta
+C 0x7EF9 H = D = la X
+C 0x7EFA 2 parejas x 8 lineas
+C 0x7EFD de la pagina 1 a la 0
+C 0x7B53 0xDA10-0xDA17 = b0 b1 b0 b1 b2 b3 b2 b3
+C 0x792D D = 8 bits: uno por pixel (8 pixeles)
+C 0x7592 0xDA02 = 0x8800 + columna * 8
+C 0x766D 0xDA00 = HL con L = 0 y H & 0xFC
+C 0x7D83 A = 3: de la pagina 1 a la pagina 1
+C 0x7BDB +0x13 = L + 1: es el
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x71C6 0x71DD saltos_71C6  tabla de saltos detras de la llamada de 0x71C3 (11 palabras) y un byte
 D 0x71DD 0x7212 saltos_71DD  tabla de saltos detras de la llamada de 0x71C3 (26 palabras) y un byte
