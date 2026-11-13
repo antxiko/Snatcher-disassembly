@@ -19,22 +19,22 @@ f06_entrada:		; pantalla negra, paleta de 0x805A y dibujos del logotipo de Konam
 	call 0cd4ch		;8003   ; -> f04 paleta
 	ld hl,0805ah		;8006   ; 0xCD80: los 7 colores de 0x805A
 	call 0cd80h		;8009   ; -> f04 paleta_lista
-	ld bc,00f07h		;800c
+	ld bc,00f07h		;800c   ; R7 = 0x0F: el borde del color 15
 	call 00047h		;800f   ; BIOS WRTVDP - Writes data in the VDP-register
-	ld hl,02840h		;8012   ; rectangulo negro (0xCDB7) en (0x40,0x28) de 0x48 x 0xA8
-	ld bc,0a848h		;8015
+	ld hl,02840h		;8012   ; rectangulo negro (0xCDB7): X 0x28 (en parejas de pixeles), Y 0x40...
+	ld bc,0a848h		;8015   ; ...de 0xA8 parejas (336 pixeles) x 0x48 lineas...
 	xor a			;8018
-	ld d,001h		;8019
+	ld d,001h		;8019   ; ...en la pagina 1 (D = parte alta de la Y)
 	call 0cdb7h		;801b   ; -> f04 vdp_rellena
-	ld hl,0810eh		;801e   ; tres tiras de dibujos a la VRAM (0xCF04: HL datos, DE destino, B filas, C plano)
+	ld hl,0810eh		;801e   ; tres tiras de dibujos de 1 bit (0xCF04: HL datos, DE destino, B dibujos)
 	ld de,00800h		;8021
-	ld bc,00d01h		;8024
+	ld bc,00d01h		;8024   ; 13 dibujos, color 1
 	call 0cf04h		;8027   ; -> f04 tiras
-	ld hl,081deh		;802a
+	ld hl,081deh		;802a   ; la segunda: de 0x81DE, 13 dibujos, color 2
 	ld de,07000h		;802d
 	ld bc,00d02h		;8030
 	call 0cf04h		;8033   ; -> f04 tiras
-	ld hl,082aeh		;8036
+	ld hl,082aeh		;8036   ; la tercera: de 0x82AE, 26 dibujos, color 3
 	ld de,0d800h		;8039
 	ld bc,01a03h		;803c
 	call 0cf04h		;803f   ; -> f04 tiras
@@ -43,11 +43,11 @@ f06_entrada:		; pantalla negra, paleta de 0x805A y dibujos del logotipo de Konam
 	call logotipo		;8048
 	call 0cce9h		;804b   ; -> f04 pantalla_si
 	ld hl,0db78h		;804e   ; contadores del estado 1: 0x3C y 0x31 cuadros
-	ld (hl),03ch		;8051
+	ld (hl),03ch		;8051   ; 0xDB78 = 0x3C
 	inc hl			;8053
-	ld (hl),031h		;8054
+	ld (hl),031h		;8054   ; 0xDB79 = 0x31: lineas que le quedan a la barra
 	inc hl			;8056
-	ld (hl),000h		;8057
+	ld (hl),000h		;8057   ; 0xDB7A = 0: la espera sigue
 	ret			;8059
 
 ; ----------------------------------------------------------------------
@@ -63,59 +63,59 @@ DATA_leido_805A:
 
 
 f06_cada_cuadro:		; cuenta 0xDB79; al final lee f0B en 0xD200 y lo llama (0xD200, 0xD27D)
-	ld hl,0db78h		;806d
+	ld hl,0db78h		;806d   ; 0xDB79: lo que le queda a la barra
 	inc hl			;8070
-	dec (hl)			;8071
-	jr nz,f06_barra		;8072
+	dec (hl)			;8071   ; un cuadro menos
+	jr nz,f06_barra		;8072   ; aun queda: crece la barra
 	ld a,001h		;8074   ; se acabo la espera: 0xDB7A = 1 hace pasar al motor al estado siguiente
 	ld (0db7ah),a		;8076
 	ld a,00bh		;8079   ; f0B (la fuente y la parte alta del motor) en 0xD200
-	ld hl,00000h		;807b
+	ld hl,00000h		;807b   ; desde el byte 0, 0x200 bytes
 	ld bc,00200h		;807e
 	ld de,0d200h		;8081
 	call 0c373h		;8084   ; -> f04 lee_fichero_sin_timi2
-	call 0d200h		;8087   ; -> f0B f0B_fuente
-	call 0d27dh		;808a   ; -> f0B f0B_motor7
-	call 0ccffh		;808d   ; -> f04 pantalla_no
-	call 0cd4ch		;8090   ; -> f04 paleta
-	call 0cccfh		;8093   ; -> f04 pantalla_negra
-	ld bc,00007h		;8096
+	call 0d200h		;8087   ; -> f0B f0B_fuente | la fuente kanji a la RAM principal
+	call 0d27dh		;808a   ; -> f0B f0B_motor7 | f08 a la VRAM y la parte alta del motor guardada
+	call 0ccffh		;808d   ; -> f04 pantalla_no | pantalla apagada para cambiar la paleta
+	call 0cd4ch		;8090   ; -> f04 paleta | la paleta del cargador
+	call 0cccfh		;8093   ; -> f04 pantalla_negra | y la pantalla en negro
+	ld bc,00007h		;8096   ; R7 = 0: borde negro
 	jp 00047h		;8099   ; BIOS WRTVDP - Writes data in the VDP-register
 f06_barra:		; barra que crece: ancho 0x31 - contador, copiada con el VDP (0xCDF6)
-	ld a,031h		;809c   ; ancho = 0x31 - lo que queda del contador
+	ld a,031h		;809c   ; alto = 0x31 - lo que queda: una linea mas cada cuadro
 	sub (hl)			;809e
 	ld c,a			;809f
-	ld b,0a8h		;80a0
-	ld hl,02840h		;80a2   ; de (0x40,0x28) a (0x40,0x28): rectangulo de C x 0xA8
-	ld de,02840h		;80a5
+	ld b,0a8h		;80a0   ; 0xA8 parejas (336 pixeles) de ancho, C lineas de alto
+	ld hl,02840h		;80a2   ; de X 0x28 (parejas), Y 0x40 de la pagina 1...
+	ld de,02840h		;80a5   ; ...al mismo sitio de la pagina 0 (A = 1: origen en la pagina 1)
 	ld a,001h		;80a8
 	jp 0cdf6h		;80aa   ; -> f04 vdp_copia
 logotipo:		; pinta la lista de (HL): cada byte un dibujo de 8x8 (0xCFE6) hacia la derecha; 0xFE salta de fila; 0xFF acaba
-	push de			;80ad
+	push de			;80ad   ; la columna y fila de esta fila del logotipo
 L_80AE:
-	ld a,(hl)			;80ae
+	ld a,(hl)			;80ae   ; el siguiente byte de la lista
 	inc hl			;80af
 	ld c,a			;80b0
 	inc a			;80b1   ; 0xFF: fin de la lista
 	jr z,L_80CB		;80b2
 	inc a			;80b4   ; 0xFE: el byte siguiente se suma a la columna de inicio y baja 8 lineas
 	jr nz,L_80C2		;80b5
-	pop de			;80b7
-	ld a,(hl)			;80b8
+	pop de			;80b7   ; vuelve a la columna y fila de inicio de la fila
+	ld a,(hl)			;80b8   ; el desplazamiento de columna...
 	inc hl			;80b9
-	add a,d			;80ba
+	add a,d			;80ba   ; ...sumado a D (la columna)
 	ld d,a			;80bb
-	ld a,008h		;80bc
+	ld a,008h		;80bc   ; E (la fila) 8 lineas mas abajo
 	add a,e			;80be
 	ld e,a			;80bf
-	jr logotipo		;80c0
+	jr logotipo		;80c0   ; la nueva fila
 L_80C2:
 	ld a,c			;80c2   ; un dibujo y 8 pixeles a la derecha (0xD00A)
-	call 0cfe6h		;80c3   ; -> f04 L_CFE6
+	call 0cfe6h		;80c3   ; -> f04 L_CFE6 | dibujo C en la casilla DE (0xCFE6)
 	call 0d00ah		;80c6   ; -> f04 L_D00A
-	jr L_80AE		;80c9
+	jr L_80AE		;80c9   ; el siguiente
 L_80CB:
-	pop de			;80cb
+	pop de			;80cb   ; fin de la lista
 	ret			;80cc
 
 ; ----------------------------------------------------------------------

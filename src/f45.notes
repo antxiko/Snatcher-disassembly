@@ -8,16 +8,12 @@ C 0x940A 0xB5DA = 0: no hay tiroteo
 C 0x9419 0xDB6C bit 0 = 0: se acaba (0x951C)
 C 0x9421 la tecla: U I O / J K L son las casillas 1-6; las cifras 1-9 valen tal cual
 C 0x9444 cifra 1-9 -> 0-8; cualquier otra cosa, el centro (4)
-L 0x9451 mira_limites  suma el paso a la mira (0xBA14 x, 0xBA15 y) sin salirse del recuadro de 0xB586-0xB589
 C 0x9459 si se ha movido, hay que volver a pintarla (0x94A7)
-C 0x9463 el recuadro: 0xB586/0xB587 esquina, 0xB588/0xB589 tamano, en casillas de 4 o 2 pixeles
-C 0x948F lo mismo en vertical
 C 0x94A4 0xBA16/0xBA17 = el centro de la mira (+6)
 L 0x94A7 mira_pinta  el 0 de 0x94A8 es una bandera: se pinta una vez por movimiento
 C 0x94AB y se marca como pintada
 L 0x94AF mira_dibuja  borra 0xD200-0xD5FF, pinta las 24 lineas de 0x952B desde la mira (0x65B1) y lo manda a la VRAM 0xF800
 C 0x94AF 0x400 bytes a 0 y las 0xB0 primeras de cada 0x100 a 0xFF
-C 0x94F0 24 lineas: (desplazamiento x, ancho) de la tabla 0x952B
 C 0x9510 al plano de la VRAM 0xF800 (0x7C00 * 2)
 L 0x94F9 mira_linea  una linea de la mira: x + desplazamiento, ancho B, con 0x65B1
 C 0x9505 0x65B1 la pinta en el bufer de 0xD200
@@ -26,46 +22,125 @@ D 0x952B 0x955B mira_lineas  24 parejas (desplazamiento x, ancho) de la mira (48
 F 0x952B 2
 D 0x955B 0x956D mira_pasos  9 pasos (dx, dy) de la mira, uno por casilla de la rejilla (18 bytes)
 F 0x955B 2
-L 0x956D mira_centro  0xBA16/0xBA17 = la mira + 6
-C 0x956D x + 6
 L 0x957E disparo  mira que objetos de 0x8E00 tocan la mira, con tres tamanos de acierto (0x95DD) y anota el primero tocado
-C 0x957E primero con un margen de 0x0C x 0x0C
 C 0x958F si toca mas de uno, otra vez con 8 x 8 y 2 de mas
 C 0x95A7 y si aun son varios, 2 x 2 con 5
 C 0x95C3 el primero que toca: 0x964A
 L 0x95D4 objeto_toca  un objeto (0x95F6) y DE = 0x20, el paso al siguiente
 C 0x95D4 0x95F6 mira si toca
 L 0x95DD cuenta_tocados  con el margen HL y el desplazamiento DE, cuenta en 0x9659 los objetos que tocan
-C 0x95DD 0x9659 = 0 y los margenes en 0x9655-0x9658
 C 0x95E8 15 objetos de 0x20 bytes desde 0x8E00
 L 0x95F6 objeto_en_mira  CF = 0 si el objeto IY (con el bit 4 de +0x1D: es blanco) cae dentro de la mira con el margen
 C 0x95F6 bit 4 de +0x1D: el objeto es un blanco
-C 0x95FC su caja en pixeles: +1/+2 posicion y +3/+4 tamano, por 4
-C 0x9616 horizontal: cabe la mira en la caja con el margen?
-C 0x962D vertical
 C 0x9644 toca: uno mas en 0x9659
 L 0x964A tocado  el guion se entera: variable 0xFD00 + (numero del objeto - 1) = 1 (0x5446)
-C 0x964C +0x13: el numero del objeto
 D 0x9655 0x965A margenes  margen x/y y desplazamiento x/y del acierto, y 0x9659 = cuantos objetos tocan (5 bytes)
 C 0x945D el paso ya se ha usado
-C 0x946A limite derecho: (esquina + tamano) * 2 - 0x17
-C 0x9471 limite de abajo: (esquina + tamano) * 4 - 0x17
-C 0x9479 x nueva = x + paso; si pasa del limite, no se mueve
-C 0x9481 ni si queda a la izquierda de la esquina
-C 0x9497 ni por encima de la esquina
-C 0x94A0 y nueva
-C 0x94BC las 4 lineas de 0x100: 0xB0 bytes a 0xFF (0xD200, 0xD300, 0xD400, 0xD500)
-C 0x94F7 B = 24 lineas, DE = mira (x, y)
-C 0x94FB x + desplazamiento de la linea
-C 0x94FF B = ancho
-C 0x950C la siguiente linea, una mas abajo
 C 0x951C se acabo: 0xB51E = 0
 C 0x9520 0xB5DD = 0 y paso a 0
 C 0x9528 y a pintar
-C 0x9602 y la x, menos 8
-C 0x960A ancho y alto de la caja
-C 0x9622 izquierda de la mira (centro - desplazamiento)
-C 0x963E arriba de la mira
+L 0x9451 mira_limites  suma el paso a la mira (0xBA14 = Y, 0xBA15 = X: medido, la Y se compara con las filas) sin salirse del recuadro de 0xB586-0xB589
+D 0x955B 0x956D mira_pasos  9 pasos (dy, dx) de la mira, como el teclado numerico: el 1 (+4, -4) abajo a la izquierda, el 9 (-4, +4) arriba a la derecha (18 bytes)
+C 0x9406 0xBA18 = el paso (C = dy, B = dx)
+C 0x940F 2: solo se recoloca, sin leer teclas
+C 0x9413 0xB5DD = 0: tampoco se leen teclas
+C 0x9424 'O' = casilla 6
+C 0x942B 'I' = 5
+C 0x9430 'U' = 4
+C 0x9435 'L' = 3
+C 0x943A 'K' = 2
+C 0x943F 'J' = 1
+L 0x9443 tecla_cifra  A = la cifra de la tecla de letra
+C 0x9443 la cifra '1'-'6'
+L 0x9444 tecla_casilla  A = '1'-'9' -> 0-8; otra tecla -> 4 (quieta)
+C 0x9448 mas de '9': otra tecla
+L 0x944C tecla_centro  A = 4: la casilla del centro, paso (0, 0)
+C 0x944C el centro
+L 0x944E tecla_paso  el paso de la casilla A
+C 0x944E 0xBA18 = su paso
+C 0x9451 C = dy, B = dx
+C 0x9457 paso (0, 0): no se ha movido
+L 0x945D mira_mueve  aplica el paso: Y en 0xBA14, X en 0xBA15, sin salir del recuadro
+C 0x946A limite de la X: (columna + ancho) * 2 - 0x17
+C 0x9471 limite de la Y: (fila + alto) * 4 - 0x17
+C 0x9479 Y nueva = Y + dy; si pasa del limite, no se mueve
+C 0x947D E = limite de abajo
+C 0x9481 ni si queda por encima de la fila de la esquina (* 4)
+C 0x948C Y nueva
+L 0x948F mira_mueve_x  lo mismo con la X (0xBA15) y la columna de la esquina
+C 0x948F X nueva = X + dx
+C 0x9493 D = limite derecho
+C 0x9497 ni si queda a la izquierda de la columna de la esquina (* 2)
+C 0x94A1 X nueva
+C 0x94A9 ya pintada: nada
+C 0x94B5 todo a 0...
+C 0x94BC ...y en cada linea de 0x100, los 0xB0 primeros a 0xFF
+C 0x94C9 la segunda
+C 0x94D6 la tercera
+C 0x94E3 la cuarta
+C 0x94F0 E = Y, D = X
+C 0x94F7 B = 24 lineas
+C 0x94FB X + el desplazamiento de esta linea
+C 0x94FF B = el ancho de la linea
+C 0x9502 C = 1 linea de alto
+C 0x950C la linea siguiente
+C 0x950E las 24
+C 0x9516 0x400 bytes
+L 0x956D mira_centro  0xBA16 = Y + 6, 0xBA17 = X + 6: el centro de la mira
+C 0x956D Y + 6
+C 0x9575 X + 6
+C 0x957E margen de 0x0C (alto y ancho), sin desplazamiento
+C 0x9587 0x9659 = cuantos tocados
+C 0x958B ninguno: fallo
+C 0x958D uno solo: ese
+C 0x959E tantos como antes: con el primer margen
+C 0x95AD 2 x 2 con 5 de desplazamiento
+C 0x95B3 alguno con el margen mas fino: ese
+C 0x95B6 ninguno: se vuelve al de 8 x 8
+L 0x95BC margen_elegido  0x9655-0x9658 = el margen HL y el desplazamiento DE con que se busca al tocado
+C 0x95BC el margen
+C 0x95BF el desplazamiento
+L 0x95C9 busca_tocado  el primer objeto que toca con el margen elegido: lo anota (0x964A)
+C 0x95C9 toca?
+C 0x95CC si: se anota y acaba
+C 0x95CF el siguiente objeto
+C 0x95D1 los 15
+C 0x95D9 los objetos van de 0x20 en 0x20
+C 0x95DD ninguno tocado todavia
+C 0x95EC 15 objetos
+L 0x95EE cuenta_uno  los 15 objetos de 0x8E00, contando los que tocan
+C 0x95EE toca? (lo cuenta)
+C 0x95F1 el siguiente
+C 0x95F3 los 15
+C 0x95FB no es un blanco: CF = 1, no toca
+C 0x95FC la Y de su caja: +2 * 4
+C 0x9602 la X: +1 * 4 - 8
+C 0x960A el alto (+4) y el ancho (+3), por 4
+C 0x9616 VERTICAL (la Y): margen + alto...
+C 0x961B ...y el borde de abajo de la caja
+C 0x961E la Y del centro de la mira...
+C 0x9622 ...mas el desplazamiento
+C 0x9627 distancia del borde de abajo a la mira
+C 0x962A fuera de la caja + margen: no toca
+C 0x962D HORIZONTAL (la X): igual con el ancho
+C 0x9635 la X del centro de la mira, mas el desplazamiento
+C 0x963E distancia del borde derecho a la mira
+C 0x9642 fuera: no toca
+C 0x9648 CF = 0: toca
+C 0x964C +0x13: el numero del objeto
+C 0x9650 variable 0xFD00 + numero - 1 = 1
+C 0x9463 el recuadro: 0xB586 fila, 0xB587 columna (de la esquina), 0xB588 alto, 0xB589 ancho
+C 0x94A0 la X
+C 0x940E sin tiroteo: nada
+C 0x941E se acabo el tiroteo
+C 0x9426 C = '6'
+C 0x9441 ninguna de las seis: la tecla tal cual
+C 0x9470 D = limite de la X
+C 0x9478 E = limite de la Y
+C 0x9486 C = fila de la esquina * 4
+C 0x949B B = columna de la esquina * 2
+C 0x94B7 0x400 bytes
+C 0x9460 0xBA18 = 0
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x965A 0x9800 resto_965A  nadie lo lee; 420 de 422 bytes son copia de f0A+165C, f0A+1702 (lo que habia en la memoria)
 # --- fin de explica.py ---

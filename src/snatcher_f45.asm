@@ -17,162 +17,162 @@
 f45_mira_mueve:		; A = direccion (0-8): BA18 = el paso de la tabla de 0x955B (motor 0x6319)
 	ld hl,0955bh		;9400   ; 0x414D: HL = la palabra A de la tabla
 	call 0414dh		;9403   ; -> f05 tabla_palabra
-	ld (0ba18h),hl		;9406
+	ld (0ba18h),hl		;9406   ; 0xBA18 = el paso (C = dy, B = dx)
 	ret			;9409
 f45_mira:		; cada cuadro, con 0xB5DA (motor 0x457F): lee la tecla, mueve la mira y la pinta
 	ld a,(0b5dah)		;940a   ; 0xB5DA = 0: no hay tiroteo
 	and a			;940d
-	ret z			;940e
-	cp 002h		;940f
+	ret z			;940e   ; sin tiroteo: nada
+	cp 002h		;940f   ; 2: solo se recoloca, sin leer teclas
 	jr z,mira_limites		;9411
-	ld a,(0b5ddh)		;9413
+	ld a,(0b5ddh)		;9413   ; 0xB5DD = 0: tampoco se leen teclas
 	and a			;9416
 	jr z,mira_limites		;9417
 	ld a,(0db6ch)		;9419   ; 0xDB6C bit 0 = 0: se acaba (0x951C)
 	bit 0,a		;941c
-	jp z,mira_fuera		;941e
+	jp z,mira_fuera		;941e   ; se acabo el tiroteo
 	call 0c143h		;9421   ; -> f04 tecla | la tecla: U I O / J K L son las casillas 1-6; las cifras 1-9 valen tal cual
-	cp 04fh		;9424
-	ld c,036h		;9426
-	jr z,L_9443		;9428
+	cp 04fh		;9424   ; 'O' = casilla 6
+	ld c,036h		;9426   ; C = '6'
+	jr z,tecla_cifra		;9428
 	dec c			;942a
-	cp 049h		;942b
-	jr z,L_9443		;942d
+	cp 049h		;942b   ; 'I' = 5
+	jr z,tecla_cifra		;942d
 	dec c			;942f
-	cp 055h		;9430
-	jr z,L_9443		;9432
+	cp 055h		;9430   ; 'U' = 4
+	jr z,tecla_cifra		;9432
 	dec c			;9434
-	cp 04ch		;9435
-	jr z,L_9443		;9437
+	cp 04ch		;9435   ; 'L' = 3
+	jr z,tecla_cifra		;9437
 	dec c			;9439
-	cp 04bh		;943a
-	jr z,L_9443		;943c
+	cp 04bh		;943a   ; 'K' = 2
+	jr z,tecla_cifra		;943c
 	dec c			;943e
-	cp 04ah		;943f
-	jr nz,L_9444		;9441
-L_9443:
-	ld a,c			;9443
-L_9444:
+	cp 04ah		;943f   ; 'J' = 1
+	jr nz,tecla_casilla		;9441   ; ninguna de las seis: la tecla tal cual
+tecla_cifra:		; A = la cifra de la tecla de letra
+	ld a,c			;9443   ; la cifra '1'-'6'
+tecla_casilla:		; A = '1'-'9' -> 0-8; otra tecla -> 4 (quieta)
 	sub 031h		;9444   ; cifra 1-9 -> 0-8; cualquier otra cosa, el centro (4)
-	jr c,L_944C		;9446
-	cp 009h		;9448
-	jr c,L_944E		;944a
-L_944C:
-	ld a,004h		;944c
-L_944E:
-	call f45_mira_mueve		;944e
-mira_limites:		; suma el paso a la mira (0xBA14 x, 0xBA15 y) sin salirse del recuadro de 0xB586-0xB589
-	ld bc,(0ba18h)		;9451
+	jr c,tecla_centro		;9446
+	cp 009h		;9448   ; mas de '9': otra tecla
+	jr c,tecla_paso		;944a
+tecla_centro:		; A = 4: la casilla del centro, paso (0, 0)
+	ld a,004h		;944c   ; el centro
+tecla_paso:		; el paso de la casilla A
+	call f45_mira_mueve		;944e   ; 0xBA18 = su paso
+mira_limites:		; suma el paso a la mira (0xBA14 = Y, 0xBA15 = X: medido, la Y se compara con las filas) sin salirse del recuadro de 0xB586-0xB589
+	ld bc,(0ba18h)		;9451   ; C = dy, B = dx
 	ld a,b			;9455
 	or c			;9456
-	jr z,L_945D		;9457
+	jr z,mira_mueve		;9457   ; paso (0, 0): no se ha movido
 	xor a			;9459   ; si se ha movido, hay que volver a pintarla (0x94A7)
 	ld (mira_pinta+1),a		;945a
-L_945D:
+mira_mueve:		; aplica el paso: Y en 0xBA14, X en 0xBA15, sin salir del recuadro
 	ld hl,00000h		;945d   ; el paso ya se ha usado
-	ld (0ba18h),hl		;9460
-	ld hl,(0b586h)		;9463   ; el recuadro: 0xB586/0xB587 esquina, 0xB588/0xB589 tamano, en casillas de 4 o 2 pixeles
+	ld (0ba18h),hl		;9460   ; 0xBA18 = 0
+	ld hl,(0b586h)		;9463   ; el recuadro: 0xB586 fila, 0xB587 columna (de la esquina), 0xB588 alto, 0xB589 ancho
 	ld de,(0b588h)		;9466
-	ld a,h			;946a   ; limite derecho: (esquina + tamano) * 2 - 0x17
+	ld a,h			;946a   ; limite de la X: (columna + ancho) * 2 - 0x17
 	add a,d			;946b
 	add a,a			;946c
 	sub 018h		;946d
 	inc a			;946f
-	ld d,a			;9470
-	ld a,l			;9471   ; limite de abajo: (esquina + tamano) * 4 - 0x17
+	ld d,a			;9470   ; D = limite de la X
+	ld a,l			;9471   ; limite de la Y: (fila + alto) * 4 - 0x17
 	add a,e			;9472
 	add a,a			;9473
 	add a,a			;9474
 	sub 018h		;9475
 	inc a			;9477
-	ld e,a			;9478
-	ld a,(0ba14h)		;9479   ; x nueva = x + paso; si pasa del limite, no se mueve
+	ld e,a			;9478   ; E = limite de la Y
+	ld a,(0ba14h)		;9479   ; Y nueva = Y + dy; si pasa del limite, no se mueve
 	add a,c			;947c
-	cp e			;947d
-	jr nc,L_948F		;947e
+	cp e			;947d   ; E = limite de abajo
+	jr nc,mira_mueve_x		;947e
 	ld e,a			;9480
-	ld a,(0b586h)		;9481   ; ni si queda a la izquierda de la esquina
+	ld a,(0b586h)		;9481   ; ni si queda por encima de la fila de la esquina (* 4)
 	add a,a			;9484
 	add a,a			;9485
-	ld c,a			;9486
+	ld c,a			;9486   ; C = fila de la esquina * 4
 	ld a,e			;9487
 	cp c			;9488
-	jr c,L_948F		;9489
+	jr c,mira_mueve_x		;9489
 	ld a,e			;948b
-	ld (0ba14h),a		;948c
-L_948F:
-	ld a,(0ba15h)		;948f   ; lo mismo en vertical
+	ld (0ba14h),a		;948c   ; Y nueva
+mira_mueve_x:		; lo mismo con la X (0xBA15) y la columna de la esquina
+	ld a,(0ba15h)		;948f   ; X nueva = X + dx
 	add a,b			;9492
-	cp d			;9493
+	cp d			;9493   ; D = limite derecho
 	jr nc,L_94A4		;9494
 	ld d,a			;9496
-	ld a,(0b587h)		;9497   ; ni por encima de la esquina
+	ld a,(0b587h)		;9497   ; ni si queda a la izquierda de la columna de la esquina (* 2)
 	add a,a			;949a
-	ld b,a			;949b
+	ld b,a			;949b   ; B = columna de la esquina * 2
 	ld a,d			;949c
 	cp b			;949d
 	jr c,L_94A4		;949e
-	ld a,d			;94a0   ; y nueva
-	ld (0ba15h),a		;94a1
+	ld a,d			;94a0   ; la X
+	ld (0ba15h),a		;94a1   ; X nueva
 L_94A4:
 	call mira_centro		;94a4   ; 0xBA16/0xBA17 = el centro de la mira (+6)
 mira_pinta:		; el 0 de 0x94A8 es una bandera: se pinta una vez por movimiento
 	ld a,000h		;94a7
-	and a			;94a9
+	and a			;94a9   ; ya pintada: nada
 	ret nz			;94aa
 	inc a			;94ab   ; y se marca como pintada
 	ld (mira_pinta+1),a		;94ac
 mira_dibuja:		; borra 0xD200-0xD5FF, pinta las 24 lineas de 0x952B desde la mira (0x65B1) y lo manda a la VRAM 0xF800
 	ld hl,0d200h		;94af   ; 0x400 bytes a 0 y las 0xB0 primeras de cada 0x100 a 0xFF
 	ld de,0d201h		;94b2
-	ld (hl),000h		;94b5
-	ld bc,003ffh		;94b7
+	ld (hl),000h		;94b5   ; todo a 0...
+	ld bc,003ffh		;94b7   ; 0x400 bytes
 	ldir		;94ba
-	ld hl,0d200h		;94bc   ; las 4 lineas de 0x100: 0xB0 bytes a 0xFF (0xD200, 0xD300, 0xD400, 0xD500)
+	ld hl,0d200h		;94bc   ; ...y en cada linea de 0x100, los 0xB0 primeros a 0xFF
 	ld de,0d201h		;94bf
 	ld (hl),0ffh		;94c2
 	ld bc,000afh		;94c4
 	ldir		;94c7
-	ld hl,0d300h		;94c9
+	ld hl,0d300h		;94c9   ; la segunda
 	ld de,0d301h		;94cc
 	ld (hl),0ffh		;94cf
 	ld bc,000afh		;94d1
 	ldir		;94d4
-	ld hl,0d400h		;94d6
+	ld hl,0d400h		;94d6   ; la tercera
 	ld de,0d401h		;94d9
 	ld (hl),0ffh		;94dc
 	ld bc,000afh		;94de
 	ldir		;94e1
-	ld hl,0d500h		;94e3
+	ld hl,0d500h		;94e3   ; la cuarta
 	ld de,0d501h		;94e6
 	ld (hl),0ffh		;94e9
 	ld bc,000afh		;94eb
 	ldir		;94ee
-	ld de,(0ba14h)		;94f0   ; 24 lineas: (desplazamiento x, ancho) de la tabla 0x952B
+	ld de,(0ba14h)		;94f0   ; E = Y, D = X
 	ld hl,0952bh		;94f4
-	ld b,018h		;94f7   ; B = 24 lineas, DE = mira (x, y)
+	ld b,018h		;94f7   ; B = 24 lineas
 mira_linea:		; una linea de la mira: x + desplazamiento, ancho B, con 0x65B1
 	push bc			;94f9
 	push de			;94fa
-	ld a,(hl)			;94fb   ; x + desplazamiento de la linea
+	ld a,(hl)			;94fb   ; X + el desplazamiento de esta linea
 	add a,d			;94fc
 	ld d,a			;94fd
 	inc hl			;94fe
-	ld a,(hl)			;94ff   ; B = ancho
+	ld a,(hl)			;94ff   ; B = el ancho de la linea
 	inc hl			;9500
 	ld b,a			;9501
-	ld c,001h		;9502
+	ld c,001h		;9502   ; C = 1 linea de alto
 	push hl			;9504
 	ld a,001h		;9505   ; 0x65B1 la pinta en el bufer de 0xD200
 	call 065b1h		;9507   ; -> f05 sprites_rect
 	pop hl			;950a
 	pop de			;950b
-	inc e			;950c   ; la siguiente linea, una mas abajo
+	inc e			;950c   ; la linea siguiente
 	pop bc			;950d
-	djnz mira_linea		;950e
+	djnz mira_linea		;950e   ; las 24
 	ld hl,0d200h		;9510   ; al plano de la VRAM 0xF800 (0x7C00 * 2)
 	ld de,07c00h		;9513
-	ld bc,00400h		;9516
+	ld bc,00400h		;9516   ; 0x400 bytes
 	jp 0cc3ch		;9519   ; -> f04 ram_a_vram
 mira_fuera:		; se acabo el tiroteo: 0xB51E, 0xB5DD y el paso a 0
 	xor a			;951c   ; se acabo: 0xB51E = 0
@@ -214,10 +214,11 @@ DATA_mira_lineas:
 	defb 009h,006h	; 9559
 
 ; ----------------------------------------------------------------------
-; DATOS mira_pasos: 9 pasos (dx, dy) de la mira, uno por casilla de la rejilla
-;   (18 bytes)
+; DATOS mira_pasos: 9 pasos (dy, dx) de la mira, como el teclado numerico: el
+;   1 (+4, -4) abajo a la izquierda, el 9 (-4, +4) arriba a la derecha (18
+;   bytes)
 ;   0x955b..0x956d  (18 bytes)
-DATA_mira_pasos:
+DATA_955B:
 	defb 004h,0fch	; 955b
 	defb 004h,000h	; 955d
 	defb 004h,004h	; 955f
@@ -233,85 +234,85 @@ DATA_mira_pasos:
 ; ======================================================================
 
 
-mira_centro:		; 0xBA16/0xBA17 = la mira + 6
-	ld a,(0ba14h)		;956d   ; x + 6
+mira_centro:		; 0xBA16 = Y + 6, 0xBA17 = X + 6: el centro de la mira
+	ld a,(0ba14h)		;956d   ; Y + 6
 	add a,006h		;9570
 	ld (0ba16h),a		;9572
-	ld a,(0ba15h)		;9575
+	ld a,(0ba15h)		;9575   ; X + 6
 	add a,006h		;9578
 	ld (0ba17h),a		;957a
 	ret			;957d
 disparo:		; mira que objetos de 0x8E00 tocan la mira, con tres tamanos de acierto (0x95DD) y anota el primero tocado
-	ld hl,00c0ch		;957e   ; primero con un margen de 0x0C x 0x0C
+	ld hl,00c0ch		;957e   ; margen de 0x0C (alto y ancho), sin desplazamiento
 	ld de,00000h		;9581
 	call cuenta_tocados		;9584
-	ld a,(09659h)		;9587
+	ld a,(09659h)		;9587   ; 0x9659 = cuantos tocados
 	and a			;958a
-	ret z			;958b
+	ret z			;958b   ; ninguno: fallo
 	dec a			;958c
-	jr z,L_95C3		;958d
+	jr z,L_95C3		;958d   ; uno solo: ese
 	ld hl,00808h		;958f   ; si toca mas de uno, otra vez con 8 x 8 y 2 de mas
 	ld de,00202h		;9592
 	call cuenta_tocados		;9595
 	ld a,(09659h)		;9598
 	dec a			;959b
 	jr z,L_95C3		;959c
-	inc a			;959e
+	inc a			;959e   ; tantos como antes: con el primer margen
 	ld hl,00c0ch		;959f
 	ld de,00000h		;95a2
-	jr z,L_95BC		;95a5
+	jr z,margen_elegido		;95a5
 	ld hl,00202h		;95a7   ; y si aun son varios, 2 x 2 con 5
 	ld de,00505h		;95aa
-	call cuenta_tocados		;95ad
+	call cuenta_tocados		;95ad   ; 2 x 2 con 5 de desplazamiento
 	ld a,(09659h)		;95b0
-	and a			;95b3
+	and a			;95b3   ; alguno con el margen mas fino: ese
 	jr nz,L_95C3		;95b4
-	ld hl,00808h		;95b6
+	ld hl,00808h		;95b6   ; ninguno: se vuelve al de 8 x 8
 	ld de,00202h		;95b9
-L_95BC:
-	ld (09655h),hl		;95bc
-	ld (09657h),de		;95bf
+margen_elegido:		; 0x9655-0x9658 = el margen HL y el desplazamiento DE con que se busca al tocado
+	ld (09655h),hl		;95bc   ; el margen
+	ld (09657h),de		;95bf   ; el desplazamiento
 L_95C3:
 	ld iy,08e00h		;95c3   ; el primero que toca: 0x964A
 	ld b,00fh		;95c7
-L_95C9:
-	call objeto_toca		;95c9
-	jp nc,tocado		;95cc
-	add iy,de		;95cf
-	djnz L_95C9		;95d1
+busca_tocado:		; el primer objeto que toca con el margen elegido: lo anota (0x964A)
+	call objeto_toca		;95c9   ; toca?
+	jp nc,tocado		;95cc   ; si: se anota y acaba
+	add iy,de		;95cf   ; el siguiente objeto
+	djnz busca_tocado		;95d1   ; los 15
 	ret			;95d3
 objeto_toca:		; un objeto (0x95F6) y DE = 0x20, el paso al siguiente
 	push bc			;95d4   ; 0x95F6 mira si toca
 	call objeto_en_mira		;95d5
 	pop bc			;95d8
-	ld de,00020h		;95d9
+	ld de,00020h		;95d9   ; los objetos van de 0x20 en 0x20
 	ret			;95dc
 cuenta_tocados:		; con el margen HL y el desplazamiento DE, cuenta en 0x9659 los objetos que tocan
-	xor a			;95dd   ; 0x9659 = 0 y los margenes en 0x9655-0x9658
+	xor a			;95dd   ; ninguno tocado todavia
 	ld (09659h),a		;95de
 	ld (09655h),hl		;95e1
 	ld (09657h),de		;95e4
 	ld iy,08e00h		;95e8   ; 15 objetos de 0x20 bytes desde 0x8E00
-	ld b,00fh		;95ec
-L_95EE:
-	call objeto_toca		;95ee
-	add iy,de		;95f1
-	djnz L_95EE		;95f3
+	ld b,00fh		;95ec   ; 15 objetos
+cuenta_uno:		; los 15 objetos de 0x8E00, contando los que tocan
+	call objeto_toca		;95ee   ; toca? (lo cuenta)
+	add iy,de		;95f1   ; el siguiente
+	djnz cuenta_uno		;95f3   ; los 15
 	ret			;95f5
 objeto_en_mira:		; CF = 0 si el objeto IY (con el bit 4 de +0x1D: es blanco) cae dentro de la mira con el margen
 	scf			;95f6   ; bit 4 de +0x1D: el objeto es un blanco
 	bit 4,(iy+01dh)		;95f7
-	ret z			;95fb
-	ld a,(iy+002h)		;95fc   ; su caja en pixeles: +1/+2 posicion y +3/+4 tamano, por 4
+	ret z			;95fb   ; no es un blanco: CF = 1, no toca
+	ld a,(iy+002h)		;95fc   ; la Y de su caja: +2 * 4
 	add a,a			;95ff
 	add a,a			;9600
 	ld l,a			;9601
-	ld a,(iy+001h)		;9602   ; y la x, menos 8
+	ld a,(iy+001h)		;9602   ; la X: +1 * 4 - 8
 	add a,a			;9605
 	add a,a			;9606
 	sub 008h		;9607
 	ld h,a			;9609
-	ld a,(iy+004h)		;960a   ; ancho y alto de la caja
+	ld a,(iy+004h)		;960a   ; el alto (+4) y el ancho (+3), por 4
 	add a,a			;960d
 	add a,a			;960e
 	ld e,a			;960f
@@ -319,49 +320,49 @@ objeto_en_mira:		; CF = 0 si el objeto IY (con el bit 4 de +0x1D: es blanco) cae
 	add a,a			;9613
 	add a,a			;9614
 	ld d,a			;9615
-	ld a,(09655h)		;9616   ; horizontal: cabe la mira en la caja con el margen?
+	ld a,(09655h)		;9616   ; VERTICAL (la Y): margen + alto...
 	add a,e			;9619
 	ld c,a			;961a
-	ld a,e			;961b
+	ld a,e			;961b   ; ...y el borde de abajo de la caja
 	add a,l			;961c
 	ld l,a			;961d
-	ld a,(0ba16h)		;961e
+	ld a,(0ba16h)		;961e   ; la Y del centro de la mira...
 	ld b,a			;9621
-	ld a,(09657h)		;9622   ; izquierda de la mira (centro - desplazamiento)
+	ld a,(09657h)		;9622   ; ...mas el desplazamiento
 	add a,b			;9625
 	ld b,a			;9626
-	ld a,l			;9627
+	ld a,l			;9627   ; distancia del borde de abajo a la mira
 	sub b			;9628
 	ld b,a			;9629
-	ld a,c			;962a
+	ld a,c			;962a   ; fuera de la caja + margen: no toca
 	sub b			;962b
 	ret c			;962c
-	ld a,(09656h)		;962d   ; vertical
+	ld a,(09656h)		;962d   ; HORIZONTAL (la X): igual con el ancho
 	add a,d			;9630
 	ld c,a			;9631
 	ld a,d			;9632
 	add a,h			;9633
 	ld h,a			;9634
-	ld a,(0ba17h)		;9635
+	ld a,(0ba17h)		;9635   ; la X del centro de la mira, mas el desplazamiento
 	ld b,a			;9638
 	ld a,(09658h)		;9639
 	add a,b			;963c
 	ld b,a			;963d
-	ld a,h			;963e   ; arriba de la mira
+	ld a,h			;963e   ; distancia del borde derecho a la mira
 	sub b			;963f
 	ld b,a			;9640
 	ld a,c			;9641
-	sub b			;9642
+	sub b			;9642   ; fuera: no toca
 	ret c			;9643
 	ld hl,09659h		;9644   ; toca: uno mas en 0x9659
 	inc (hl)			;9647
-	and a			;9648
+	and a			;9648   ; CF = 0: toca
 	ret			;9649
 tocado:		; el guion se entera: variable 0xFD00 + (numero del objeto - 1) = 1 (0x5446)
 	ld a,001h		;964a
 	ld e,(iy+013h)		;964c   ; +0x13: el numero del objeto
 	dec e			;964f
-	ld d,0fdh		;9650
+	ld d,0fdh		;9650   ; variable 0xFD00 + numero - 1 = 1
 	jp 05446h		;9652   ; -> f05 pon_variable
 
 ; ----------------------------------------------------------------------

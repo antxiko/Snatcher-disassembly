@@ -4408,7 +4408,7 @@ anim_f9:		; 0xF9 d: estado 0x44 y dibujo d
 anim_avanza:		; HL + 1 y guarda
 	inc hl			;5c67   ; +1
 	jp anim_guarda		;5c68
-anim_fa:		; 0xFA n xx yy: el tiroteo de f45 (0xC5CC): 0xB5DA = n, 0xBA14 = la mira
+anim_fa:		; 0xFA n a b: el tiroteo de f45 (0xC5CC): 0xB5DA = n, la mira en 0xBA14 = a (Y) y 0xBA15 = b (X)
 	push hl			;5c6b
 	call 0c5cch		;5c6c   ; -> f04 carga_f45 | f45
 	pop hl			;5c6f

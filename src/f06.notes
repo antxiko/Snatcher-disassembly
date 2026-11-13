@@ -4,8 +4,6 @@ L 0x8000 f06_entrada  pantalla negra, paleta de 0x805A y dibujos del logotipo de
 L 0x806D f06_cada_cuadro  cuenta 0xDB79; al final lee f0B en 0xD200 y lo llama (0xD200, 0xD27D)
 C 0x8000 pantalla apagada y paleta del cargador
 C 0x8006 0xCD80: los 7 colores de 0x805A
-C 0x8012 rectangulo negro (0xCDB7) en (0x40,0x28) de 0x48 x 0xA8
-C 0x801E tres tiras de dibujos a la VRAM (0xCF04: HL datos, DE destino, B filas, C plano)
 C 0x8042 el logotipo con la lista de 0x80CD (0x80AD)
 C 0x804E contadores del estado 1: 0x3C y 0x31 cuadros
 L 0x809C f06_barra  barra que crece: ancho 0x31 - contador, copiada con el VDP (0xCDF6)
@@ -15,8 +13,41 @@ C 0x80B4 0xFE: el byte siguiente se suma a la columna de inicio y baja 8 lineas
 C 0x80C2 un dibujo y 8 pixeles a la derecha (0xD00A)
 C 0x8074 se acabo la espera: 0xDB7A = 1 hace pasar al motor al estado siguiente
 C 0x8079 f0B (la fuente y la parte alta del motor) en 0xD200
-C 0x809C ancho = 0x31 - lo que queda del contador
-C 0x80A2 de (0x40,0x28) a (0x40,0x28): rectangulo de C x 0xA8
+C 0x800C R7 = 0x0F: el borde del color 15
+C 0x8012 rectangulo negro (0xCDB7): X 0x28 (en parejas de pixeles), Y 0x40...
+C 0x8015 ...de 0xA8 parejas (336 pixeles) x 0x48 lineas...
+C 0x8019 ...en la pagina 1 (D = parte alta de la Y)
+C 0x801E tres tiras de dibujos de 1 bit (0xCF04: HL datos, DE destino, B dibujos)
+C 0x8024 13 dibujos, color 1
+C 0x802A la segunda: de 0x81DE, 13 dibujos, color 2
+C 0x8036 la tercera: de 0x82AE, 26 dibujos, color 3
+C 0x8051 0xDB78 = 0x3C
+C 0x8054 0xDB79 = 0x31: lineas que le quedan a la barra
+C 0x8057 0xDB7A = 0: la espera sigue
+C 0x806D 0xDB79: lo que le queda a la barra
+C 0x8071 un cuadro menos
+C 0x8072 aun queda: crece la barra
+C 0x807B desde el byte 0, 0x200 bytes
+C 0x8087 la fuente kanji a la RAM principal
+C 0x808A f08 a la VRAM y la parte alta del motor guardada
+C 0x808D pantalla apagada para cambiar la paleta
+C 0x8090 la paleta del cargador
+C 0x8093 y la pantalla en negro
+C 0x8096 R7 = 0: borde negro
+C 0x809C alto = 0x31 - lo que queda: una linea mas cada cuadro
+C 0x80A0 0xA8 parejas (336 pixeles) de ancho, C lineas de alto
+C 0x80A2 de X 0x28 (parejas), Y 0x40 de la pagina 1...
+C 0x80A5 ...al mismo sitio de la pagina 0 (A = 1: origen en la pagina 1)
+C 0x80AD la columna y fila de esta fila del logotipo
+C 0x80AE el siguiente byte de la lista
+C 0x80B7 vuelve a la columna y fila de inicio de la fila
+C 0x80B8 el desplazamiento de columna...
+C 0x80BA ...sumado a D (la columna)
+C 0x80BC E (la fila) 8 lineas mas abajo
+C 0x80C0 la nueva fila
+C 0x80C3 dibujo C en la casilla DE (0xCFE6)
+C 0x80C9 el siguiente
+C 0x80CB fin de la lista
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x805A 0x806D leido_805A  lo nombran f06@8006 (19 bytes)
 D 0x80CD 0x810E leido_80CD  lo nombran f06@8045 (65 bytes)

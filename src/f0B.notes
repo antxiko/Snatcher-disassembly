@@ -12,6 +12,21 @@ C 0xD26E el cartucho otra vez en la pagina 2
 C 0xD27D f08 (la otra parte alta del motor) en 0x9000...
 C 0xD28B ...y a la VRAM 0x18000 (0xCC3C dobla la direccion)
 C 0xD297 la parte alta del motor de ahora, a la VRAM 0x19000, para volver a ponerla
+C 0xD203 0xDB1F = 1
+C 0xD208 RAMAD2: el slot de la RAM principal de la pagina 2
+C 0xD20E RAMAD1: la de la pagina 1
+C 0xD219 desde el byte 0, 0xE00 bytes, leidos en 0x8000 (RAM principal)...
+C 0xD225 ...y copiados a 0x4000
+C 0xD232 desde el byte 0, 0x3200 bytes, en 0x8000...
+C 0xD23E ...y copiados a 0x4E00 (hasta 0x7FFF)
+C 0xD24C 0xDB02: el slot del cartucho en la pagina 1
+C 0xD254 desde el byte 0x3200 del fichero, directos a 0x8000 de la RAM principal
+C 0xD262 desde el byte 0, 0x600 bytes
+C 0xD271 0xDB03: el slot del cartucho en la pagina 2
+C 0xD27A 0xDB1F = 0: la RAM principal ya no esta puesta
+C 0xD27F desde el byte 0, 0x1000 bytes
+C 0xD291 0x1000 bytes
+C 0xD29A a la VRAM 0x19000 (0xC800 * 2)
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0xD2A3 0xD400 resto_D2A3  nadie lo lee; 256 de 349 bytes son copia de f04+1500 (lo que habia en la memoria)
 # --- fin de explica.py ---

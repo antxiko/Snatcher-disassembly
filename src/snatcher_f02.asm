@@ -21,22 +21,22 @@ DATA_leido_C000:
 ; ======================================================================
 
 
-L_C01E:
-	ld hl,L_C02A		;c01e
-	ld de,0fedah		;c021
-	ld bc,00003h		;c024
+pon_gancho:		; lo llama la BIOS al leer el sector 0: copia "jp arranque" al gancho H.STKE (0xFEDA) y vuelve
+	ld hl,L_C02A		;c01e   ; el jp de 0xC02A...
+	ld de,0fedah		;c021   ; ...al gancho H.STKE, que la BIOS llama al acabar de arrancar
+	ld bc,00003h		;c024   ; 3 bytes
 	ldir		;c027
-	ret			;c029
+	ret			;c029   ; vuelve a la BIOS
 L_C02A:
 	jp arranque		;c02a
 arranque:		; H.STKE: como el del disco 1, pero salta a 0xB000 sin mirar lo leido
 	ld de,0b000h		;c02d   ; bufer de la BDOS en 0xB000
-	ld c,01ah		;c030
+	ld c,01ah		;c030   ; BDOS 0x1A: los sectores se leeran en DE
 	call 0f37dh		;c032   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	ld l,000h		;c035   ; H = 1 sector, desde el sector 1 (DE), unidad 0 (L)
 	ld h,001h		;c037
 	ld de,00001h		;c039
-	ld c,02fh		;c03c
+	ld c,02fh		;c03c   ; BDOS 0x2F: leer sectores
 	call 0f37dh		;c03e   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	jp 0b000h		;c041   ; -> f03 sector1 | en este disco el sector 1 no es el arranque (es el fichero 07 o el 25): no se arranca desde aqui
 

@@ -58,4 +58,5 @@ def main():
           % (tot_n, tot_c, 100.0 * tot_c / tot_n))
 
 
-main()
+if __name__ == "__main__":
+    main()

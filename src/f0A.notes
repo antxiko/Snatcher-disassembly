@@ -56,10 +56,8 @@ L 0x8165 pinta_8  4 parejas de pixeles de D al VDP
 C 0x8165 tres parejas...
 L 0x816E pinta_2  una pareja de pixeles (0x8176) al VDP
 C 0x8171 al puerto de datos
-L 0x8176 pareja  dos bits de D -> un byte de dos pixeles de 4 bits del color C
 C 0x8177 el bit de la izquierda...
 C 0x817D ...y el de la derecha
-C 0x8180 cada bit, el color en su nibble
 L 0x8188 fuente_byte  A = letra (0x20-): el byte de su fila C en la fuente de 8x8 de 0x8258
 C 0x8188 (letra - 0x20) * 8
 C 0x8190 + fila
@@ -83,12 +81,80 @@ L 0x8234 vram_escritura_f0A  direccion de escritura del VDP: HL * 2 (R14 = los 3
 C 0x823A R14 = bits 14-16
 C 0x8247 los 14 bits bajos, con el bit de escribir
 C 0x80C8 A = el byte de control
-C 0x80D2 B = cuantos
 C 0x8253 bits 8-13 con el bit de escribir (0x40)
 C 0x824F (0x81EB pone 0x824F en HL: es el codigo Shift-JIS de la cifra 0, no una direccion)
 C 0x81E1 cifras: 0x824F (el 0 de Shift-JIS) + cifra
 C 0x81F0 letras: 0x8260 (la A de Shift-JIS) + letra
 L 0x81CE ascii_a_sjis  SIN LLAMADA: DE = el codigo Shift-JIS de la letra ASCII A (espacio y comillas 0x8140, coma 0x8143)
+C 0x8064 X 0, Y 0, NX y NY 0 (el maximo), color 0, pagina 0: toda la pagina 0 en negro
+C 0x8072 0xDBA3 = 0: la cuenta de 6 cuadros
+C 0x8079 0xDB12 = 1
+C 0x8086 y a esperar
+C 0x8094 la fila A de la linea de texto, a la VRAM
+C 0x809B un byte de control: a descomprimir
+C 0x80A0 H.TIMI = jp
+C 0x80A5 0xDB0F = 1
+L 0x80A9 colgado  los creditos se acabaron: aqui para siempre
+C 0x80A9 para siempre
+C 0x80AC 0x8055 = 0: la primera vez
+C 0x80B0 ya en marcha: vuelve a donde se quedo
+C 0x80C6 C = 0x50 bytes por fila
+C 0x80D2 literales: B = cuantos
+C 0x80D4 el byte
+C 0x80DD los N
+C 0x80DF el byte de control siguiente
+L 0x80E1 descomprime_rle  bit 7 del byte de control: el byte que sigue, N veces
+C 0x80E1 N = sin el bit 7
+C 0x80E8 a la fila
+C 0x80EE las N veces
+C 0x80F0 el byte de control siguiente
+C 0x8110 DE, BC, AF
+C 0x8115 HL', DE', BC', AF'
+C 0x8119 IX, IY
+C 0x812C los alternativos
+C 0x812E AF, BC, DE
+C 0x8131 y HL, dejando la vuelta en la pila
+C 0x813C HL = (0xDB72 - 0x20) * 0x80
+L 0x8143 pinta_fila2  la fila C de las 64 letras de 0x8008 en la VRAM, con C' = el puerto de datos
+C 0x8148 C = la fila de pixeles (el A de la entrada)
+C 0x8153 la letra
+C 0x815C D = el byte de la fila de la letra
+C 0x8162 las 64
+C 0x816B ...y la cuarta
+C 0x8172 el byte de dos pixeles
+C 0x8179 bit en el nibble alto
+C 0x817F bit en el bit 0
+C 0x8192 + la fila (C)
+C 0x8198 el byte
+C 0x81A6 aun no
+C 0x81A8 0xDBA3 = 0 otra vez
+L 0x81C7 creditos_fin_cuadro  0xDB0F = 0: se acabo el trabajo de este cuadro
+C 0x81C9 0xDB0F = 0
+C 0x81D3 espacio: 0x8140 (el espacio de Shift-JIS)
+C 0x81DF coma: 0x8143
+C 0x81E8 de 0 a 9
+C 0x81EE la cifra en el Shift-JIS de 0x824F + cifra
+L 0x81F8 ascii_letra  A = letra 0-25: 0x8260 + A (A mayuscula de Shift-JIS); otra cosa, fuera
+C 0x81F8 mas de la Z: no es letra
+C 0x81FF la A de Shift-JIS
+L 0x8202 ascii_suma  DE = HL + E: el codigo Shift-JIS
+C 0x8205 DE = el codigo
+C 0x8211 ocupado: otra vez
+C 0x8217 C = puerto de control (0x99), L = puerto de estado
+C 0x8222 R15
+C 0x822E R15
+C 0x8235 C = puerto de control
+C 0x8243 R14
+L 0x824F vram_escritura_f0A2  bits 8-13 de la direccion, con el bit de escribir
+C 0x81B5 R17 = 0x17: los registros indirectos empiezan en R23...
+C 0x81BB ...escrito en R17 (0x80 | 17)
+C 0x81C2 por el puerto 0x9B: R23 = 0xDB72
+L 0x8176 pareja  dos bits de D -> un byte de dos pixeles: bit encendido = color 7, apagado = 0
+C 0x8180 A = bit izquierdo en el bit 4, derecho en el bit 0
+C 0x8181 A | A<<1 | A<<2: cada bit encendido da 7 en su nibble
+C 0x8186 el color 7
+C 0x81F2 menos de 0x20: mayuscula (0 = la A)
+C 0x81F6 minuscula: 0x20 menos
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x8000 0x8051 leido_8000  lo nombran f0A@80C3, f0A@8109, f0A@814C (81 bytes)
 D 0x8051 0x8053 leido_8051  lo nombran f0A@80B7, f0A@80F9, f0A@80FE (2 bytes)

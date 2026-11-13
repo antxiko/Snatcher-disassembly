@@ -1441,7 +1441,6 @@ C 0x5C5C 0x44
 C 0x5C63 +7 = d
 L 0x5C67 anim_avanza  HL + 1 y guarda
 C 0x5C67 +1
-L 0x5C6B anim_fa  0xFA n xx yy: el tiroteo de f45 (0xC5CC): 0xB5DA = n, 0xBA14 = la mira
 C 0x5C6C f45
 C 0x5C75 la mira
 C 0x5C79 el tiroteo
@@ -2878,6 +2877,7 @@ C 0x6C0F BC veces
 C 0x7F6A x
 C 0x7F70 ancho
 C 0x7F78 alto
+L 0x5C6B anim_fa  0xFA n a b: el tiroteo de f45 (0xC5CC): 0xB5DA = n, la mira en 0xBA14 = a (Y) y 0xBA15 = b (X)
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x41C5 0x41C9 relleno_41C5  0x33 repetido; nadie lo lee (4 bytes)
 D 0x4CE3 0x4CEB leido_4CE3  lo nombran f05@4868, f05@4CB4 (8 bytes)

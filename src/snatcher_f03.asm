@@ -19,12 +19,12 @@ sector1:		; lo lee el sector 0 en 0xB000: lee el cargador y salta a el
 	im 1		;b001
 	ld sp,0e000h		;b003   ; pila bajo 0xE000
 	ld de,0c000h		;b006   ; bufer de la BDOS = 0xC000
-	ld c,01ah		;b009
+	ld c,01ah		;b009   ; BDOS 0x1A: los sectores se leeran en 0xC000
 	call 0f37dh		;b00b   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	ld l,000h		;b00e   ; H = 11 sectores desde el 2 (DE), unidad 0: los 0x1600 bytes del cargador
 	ld h,00bh		;b010
 	ld de,00002h		;b012
-	ld c,02fh		;b015
+	ld c,02fh		;b015   ; BDOS 0x2F: leer sectores
 	call 0f37dh		;b017   ; MSX-DOS BDOS - llamada al MSX-DOS desde BASIC/disco: C = funcion (0x2F leer sectores, 0x30 escribir, 0x1A DMA)
 	jp 0c000h		;b01a   ; -> f00 0xC000 o f01 0xC000 o f02 0xC000 o f04 entrada | al cargador
 
