@@ -13,6 +13,13 @@ p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", m + ".
 s = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
 mano, auto = (s.split(MARCA, 1) + [""])[:2]
 nuevas = [l.rstrip() for l in sys.stdin.read().splitlines() if l.strip()]
+# Una C nueva NO pisa la C que ya habia en esa direccion (se pierde lo que decia): se
+# salta y se avisa. "C!" la sustituye a proposito.
+ya = {tuple(l.split()[:2]) for l in mano.splitlines() if l.strip() and l.split()[0] == "C"}
+saltadas = [l for l in nuevas if l.split()[0] == "C" and tuple(l.split()[:2]) in ya]
+nuevas = [("C" + l[2:]) if l.startswith("C! ") else l for l in nuevas if l not in saltadas]
+for l in saltadas:
+    print("  ya comentada, se deja: " + l)
 clave = lambda l: tuple(l.split()[:2]) if l.split()[0] in ("C", "L") else None
 quitar = {clave(l) for l in nuevas if clave(l)}
 viejas = [l for l in mano.rstrip("\n").splitlines() if not (l.strip() and l.split()[0] in ("C", "L") and clave(l) in quitar)]

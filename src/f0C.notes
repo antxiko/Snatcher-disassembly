@@ -176,7 +176,6 @@ C 0x953C hay algo: a 0
 C 0x9558 no se ve: nada
 C 0x955E no es el estado 7: nada
 C 0x9561 0x93C2 = 1
-C 0x9579 los 4 atributos de 0x959C...
 C 0x957C ...a la VRAM 0xF610 (0x7B08 * 2)
 C 0x957F 16 bytes
 C 0x9596 32 bytes
@@ -234,6 +233,7 @@ C 0x94F4 +0x14 = 0x16: lo que mide en Y (f07 0x953C lo suma a la Y)
 C 0x94F8 +0x15 = 0x0D: lo que mide en X
 C 0x9721 +0x14: lo que mide en Y
 C 0x9726 +0x15: lo que mide en X
+C 0x9579 los 4 atributos (y, x, dibujo, 0) de 0x959C...
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x9404 0x9405 leido_9404  lo nombran f0C@9444, f0C@944C, f0C@94C6, f0C@95D4 y 1 mas (1 bytes)
 D 0x9405 0x9407 leido_9405  lo nombran f0C@945A, f0C@9462, f0C@94CE, f0C@95D9 y 1 mas (2 bytes)

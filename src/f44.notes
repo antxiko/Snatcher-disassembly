@@ -101,7 +101,6 @@ C 0x6485 8 pixeles a la derecha; al dar la vuelta, 8 abajo
 L 0x6491 posicion_pantalla  DE (VRAM) -> fila y columna para 0xC622
 C 0x6493 fila = DE / 0x100
 L 0x64A8 ascii_sjis_dep  HL = el codigo Shift-JIS de la letra A (signos sueltos, cifras y letras)
-C 0x64A8 espacio, corchetes, dos puntos, interrogacion, asterisco, subrayado, mas, parentesis
 C 0x64E4 cifras y letras: 0x824F + (A - 0x30), saltando 0x60
 L 0x64F4 pide_2cifras  "INPUT" y dos cifras hexadecimales: A
 C 0x64F4 el letrero
@@ -120,7 +119,6 @@ L 0x65B3 linea_estado  STP, CMP, SNP y ECM0-3 en hexadecimal en la fila 0
 C 0x65B3 los valores
 L 0x660B estado_valores  0xB538, 0xB528, 0xB516, 0xB552, 0xB555, 0xB558 y 0xB55B en su sitio del texto
 C 0x660B STP = 0xB538
-C 0x6615 CMP = 0xB528
 L 0x6652 palabra_hex  BC en cuatro letras hexadecimales en (HL)
 C 0x6653 B
 L 0x665D byte_hex  BC = las dos letras hexadecimales de A (con CF: "**")
@@ -177,13 +175,9 @@ C 0x6C3E la linea
 L 0x6C90 historial_linea  D = 1 "SD_SETM:", 2 "SD_SETM_ED:" (HL), 3 "sound_reg:" (palabras hasta 0xFFFF), 4 "disc_read:" (fichero E y HL)
 C 0x6C90 D = 1-4
 L 0x6CA1 hist_setm  "SD_SETM:" y HL
-C 0x6CA4 el texto
 L 0x6CAF hist_setm_ed  "SD_SETM_ED:" y HL
-C 0x6CB2 el texto
 L 0x6CBD hist_sound_reg  "sound_reg:" y la lista de (HL)
-C 0x6CC0 el texto
 L 0x6CCB hist_disc_read  "disc_read:", el fichero (E) y el desplazamiento (HL)
-C 0x6CCE el texto
 L 0x6CD9 hist_fichero  el fichero en hexadecimal
 C 0x6CDA E
 L 0x6CDF hist_palabra  HL en hexadecimal y ':'
@@ -211,7 +205,6 @@ C 0x6D8D 0
 L 0x6D8F hist_letra  A al historial y HL' + 1 (con la vuelta)
 C 0x6D90 (HL') = A
 L 0x6D97 hist_hex  A en hexadecimal al historial
-C 0x6D98 0x6DA8
 L 0x6D9D hist_hex16  BC en hexadecimal
 C 0x6D9E B
 L 0x6DA8 hist_hex2  las dos letras
@@ -243,7 +236,6 @@ C 0x6E33 al principio
 L 0x6E40 hist_trozos  hasta 3 trozos de 30
 C 0x6E40 3
 L 0x6E42 hist_trozo  copia 30 letras a 0x6E89 y las pinta
-C 0x6E43 0x6E5C
 C 0x6E53 Z si se acabo la linea
 L 0x6E5C hist_copia  0x1E bytes de (HL) a 0x6E89 con la vuelta del historial
 C 0x6E5D borra 0x6E89
@@ -259,7 +251,6 @@ C 0x62ED K = 4
 C 0x62F5 W = 6
 C 0x62F9 E = 7
 C 0x62FD M = 8
-C 0x6309 L = 0x0B
 C 0x6315 N = 0x0E
 C 0x6319 A = 0x0F
 C 0x6321 I = 0x11
@@ -267,7 +258,6 @@ C 0x636F la segunda mitad de la direccion
 C 0x6377 ':' detras
 C 0x6388 16 columnas mas alla, los bytes
 C 0x6393 la columna siguiente
-C 0x6397 0x18 a la derecha
 C 0x639F la fila siguiente, 0x100 mas abajo
 C 0x63D4 la segunda mitad
 C 0x63DC ':' detras
@@ -285,9 +275,6 @@ C 0x6528 la primera
 C 0x6539 la segunda
 C 0x654A la tercera
 C 0x655B la cuarta
-C 0x6585 C
-C 0x6629 SNP = 0xB552
-C 0x6633 ECM0-3 = 0xB555, 0xB558, 0xB55B
 C 0x668B la baja
 C 0x6689 en el nibble alto
 C 0x6760 la columna
@@ -298,10 +285,7 @@ C 0x6781 en hexadecimal
 C 0x678B pintada
 C 0x6792 0x28 mas alla
 C 0x6CEE 0xFFFF: fin
-C 0x6CF1 la palabra
-C 0x6CF7 ':'
 C 0x6D7B HL' - 0x8000
-C 0x6D7F HL = 0x7000 para la vuelta
 C 0x6DA9 las dos letras
 C 0x6DAD la alta al historial
 C 0x6DB4 la baja
@@ -313,6 +297,314 @@ C 0x64C6 '*' y '_'
 C 0x64D2 '+'
 C 0x64D8 '(' y ')'
 C 0x64E8 minusculas: una mas
+C 0x6000 sin interrupciones mientras dure
+C 0x6009 7 bancos de 8 KB...
+C 0x600B ...desde el banco 9
+C 0x600D desde la VRAM 0
+C 0x6016 el banco C en 0x8000
+C 0x6029 + 0x1000 (0x2000 bytes de VRAM)
+C 0x602B el banco siguiente
+C 0x602C los 7
+C 0x6031 B = 0: el ancho entero; C = 0xD0 lineas
+C 0x6034 color 0
+C 0x6042 y el 3 en 0xA000
+C 0x604E desde el banco 9
+C 0x6050 a la VRAM 0
+C 0x6059 el banco C en 0x8000
+C 0x605F 0x2000 bytes de 0x8000
+C 0x606F el banco siguiente
+C 0x6070 los 7
+C 0x607B el banco de 0x8000 que habia
+C 0x6081 y el de 0xA000
+C 0x608D hay error
+C 0x6093 hay error
+C 0x6095 sin error: el menu
+L 0x6098 ensena_error  "ERROR_Breake ERROR CODE (nn)" y el nombre del error A (tabla de 0x6EB1)
+C 0x609E BC = las dos cifras hexadecimales de A
+C 0x60A4 dentro del letrero, en 0x60E5
+C 0x60AD lo pinta
+C 0x60B0 el error ya ensenado: 0xB54A = 0xDB7C = A
+C 0x60BD HL = 0x6EB1 + A * 2
+C 0x60C2 HL = el nombre
+C 0x60C3 en la fila 0x30
+C 0x60C9 al menu (0x6127)
+C 0x611D al menu
+C 0x6133 sin orden: otra tecla
+C 0x6139 a la orden (0x60EB)
+C 0x6160 lo ensena
+C 0x6174 la variable, en BC
+C 0x6179 8 x 8 variables desde DE
+C 0x619A la direccion, en BC
+C 0x619F 16 x 8 bytes desde DE
+C 0x61C8 banco A en 0x8000
+C 0x61CC y A + 1 en 0xA000
+C 0x61D9 espera la tecla
+C 0x61DC 'Y'?
+C 0x61DE otra: al menu
+C 0x61E1 Y: fuera del depurador
+C 0x6200 el valor, en A
+C 0x6204 variable DE = A
+C 0x6222 HL = la direccion
+C 0x6224 17 ordenes desde HL
+C 0x623A la vuelta: al menu (0x6127)
+C 0x6244 espera la tecla
+C 0x6249 'C'
+C 0x624D 'R'
+C 0x6251 'S'
+C 0x6255 'L'
+C 0x6259 'D'
+C 0x625B otra: nada
+C 0x6261 la peticion de sonido
+C 0x6264 otra
+C 0x6267 y otra
+C 0x6270 ret
+C 0x6274 bit 0 = 1: invencible (el motor 0x6D99 lo mira)
+C 0x62B7 espera la tecla
+C 0x62BA 'Y'?
+C 0x62D9 la linea de estado otra vez
+C 0x62E1 C = 1
+C 0x62E9 V = 3
+C 0x62F1 T = 5
+C 0x6301 R = 9
+C 0x6305 O = 0x0A
+C 0x630D D = 0x0C
+C 0x6311 P = 0x0D
+C 0x6325 B = 0x12
+C 0x6329 X = 0x13
+C 0x632D J = 0x14
+C 0x6333 Z si es la H (0x15); si no, NZ: sin orden
+C 0x6345 en la fila 5
+C 0x6351 0xA0 lineas
+C 0x6354 color 0
+C 0x6359 espera al VDP
+C 0x635C la primera fila en 0x0700
+C 0x635F 16 filas
+C 0x6363 8 bytes por fila
+C 0x6369 16 a la derecha
+C 0x6379 en 0x6443, detras de las dos letras
+C 0x637F pinta "XX:" desde 0x6442
+C 0x638B HL 16 mas alla
+C 0x6390 DE' = la direccion
+C 0x6397 0x18 a la derecha
+C 0x639C los 8
+C 0x63A3 HL + 0x100: una fila mas abajo
+C 0x63A6 las 16 filas
+C 0x63AA en la fila 5
+C 0x63B6 0xA0 lineas
+C 0x63B9 color 0
+C 0x63BE espera al VDP
+C 0x63C1 la primera fila en 0x0700
+C 0x63C4 8 filas
+C 0x63C8 8 variables por fila
+C 0x63DE en 0x6443
+C 0x63E4 pinta "XX:"
+C 0x63F5 DE' = la variable
+C 0x6403 las 8
+C 0x640A una fila mas abajo
+C 0x640D las 8 filas
+C 0x6415 la letra alta...
+C 0x6417 ...y la baja
+L 0x642B hex_pinta0  igual que 0x642C con el OR A de delante
+C 0x6438 HL = 0x6442
+C 0x6441 vuelve con HL = la posicion de la pantalla
+L 0x6473 texto_letras  pinta letras ASCII de (HL) hasta un 0 (0xC622 con el color de 0xDB7B), avanzando DE
+C 0x6475 0: fin
+C 0x647C el color de 0xDB7B
+C 0x6480 pinta la letra
+C 0x6489 sin dar la vuelta: siguiente letra
+C 0x648E 8 lineas mas abajo
+L 0x6498 posicion_divide  B = DE / 0x100, L = el resto
+C 0x649C cabe otra vez
+C 0x649E HL = el resto
+C 0x64A5 D = el resto
+C 0x64AA espacio: 0x8140
+C 0x64B0 '[' = 0x816D
+C 0x64B6 ']' = 0x816E
+C 0x64BC ':' = 0x8146
+C 0x64C2 '?' = 0x8148
+C 0x64C8 '*' = 0x8196
+C 0x64CE '_' = 0x8151
+C 0x64D4 '+' = 0x817B
+C 0x64DA '(' = 0x8169
+C 0x64E0 ')' = 0x816A
+L 0x64E9 ascii_sjis_resta  HL = 0x824F + A - 0x30
+C 0x64EC BC = A - 0x30
+C 0x64F1 HL = el codigo
+L 0x64F3 sale_dep  "CLOSE MODE" con Y: vuelve (ret)
+C 0x64F3 fin del depurador
+C 0x64FA "INPUT" en la fila 1
+C 0x64FD las cifras en 0x6595
+C 0x6503 a 0x6595
+C 0x6508 a 0x6596
+C 0x650B B = primera, C = segunda
+C 0x6510 A = su valor
+C 0x651A "INPUT" en la fila 4
+C 0x6523 en el letrero (0x6595)
+C 0x6530 DE + 8: la columna siguiente
+C 0x6534 0x6597
+C 0x6541 la columna siguiente
+C 0x6545 0x6599
+C 0x6552 la columna siguiente
+C 0x6556 0x659B
+C 0x6562 la primera
+C 0x6567 la segunda
+C 0x656C la tercera
+C 0x6571 la cuarta
+C 0x657C A = el byte alto
+C 0x6580 las dos de abajo
+C 0x6585 A = el byte bajo
+C 0x6588 B = el alto
+C 0x6589 BC = el valor
+C 0x659D guarda HL, DE, BC
+C 0x65A0 sin interrupciones
+L 0x65A1 tecla_espera  hasta que haya tecla
+C 0x65A5 ninguna: otra vez
+C 0x65A7 guarda la tecla
+L 0x65A8 tecla_suelta  hasta que no haya ninguna
+C 0x65AC sigue pulsada
+C 0x65AE A = la tecla
+C 0x65B9 en la fila 0
+C 0x661F 0xB516, en 0x65CF
+C 0x6641 en 0x65FA
+C 0x664B en 0x6605
+C 0x6657 C
+C 0x6660 CF: "**"
+C 0x666B B = la letra alta
+C 0x6672 C = la baja
+C 0x667A '0'-'9'
+L 0x667B cifra_hex_letra  10-15 -> 'A'-'F'
+C 0x667B 'A' + A - 10
+C 0x6685 por 16
+C 0x668F A = alta * 16 + baja
+C 0x6695 '0'-'9'
+L 0x6698 letra_valor2  'A'-'F' -> 10-15; CF si no
+C 0x6698 'A' = 0x41 - 0x37 = 10
+C 0x669A CF = 1 si es mayor que 15
+C 0x66A4 lee el teclado
+C 0x66B7 0xFDxx: valen
+C 0x66BB 0x11-0xFC: no existen
+L 0x66BD lee_variable_si  A = el valor (CF = 0)
+C 0x66C0 CF = 0
+L 0x66C1 sale_variable  BC, DE y HL como estaban
+C 0x66C1 saca BC, DE, HL
+L 0x66C5 no_variable  CF = 1: no existe
+C 0x66C5 CF = 1
+C 0x66CE CF = 0
+C 0x66E1 las B
+C 0x66E8 bit 5 de la fila 8 = arriba (a 0 si esta pulsada): fuera
+C 0x66EB bit 7 = derecha: 8 mas
+C 0x66EF bit 6 = abajo: si no esta pulsada, otra vuelta
+C 0x66F3 una orden mas
+C 0x6700 de (0x30, 0x38)...
+C 0x6703 ...0xA0 lineas
+C 0x6710 en la fila 0x19
+C 0x6716 0x670B = 1: no era orden
+C 0x6721 en el texto de 0x67D7
+C 0x672D en 0x67D5
+C 0x6733 pintado
+C 0x6738 A' = el byte bajo
+C 0x673B alto = 0xFF?
+C 0x673E no: texto
+C 0x6749 0x84 o mas: el nombre de la 0x84
+C 0x6751 B = palabras de la orden + 1
+C 0x6752 HL = el nombre
+C 0x6769 sin parametros: fin
+C 0x6777 B = byte alto
+C 0x677E la palabra siguiente
+C 0x6795 DE + 0x28: la columna siguiente
+C 0x679D cabe: sigue
+C 0x67A4 arriba: E = 0x88, D - 1
+C 0x67AD HL = la palabra
+C 0x67B5 B = 11 palabras
+C 0x67B7 el nombre "*STRING"
+C 0x67C0 no: la siguiente
+C 0x67C3 HL = esa palabra
+C 0x6C95 otro D: nada
+C 0x6CA4 "SD_SETM:"
+C 0x6CAA los registros otra vez
+C 0x6CAD y HL en hexadecimal
+C 0x6CB2 "SD_SETM_ED:"
+C 0x6CB8 los registros otra vez
+C 0x6CBB y HL en hexadecimal
+C 0x6CC0 "sound_reg:"
+C 0x6CC6 los registros otra vez
+C 0x6CC9 y la lista
+C 0x6CCE "disc_read:"
+C 0x6CD4 los registros otra vez
+C 0x6CD7 el fichero y HL
+C 0x6CDE HL en hexadecimal
+L 0x6CE1 hist_bc  BC en hexadecimal y ':' al historial
+C 0x6CE1 cuatro letras
+C 0x6CE4 y ':'
+C 0x6CF1 en hexadecimal
+C 0x6D04 0: fin del texto
+C 0x6D05 una letra
+C 0x6D37 un espacio
+C 0x6D3E en hexadecimal
+C 0x6D43 dos espacios
+C 0x6D62 0x7000 o mas: se queda
+C 0x6D63 menos: 0x7FFF
+C 0x6D6A aun no ha llegado a 0x8000
+C 0x6D6C vuelta a 0x7000
+C 0x6D7F CF = HL' < 0x8000
+L 0x6D85 hist_espacio  un espacio, B veces
+C 0x6D8A los B
+C 0x6D93 si pasa de 0x7FFF, a 0x7000
+C 0x6D98 en la memoria del historial (HL')
+C 0x6DA4 C
+C 0x6DA8 CF = 0: sin "**"
+C 0x6DC0 CF: "**"
+C 0x6DCB B = la letra alta
+C 0x6DD2 C = la baja
+C 0x6DD8 '0'-'9'
+L 0x6DDB cifra_hex2_letra  10-15 -> 'A'-'F'
+C 0x6DDB 'A' + A - 10
+C 0x6DE1 HL a la pila; la vuelta en HL
+C 0x6DE8 la vuelta encima
+C 0x6DE9 y a ella
+C 0x6DF2 HL otra vez; la vuelta encima
+C 0x6DFB HL = la ultima letra escrita
+C 0x6DFC 5 lineas
+C 0x6E03 las 5
+C 0x6E0A arriba (bit 5 a 0): fuera
+C 0x6E0D derecha: 8 lineas
+C 0x6E11 abajo: una linea mas; nada: otra vuelta
+C 0x6E15 una mas
+C 0x6E1D de (0x30, 0x38)
+C 0x6E20 0xA0 lineas
+C 0x6E2A una letra atras
+C 0x6E2F el 0: aqui empieza
+C 0x6E30 otra atras
+C 0x6E36 en la fila 0x19
+C 0x6E3A desde la letra de despues del 0
+C 0x6E3B los trozos
+C 0x6E43 30 letras a 0x6E89
+C 0x6E4D pintadas
+C 0x6E50 y la ventana subida
+C 0x6E58 se acabo la linea
+C 0x6E59 el trozo siguiente
+C 0x6E63 30 bytes a 0
+C 0x6E6E 30 bytes
+C 0x6E74 con la vuelta del historial
+C 0x6E7A los 30
+C 0x6E81 30
+C 0x6E86 los 30
+C 0x6E88 NZ: sin 0
+C 0x6309 L = 0x0B
+C 0x631D U = 0x10
+C 0x663D ECM1
+C 0x6647 ECM2
+C 0x6CA1 guarda los registros
+C 0x6CAF guarda los registros
+C 0x6CBD guarda los registros
+C 0x6CCB guarda los registros
+C 0x6CF4 guarda los registros
+C 0x6CF7 ':'
+C 0x6CFC los registros otra vez
+C 0x6615 CMP = 0xB528
+C 0x6629 SNP = 0xB552
+C 0x6633 ECM0-3 = 0xB555, 0xB558, 0xB55B
+C 0x64A8 espacio, corchetes, dos puntos, interrogacion, asterisco, subrayado, mas, parentesis
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x6088 0x6089 leido_6088  lo nombran f44@60E9, f44@6136 (1 bytes)
 D 0x60CB 0x60E5 leido_60CB  lo nombran f44@60A7 (26 bytes)

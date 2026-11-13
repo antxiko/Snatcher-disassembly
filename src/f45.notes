@@ -78,7 +78,6 @@ C 0x94BC ...y en cada linea de 0x100, los 0xB0 primeros a 0xFF
 C 0x94C9 la segunda
 C 0x94D6 la tercera
 C 0x94E3 la cuarta
-C 0x94F0 E = Y, D = X
 C 0x94F7 B = 24 lineas
 C 0x94FB X + el desplazamiento de esta linea
 C 0x94FF B = el ancho de la linea
@@ -106,14 +105,12 @@ C 0x95CC si: se anota y acaba
 C 0x95CF el siguiente objeto
 C 0x95D1 los 15
 C 0x95D9 los objetos van de 0x20 en 0x20
-C 0x95DD ninguno tocado todavia
 C 0x95EC 15 objetos
 L 0x95EE cuenta_uno  los 15 objetos de 0x8E00, contando los que tocan
 C 0x95EE toca? (lo cuenta)
 C 0x95F1 el siguiente
 C 0x95F3 los 15
 C 0x95FB no es un blanco: CF = 1, no toca
-C 0x95FC la Y de su caja: +2 * 4
 C 0x9602 la X: +1 * 4 - 8
 C 0x960A el alto (+4) y el ancho (+3), por 4
 C 0x9616 VERTICAL (la Y): margen + alto...
@@ -141,6 +138,9 @@ C 0x9486 C = fila de la esquina * 4
 C 0x949B B = columna de la esquina * 2
 C 0x94B7 0x400 bytes
 C 0x9460 0xBA18 = 0
+C 0x94F0 E = Y, D = X; 24 lineas (desplazamiento x, ancho) de la tabla 0x952B
+C 0x95DD 0x9659 = 0 (ninguno tocado) y los margenes en 0x9655-0x9658
+C 0x95FC su caja en pixeles (por 4): la Y = +2 * 4
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x965A 0x9800 resto_965A  nadie lo lee; 420 de 422 bytes son copia de f0A+165C, f0A+1702 (lo que habia en la memoria)
 # --- fin de explica.py ---

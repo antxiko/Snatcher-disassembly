@@ -87,7 +87,7 @@ f46_8164:		; dibujos de 0x81C1 y 0x8241 a la VRAM
 f46_tiras:		; 4 veces: 0x80 bytes de 0x81C1 y 0x80 de 0x8241 a la VRAM, uno tras otro
 	push bc			;8169
 	push hl			;816a
-	ld de,081c1h		;816b   ; los dibujos de 0x81C1...
+	ld de,081c1h		;816b   ; 0x80 bytes de 0x81C1 a la VRAM HL...
 	ld bc,00080h		;816e
 	ex de,hl			;8171
 	call 0cc3ch		;8172   ; -> f04 ram_a_vram
@@ -95,7 +95,7 @@ f46_tiras:		; 4 veces: 0x80 bytes de 0x81C1 y 0x80 de 0x8241 a la VRAM, uno tras
 	ld de,00080h		;8176   ; la VRAM 0x80 * 2 mas alla
 	add hl,de			;8179
 	push hl			;817a
-	ld de,08241h		;817b   ; los de 0x8241
+	ld de,08241h		;817b   ; ...y 0x80 de 0x8241 a continuacion
 	ld bc,00080h		;817e
 	ex de,hl			;8181
 	call 0cc3ch		;8182   ; -> f04 ram_a_vram

@@ -199,7 +199,6 @@ C 0x9548 fuera: no toca
 C 0x9549 HORIZONTAL: igual con el ancho, +0x15 y la X (+0x13)
 C 0x9556 fuera: no toca
 C 0x9003 B = el estado; cada djnz pasa al siguiente
-C 0x9006 0x93C6 = el puntero de la lista
 C 0x9012 0x93BE
 C 0x9015 0x93CB
 C 0x9018 0x93CD
@@ -321,7 +320,6 @@ C 0x9585 HL = el sonido
 C 0x9596 el segundo contador + 1 (binario)
 C 0x9599 normal: nada mas
 C 0x959D A = 0x93BE: la entrada
-C 0x95A5 BC = la casilla
 C 0x95A9 DE = los dibujos
 C 0x95AE 2 casillas
 C 0x95BC las 2
@@ -329,6 +327,8 @@ C 0x92DB la tabla de 0x947E
 C 0x955F dos contadores: 0x93BC (BCD) y 0x93BE (binario); sonido de 0x9939
 C 0x9571 +7 = 5: los contadores 0x93BC y 0x93BE
 C 0x9573 otro: 0x93BD y 0x93BF, y el sonido de 0x9BFA
+C 0x9006 0x93C6 = la lista de casillas de los blancos (0x945F)
+C 0x95A5 BC = casilla, DE = dibujos
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x9131 0x9135 leido_9131  lo nombran f07@90C4 (4 bytes)
 D 0x93BC 0x93BD leido_93BC  lo nombran f07@900F, f07@926D, f07@9344, f07@955F (1 bytes)

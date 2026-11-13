@@ -285,7 +285,7 @@ mira_pinta_sprites:		; color 0x0D en los 4 sprites de la mira y sus atributos (0
 	ld bc,00040h		;9570
 	call 0cc52h		;9573   ; -> f04 rellena_vram
 	call mira_posiciones		;9576   ; las posiciones nuevas en 0x959C
-	ld hl,0959ch		;9579   ; los 4 atributos de 0x959C...
+	ld hl,0959ch		;9579   ; los 4 atributos (y, x, dibujo, 0) de 0x959C...
 	ld de,07b08h		;957c   ; ...a la VRAM 0xF610 (0x7B08 * 2)
 	ld bc,00010h		;957f   ; 16 bytes
 	jp 0cc3ch		;9582   ; -> f04 ram_a_vram

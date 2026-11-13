@@ -34,9 +34,9 @@ C 0x81AA de 0xFF
 C 0x81BD las 8 lineas
 C 0x8017 0xD600 copiado sobre 0xD601: todo del primer byte
 C 0x8027 0x80 bytes
-C 0x816B los dibujos de 0x81C1...
-C 0x817B los de 0x8241
 C 0x81A0 la misma linea
+C 0x816B 0x80 bytes de 0x81C1 a la VRAM HL...
+C 0x817B ...y 0x80 de 0x8241 a continuacion
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x8038 0x80B8 leido_8038  lo nombran f46@8021 (128 bytes)
 D 0x80C4 0x8164 leido_80C4  lo nombran f46@80B8 (160 bytes)

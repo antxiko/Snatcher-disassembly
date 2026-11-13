@@ -18,7 +18,7 @@ tiro_cada_cuadro:		; motor 0x466F: el estado 0x93C4 (B se cuenta hacia atras con
 	ld a,(093c4h)		;9000   ; estado 1: empieza
 	ld b,a			;9003   ; B = el estado; cada djnz pasa al siguiente
 	djnz tiro_estado2		;9004
-	ld hl,0945fh		;9006   ; 0x93C6 = el puntero de la lista
+	ld hl,0945fh		;9006   ; 0x93C6 = la lista de casillas de los blancos (0x945F)
 	ld (093c6h),hl		;9009
 	ld hl,00000h		;900c   ; aciertos y fallos a 0
 	ld (093bch),hl		;900f
@@ -878,7 +878,7 @@ dibujo_tabla:		; A = indice de la tabla HL (4 bytes: casilla, dibujos): 2 casill
 	add a,a			;95a0   ; A * 4
 	add a,a			;95a1
 	call 04173h		;95a2   ; -> f05 suma_hl_a
-	ld c,(hl)			;95a5   ; BC = la casilla
+	ld c,(hl)			;95a5   ; BC = casilla, DE = dibujos
 	inc hl			;95a6
 	ld b,(hl)			;95a7
 	inc hl			;95a8

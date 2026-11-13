@@ -148,7 +148,7 @@ mira_dibuja:		; borra 0xD200-0xD5FF, pinta las 24 lineas de 0x952B desde la mira
 	ld (hl),0ffh		;94e9
 	ld bc,000afh		;94eb
 	ldir		;94ee
-	ld de,(0ba14h)		;94f0   ; E = Y, D = X
+	ld de,(0ba14h)		;94f0   ; E = Y, D = X; 24 lineas (desplazamiento x, ancho) de la tabla 0x952B
 	ld hl,0952bh		;94f4
 	ld b,018h		;94f7   ; B = 24 lineas
 mira_linea:		; una linea de la mira: x + desplazamiento, ancho B, con 0x65B1
@@ -288,7 +288,7 @@ objeto_toca:		; un objeto (0x95F6) y DE = 0x20, el paso al siguiente
 	ld de,00020h		;95d9   ; los objetos van de 0x20 en 0x20
 	ret			;95dc
 cuenta_tocados:		; con el margen HL y el desplazamiento DE, cuenta en 0x9659 los objetos que tocan
-	xor a			;95dd   ; ninguno tocado todavia
+	xor a			;95dd   ; 0x9659 = 0 (ninguno tocado) y los margenes en 0x9655-0x9658
 	ld (09659h),a		;95de
 	ld (09655h),hl		;95e1
 	ld (09657h),de		;95e4
@@ -303,7 +303,7 @@ objeto_en_mira:		; CF = 0 si el objeto IY (con el bit 4 de +0x1D: es blanco) cae
 	scf			;95f6   ; bit 4 de +0x1D: el objeto es un blanco
 	bit 4,(iy+01dh)		;95f7
 	ret z			;95fb   ; no es un blanco: CF = 1, no toca
-	ld a,(iy+002h)		;95fc   ; la Y de su caja: +2 * 4
+	ld a,(iy+002h)		;95fc   ; su caja en pixeles (por 4): la Y = +2 * 4
 	add a,a			;95ff
 	add a,a			;9600
 	ld l,a			;9601
