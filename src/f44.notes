@@ -6,6 +6,313 @@ L 0x6000 depurador  el cargador la llamaba en 0xC0E1 (banco 8 en 0x6000)
 D 0x690B 0x6C30 nombres_ordenes  95 nombres de las ordenes del guion: un byte (cuantas palabras) y el nombre acabado en 0 (805 bytes)
 D 0x6EB1 0x6F5B errores  85 punteros a los nombres de los errores (0x6F5B...): el numero de error es el indice (170 bytes)
 F 0x6EB1 w8
+B 0x6000 ===== ENTRADA. D = 0: el depurador con su menu; D = 1-4: apunta una linea en el historial (0x6C32) =====
+C 0x6001 D distinto de 0: solo el historial
+C 0x6006 guarda la VRAM entera (7 x 8 KB) en los bancos 9-15 del cartucho (el de desarrollo tenia 128 KB)
+C 0x6015 banco C en 0x8000
+C 0x601C 0x2000 bytes de la VRAM HL*2 (0xCC27)
+C 0x602E borra la pantalla (0xCDC0)
+C 0x6039 bancos 2-3 otra vez en la pagina 2
+C 0x6049 el depurador (0x6089)
+C 0x604C y la VRAM de vuelta desde los bancos 9-15 (0xCC45)
+C 0x6072 pantalla encendida y los bancos como estaban (0xDB07/0xDB08)
+L 0x6010 guarda_vram  un banco: 0x2000 bytes de la VRAM
+C 0x6025 VRAM + 0x2000 (HL va en mitades)
+L 0x6053 repon_vram  un banco de vuelta a la VRAM
+C 0x6065 0xCC45: de la RAM a la VRAM
+C 0x6068 VRAM + 0x2000
+L 0x6089 depurador_menu  si hay error pendiente (0xB54A o 0xDB7C) lo enseÃ±a con su numero y nombre; despues, el menu
+C 0x6089 0xB54A: el error que dejo 0xC26C
+C 0x6098 la linea de estado (0x65B3) y el numero de error en hexadecimal
+C 0x60A7 "ERROR_Breake  ERROR CODE (" en la fila 0x10
+C 0x60B6 el nombre del error: la palabra A de la tabla de 0x6EB1
+L 0x60E9 menu_orden  la orden elegida (0x6088) por la tabla de saltos de 0x60EF
+C 0x60E9 0x6088: la orden (0x62DF)
+L 0x611D menu_nada  letras sin orden: vuelta al menu
+L 0x6120 menu_inicio  guarda la pila (para 0x66AA) y la linea de estado
+C 0x6120 0x611B: la pila del menu
+L 0x6127 menu  "SELECT COMMAND:" y espera una tecla con orden
+C 0x6127 el letrero
+L 0x612D menu_tecla  una tecla (0x659D); si tiene orden (0x62DF), a ella
+C 0x612D espera tecla
+C 0x6135 0x6088 = numero de orden
+L 0x613B orden_S  "STP SET MODE": pide 4 cifras hexadecimales y las pone en 0xB540 (por donde va el guion)
+C 0x613B el letrero
+C 0x6141 4 cifras
+L 0x615A orden_H  "HISTORY": el historial de 0x7000-0x7FFF (0x6DF8)
+C 0x615A el letrero
+L 0x616E orden_K  "KEY DISP MODE": pide una variable del guion y enseÃ±a 8 x 8 desde ella (0x63A9)
+C 0x616E el letrero
+L 0x618E orden_W  "WORK DISPLAY (PAGE2)[ADDRESS]": pide banco y direccion y vuelca 16 x 8 bytes (0x6344)
+C 0x618E el letrero
+C 0x6194 dos cifras: el banco (0x61C3 lo pone en la pagina 2)
+L 0x61C3 banco_p2_dep  bancos A y A+1 en la pagina 2
+C 0x61C4 escrituras a los registros de banco
+L 0x61D3 orden_E  "CLOSE MODE (Y?)": con Y se sale del depurador
+C 0x61D3 el letrero
+L 0x61F4 orden_M  "KEY SET MODE": pide una variable y un valor (dos cifras) y lo pone (0x5446)
+C 0x61F4 el letrero
+C 0x61FA la variable
+C 0x61FE el valor
+L 0x6219 orden_L  "COMMAND LISTING": pide una direccion y lista 17 ordenes del guion desde ella (0x66D5)
+C 0x6219 el letrero
+L 0x623A orden_N  "KILL (C:CHR_LD/S:SOUND/D:DEBUGER/L:LIFE_CNTL (R:CHR_REC))": apaga partes del juego poniendo ret
+C 0x623E el letrero
+C 0x6247 C, R o S: sin sonido (0x625C)
+C 0x6253 L: 0xB566 bit 0; D: sin el aviso de errores (0x626B)
+L 0x625C mata_sonido  ret en 0xC0BA (sonido de cada cuadro), 0xC895, 0xC8A3 y 0xC8F8 (peticiones)
+C 0x625C ret en el codigo del cargador
+L 0x626B mata_errores  ret en 0xC26F: los errores ya no paran el juego
+C 0x626B 0xC26F
+L 0x6271 mata_vida  0xB566 bit 0
+C 0x6271 bit 0 de 0xB566
+L 0x62B1 orden_A  "KEY ALL CLEAR? (Y)": con Y borra las variables (0x4C22)
+C 0x62B1 el letrero
+L 0x62D5 orden_I  quita el error pendiente (0xB54A = 0)
+C 0x62D5 sin error
+L 0x62DF letra_orden  C = numero de orden de la letra A (C S V K T W E M R O L D P N A U I B X J H = 1-21); Z si la tiene
+C 0x62DF C = 1
+C 0x6331 la ultima, H
+L 0x6344 vuelca_memoria  "XXXX: +0 +1 ... +7" y 16 filas de 8 bytes desde DE
+C 0x6344 la cabecera
+C 0x634E borra el recuadro
+L 0x6362 vuelca_fila  la direccion y 8 bytes
+C 0x6366 la direccion en hexadecimal
+L 0x638D vuelca_byte  un byte en hexadecimal
+C 0x6391 el byte
+L 0x63A9 vuelca_variables  8 filas de 8 variables del guion desde DE (0x66B1)
+C 0x63A9 la cabecera
+C 0x63B3 borra el recuadro
+L 0x63C7 variables_fila  el numero de la variable y 8 valores
+C 0x63CB el numero en hexadecimal
+L 0x63F2 variables_valor  un valor (0x66B1) en hexadecimal
+C 0x63F6 el valor de la variable
+L 0x6410 hex_a_texto  A en dos letras hexadecimales en (HL)
+C 0x6412 0x665D
+L 0x642C hex_pinta  A en hexadecimal en la posicion DE de la pantalla
+C 0x642D las dos letras
+L 0x6463 letrero  el texto HL en la fila 3
+C 0x6463 fila 3
+L 0x6466 pinta_texto  el texto ASCII de (HL) hasta 0 en la posicion DE (fila D, columna E), con la fuente kanji (0xC622)
+C 0x6466 espera al VDP
+C 0x646C color 0x0F
+C 0x6478 la letra ASCII a Shift-JIS (0x64A8)
+C 0x6485 8 pixeles a la derecha; al dar la vuelta, 8 abajo
+L 0x6491 posicion_pantalla  DE (VRAM) -> fila y columna para 0xC622
+C 0x6493 fila = DE / 0x100
+L 0x64A8 ascii_sjis_dep  HL = el codigo Shift-JIS de la letra A (signos sueltos, cifras y letras)
+C 0x64A8 espacio, corchetes, dos puntos, interrogacion, asterisco, subrayado, mas, parentesis
+C 0x64E4 cifras y letras: 0x824F + (A - 0x30), saltando 0x60
+L 0x64F4 pide_2cifras  "INPUT" y dos cifras hexadecimales: A
+C 0x64F4 el letrero
+L 0x6500 lee_2cifras  dos teclas en (DE) y su valor (0x6680)
+C 0x6500 primera cifra
+C 0x6505 segunda
+L 0x6514 pide_4cifras  "INPUT" y cuatro cifras: BC
+C 0x6514 el letrero
+C 0x651D cada cifra se pinta al pulsarla
+C 0x655F las 4 juntas en 0x6591
+C 0x6578 B y C desde las cifras
+L 0x659D tecla_dep  espera a que se pulse una tecla y a que se suelte (0x669E)
+C 0x65A1 hasta que haya tecla
+C 0x65A8 hasta que se suelte
+L 0x65B3 linea_estado  STP, CMP, SNP y ECM0-3 en hexadecimal en la fila 0
+C 0x65B3 los valores
+L 0x660B estado_valores  0xB538, 0xB528, 0xB516, 0xB552, 0xB555, 0xB558 y 0xB55B en su sitio del texto
+C 0x660B STP = 0xB538
+C 0x6615 CMP = 0xB528
+L 0x6652 palabra_hex  BC en cuatro letras hexadecimales en (HL)
+C 0x6653 B
+L 0x665D byte_hex  BC = las dos letras hexadecimales de A (con CF: "**")
+C 0x665D "**"
+C 0x6662 la cifra alta
+L 0x6674 cifra_hex  A (0-15) -> '0'-'9' o 'A'-'F'
+C 0x6674 0-9
+L 0x6680 hex_valor  B y C (letras) -> A; CF si no son hexadecimales
+C 0x6681 la alta
+L 0x6691 letra_valor  una letra hexadecimal -> 0-15; CF si no lo es
+C 0x6691 '0'-'9'
+L 0x669E tecla_o_fuera  el puerto 0x09 bit 7 = 0 (una tecla del equipo de desarrollo?) vuelve al menu; si no, el teclado (0xC170, 0xC149)
+C 0x669E puerto 0x09
+L 0x66AA vuelta_menu  la pila de 0x611B y al menu
+C 0x66AA la pila del menu
+L 0x66B1 lee_variable  A = la variable DE del guion (0x53A9); CF si no existe (D entre 0x11 y 0xFC)
+C 0x66B4 las 0xFDxx valen
+L 0x66C8 pon_variable  la variable DE = A (0x5446)
+C 0x66CB 0x5446
+L 0x66D1 lista_8  8 ordenes mas
+C 0x66D1 8
+L 0x66D5 lista_ordenes  17 ordenes del guion desde HL (0x670C), y despues con las flechas
+C 0x66D5 17
+L 0x66D7 lista_una  una orden y borra el resto de la ventana
+C 0x66D8 la orden
+L 0x66E3 lista_teclas  arriba sale; derecha 8 mas; abajo una mas
+C 0x66E3 fila 8 del teclado
+L 0x66FD borra_ventana  el recuadro de 0x30,0x38 de 0xA0
+C 0x66FD 0xCDFF
+L 0x670C lista_orden  pinta la orden de (HL) (0x671E); si no era orden, salta palabras hasta la siguiente (0x67BC)
+C 0x670C 0x670B = 0: era orden
+L 0x671E pinta_orden  direccion, 0xB50D y el nombre de la orden (tabla de 0x6803) con sus parametros
+C 0x671E la direccion
+C 0x6727 0xB50D
+C 0x6737 la palabra: 0xFFxx es orden
+C 0x6741 su nombre (0x84 o mas: el ultimo)
+C 0x674E cuantas palabras lleva
+L 0x6753 pinta_nombre  el nombre en la columna de 0xB50E
+C 0x6754 sangrado segun 0xB50E
+L 0x6773 pinta_parametro  una palabra en hexadecimal; 0xFFxx acaba
+C 0x6775 la palabra
+C 0x679B fin de la ventana: se borra y vuelve arriba
+L 0x67A7 pinta_parametro2  el siguiente
+C 0x67A7 B parametros
+L 0x67AC no_es_orden  "*STRING": el texto de 11 palabras
+C 0x67B0 0x670B = 1
+L 0x67BC salta_texto  hasta la palabra 0xFFxx
+C 0x67BD byte alto 0xFF?
+L 0x6C32 historial  D = 1-4: apunta en 0x7000-0x7FFF lo que pasa (0x6C90), con la hora (0xDBC1)
+C 0x6C32 guarda los registros
+C 0x6C35 el puntero del historial
+C 0x6C38 la hora
+C 0x6C3E la linea
+L 0x6C90 historial_linea  D = 1 "SD_SETM:", 2 "SD_SETM_ED:" (HL), 3 "sound_reg:" (palabras hasta 0xFFFF), 4 "disc_read:" (fichero E y HL)
+C 0x6C90 D = 1-4
+L 0x6CA1 hist_setm  "SD_SETM:" y HL
+C 0x6CA4 el texto
+L 0x6CAF hist_setm_ed  "SD_SETM_ED:" y HL
+C 0x6CB2 el texto
+L 0x6CBD hist_sound_reg  "sound_reg:" y la lista de (HL)
+C 0x6CC0 el texto
+L 0x6CCB hist_disc_read  "disc_read:", el fichero (E) y el desplazamiento (HL)
+C 0x6CCE el texto
+L 0x6CD9 hist_fichero  el fichero en hexadecimal
+C 0x6CDA E
+L 0x6CDF hist_palabra  HL en hexadecimal y ':'
+C 0x6CDF BC = HL
+L 0x6CEA hist_lista  palabras hasta 0xFFFF, separadas por ':'
+C 0x6CEA una palabra
+L 0x6D01 hist_texto  el texto de (DE) al historial
+C 0x6D01 hasta 0
+L 0x6D35 hist_hora  espacio, la hora (0xDBC1) y dos espacios
+C 0x6D3A 0xDBC1: cuadros
+L 0x6D4C hist_puntero  HL' = el puntero del historial (0x6C30)
+C 0x6D4D 0x6C30
+L 0x6D52 hist_guarda  0x6C30 = HL'
+C 0x6D53 0x6C30
+L 0x6D58 hist_atras  si HL baja de 0x7000, vuelve a 0x7FFF
+C 0x6D5A 0x7000
+L 0x6D67 hist_vuelta  si HL' pasa de 0x7FFF, vuelve a 0x7000
+C 0x6D67 0x6D74
+L 0x6D74 hist_fin  CF si HL' es menor que 0x8000
+C 0x6D77 0x8000
+L 0x6D84 hist_espacios  B espacios
+C 0x6D85 ' '
+L 0x6D8D hist_cero  un 0 (fin de linea)
+C 0x6D8D 0
+L 0x6D8F hist_letra  A al historial y HL' + 1 (con la vuelta)
+C 0x6D90 (HL') = A
+L 0x6D97 hist_hex  A en hexadecimal al historial
+C 0x6D98 0x6DA8
+L 0x6D9D hist_hex16  BC en hexadecimal
+C 0x6D9E B
+L 0x6DA8 hist_hex2  las dos letras
+C 0x6DAA 0x6DBD
+L 0x6DBD byte_hex2  como 0x665D
+C 0x6DBD "**"
+L 0x6DD4 cifra_hex2  como 0x6674
+C 0x6DD4 0-9
+L 0x6DE0 guarda_todo  empuja HL, DE, BC, AF, IX, IY (la vuelta con ex (sp),hl)
+C 0x6DE0 la vuelta a HL
+L 0x6DEA saca_todo  los saca
+C 0x6DEA la vuelta
+L 0x6DF4 historial_8  8 lineas mas
+C 0x6DF4 8
+L 0x6DF8 ve_historial  las 5 ultimas lineas y despues con las flechas (arriba sale, derecha 8, abajo 1)
+C 0x6DF8 desde la ultima
+L 0x6DFE ve_linea  una linea
+C 0x6DFF 0x6E33
+L 0x6E05 ve_teclas  fila 8 del teclado
+C 0x6E05 las flechas
+L 0x6E1A borra_ventana2  como 0x66FD
+C 0x6E1A el recuadro
+L 0x6E29 linea_atras  HL al 0 de antes (principio de la linea anterior)
+C 0x6E2B con la vuelta
+L 0x6E2E linea_atras2  busca el 0
+C 0x6E2E 0?
+L 0x6E33 pinta_linea_hist  la linea de antes de HL, partida en trozos de 30 letras (0x6E40)
+C 0x6E33 al principio
+L 0x6E40 hist_trozos  hasta 3 trozos de 30
+C 0x6E40 3
+L 0x6E42 hist_trozo  copia 30 letras a 0x6E89 y las pinta
+C 0x6E43 0x6E5C
+C 0x6E53 Z si se acabo la linea
+L 0x6E5C hist_copia  0x1E bytes de (HL) a 0x6E89 con la vuelta del historial
+C 0x6E5D borra 0x6E89
+C 0x6E6B copia
+L 0x6E71 hist_copia2  un byte
+C 0x6E71 ldi
+L 0x6E7D hist_cero2  Z si hay un 0 en los 30
+C 0x6E7D 0x6E89
+L 0x6E83 hist_cero3  busca el 0
+C 0x6E83 0?
+C 0x62E5 S = 2
+C 0x62ED K = 4
+C 0x62F5 W = 6
+C 0x62F9 E = 7
+C 0x62FD M = 8
+C 0x6309 L = 0x0B
+C 0x6315 N = 0x0E
+C 0x6319 A = 0x0F
+C 0x6321 I = 0x11
+C 0x636F la segunda mitad de la direccion
+C 0x6377 ':' detras
+C 0x6388 16 columnas mas alla, los bytes
+C 0x6393 la columna siguiente
+C 0x6397 0x18 a la derecha
+C 0x639F la fila siguiente, 0x100 mas abajo
+C 0x63D4 la segunda mitad
+C 0x63DC ':' detras
+C 0x63ED los valores, 16 mas alla
+C 0x63FA la variable siguiente
+C 0x63FE 0x18 a la derecha
+C 0x6406 la fila siguiente
+C 0x6432 las dos letras en 0x6442
+C 0x643A pintadas
+C 0x6498 cuantas veces cabe 0x100
+C 0x64A0 la columna en pixeles: B * 8
+C 0x64E9 la cifra o la letra
+C 0x64EE + el 0 de Shift-JIS
+C 0x6528 la primera
+C 0x6539 la segunda
+C 0x654A la tercera
+C 0x655B la cuarta
+C 0x6585 C
+C 0x6629 SNP = 0xB552
+C 0x6633 ECM0-3 = 0xB555, 0xB558, 0xB55B
+C 0x668B la baja
+C 0x6689 en el nibble alto
+C 0x6760 la columna
+C 0x6764 el nombre
+C 0x676D 0x58 mas a la derecha, los parametros
+C 0x6779 0xFFxx: fin
+C 0x6781 en hexadecimal
+C 0x678B pintada
+C 0x6792 0x28 mas alla
+C 0x6CEE 0xFFFF: fin
+C 0x6CF1 la palabra
+C 0x6CF7 ':'
+C 0x6D7B HL' - 0x8000
+C 0x6D7F HL = 0x7000 para la vuelta
+C 0x6DA9 las dos letras
+C 0x6DAD la alta al historial
+C 0x6DB4 la baja
+C 0x6DC2 la cifra alta
+C 0x6DCC la baja
+C 0x64AE '[' y ']'
+C 0x64BA ':' y '?'
+C 0x64C6 '*' y '_'
+C 0x64D2 '+'
+C 0x64D8 '(' y ')'
+C 0x64E8 minusculas: una mas
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x6088 0x6089 leido_6088  lo nombran f44@60E9, f44@6136 (1 bytes)
 D 0x60CB 0x60E5 leido_60CB  lo nombran f44@60A7 (26 bytes)

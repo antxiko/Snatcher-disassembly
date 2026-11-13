@@ -14,47 +14,51 @@
 ; ======================================================================
 
 
+
+; ----------------------------------------------------------------------
+; ===== ENTRADA. D = 0: el depurador con su menu; D = 1-4: apunta una linea en el historial (0x6C32) =====
+; ----------------------------------------------------------------------
 depurador:		; el cargador la llamaba en 0xC0E1 (banco 8 en 0x6000)
 	di			;6000
-	ld a,d			;6001
+	ld a,d			;6001   ; D distinto de 0: solo el historial
 	or a			;6002
-	jp nz,L_6C32		;6003
-	call 0cd13h		;6006
+	jp nz,historial		;6003
+	call 0cd13h		;6006   ; guarda la VRAM entera (7 x 8 KB) en los bancos 9-15 del cartucho (el de desarrollo tenia 128 KB)
 	ld b,007h		;6009
 	ld c,009h		;600b
 	ld hl,00000h		;600d
-L_6010:
+guarda_vram:		; un banco: 0x2000 bytes de la VRAM
 	push bc			;6010
 	push hl			;6011
 	call 0c2edh		;6012
-	ld a,c			;6015
+	ld a,c			;6015   ; banco C en 0x8000
 	ld (09000h),a		;6016
 	call 0c2fbh		;6019
-	ld bc,02000h		;601c
+	ld bc,02000h		;601c   ; 0x2000 bytes de la VRAM HL*2 (0xCC27)
 	ld de,08000h		;601f
 	call 0cc27h		;6022
-	pop hl			;6025
+	pop hl			;6025   ; VRAM + 0x2000 (HL va en mitades)
 	ld de,01000h		;6026
 	add hl,de			;6029
 	pop bc			;602a
 	inc c			;602b
-	djnz L_6010		;602c
-	ld hl,00000h		;602e
+	djnz guarda_vram		;602c
+	ld hl,00000h		;602e   ; borra la pantalla (0xCDC0)
 	ld bc,000d0h		;6031
 	ld a,000h		;6034
 	call 0cdc0h		;6036
-	call 0c2edh		;6039
+	call 0c2edh		;6039   ; bancos 2-3 otra vez en la pagina 2
 	ld a,002h		;603c
 	ld (09000h),a		;603e
 	inc a			;6041
 	ld (0b000h),a		;6042
 	call 0c2fbh		;6045
 	di			;6048
-	call L_6089		;6049
-	ld b,007h		;604c
+	call depurador_menu		;6049   ; el depurador (0x6089)
+	ld b,007h		;604c   ; y la VRAM de vuelta desde los bancos 9-15 (0xCC45)
 	ld c,009h		;604e
 	ld de,00000h		;6050
-L_6053:
+repon_vram:		; un banco de vuelta a la VRAM
 	push bc			;6053
 	push de			;6054
 	call 0c2edh		;6055
@@ -63,15 +67,15 @@ L_6053:
 	call 0c2fbh		;605c
 	ld hl,08000h		;605f
 	ld bc,02000h		;6062
-	call 0cc45h		;6065
-	pop de			;6068
+	call 0cc45h		;6065   ; 0xCC45: de la RAM a la VRAM
+	pop de			;6068   ; VRAM + 0x2000
 	ld hl,01000h		;6069
 	add hl,de			;606c
 	ex de,hl			;606d
 	pop bc			;606e
 	inc c			;606f
-	djnz L_6053		;6070
-	call 0ccfdh		;6072
+	djnz repon_vram		;6070
+	call 0ccfdh		;6072   ; pantalla encendida y los bancos como estaban (0xDB07/0xDB08)
 	call 0c2edh		;6075
 	ld a,(0db07h)		;6078
 	ld (09000h),a		;607b
@@ -91,30 +95,30 @@ DATA_leido_6088:
 ; ======================================================================
 
 
-L_6089:
-	ld a,(0b54ah)		;6089
+depurador_menu:		; si hay error pendiente (0xB54A o 0xDB7C) lo enseÃ±a con su numero y nombre; despues, el menu
+	ld a,(0b54ah)		;6089   ; 0xB54A: el error que dejo 0xC26C
 	or a			;608c
 	jr nz,L_6098		;608d
 	ld a,(0db7ch)		;608f
 	or a			;6092
 	jr nz,L_6098		;6093
-	jp L_6120		;6095
+	jp menu_inicio		;6095
 L_6098:
-	push af			;6098
+	push af			;6098   ; la linea de estado (0x65B3) y el numero de error en hexadecimal
 	push af			;6099
-	call L_65B3		;609a
+	call linea_estado		;609a
 	pop af			;609d
-	call L_665D		;609e
+	call byte_hex		;609e
 	ld hl,060e5h		;60a1
 	ld (hl),b			;60a4
 	inc hl			;60a5
 	ld (hl),c			;60a6
-	ld hl,060cbh		;60a7
+	ld hl,060cbh		;60a7   ; "ERROR_Breake  ERROR CODE (" en la fila 0x10
 	ld de,00510h		;60aa
-	call L_6466		;60ad
+	call pinta_texto		;60ad
 	ld (0b54ah),a		;60b0
 	ld (0db7ch),a		;60b3
-	pop af			;60b6
+	pop af			;60b6   ; el nombre del error: la palabra A de la tabla de 0x6EB1
 	ld de,06eb1h		;60b7
 	ld l,a			;60ba
 	ld h,000h		;60bb
@@ -125,7 +129,7 @@ L_6098:
 	ld d,(hl)			;60c1
 	ex de,hl			;60c2
 	ld de,00630h		;60c3
-	call L_6466		;60c6
+	call pinta_texto		;60c6
 	jr $+94		;60c9
 
 ; ----------------------------------------------------------------------
@@ -146,8 +150,8 @@ DATA_leido_60E5:
 ; ======================================================================
 
 
-L_60E9:
-	ld a,(06088h)		;60e9
+menu_orden:		; la orden elegida (0x6088) por la tabla de saltos de 0x60EF
+	ld a,(06088h)		;60e9   ; 0x6088: la orden (0x62DF)
 	call 04158h		;60ec
 
 ; ----------------------------------------------------------------------
@@ -170,27 +174,27 @@ DATA_leido_611B:
 ; ======================================================================
 
 
-L_611D:
-	jp L_6127		;611d
-L_6120:
-	ld (0611bh),sp		;6120
-	call L_65B3		;6124
-L_6127:
-	ld hl,06334h		;6127
-	call L_6463		;612a
-L_612D:
-	call L_659D		;612d
-	call L_62DF		;6130
-	jr nz,L_612D		;6133
-	ld a,c			;6135
+menu_nada:		; letras sin orden: vuelta al menu
+	jp menu		;611d
+menu_inicio:		; guarda la pila (para 0x66AA) y la linea de estado
+	ld (0611bh),sp		;6120   ; 0x611B: la pila del menu
+	call linea_estado		;6124
+menu:		; "SELECT COMMAND:" y espera una tecla con orden
+	ld hl,06334h		;6127   ; el letrero
+	call letrero		;612a
+menu_tecla:		; una tecla (0x659D); si tiene orden (0x62DF), a ella
+	call tecla_dep		;612d   ; espera tecla
+	call letra_orden		;6130
+	jr nz,menu_tecla		;6133
+	ld a,c			;6135   ; 0x6088 = numero de orden
 	ld (06088h),a		;6136
 	jr $-80		;6139
-L_613B:
-	ld hl,0614bh		;613b
-	call L_6463		;613e
-	call L_6514		;6141
+orden_S:		; "STP SET MODE": pide 4 cifras hexadecimales y las pone en 0xB540 (por donde va el guion)
+	ld hl,0614bh		;613b   ; el letrero
+	call letrero		;613e
+	call pide_4cifras		;6141   ; 4 cifras
 	ld (0b540h),bc		;6144
-	jp L_6127		;6148
+	jp menu		;6148
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_614B: lo nombran f44@613B (15 bytes)
@@ -203,11 +207,11 @@ DATA_leido_614B:
 ; ======================================================================
 
 
-L_615A:
-	ld hl,06166h		;615a
-	call L_6463		;615d
-	call L_6DF8		;6160
-	jp L_6127		;6163
+orden_H:		; "HISTORY": el historial de 0x7000-0x7FFF (0x6DF8)
+	ld hl,06166h		;615a   ; el letrero
+	call letrero		;615d
+	call ve_historial		;6160
+	jp menu		;6163
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_6166: lo nombran f44@615A (8 bytes)
@@ -220,14 +224,14 @@ DATA_leido_6166:
 ; ======================================================================
 
 
-L_616E:
-	ld hl,0617fh		;616e
-	call L_6463		;6171
-	call L_6514		;6174
+orden_K:		; "KEY DISP MODE": pide una variable del guion y enseÃ±a 8 x 8 desde ella (0x63A9)
+	ld hl,0617fh		;616e   ; el letrero
+	call letrero		;6171
+	call pide_4cifras		;6174
 	ld d,b			;6177
 	ld e,c			;6178
-	call L_63A9		;6179
-	jp L_6127		;617c
+	call vuelca_variables		;6179
+	jp menu		;617c
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_617F: lo nombran f44@616E (15 bytes)
@@ -240,16 +244,16 @@ DATA_leido_617F:
 ; ======================================================================
 
 
-L_618E:
-	ld hl,061a5h		;618e
-	call L_6463		;6191
-	call L_64F4		;6194
-	call L_61C3		;6197
-	call L_6514		;619a
+orden_W:		; "WORK DISPLAY (PAGE2)[ADDRESS]": pide banco y direccion y vuelca 16 x 8 bytes (0x6344)
+	ld hl,061a5h		;618e   ; el letrero
+	call letrero		;6191
+	call pide_2cifras		;6194   ; dos cifras: el banco (0x61C3 lo pone en la pagina 2)
+	call banco_p2_dep		;6197
+	call pide_4cifras		;619a
 	ld d,b			;619d
 	ld e,c			;619e
-	call L_6344		;619f
-	jp L_6127		;61a2
+	call vuelca_memoria		;619f
+	jp menu		;61a2
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_61A5: lo nombran f44@618E (30 bytes)
@@ -263,21 +267,21 @@ DATA_leido_61A5:
 ; ======================================================================
 
 
-L_61C3:
+banco_p2_dep:		; bancos A y A+1 en la pagina 2
 	push af			;61c3
-	call 0c2edh		;61c4
+	call 0c2edh		;61c4   ; escrituras a los registros de banco
 	pop af			;61c7
 	ld (09000h),a		;61c8
 	inc a			;61cb
 	ld (0b000h),a		;61cc
 	call 0c2fbh		;61cf
 	ret			;61d2
-L_61D3:
-	ld hl,061e4h		;61d3
-	call L_6463		;61d6
-	call L_659D		;61d9
+orden_E:		; "CLOSE MODE (Y?)": con Y se sale del depurador
+	ld hl,061e4h		;61d3   ; el letrero
+	call letrero		;61d6
+	call tecla_dep		;61d9
 	cp 059h		;61dc
-	jp nz,L_6127		;61de
+	jp nz,menu		;61de
 	jp L_64F3		;61e1
 
 ; ----------------------------------------------------------------------
@@ -291,17 +295,17 @@ DATA_leido_61E4:
 ; ======================================================================
 
 
-L_61F4:
-	ld hl,0620ah		;61f4
-	call L_6463		;61f7
-	call L_6514		;61fa
+orden_M:		; "KEY SET MODE": pide una variable y un valor (dos cifras) y lo pone (0x5446)
+	ld hl,0620ah		;61f4   ; el letrero
+	call letrero		;61f7
+	call pide_4cifras		;61fa   ; la variable
 	push bc			;61fd
-	inc de			;61fe
+	inc de			;61fe   ; el valor
 	inc de			;61ff
-	call L_6500		;6200
+	call lee_2cifras		;6200
 	pop de			;6203
-	call L_66C8		;6204
-	jp L_6127		;6207
+	call pon_variable		;6204
+	jp menu		;6207
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_620A: lo nombran f44@61F4 (15 bytes)
@@ -314,14 +318,14 @@ DATA_leido_620A:
 ; ======================================================================
 
 
-L_6219:
-	ld hl,0622ah		;6219
-	call L_6463		;621c
-	call L_6514		;621f
+orden_L:		; "COMMAND LISTING": pide una direccion y lista 17 ordenes del guion desde ella (0x66D5)
+	ld hl,0622ah		;6219   ; el letrero
+	call letrero		;621c
+	call pide_4cifras		;621f
 	ld h,b			;6222
 	ld l,c			;6223
-	call L_66D5		;6224
-	jp L_6127		;6227
+	call lista_ordenes		;6224
+	jp menu		;6227
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_622A: lo nombran f44@6219 (16 bytes)
@@ -334,36 +338,36 @@ DATA_leido_622A:
 ; ======================================================================
 
 
-L_623A:
+orden_N:		; "KILL (C:CHR_LD/S:SOUND/D:DEBUGER/L:LIFE_CNTL (R:CHR_REC))": apaga partes del juego poniendo ret
 	ld hl,06127h		;623a
 	push hl			;623d
-	ld hl,06277h		;623e
-	call L_6463		;6241
-	call L_659D		;6244
-	cp 043h		;6247
-	jr z,L_625C		;6249
+	ld hl,06277h		;623e   ; el letrero
+	call letrero		;6241
+	call tecla_dep		;6244
+	cp 043h		;6247   ; C, R o S: sin sonido (0x625C)
+	jr z,mata_sonido		;6249
 	cp 052h		;624b
-	jr z,L_625C		;624d
+	jr z,mata_sonido		;624d
 	cp 053h		;624f
-	jr z,L_625C		;6251
-	cp 04ch		;6253
-	jr z,L_6271		;6255
+	jr z,mata_sonido		;6251
+	cp 04ch		;6253   ; L: 0xB566 bit 0; D: sin el aviso de errores (0x626B)
+	jr z,mata_vida		;6255
 	cp 044h		;6257
-	jr z,L_626B		;6259
+	jr z,mata_errores		;6259
 	ret			;625b
-L_625C:
-	ld a,0c9h		;625c
+mata_sonido:		; ret en 0xC0BA (sonido de cada cuadro), 0xC895, 0xC8A3 y 0xC8F8 (peticiones)
+	ld a,0c9h		;625c   ; ret en el codigo del cargador
 	ld (0c0bah),a		;625e
 	ld (0c895h),a		;6261
 	ld (0c8a3h),a		;6264
 	ld (0c8f8h),a		;6267
 	ret			;626a
-L_626B:
-	ld hl,0c26fh		;626b
+mata_errores:		; ret en 0xC26F: los errores ya no paran el juego
+	ld hl,0c26fh		;626b   ; 0xC26F
 	ld (hl),0c9h		;626e
 	ret			;6270
-L_6271:
-	ld hl,0b566h		;6271
+mata_vida:		; 0xB566 bit 0
+	ld hl,0b566h		;6271   ; bit 0 de 0xB566
 	set 0,(hl)		;6274
 	ret			;6276
 
@@ -381,13 +385,13 @@ DATA_leido_6277:
 ; ======================================================================
 
 
-L_62B1:
-	ld hl,062c2h		;62b1
-	call L_6463		;62b4
-	call L_659D		;62b7
+orden_A:		; "KEY ALL CLEAR? (Y)": con Y borra las variables (0x4C22)
+	ld hl,062c2h		;62b1   ; el letrero
+	call letrero		;62b4
+	call tecla_dep		;62b7
 	cp 059h		;62ba
 	call z,04c22h		;62bc
-	jp L_6127		;62bf
+	jp menu		;62bf
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_62C2: lo nombran f44@62B1 (19 bytes)
@@ -401,35 +405,35 @@ DATA_leido_62C2:
 ; ======================================================================
 
 
-L_62D5:
-	xor a			;62d5
+orden_I:		; quita el error pendiente (0xB54A = 0)
+	xor a			;62d5   ; sin error
 	ld (0b54ah),a		;62d6
-	call L_65B3		;62d9
-	jp L_6127		;62dc
-L_62DF:
-	ld c,001h		;62df
+	call linea_estado		;62d9
+	jp menu		;62dc
+letra_orden:		; C = numero de orden de la letra A (C S V K T W E M R O L D P N A U I B X J H = 1-21); Z si la tiene
+	ld c,001h		;62df   ; C = 1
 	cp 043h		;62e1
 	ret z			;62e3
 	inc c			;62e4
-	cp 053h		;62e5
+	cp 053h		;62e5   ; S = 2
 	ret z			;62e7
 	inc c			;62e8
 	cp 056h		;62e9
 	ret z			;62eb
 	inc c			;62ec
-	cp 04bh		;62ed
+	cp 04bh		;62ed   ; K = 4
 	ret z			;62ef
 	inc c			;62f0
 	cp 054h		;62f1
 	ret z			;62f3
 	inc c			;62f4
-	cp 057h		;62f5
+	cp 057h		;62f5   ; W = 6
 	ret z			;62f7
 	inc c			;62f8
-	cp 045h		;62f9
+	cp 045h		;62f9   ; E = 7
 	ret z			;62fb
 	inc c			;62fc
-	cp 04dh		;62fd
+	cp 04dh		;62fd   ; M = 8
 	ret z			;62ff
 	inc c			;6300
 	cp 052h		;6301
@@ -438,7 +442,7 @@ L_62DF:
 	cp 04fh		;6305
 	ret z			;6307
 	inc c			;6308
-	cp 04ch		;6309
+	cp 04ch		;6309   ; L = 0x0B
 	ret z			;630b
 	inc c			;630c
 	cp 044h		;630d
@@ -447,16 +451,16 @@ L_62DF:
 	cp 050h		;6311
 	ret z			;6313
 	inc c			;6314
-	cp 04eh		;6315
+	cp 04eh		;6315   ; N = 0x0E
 	ret z			;6317
 	inc c			;6318
-	cp 041h		;6319
+	cp 041h		;6319   ; A = 0x0F
 	ret z			;631b
 	inc c			;631c
 	cp 055h		;631d
 	ret z			;631f
 	inc c			;6320
-	cp 049h		;6321
+	cp 049h		;6321   ; I = 0x11
 	ret z			;6323
 	inc c			;6324
 	cp 042h		;6325
@@ -468,7 +472,7 @@ L_62DF:
 	cp 04ah		;632d
 	ret z			;632f
 	inc c			;6330
-	cp 048h		;6331
+	cp 048h		;6331   ; la ultima, H
 	ret			;6333
 
 ; ----------------------------------------------------------------------
@@ -482,12 +486,12 @@ DATA_leido_6334:
 ; ======================================================================
 
 
-L_6344:
-	push de			;6344
+vuelca_memoria:		; "XXXX: +0 +1 ... +7" y 16 filas de 8 bytes desde DE
+	push de			;6344   ; la cabecera
 	ld de,00500h		;6345
 	ld hl,06445h		;6348
-	call L_6466		;634b
-	ld hl,00030h		;634e
+	call pinta_texto		;634b
+	ld hl,00030h		;634e   ; borra el recuadro
 	ld bc,000a0h		;6351
 	ld a,000h		;6354
 	call 0cdc0h		;6356
@@ -495,57 +499,57 @@ L_6344:
 	ld hl,00700h		;635c
 	ld c,010h		;635f
 	pop de			;6361
-L_6362:
+vuelca_fila:		; la direccion y 8 bytes
 	push hl			;6362
 	ld b,008h		;6363
 	ld a,d			;6365
-	call L_642B		;6366
+	call L_642B		;6366   ; la direccion en hexadecimal
 	ld a,010h		;6369
 	call 04173h		;636b
 	ld a,e			;636e
-	call L_642B		;636f
+	call L_642B		;636f   ; la segunda mitad de la direccion
 	ld a,010h		;6372
 	call 04173h		;6374
-	ld a,03ah		;6377
+	ld a,03ah		;6377   ; ':' detras
 	ld (06443h),a		;6379
 	push de			;637c
 	push hl			;637d
 	ex de,hl			;637e
 	ld hl,06443h		;637f
 	push bc			;6382
-	call L_6466		;6383
+	call pinta_texto		;6383
 	pop bc			;6386
 	pop hl			;6387
-	ld de,00010h		;6388
+	ld de,00010h		;6388   ; 16 columnas mas alla, los bytes
 	add hl,de			;638b
 	pop de			;638c
-L_638D:
+vuelca_byte:		; un byte en hexadecimal
 	push bc			;638d
 	push de			;638e
 	exx			;638f
 	pop de			;6390
-	ld a,(de)			;6391
+	ld a,(de)			;6391   ; el byte
 	exx			;6392
-	inc de			;6393
-	call L_642C		;6394
-	ld bc,00018h		;6397
+	inc de			;6393   ; la columna siguiente
+	call hex_pinta		;6394
+	ld bc,00018h		;6397   ; 0x18 a la derecha
 	add hl,bc			;639a
 	pop bc			;639b
-	djnz L_638D		;639c
+	djnz vuelca_byte		;639c
 	pop hl			;639e
-	push bc			;639f
+	push bc			;639f   ; la fila siguiente, 0x100 mas abajo
 	ld bc,00100h		;63a0
 	add hl,bc			;63a3
 	pop bc			;63a4
 	dec c			;63a5
-	jr nz,L_6362		;63a6
+	jr nz,vuelca_fila		;63a6
 	ret			;63a8
-L_63A9:
-	push de			;63a9
+vuelca_variables:		; 8 filas de 8 variables del guion desde DE (0x66B1)
+	push de			;63a9   ; la cabecera
 	ld de,00500h		;63aa
 	ld hl,06445h		;63ad
-	call L_6466		;63b0
-	ld hl,00028h		;63b3
+	call pinta_texto		;63b0
+	ld hl,00028h		;63b3   ; borra el recuadro
 	ld bc,000a0h		;63b6
 	ld a,000h		;63b9
 	call 0cdc0h		;63bb
@@ -553,55 +557,55 @@ L_63A9:
 	ld hl,00700h		;63c1
 	ld c,008h		;63c4
 	pop de			;63c6
-L_63C7:
+variables_fila:		; el numero de la variable y 8 valores
 	push hl			;63c7
 	ld b,008h		;63c8
 	ld a,d			;63ca
-	call L_642B		;63cb
+	call L_642B		;63cb   ; el numero en hexadecimal
 	ld a,010h		;63ce
 	call 04173h		;63d0
 	ld a,e			;63d3
-	call L_642B		;63d4
+	call L_642B		;63d4   ; la segunda mitad
 	ld a,010h		;63d7
 	call 04173h		;63d9
-	ld a,03ah		;63dc
+	ld a,03ah		;63dc   ; ':' detras
 	ld (06443h),a		;63de
 	push de			;63e1
 	push hl			;63e2
 	ex de,hl			;63e3
 	ld hl,06443h		;63e4
 	push bc			;63e7
-	call L_6466		;63e8
+	call pinta_texto		;63e8
 	pop bc			;63eb
 	pop hl			;63ec
-	ld de,00010h		;63ed
+	ld de,00010h		;63ed   ; los valores, 16 mas alla
 	add hl,de			;63f0
 	pop de			;63f1
-L_63F2:
+variables_valor:		; un valor (0x66B1) en hexadecimal
 	push bc			;63f2
 	push de			;63f3
 	exx			;63f4
 	pop de			;63f5
-	call L_66B1		;63f6
+	call lee_variable		;63f6   ; el valor de la variable
 	exx			;63f9
-	inc de			;63fa
-	call L_642C		;63fb
-	ld bc,00018h		;63fe
+	inc de			;63fa   ; la variable siguiente
+	call hex_pinta		;63fb
+	ld bc,00018h		;63fe   ; 0x18 a la derecha
 	add hl,bc			;6401
 	pop bc			;6402
-	djnz L_63F2		;6403
+	djnz variables_valor		;6403
 	pop hl			;6405
-	push bc			;6406
+	push bc			;6406   ; la fila siguiente
 	ld bc,00100h		;6407
 	add hl,bc			;640a
 	pop bc			;640b
 	dec c			;640c
-	jr nz,L_63C7		;640d
+	jr nz,variables_fila		;640d
 	ret			;640f
-L_6410:
+hex_a_texto:		; A en dos letras hexadecimales en (HL)
 	or a			;6410
 	push bc			;6411
-	call L_665D		;6412
+	call byte_hex		;6412   ; 0x665D
 	ld (hl),b			;6415
 	inc hl			;6416
 	ld (hl),c			;6417
@@ -622,18 +626,18 @@ DATA_suelto_641B:
 
 L_642B:
 	or a			;642b
-L_642C:
+hex_pinta:		; A en hexadecimal en la posicion DE de la pantalla
 	push bc			;642c
-	call L_665D		;642d
+	call byte_hex		;642d   ; las dos letras
 	push de			;6430
 	ex de,hl			;6431
-	ld hl,06442h		;6432
+	ld hl,06442h		;6432   ; las dos letras en 0x6442
 	ld (hl),b			;6435
 	inc hl			;6436
 	ld (hl),c			;6437
 	dec hl			;6438
 	push de			;6439
-	call L_6466		;643a
+	call pinta_texto		;643a   ; pintadas
 	pop de			;643d
 	ex de,hl			;643e
 	pop de			;643f
@@ -665,12 +669,12 @@ DATA_leido_6445:
 ; ======================================================================
 
 
-L_6463:
-	ld de,00300h		;6463
-L_6466:
-	call 0cd97h		;6466
-	call L_6491		;6469
-	ld a,00fh		;646c
+letrero:		; el texto HL en la fila 3
+	ld de,00300h		;6463   ; fila 3
+pinta_texto:		; el texto ASCII de (HL) hasta 0 en la posicion DE (fila D, columna E), con la fuente kanji (0xC622)
+	call 0cd97h		;6466   ; espera al VDP
+	call posicion_pantalla		;6469
+	ld a,00fh		;646c   ; color 0x0F
 	ld (0db7bh),a		;646e
 	ld c,0ffh		;6471
 L_6473:
@@ -679,14 +683,14 @@ L_6473:
 	and a			;6475
 	ret z			;6476
 	push hl			;6477
-	call L_64A8		;6478
+	call ascii_sjis_dep		;6478   ; la letra ASCII a Shift-JIS (0x64A8)
 	push bc			;647b
 	ld a,(0db7bh)		;647c
 	ld c,a			;647f
 	call 0c622h		;6480
 	pop bc			;6483
 	pop hl			;6484
-	ld a,d			;6485
+	ld a,d			;6485   ; 8 pixeles a la derecha; al dar la vuelta, 8 abajo
 	add a,008h		;6486
 	ld d,a			;6488
 	jr nz,L_6473		;6489
@@ -694,19 +698,19 @@ L_6473:
 	add a,008h		;648c
 	ld e,a			;648e
 	jr L_6473		;648f
-L_6491:
+posicion_pantalla:		; DE (VRAM) -> fila y columna para 0xC622
 	push hl			;6491
 	ex de,hl			;6492
-	ld de,00100h		;6493
+	ld de,00100h		;6493   ; fila = DE / 0x100
 	ld b,000h		;6496
 L_6498:
-	inc b			;6498
+	inc b			;6498   ; cuantas veces cabe 0x100
 	and a			;6499
 	sbc hl,de		;649a
 	jr nc,L_6498		;649c
 	add hl,de			;649e
 	dec b			;649f
-	ld a,b			;64a0
+	ld a,b			;64a0   ; la columna en pixeles: B * 8
 	add a,a			;64a1
 	add a,a			;64a2
 	add a,a			;64a3
@@ -714,59 +718,59 @@ L_6498:
 	ld d,l			;64a5
 	pop hl			;64a6
 	ret			;64a7
-L_64A8:
-	cp 020h		;64a8
+ascii_sjis_dep:		; HL = el codigo Shift-JIS de la letra A (signos sueltos, cifras y letras)
+	cp 020h		;64a8   ; espacio, corchetes, dos puntos, interrogacion, asterisco, subrayado, mas, parentesis
 	ld hl,08140h		;64aa
 	ret z			;64ad
-	cp 05bh		;64ae
+	cp 05bh		;64ae   ; '[' y ']'
 	ld hl,0816dh		;64b0
 	ret z			;64b3
 	cp 05dh		;64b4
 	ld hl,0816eh		;64b6
 	ret z			;64b9
-	cp 03ah		;64ba
+	cp 03ah		;64ba   ; ':' y '?'
 	ld hl,08146h		;64bc
 	ret z			;64bf
 	cp 03fh		;64c0
 	ld hl,08148h		;64c2
 	ret z			;64c5
-	cp 02ah		;64c6
+	cp 02ah		;64c6   ; '*' y '_'
 	ld hl,08196h		;64c8
 	ret z			;64cb
 	cp 05fh		;64cc
 	ld hl,08151h		;64ce
 	ret z			;64d1
-	cp 02bh		;64d2
+	cp 02bh		;64d2   ; '+'
 	ld hl,0817bh		;64d4
 	ret z			;64d7
-	cp 028h		;64d8
+	cp 028h		;64d8   ; '(' y ')'
 	ld hl,08169h		;64da
 	ret z			;64dd
 	cp 029h		;64de
 	ld hl,0816ah		;64e0
 	ret z			;64e3
-	cp 061h		;64e4
+	cp 061h		;64e4   ; cifras y letras: 0x824F + (A - 0x30), saltando 0x60
 	jr c,L_64E9		;64e6
-	inc a			;64e8
+	inc a			;64e8   ; minusculas: una mas
 L_64E9:
-	sub 030h		;64e9
+	sub 030h		;64e9   ; la cifra o la letra
 	ld c,a			;64eb
 	ld b,000h		;64ec
-	ld hl,0824fh		;64ee
+	ld hl,0824fh		;64ee   ; + el 0 de Shift-JIS
 	add hl,bc			;64f1
 	ret			;64f2
 L_64F3:
 	ret			;64f3
-L_64F4:
-	ld de,00100h		;64f4
+pide_2cifras:		; "INPUT" y dos cifras hexadecimales: A
+	ld de,00100h		;64f4   ; el letrero
 	ld hl,0658bh		;64f7
-	call L_6466		;64fa
+	call pinta_texto		;64fa
 	ld de,06595h		;64fd
-L_6500:
-	call L_659D		;6500
+lee_2cifras:		; dos teclas en (DE) y su valor (0x6680)
+	call tecla_dep		;6500   ; primera cifra
 	ld (de),a			;6503
 	inc de			;6504
-	call L_659D		;6505
+	call tecla_dep		;6505   ; segunda
 	ld (de),a			;6508
 	dec de			;6509
 	ex de,hl			;650a
@@ -775,47 +779,47 @@ L_6500:
 	ld c,(hl)			;650d
 	inc hl			;650e
 	ex de,hl			;650f
-	call L_6680		;6510
+	call hex_valor		;6510
 	ret			;6513
-L_6514:
-	ld de,00400h		;6514
+pide_4cifras:		; "INPUT" y cuatro cifras: BC
+	ld de,00400h		;6514   ; el letrero
 	ld hl,0658bh		;6517
-	call L_6466		;651a
-	ld de,00478h		;651d
-	call L_659D		;6520
+	call pinta_texto		;651a
+	ld de,00478h		;651d   ; cada cifra se pinta al pulsarla
+	call tecla_dep		;6520
 	ld hl,06595h		;6523
 	ld (hl),a			;6526
 	push de			;6527
-	call L_6466		;6528
+	call pinta_texto		;6528   ; la primera
 	pop de			;652b
 	ld hl,00008h		;652c
 	add hl,de			;652f
 	ex de,hl			;6530
-	call L_659D		;6531
+	call tecla_dep		;6531
 	ld hl,06597h		;6534
 	ld (hl),a			;6537
 	push de			;6538
-	call L_6466		;6539
+	call pinta_texto		;6539   ; la segunda
 	pop de			;653c
 	ld hl,00008h		;653d
 	add hl,de			;6540
 	ex de,hl			;6541
-	call L_659D		;6542
+	call tecla_dep		;6542
 	ld hl,06599h		;6545
 	ld (hl),a			;6548
 	push de			;6549
-	call L_6466		;654a
+	call pinta_texto		;654a   ; la tercera
 	pop de			;654d
 	ld hl,00008h		;654e
 	add hl,de			;6551
 	ex de,hl			;6552
-	call L_659D		;6553
+	call tecla_dep		;6553
 	ld hl,0659bh		;6556
 	ld (hl),a			;6559
 	push de			;655a
-	call L_6466		;655b
+	call pinta_texto		;655b   ; la cuarta
 	pop de			;655e
-	ld hl,06591h		;655f
+	ld hl,06591h		;655f   ; las 4 juntas en 0x6591
 	ld a,(06595h)		;6562
 	ld (hl),a			;6565
 	inc hl			;6566
@@ -830,18 +834,18 @@ L_6514:
 	dec hl			;6575
 	dec hl			;6576
 	dec hl			;6577
-	ld b,(hl)			;6578
+	ld b,(hl)			;6578   ; B y C desde las cifras
 	inc hl			;6579
 	ld c,(hl)			;657a
 	inc hl			;657b
-	call L_6680		;657c
+	call hex_valor		;657c
 	push af			;657f
 	ld b,(hl)			;6580
 	inc hl			;6581
 	ld c,(hl)			;6582
 	inc hl			;6583
 	ex de,hl			;6584
-	call L_6680		;6585
+	call hex_valor		;6585   ; C
 	pop bc			;6588
 	ld c,a			;6589
 	ret			;658a
@@ -887,18 +891,18 @@ DATA_leido_659B:
 ; ======================================================================
 
 
-L_659D:
+tecla_dep:		; espera a que se pulse una tecla y a que se suelte (0x669E)
 	push hl			;659d
 	push de			;659e
 	push bc			;659f
 	di			;65a0
 L_65A1:
-	call L_669E		;65a1
+	call tecla_o_fuera		;65a1   ; hasta que haya tecla
 	or a			;65a4
 	jr z,L_65A1		;65a5
 	push af			;65a7
 L_65A8:
-	call L_669E		;65a8
+	call tecla_o_fuera		;65a8   ; hasta que se suelte
 	or a			;65ab
 	jr nz,L_65A8		;65ac
 	pop af			;65ae
@@ -906,11 +910,11 @@ L_65A8:
 	pop de			;65b0
 	pop hl			;65b1
 	ret			;65b2
-L_65B3:
-	call L_660B		;65b3
+linea_estado:		; STP, CMP, SNP y ECM0-3 en hexadecimal en la fila 0
+	call estado_valores		;65b3   ; los valores
 	ld hl,065bfh		;65b6
 	ld de,00000h		;65b9
-	jp L_6466		;65bc
+	jp pinta_texto		;65bc
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_65BF: lo nombran f44@65B6 (6 bytes)
@@ -965,55 +969,55 @@ DATA_leido_6605:
 ; ======================================================================
 
 
-L_660B:
-	ld bc,(0b538h)		;660b
+estado_valores:		; 0xB538, 0xB528, 0xB516, 0xB552, 0xB555, 0xB558 y 0xB55B en su sitio del texto
+	ld bc,(0b538h)		;660b   ; STP = 0xB538
 	ld hl,065d9h		;660f
-	call L_6652		;6612
-	ld bc,(0b528h)		;6615
+	call palabra_hex		;6612
+	ld bc,(0b528h)		;6615   ; CMP = 0xB528
 	ld hl,065c5h		;6619
-	call L_6652		;661c
+	call palabra_hex		;661c
 	ld bc,(0b516h)		;661f
 	ld hl,065cfh		;6623
-	call L_6652		;6626
-	ld bc,(0b552h)		;6629
+	call palabra_hex		;6626
+	ld bc,(0b552h)		;6629   ; SNP = 0xB552
 	ld hl,065e4h		;662d
-	call L_6652		;6630
-	ld bc,(0b555h)		;6633
+	call palabra_hex		;6630
+	ld bc,(0b555h)		;6633   ; ECM0-3 = 0xB555, 0xB558, 0xB55B
 	ld hl,065efh		;6637
-	call L_6652		;663a
+	call palabra_hex		;663a
 	ld bc,(0b558h)		;663d
 	ld hl,065fah		;6641
-	call L_6652		;6644
+	call palabra_hex		;6644
 	ld bc,(0b55bh)		;6647
 	ld hl,06605h		;664b
-	call L_6652		;664e
+	call palabra_hex		;664e
 	ret			;6651
-L_6652:
+palabra_hex:		; BC en cuatro letras hexadecimales en (HL)
 	or a			;6652
-	ld a,b			;6653
-	call L_6410		;6654
+	ld a,b			;6653   ; B
+	call hex_a_texto		;6654
 	ld a,c			;6657
 	or a			;6658
-	call L_6410		;6659
+	call hex_a_texto		;6659
 	ret			;665c
-L_665D:
-	ld bc,02a2ah		;665d
+byte_hex:		; BC = las dos letras hexadecimales de A (con CF: "**")
+	ld bc,02a2ah		;665d   ; "**"
 	ret c			;6660
 	ld c,a			;6661
-	and 0f0h		;6662
+	and 0f0h		;6662   ; la cifra alta
 	rrca			;6664
 	rrca			;6665
 	rrca			;6666
 	rrca			;6667
-	call L_6674		;6668
+	call cifra_hex		;6668
 	ld b,a			;666b
 	ld a,c			;666c
 	and 00fh		;666d
-	call L_6674		;666f
+	call cifra_hex		;666f
 	ld c,a			;6672
 	ret			;6673
-L_6674:
-	cp 00ah		;6674
+cifra_hex:		; A (0-15) -> '0'-'9' o 'A'-'F'
+	cp 00ah		;6674   ; 0-9
 	jr nc,L_667B		;6676
 	add a,030h		;6678
 	ret			;667a
@@ -1021,22 +1025,22 @@ L_667B:
 	sub 00ah		;667b
 	add a,041h		;667d
 	ret			;667f
-L_6680:
+hex_valor:		; B y C (letras) -> A; CF si no son hexadecimales
 	ld a,b			;6680
-	call L_6691		;6681
+	call letra_valor		;6681   ; la alta
 	ret c			;6684
 	add a,a			;6685
 	add a,a			;6686
 	add a,a			;6687
 	add a,a			;6688
-	ld b,a			;6689
+	ld b,a			;6689   ; en el nibble alto
 	ld a,c			;668a
-	call L_6691		;668b
+	call letra_valor		;668b   ; la baja
 	ret c			;668e
 	or b			;668f
 	ret			;6690
-L_6691:
-	cp 03ah		;6691
+letra_valor:		; una letra hexadecimal -> 0-15; CF si no lo es
+	cp 03ah		;6691   ; '0'-'9'
 	jr nc,L_6698		;6693
 	sub 030h		;6695
 	ret			;6697
@@ -1045,20 +1049,20 @@ L_6698:
 	cp 010h		;669a
 	ccf			;669c
 	ret			;669d
-L_669E:
-	in a,(009h)		;669e
+tecla_o_fuera:		; el puerto 0x09 bit 7 = 0 (una tecla del equipo de desarrollo?) vuelve al menu; si no, el teclado (0xC170, 0xC149)
+	in a,(009h)		;669e   ; puerto 0x09
 	bit 7,a		;66a0
-	jr z,L_66AA		;66a2
+	jr z,vuelta_menu		;66a2
 	call 0c170h		;66a4
 	jp 0c149h		;66a7
-L_66AA:
-	ld sp,(0611bh)		;66aa
-	jp L_6127		;66ae
-L_66B1:
+vuelta_menu:		; la pila de 0x611B y al menu
+	ld sp,(0611bh)		;66aa   ; la pila del menu
+	jp menu		;66ae
+lee_variable:		; A = la variable DE del guion (0x53A9); CF si no existe (D entre 0x11 y 0xFC)
 	push hl			;66b1
 	push de			;66b2
 	push bc			;66b3
-	ld a,d			;66b4
+	ld a,d			;66b4   ; las 0xFDxx valen
 	cp 0fdh		;66b5
 	jr z,L_66BD		;66b7
 	cp 011h		;66b9
@@ -1074,42 +1078,42 @@ L_66C1:
 L_66C5:
 	scf			;66c5
 	jr L_66C1		;66c6
-L_66C8:
+pon_variable:		; la variable DE = A (0x5446)
 	push hl			;66c8
 	push de			;66c9
 	push bc			;66ca
-	call 05446h		;66cb
+	call 05446h		;66cb   ; 0x5446
 	or a			;66ce
 	jr L_66C1		;66cf
-L_66D1:
-	ld b,008h		;66d1
-	jr L_66D7		;66d3
-L_66D5:
-	ld b,011h		;66d5
-L_66D7:
+lista_8:		; 8 ordenes mas
+	ld b,008h		;66d1   ; 8
+	jr lista_una		;66d3
+lista_ordenes:		; 17 ordenes del guion desde HL (0x670C), y despues con las flechas
+	ld b,011h		;66d5   ; 17
+lista_una:		; una orden y borra el resto de la ventana
 	push bc			;66d7
-	call L_670C		;66d8
+	call lista_orden		;66d8   ; la orden
 	push hl			;66db
-	call L_66FD		;66dc
+	call borra_ventana		;66dc
 	pop hl			;66df
 	pop bc			;66e0
-	djnz L_66D7		;66e1
-L_66E3:
-	ld a,008h		;66e3
+	djnz lista_una		;66e1
+lista_teclas:		; arriba sale; derecha 8 mas; abajo una mas
+	ld a,008h		;66e3   ; fila 8 del teclado
 	call 00141h		;66e5   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
 	bit 5,a		;66e8
 	ret z			;66ea
 	bit 7,a		;66eb
-	jr z,L_66D1		;66ed
+	jr z,lista_8		;66ed
 	bit 6,a		;66ef
-	jr nz,L_66E3		;66f1
-	call L_670C		;66f3
+	jr nz,lista_teclas		;66f1
+	call lista_orden		;66f3
 	push hl			;66f6
-	call L_66FD		;66f7
+	call borra_ventana		;66f7
 	pop hl			;66fa
-	jr L_66E3		;66fb
-L_66FD:
-	ld hl,00038h		;66fd
+	jr lista_teclas		;66fb
+borra_ventana:		; el recuadro de 0x30,0x38 de 0xA0
+	ld hl,00038h		;66fd   ; 0xCDFF
 	ld de,00030h		;6700
 	ld bc,000a0h		;6703
 	ld a,000h		;6706
@@ -1126,128 +1130,128 @@ DATA_leido_670B:
 ; ======================================================================
 
 
-L_670C:
-	xor a			;670c
+lista_orden:		; pinta la orden de (HL) (0x671E); si no era orden, salta palabras hasta la siguiente (0x67BC)
+	xor a			;670c   ; 0x670B = 0: era orden
 	ld (0670bh),a		;670d
 	ld de,01900h		;6710
-	call L_671E		;6713
+	call pinta_orden		;6713
 	ld a,(0670bh)		;6716
 	or a			;6719
 	ret z			;671a
-	jp L_67BC		;671b
-L_671E:
-	push hl			;671e
+	jp salta_texto		;671b
+pinta_orden:		; direccion, 0xB50D y el nombre de la orden (tabla de 0x6803) con sus parametros
+	push hl			;671e   ; la direccion
 	ld b,h			;671f
 	ld c,l			;6720
 	ld hl,067d7h		;6721
-	call L_6652		;6724
-	ld hl,067d5h		;6727
+	call palabra_hex		;6724
+	ld hl,067d5h		;6727   ; 0xB50D
 	ld a,(0b50dh)		;672a
-	call L_6410		;672d
+	call hex_a_texto		;672d
 	ld hl,067d7h		;6730
-	call L_6466		;6733
+	call pinta_texto		;6733
 	pop hl			;6736
-	ld a,(hl)			;6737
+	ld a,(hl)			;6737   ; la palabra: 0xFFxx es orden
 	ex af,af'			;6738
 	inc hl			;6739
 	ld a,(hl)			;673a
 	inc a			;673b
 	inc hl			;673c
 	push hl			;673d
-	jp nz,L_67AC		;673e
-	ex af,af'			;6741
+	jp nz,no_es_orden		;673e
+	ex af,af'			;6741   ; su nombre (0x84 o mas: el ultimo)
 	ld hl,06803h		;6742
 	cp 084h		;6745
 	jr c,L_674B		;6747
 	ld a,084h		;6749
 L_674B:
 	call 0414dh		;674b
-	ld a,(hl)			;674e
+	ld a,(hl)			;674e   ; cuantas palabras lleva
 	and 007h		;674f
 	ld b,a			;6751
 	inc hl			;6752
-L_6753:
+pinta_nombre:		; el nombre en la columna de 0xB50E
 	push bc			;6753
-	ld de,01930h		;6754
+	ld de,01930h		;6754   ; sangrado segun 0xB50E
 	push hl			;6757
 	ld a,(0b50eh)		;6758
 	add a,a			;675b
 	add a,a			;675c
 	ld h,000h		;675d
 	ld l,a			;675f
-	add hl,de			;6760
+	add hl,de			;6760   ; la columna
 	ex de,hl			;6761
 	pop hl			;6762
 	push de			;6763
-	call L_6466		;6764
+	call pinta_texto		;6764   ; el nombre
 	pop de			;6767
 	pop bc			;6768
 	dec b			;6769
 	pop hl			;676a
 	ret z			;676b
 	push hl			;676c
-	ld hl,00058h		;676d
+	ld hl,00058h		;676d   ; 0x58 mas a la derecha, los parametros
 	add hl,de			;6770
 	ex de,hl			;6771
 	pop hl			;6772
-L_6773:
+pinta_parametro:		; una palabra en hexadecimal; 0xFFxx acaba
 	push bc			;6773
 	push de			;6774
-	ld c,(hl)			;6775
+	ld c,(hl)			;6775   ; la palabra
 	inc hl			;6776
 	ld b,(hl)			;6777
 	dec hl			;6778
-	ld a,b			;6779
+	ld a,b			;6779   ; 0xFFxx: fin
 	inc a			;677a
 	jp z,041c9h		;677b
 	inc hl			;677e
 	inc hl			;677f
 	push hl			;6780
-	ld hl,067d7h		;6781
-	call L_6652		;6784
+	ld hl,067d7h		;6781   ; en hexadecimal
+	call palabra_hex		;6784
 	pop hl			;6787
 	pop de			;6788
 	push hl			;6789
 	push de			;678a
-	ld hl,067d7h		;678b
-	call L_6466		;678e
+	ld hl,067d7h		;678b   ; pintada
+	call pinta_texto		;678e
 	pop de			;6791
-	ld hl,00028h		;6792
+	ld hl,00028h		;6792   ; 0x28 mas alla
 	add hl,de			;6795
 	ex de,hl			;6796
 	pop hl			;6797
 	pop bc			;6798
 	push hl			;6799
 	push bc			;679a
-	ld a,e			;679b
+	ld a,e			;679b   ; fin de la ventana: se borra y vuelve arriba
 	and a			;679c
-	jr nz,L_67A7		;679d
+	jr nz,pinta_parametro2		;679d
 	push de			;679f
-	call L_66FD		;67a0
+	call borra_ventana		;67a0
 	pop de			;67a3
 	ld e,088h		;67a4
 	dec d			;67a6
-L_67A7:
-	pop bc			;67a7
+pinta_parametro2:		; el siguiente
+	pop bc			;67a7   ; B parametros
 	pop hl			;67a8
-	djnz L_6773		;67a9
+	djnz pinta_parametro		;67a9
 	ret			;67ab
-L_67AC:
+no_es_orden:		; "*STRING": el texto de 11 palabras
 	pop hl			;67ac
 	dec hl			;67ad
 	dec hl			;67ae
 	push hl			;67af
-	ld a,001h		;67b0
+	ld a,001h		;67b0   ; 0x670B = 1
 	ld (0670bh),a		;67b2
 	ld b,00bh		;67b5
 	ld hl,067c5h		;67b7
-	jr L_6753		;67ba
-L_67BC:
+	jr pinta_nombre		;67ba
+salta_texto:		; hasta la palabra 0xFFxx
 	inc hl			;67bc
-	ld a,(hl)			;67bd
+	ld a,(hl)			;67bd   ; byte alto 0xFF?
 	inc hl			;67be
 	inc a			;67bf
-	jr nz,L_67BC		;67c0
+	jr nz,salta_texto		;67c0
 	dec hl			;67c2
 	dec hl			;67c3
 	ret			;67c4
@@ -1364,14 +1368,14 @@ DATA_leido_6C30:
 ; ======================================================================
 
 
-L_6C32:
-	call L_6DE0		;6c32
-	call L_6D4C		;6c35
-	call L_6D35		;6c38
-	call L_6DEA		;6c3b
-	call L_6C90		;6c3e
-	call L_6D8D		;6c41
-	call L_6D52		;6c44
+historial:		; D = 1-4: apunta en 0x7000-0x7FFF lo que pasa (0x6C90), con la hora (0xDBC1)
+	call guarda_todo		;6c32   ; guarda los registros
+	call hist_puntero		;6c35   ; el puntero del historial
+	call hist_hora		;6c38   ; la hora
+	call saca_todo		;6c3b
+	call historial_linea		;6c3e   ; la linea
+	call hist_cero		;6c41
+	call hist_guarda		;6c44
 	ret			;6c47
 
 ; ----------------------------------------------------------------------
@@ -1389,8 +1393,8 @@ DATA_suelto_6C48:
 ; ======================================================================
 
 
-L_6C90:
-	ld c,a			;6c90
+historial_linea:		; D = 1 "SD_SETM:", 2 "SD_SETM_ED:" (HL), 3 "sound_reg:" (palabras hasta 0xFFFF), 4 "disc_read:" (fichero E y HL)
+	ld c,a			;6c90   ; D = 1-4
 	ld a,d			;6c91
 	dec a			;6c92
 	cp 004h		;6c93
@@ -1409,64 +1413,64 @@ DATA_saltos_6C99:
 ; ======================================================================
 
 
-L_6CA1:
-	call L_6DE0		;6ca1
-	ld de,06d0ah		;6ca4
-	call L_6D01		;6ca7
-	call L_6DEA		;6caa
-	jr L_6CDF		;6cad
-L_6CAF:
-	call L_6DE0		;6caf
-	ld de,06d13h		;6cb2
-	call L_6D01		;6cb5
-	call L_6DEA		;6cb8
-	jr L_6CDF		;6cbb
-L_6CBD:
-	call L_6DE0		;6cbd
-	ld de,06d1fh		;6cc0
-	call L_6D01		;6cc3
-	call L_6DEA		;6cc6
-	jr L_6CEA		;6cc9
-L_6CCB:
-	call L_6DE0		;6ccb
-	ld de,06d2ah		;6cce
-	call L_6D01		;6cd1
-	call L_6DEA		;6cd4
-	jr L_6CD9		;6cd7
-L_6CD9:
+hist_setm:		; "SD_SETM:" y HL
+	call guarda_todo		;6ca1
+	ld de,06d0ah		;6ca4   ; el texto
+	call hist_texto		;6ca7
+	call saca_todo		;6caa
+	jr hist_palabra		;6cad
+hist_setm_ed:		; "SD_SETM_ED:" y HL
+	call guarda_todo		;6caf
+	ld de,06d13h		;6cb2   ; el texto
+	call hist_texto		;6cb5
+	call saca_todo		;6cb8
+	jr hist_palabra		;6cbb
+hist_sound_reg:		; "sound_reg:" y la lista de (HL)
+	call guarda_todo		;6cbd
+	ld de,06d1fh		;6cc0   ; el texto
+	call hist_texto		;6cc3
+	call saca_todo		;6cc6
+	jr hist_lista		;6cc9
+hist_disc_read:		; "disc_read:", el fichero (E) y el desplazamiento (HL)
+	call guarda_todo		;6ccb
+	ld de,06d2ah		;6cce   ; el texto
+	call hist_texto		;6cd1
+	call saca_todo		;6cd4
+	jr hist_fichero		;6cd7
+hist_fichero:		; el fichero en hexadecimal
 	push hl			;6cd9
-	ld a,e			;6cda
-	call L_6D97		;6cdb
+	ld a,e			;6cda   ; E
+	call hist_hex		;6cdb
 	pop hl			;6cde
-L_6CDF:
-	push hl			;6cdf
+hist_palabra:		; HL en hexadecimal y ':'
+	push hl			;6cdf   ; BC = HL
 	pop bc			;6ce0
 L_6CE1:
-	call L_6D9D		;6ce1
+	call hist_hex16		;6ce1
 	ld a,03ah		;6ce4
-	call L_6D8F		;6ce6
+	call hist_letra		;6ce6
 	ret			;6ce9
-L_6CEA:
-	ld c,(hl)			;6cea
+hist_lista:		; palabras hasta 0xFFFF, separadas por ':'
+	ld c,(hl)			;6cea   ; una palabra
 	inc hl			;6ceb
 	ld b,(hl)			;6cec
 	inc hl			;6ced
-	ld a,b			;6cee
+	ld a,b			;6cee   ; 0xFFFF: fin
 	inc a			;6cef
 	ret z			;6cf0
-	call L_6CE1		;6cf1
-	call L_6DE0		;6cf4
-	ld a,03ah		;6cf7
-	call L_6D8F		;6cf9
-	call L_6DEA		;6cfc
-	jr L_6CEA		;6cff
-L_6D01:
-	ld a,(de)			;6d01
+	call L_6CE1		;6cf1   ; la palabra
+	call guarda_todo		;6cf4
+	ld a,03ah		;6cf7   ; ':'
+	call hist_letra		;6cf9
+	call saca_todo		;6cfc
+	jr hist_lista		;6cff
+hist_texto:		; el texto de (DE) al historial
+	ld a,(de)			;6d01   ; hasta 0
 	inc de			;6d02
 	or a			;6d03
 	ret z			;6d04
-	call L_6D8F		;6d05
-	jr L_6D01		;6d08
+	call hist_letra		;6d05
+	jr hist_texto		;6d08
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_6D0A: lo nombran f44@6CA4 (9 bytes)
@@ -1497,30 +1501,30 @@ DATA_leido_6D2A:
 ; ======================================================================
 
 
-L_6D35:
+hist_hora:		; espacio, la hora (0xDBC1) y dos espacios
 	ld a,001h		;6d35
-	call L_6D84		;6d37
-	ld bc,(0dbc1h)		;6d3a
-	call L_6D9D		;6d3e
+	call hist_espacios		;6d37
+	ld bc,(0dbc1h)		;6d3a   ; 0xDBC1: cuadros
+	call hist_hex16		;6d3e
 	ld a,001h		;6d41
-	call L_6D84		;6d43
+	call hist_espacios		;6d43
 	ld a,001h		;6d46
-	call L_6D84		;6d48
+	call hist_espacios		;6d48
 	ret			;6d4b
-L_6D4C:
+hist_puntero:		; HL' = el puntero del historial (0x6C30)
 	exx			;6d4c
-	ld hl,(06c30h)		;6d4d
+	ld hl,(06c30h)		;6d4d   ; 0x6C30
 	exx			;6d50
 	ret			;6d51
-L_6D52:
+hist_guarda:		; 0x6C30 = HL'
 	exx			;6d52
-	ld (06c30h),hl		;6d53
+	ld (06c30h),hl		;6d53   ; 0x6C30
 	exx			;6d56
 	ret			;6d57
-L_6D58:
+hist_atras:		; si HL baja de 0x7000, vuelve a 0x7FFF
 	push de			;6d58
 	push hl			;6d59
-	ld de,07000h		;6d5a
+	ld de,07000h		;6d5a   ; 0x7000
 	or a			;6d5d
 	sbc hl,de		;6d5e
 	pop hl			;6d60
@@ -1528,89 +1532,89 @@ L_6D58:
 	ret nc			;6d62
 	ld hl,07fffh		;6d63
 	ret			;6d66
-L_6D67:
-	call L_6D74		;6d67
+hist_vuelta:		; si HL' pasa de 0x7FFF, vuelve a 0x7000
+	call hist_fin		;6d67   ; 0x6D74
 	ret c			;6d6a
 	exx			;6d6b
 	ld hl,07000h		;6d6c
 	ld (06c30h),hl		;6d6f
 	exx			;6d72
 	ret			;6d73
-L_6D74:
+hist_fin:		; CF si HL' es menor que 0x8000
 	exx			;6d74
 	push hl			;6d75
 	push de			;6d76
-	ld de,08000h		;6d77
+	ld de,08000h		;6d77   ; 0x8000
 	or a			;6d7a
-	sbc hl,de		;6d7b
+	sbc hl,de		;6d7b   ; HL' - 0x8000
 	pop de			;6d7d
 	pop hl			;6d7e
-	exx			;6d7f
+	exx			;6d7f   ; HL = 0x7000 para la vuelta
 	ld hl,07000h		;6d80
 	ret			;6d83
-L_6D84:
+hist_espacios:		; B espacios
 	ld b,a			;6d84
 L_6D85:
-	ld a,020h		;6d85
-	call L_6D8F		;6d87
+	ld a,020h		;6d85   ; ' '
+	call hist_letra		;6d87
 	djnz L_6D85		;6d8a
 	ret			;6d8c
-L_6D8D:
-	ld a,000h		;6d8d
-L_6D8F:
+hist_cero:		; un 0 (fin de linea)
+	ld a,000h		;6d8d   ; 0
+hist_letra:		; A al historial y HL' + 1 (con la vuelta)
 	exx			;6d8f
-	ld (hl),a			;6d90
+	ld (hl),a			;6d90   ; (HL') = A
 	inc hl			;6d91
 	exx			;6d92
-	call L_6D67		;6d93
+	call hist_vuelta		;6d93
 	ret			;6d96
-L_6D97:
+hist_hex:		; A en hexadecimal al historial
 	exx			;6d97
-	call L_6DA8		;6d98
+	call hist_hex2		;6d98   ; 0x6DA8
 	exx			;6d9b
 	ret			;6d9c
-L_6D9D:
+hist_hex16:		; BC en hexadecimal
 	push bc			;6d9d
-	ld a,b			;6d9e
-	call L_6D97		;6d9f
+	ld a,b			;6d9e   ; B
+	call hist_hex		;6d9f
 	pop bc			;6da2
 	ld a,c			;6da3
-	call L_6D97		;6da4
+	call hist_hex		;6da4
 	ret			;6da7
-L_6DA8:
+hist_hex2:		; las dos letras
 	or a			;6da8
-	push bc			;6da9
-	call L_6DBD		;6daa
-	ld (hl),b			;6dad
+	push bc			;6da9   ; las dos letras
+	call byte_hex2		;6daa   ; 0x6DBD
+	ld (hl),b			;6dad   ; la alta al historial
 	inc hl			;6dae
 	exx			;6daf
-	call L_6D67		;6db0
+	call hist_vuelta		;6db0
 	exx			;6db3
-	ld (hl),c			;6db4
+	ld (hl),c			;6db4   ; la baja
 	inc hl			;6db5
 	exx			;6db6
-	call L_6D67		;6db7
+	call hist_vuelta		;6db7
 	exx			;6dba
 	pop bc			;6dbb
 	ret			;6dbc
-L_6DBD:
-	ld bc,02a2ah		;6dbd
+byte_hex2:		; como 0x665D
+	ld bc,02a2ah		;6dbd   ; "**"
 	ret c			;6dc0
 	ld c,a			;6dc1
-	and 0f0h		;6dc2
+	and 0f0h		;6dc2   ; la cifra alta
 	rrca			;6dc4
 	rrca			;6dc5
 	rrca			;6dc6
 	rrca			;6dc7
-	call L_6DD4		;6dc8
+	call cifra_hex2		;6dc8
 	ld b,a			;6dcb
-	ld a,c			;6dcc
+	ld a,c			;6dcc   ; la baja
 	and 00fh		;6dcd
-	call L_6DD4		;6dcf
+	call cifra_hex2		;6dcf
 	ld c,a			;6dd2
 	ret			;6dd3
-L_6DD4:
-	cp 00ah		;6dd4
+cifra_hex2:		; como 0x6674
+	cp 00ah		;6dd4   ; 0-9
 	jr nc,L_6DDB		;6dd6
 	add a,030h		;6dd8
 	ret			;6dda
@@ -1618,8 +1622,8 @@ L_6DDB:
 	sub 00ah		;6ddb
 	add a,041h		;6ddd
 	ret			;6ddf
-L_6DE0:
-	ex (sp),hl			;6de0
+guarda_todo:		; empuja HL, DE, BC, AF, IX, IY (la vuelta con ex (sp),hl)
+	ex (sp),hl			;6de0   ; la vuelta a HL
 	push de			;6de1
 	push bc			;6de2
 	push af			;6de3
@@ -1627,8 +1631,8 @@ L_6DE0:
 	push iy		;6de6
 	push hl			;6de8
 	ret			;6de9
-L_6DEA:
-	pop hl			;6dea
+saca_todo:		; los saca
+	pop hl			;6dea   ; la vuelta
 	pop iy		;6deb
 	pop ix		;6ded
 	pop af			;6def
@@ -1636,31 +1640,31 @@ L_6DEA:
 	pop de			;6df1
 	ex (sp),hl			;6df2
 	ret			;6df3
-L_6DF4:
-	ld b,008h		;6df4
-	jr L_6DFE		;6df6
-L_6DF8:
-	ld hl,(06c30h)		;6df8
+historial_8:		; 8 lineas mas
+	ld b,008h		;6df4   ; 8
+	jr ve_linea		;6df6
+ve_historial:		; las 5 ultimas lineas y despues con las flechas (arriba sale, derecha 8, abajo 1)
+	ld hl,(06c30h)		;6df8   ; desde la ultima
 	dec hl			;6dfb
 	ld b,005h		;6dfc
-L_6DFE:
+ve_linea:		; una linea
 	push bc			;6dfe
-	call L_6E33		;6dff
+	call pinta_linea_hist		;6dff   ; 0x6E33
 	pop bc			;6e02
-	djnz L_6DFE		;6e03
-L_6E05:
-	ld a,008h		;6e05
+	djnz ve_linea		;6e03
+ve_teclas:		; fila 8 del teclado
+	ld a,008h		;6e05   ; las flechas
 	call 00141h		;6e07   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
 	bit 5,a		;6e0a
 	ret z			;6e0c
 	bit 7,a		;6e0d
-	jr z,L_6DF4		;6e0f
+	jr z,historial_8		;6e0f
 	bit 6,a		;6e11
-	jr nz,L_6E05		;6e13
-	call L_6E33		;6e15
-	jr L_6E05		;6e18
-L_6E1A:
-	ld hl,00038h		;6e1a
+	jr nz,ve_teclas		;6e13
+	call pinta_linea_hist		;6e15
+	jr ve_teclas		;6e18
+borra_ventana2:		; como 0x66FD
+	ld hl,00038h		;6e1a   ; el recuadro
 	ld de,00030h		;6e1d
 	ld bc,000a0h		;6e20
 	ld a,000h		;6e23
@@ -1677,67 +1681,67 @@ DATA_relleno_6E28:
 ; ======================================================================
 
 
-L_6E29:
+linea_atras:		; HL al 0 de antes (principio de la linea anterior)
 	xor a			;6e29
 	dec hl			;6e2a
-	call L_6D58		;6e2b
-L_6E2E:
-	cp (hl)			;6e2e
+	call hist_atras		;6e2b   ; con la vuelta
+linea_atras2:		; busca el 0
+	cp (hl)			;6e2e   ; 0?
 	ret z			;6e2f
 	dec hl			;6e30
-	jr L_6E2E		;6e31
-L_6E33:
-	call L_6E29		;6e33
+	jr linea_atras2		;6e31
+pinta_linea_hist:		; la linea de antes de HL, partida en trozos de 30 letras (0x6E40)
+	call linea_atras		;6e33   ; al principio
 	ld de,01900h		;6e36
 	push hl			;6e39
 	inc hl			;6e3a
-	call L_6E40		;6e3b
+	call hist_trozos		;6e3b
 	pop hl			;6e3e
 	ret			;6e3f
-L_6E40:
-	ld b,003h		;6e40
-L_6E42:
+hist_trozos:		; hasta 3 trozos de 30
+	ld b,003h		;6e40   ; 3
+hist_trozo:		; copia 30 letras a 0x6E89 y las pinta
 	push bc			;6e42
-	call L_6E5C		;6e43
+	call hist_copia		;6e43   ; 0x6E5C
 	push hl			;6e46
 	ld hl,06e89h		;6e47
 	ld de,01900h		;6e4a
-	call L_6466		;6e4d
-	call L_6E1A		;6e50
-	call L_6E7D		;6e53
+	call pinta_texto		;6e4d
+	call borra_ventana2		;6e50
+	call hist_cero2		;6e53   ; Z si se acabo la linea
 	pop hl			;6e56
 	pop bc			;6e57
 	ret z			;6e58
-	djnz L_6E42		;6e59
+	djnz hist_trozo		;6e59
 	ret			;6e5b
-L_6E5C:
+hist_copia:		; 0x1E bytes de (HL) a 0x6E89 con la vuelta del historial
 	push hl			;6e5c
-	ld hl,06e89h		;6e5d
+	ld hl,06e89h		;6e5d   ; borra 0x6E89
 	ld de,06e8ah		;6e60
 	ld bc,0001dh		;6e63
 	ld (hl),000h		;6e66
 	ldir		;6e68
 	pop hl			;6e6a
-	ld de,06e89h		;6e6b
+	ld de,06e89h		;6e6b   ; copia
 	ld bc,0001eh		;6e6e
-L_6E71:
-	ldi		;6e71
+hist_copia2:		; un byte
+	ldi		;6e71   ; ldi
 	exx			;6e73
-	call L_6D74		;6e74
+	call hist_fin		;6e74
 	exx			;6e77
 	ld a,b			;6e78
 	or c			;6e79
-	jr nz,L_6E71		;6e7a
+	jr nz,hist_copia2		;6e7a
 	ret			;6e7c
-L_6E7D:
-	ld hl,06e89h		;6e7d
+hist_cero2:		; Z si hay un 0 en los 30
+	ld hl,06e89h		;6e7d   ; 0x6E89
 	xor a			;6e80
 	ld b,01eh		;6e81
-L_6E83:
-	cp (hl)			;6e83
+hist_cero3:		; busca el 0
+	cp (hl)			;6e83   ; 0?
 	ret z			;6e84
 	inc hl			;6e85
-	djnz L_6E83		;6e86
+	djnz hist_cero3		;6e86
 	ret			;6e88
 
 ; ----------------------------------------------------------------------
