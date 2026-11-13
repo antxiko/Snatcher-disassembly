@@ -89,7 +89,6 @@ C 0xC085 CTRL (fila 7 bit 4) pulsada: D = 0 (el depurador, quitado)
 C 0xC088 0xDBC1: cuadros desde el principio
 C 0xC091 cada 2 cuadros: la tecla y el motor
 C 0xC09F el teclado
-L 0xC0A5 interrupcion_fin  0xDB12 = 0
 C 0xC0A5 se acabo el motor
 L 0xC0AA interrupcion_sale  lee el estado del VDP y devuelve la pagina 0
 C 0xC0AA el estado del VDP otra vez
@@ -113,14 +112,12 @@ C 0xC10B los alternativos, IX, IY
 C 0xC11D A = I: P/V dice si las interrupciones estaban permitidas
 C 0xC12D 0xC0C7: el ret (era 0xC0C8, el depurador)
 C 0xC131 todo de vuelta
-L 0xC12A depurador_guarda2  AF' con P/V
 C 0xC12A el de I
 L 0xC12B depurador_guarda3  y al depurador
 C 0xC12B guarda AF
 C 0xC143 la matriz de 0xDB60 y las teclas nuevas
 L 0xC149 tecla_pulsada  0xDB16 = el caracter de la primera tecla pulsada de la matriz de 0xDB60 (9 filas de 8)
 C 0xC149 9 filas de 2 bytes (estado, nuevas)
-L 0xC150 tecla_fila  una fila: el primer bit a 1
 C 0xC150 8 columnas
 L 0xC153 tecla_bit  un bit
 C 0xC153 el bit de la izquierda
@@ -139,7 +136,6 @@ L 0xC1BB teclado_fila  una fila con SNSMAT
 C 0xC1BC la fila A
 L 0xC1C8 tecla_nueva  0xDB15 = el caracter de la primera tecla recien pulsada (0xDB61, 0xDB63...)
 C 0xC1C8 las teclas nuevas
-L 0xC1CF tecla_nueva_fila  una fila
 C 0xC1CF 8 columnas
 L 0xC1D2 tecla_nueva_bit  un bit
 C 0xC1D2 el de la izquierda
@@ -229,7 +225,6 @@ C 0xC474 delante + cuantos
 C 0xC481 sectores
 L 0xC485 sector_cuenta  uno mas por cada 512
 C 0xC485 cuenta
-L 0xC48D sector_cuantos  +0x0B
 C 0xC48D guarda
 C 0xC491 destino - delante = donde leer (+0x0C)
 C 0xC4A6 destino + cuantos = el final (+0x0E)
@@ -439,7 +434,6 @@ C 0xC9C3 0: parar
 L 0xC9C8 musica_pon  DE < 0x8080: musica (0xB550); DE < 0x5780: otra; si ya suena, nada
 C 0xC9C8 menor que 0x8080?
 C 0xC9D2 0xB550: la que suena
-L 0xC9DE musica_pon2  0xB55E = BC
 C 0xC9DE la de antes
 L 0xC9E2 musica_pon3  la peticion DE
 C 0xC9E2 HL = DE
@@ -454,7 +448,6 @@ L 0xCA0B canal_0  0xB518 = 0
 C 0xCA0B 0
 L 0xCA10 menor_8080  CF si DE > 0x8080
 C 0xCA10 0x8080
-L 0xCA16 menor_5780  CF si DE > 0x5780
 C 0xCA16 0x5780
 L 0xCA1A compara_de  0x8080/0x5780 - DE
 C 0xCA1A HL - DE
@@ -512,7 +505,6 @@ C 0xCB67 0xA04 bytes
 C 0xCB73 entrada
 C 0xCB80 fichero de texto 0x0E/0x11 + disco
 C 0xCB95 hasta 0xBE00
-L 0xCBA8 precarga_mide  el largo del registro: hasta la palabra 0xFFFF; y lo ocupado sube; si pasa de 0xBE00, error 5
 C 0xCBA8 BC = 0
 L 0xCBAB precarga_mide2  una palabra
 C 0xCBAB +2
@@ -556,8 +548,6 @@ L 0xCC95 vram_lectura  direccion de lectura del VDP desde HL * 2
 C 0xCC95 espera
 C 0xCC9E R14
 C 0xCCAB bits 0-13
-L 0xCCBA copia_ventana  copia el recuadro de IX (+2..+5) 10 pixeles a la derecha
-C 0xCCBA origen
 C 0xCCC5 tamano
 L 0xCCCF pantalla_negra  pantalla apagada, todo de color 0x88, R23 = 0 y encendida
 C 0xCCCF apagada
@@ -847,6 +837,499 @@ C 0xD1AE las posiciones
 C 0xD1B5 en marcha
 C 0xD07B 0x10 mas abajo
 C 0xD08C IX+0 = 0x30 y 0x65A5
+C 0xC004 y a esperar
+C 0xC005 para siempre
+C 0xC00B 0xFCC1 = EXPTBL: el slot de la BIOS
+C 0xC022 marcado
+C 0xC024 ya estaba: fuera
+C 0xC02C banco 2 en 0x8000
+C 0xC030 banco 3 en 0xA000
+C 0xC037 distinto de 0: deja 0xDBC7
+C 0xC03C 0xDBC7 = 0xDBC9
+C 0xC041 banco 6 en 0x8000
+C 0xC045 banco 7 en 0xA000
+C 0xC048 RAM escribible
+C 0xC04F el sonido (0x8585)
+C 0xC052 DI
+C 0xC059 en 0x8000
+C 0xC05F en 0xA000
+C 0xC068 0xDB1F = 0
+C 0xC06F bit 0: no
+C 0xC07E A = como estaba
+C 0xC080 marcado
+C 0xC082 ya estaba: fuera
+C 0xC08D + 1
+C 0xC096 menos de 2: nada mas
+C 0xC098 0xDBBD = los cuadros pasados
+C 0xC09C 0xDBA4 = 0
+L 0xC0A5 interrupcion_fin  0xDB12 = 0: el motor ya no esta trabajando
+C 0xC0B1 0xDB0E: el slot de la pagina 0 que habia
+C 0xC0B8 EI
+C 0xC0C7 la version vendida llama aqui: nada
+C 0xC0D3 0xDB07/0xDB08
+C 0xC0E8 C = 0xDB07, B = 0xDB08
+C 0xC0EA el banco de 0x6000 otra vez
+C 0xC0F2 banco de 0xA000
+C 0xC0F6 banco de 0x8000
+C 0xC106 quita AF de la pila
+C 0xC10C AF'
+C 0xC111 IX
+C 0xC113 IY
+C 0xC116 HL'
+C 0xC11A 0xDBC3 bit 7 = 0
+C 0xC11F A' = I (con P/V)
+C 0xC125 bit 7 a 0
+C 0xC127 bit 7 al acarreo
+L 0xC12A depurador_guarda2  con 0xDBC3 bit 7 a 0: se guarda el AF de I (su P/V = las interrupciones estaban permitidas)
+C 0xC133 IY
+C 0xC135 IX
+C 0xC13B AF
+C 0xC13C los normales
+C 0xC140 las interrupciones estaban prohibidas: sigue igual
+C 0xC141 si no: EI
+C 0xC14C D = fila
+C 0xC14E 9 filas
+L 0xC150 tecla_fila  una fila: A = su estado, C = 8 columnas
+C 0xC154 pulsada: el caracter
+C 0xC156 una columna menos
+C 0xC157 los 8 bits
+C 0xC159 la fila siguiente (2 bytes)
+C 0xC15B D + 1
+C 0xC15C las 9 filas
+C 0xC15E ninguna
+C 0xC164 + columna
+C 0xC17C a 1 las pulsadas
+C 0xC17D E = fila 9
+C 0xC183 fila 10, a 1 las pulsadas
+C 0xC184 3 bits de la fila 10 a E...
+C 0xC18D D = lo que queda de la fila 10
+C 0xC192 a 1 las pulsadas
+C 0xC193 + las del teclado numerico
+C 0xC197 a la matriz
+C 0xC19F a 1 las pulsadas
+C 0xC1A2 3 bits de la fila 10
+C 0xC1A5 a la matriz
+C 0xC1AD a 1 las pulsadas
+C 0xC1B1 2 bits mas
+C 0xC1B4 a la matriz
+C 0xC1BF a 1 las pulsadas
+C 0xC1C0 a la matriz
+C 0xC1C4 la siguiente
+C 0xC1C5 las 6
+C 0xC1CB D = fila
+C 0xC1CD 9 filas
+L 0xC1CF tecla_nueva_fila  una fila de las nuevas: C = 8 columnas
+C 0xC1D3 nueva: el caracter
+C 0xC1D5 una columna menos
+C 0xC1D6 los 8
+C 0xC1D8 la fila siguiente
+C 0xC1DA D + 1
+C 0xC1DB las 9
+C 0xC1DD ninguna
+C 0xC1E3 fila * 8 + columna
+C 0xC1EB 0xDB15 = el caracter
+C 0xC1F0 el de ahora
+C 0xC1F4 (HL+1) = las nuevas
+C 0xC1F6 HL a la fila siguiente
+C 0xC247 menos de 6: nada
+C 0xC24D decimas
+C 0xC250 no ha dado la vuelta
+C 0xC253 segundos
+C 0xC256 no ha dado la vuelta
+C 0xC25A (los minutos)
+C 0xC25D sin acarreo
+C 0xC25F acarreo al byte alto
+C 0xC265 menos de C: CF
+C 0xC269 HL a la siguiente
+L 0xC26A cf_a_0  CF = 0 y vuelve
+C 0xC26A CF = 0
+C 0xC27D a ponerlos
+C 0xC287 a ponerlos
+C 0xC297 HL otra vez
+C 0xC29C EI
+C 0xC2A6 en 0x8000
+C 0xC2B8 en 0xA000
+C 0xC2C6 0x5000 = 0: banco 0 en 0x4000
+C 0xC2C9 0xDB05 = 0
+C 0xC2CC 0x7000 = 1: banco 1 en 0x6000
+C 0xC2CF 0xDB06 = 1
+C 0xC2D8 el registro de 0xA000
+C 0xC2DB 0xDB08 = A
+C 0xC2E0 el registro de 0x8000
+C 0xC2E3 0xDB07 = A
+C 0xC5AF a 0x8000 del banco 1
+C 0xC5B2 0x2000 bytes
+C 0xC5B5 desde 0x1E00 del fichero
+C 0xC5C3 0x3E00 bytes
+C 0xC5C6 desde el principio
+C 0xC5C9 y al programa de los creditos
+C 0xC5D1 ya: nada
+C 0xC5D5 bit 7
+C 0xC5DC 0x400 bytes
+C 0xC5F0 guarda B, A, HL, DE
+C 0xC5F9 lee
+C 0xC5FF DE = la VRAM / 2
+C 0xC604 a la VRAM
+C 0xC60C DE = el siguiente trozo de la VRAM
+C 0xC611 HL = el siguiente del fichero
+C 0xC614 los B trozos
+C 0xC616 y las listas a 0
+C 0xC620 RAMAD1: la RAM de la pagina 1
+C 0xC629 RAMAD2: la de la pagina 2
+C 0xC632 si no: busca su numero
+C 0xC643 16 bytes
+C 0xC648 0xDB02: el cartucho en la pagina 1
+C 0xC651 0xDB03: en la pagina 2
+C 0xC65F 0xCF53
+C 0xC66C busca HL
+C 0xC679 HL = el numero del dibujo
+C 0xC680 HL = BC
+C 0xC682 - DE: lo que queda
+C 0xC687 - 0x20
+C 0xC68E HL = DE + BC
+C 0xC693 / 2, par: una palabra
+C 0xC699 contra el alto de lo buscado
+C 0xC69B menor: abajo
+C 0xC69D igual: el bajo
+C 0xC69F mayor: arriba
+C 0xC6A3 contra el bajo
+C 0xC6A5 menor: abajo
+C 0xC6A7 igual: aqui (HL)
+C 0xC6A8 mayor: arriba
+C 0xC6AC otra vez
+C 0xC6B5 BC = lo buscado
+C 0xC6B6 D = hasta 256 palabras
+C 0xC6BE el bajo no: la siguiente
+C 0xC6C3 igual: encontrado
+C 0xC6C6 una menos
+C 0xC6C7 las D
+C 0xC6C9 no esta
+C 0xC75F 0xEExx
+C 0xC769 0xEEFF? (0xFF y 0xEE)
+C 0xC76B no: 0x4706
+C 0xC775 hay musica: 0x4725 directo
+C 0xC780 CF: no sigue
+C 0xC784 0x5348
+C 0xC787 el guion sigue en DE
+C 0xC78A CF = 1
+C 0xC793 HL otra vez
+C 0xC796 DE >= 0xA8FC: error
+C 0xC799 0xB702 = DE
+C 0xC7B0 bancos 6-7
+C 0xC7BB HL - 2
+C 0xC7BD bancos normales
+C 0xC7C6 EI
+C 0xC7C7 y lo de detras del guion
+C 0xC7CF el sonido de 0xA120
+C 0xC7D7 IX otra vez
+C 0xC7ED 16 canales
+L 0xC7EF estado_canal  un canal: si esta activo (bit 0), su palabra (+2/+3) a (DE)
+C 0xC7F5 no: el siguiente
+C 0xC7FB para escribir en DE
+C 0xC7FF la palabra a (DE)
+C 0xC804 los bancos 6-7 otra vez
+C 0xC80B el siguiente
+C 0xC80D los 16
+C 0xC81B y los normales
+C 0xC826 sin interrupciones
+C 0xC82B 0xDBA7 = 0
+C 0xC833 aun no
+C 0xC838 sin interrupciones
+C 0xC847 aun no
+C 0xC84A AF de la pila
+C 0xC84D 0xDBB2 = 0x80
+C 0xC854 0x25: a 0xC85B
+C 0xC858 ni 0x25 ni 0x26: 0xC85C
+C 0xC86B 0x88: 0xDBB2 = 0x80
+C 0xC871 sin interrupciones
+C 0xC878 0xDBB2 = 0
+C 0xC885 DI
+C 0xC888 H.TIMI = jp
+C 0xC891 los guarda
+C 0xC898 los bancos de antes
+C 0xC8A4 H.TIMI = ret
+C 0xC8AD H.TIMI = jp
+C 0xC8B0 EI
+C 0xC8C7 0xDB07/0xDB08 = los de antes
+C 0xC8D6 RAM escribible
+C 0xC8D9 EI
+C 0xC8E0 el bit alto a CF
+C 0xC8E3 0xDBA1 = HL * 2 + el bit
+C 0xC8E7 sin el bit: L tal cual
+C 0xC8E8 con el: L + 1
+C 0xC8F3 sin voces
+C 0xC8F9 sin voces
+C 0xC8FC la voz 0x0C
+C 0xC906 HL = 0xC94C + quien
+C 0xC2EB EI
+C 0xC2F9 EI
+C 0xC302 guarda DE
+C 0xC309 guarda IY, IX, HL, DE, BC
+C 0xC31F 0xDBAA = 1: leyendo
+C 0xC326 BDOS 0x1A: a 0xD200
+C 0xC32B unidad 0, 1 sector...
+C 0xC32F ...el 0
+C 0xC332 BDOS 0x2F: leer
+C 0xC33E H.TIMI como estaba
+C 0xC341 EI
+C 0xC345 saca BC, DE, HL, IX, IY
+C 0xC350 E = el fichero
+C 0xC351 (es un ret)
+C 0xC35E 0xDBAA = 1
+C 0xC362 lee
+C 0xC365 IX, IY otra vez
+C 0xC36E H.TIMI = ret
+C 0xC371 lee y lo devuelve
+C 0xC378 0xDBB8 = H.TIMI
+C 0xC37D H.TIMI = ret
+C 0xC38F 0xDBB8
+C 0xC394 H.TIMI = ret
+C 0xC3C2 las B
+C 0xC3CD BDOS 0x1A
+C 0xC3E1 BDOS 0x2F
+C 0xC3E6 IX otra vez
+C 0xC3F1 nada delante
+C 0xC3F6 desde el destino retrasado
+C 0xC3F9 a 0xD600
+C 0xC406 nada detras
+C 0xC40A desde el final
+C 0xC41B nada delante
+C 0xC420 al destino retrasado
+C 0xC426 desde 0xD600
+C 0xC430 nada detras
+C 0xC434 al final
+C 0xC437 desde 0xD800
+C 0xC446 HL = 0xC6CC + fichero * 2
+C 0xC455 DE = el primer sector del fichero
+C 0xC462 menos de 512: lo de delante
+C 0xC464 un sector mas
+C 0xC46B +9/+0x0A
+C 0xC471 +7/+8
+C 0xC47B +0x12/+0x13 = delante + cuantos
+C 0xC489 justo: ya
+C 0xC48B quedan: otro
+L 0xC48D sector_cuantos  +0x0B = cuantos sectores
+C 0xC4A3 +0x0C/+0x0D
+C 0xC4B6 +0x0E/+0x0F
+C 0xC4C2 H = el bit 8
+C 0xC4C3 DE = (delante + cuantos) % 512
+C 0xC4C4 justo: 0
+C 0xC4C9 si no: 512 - eso
+C 0xC4EE byte bajo
+C 0xC4F0 hay: la precarga los quita
+C 0xC4F7 byte bajo
+C 0xC4F9 hay: 0x6E1B
+C 0xC503 0xB540 = 0xB528
+C 0xC507 la musica fuera
+C 0xC510 la peticion de 0xB550
+C 0xC517 0xDBC4 bit 1 = 0
+C 0xC52F a 0x7000
+C 0xC532 0x1000 bytes
+C 0xC544 0x200 bytes
+C 0xC547 desde el principio
+C 0xC550 AF otra vez
+C 0xC551 EI
+C 0xC56E 0x800 bytes
+C 0xC571 desde el principio
+C 0xC576 C = +2
+C 0xC57C HL = +3/+4
+C 0xC582 DE = +5/+6
+C 0xC585 B = +7
+C 0xC589 L' = +0x18
+C 0xC590 sin acabar: otro paso
+C 0xC595 en la pagina 2
+C 0xC5A0 desde el principio
+C 0xC5A5 en la pagina 2
+C 0xC4D8 C = 1: la respuesta al sistema
+C 0xC918 HL = 0xC91F + voz * 2
+C 0xC91C HL = la peticion
+C 0xC91D al controlador (0xC8B9)
+C 0xC944 sin el bit: nada
+C 0xC948 no es la 5: nada
+C 0xC949 la 7
+C 0xC98B no es 0xEExx
+C 0xC990 0xEEFF: canal 0
+C 0xC994 DE = la musica
+C 0xC99C 0xEFxx: orden
+C 0xC9A1 tiene canal
+C 0xC9A3 C = 0
+C 0xC9A7 DE < 0x5780? (CF): sin mirar el canal
+C 0xC9B2 menor: nada
+C 0xC9B5 bit 7: sin apuntar
+C 0xC9BB 0xB518 = el canal
+C 0xC9C0 0xEFxx: orden
+C 0xC9C5 0: parar
+C 0xC9CB 0x8080 < DE: a pedirla
+C 0xC9D0 0x5780 < DE: la de antes
+C 0xC9D9 ya suena: nada
+C 0xC9DA 0xB550 = DE
+L 0xC9DE musica_pon2  0xB55E = BC (la que sonaba) y la peticion DE
+C 0xC9E5 0?
+C 0xC9E6 la pide
+C 0xC9EA EI
+C 0xC9EF menos: 0xC88C
+C 0xC9F2 0xA000 o mas: 0xC8B9
+C 0xC9F9 0xB550 = 0
+C 0xC9FC y a pedirla
+C 0xCA05 0xB550 = 0
+C 0xCA14 HL - DE
+L 0xCA16 menor_5780  CF si DE > 0x5780
+C 0xCA1D HL otra vez
+C 0xCA28 0-4: sonidos
+C 0xCA3E y a ponerla
+C 0xCA47 el sonido de 0x9D3E
+C 0xCA5B 0xB564 = la que suena
+C 0xCA66 sin acarreo
+C 0xCA68 con acarreo
+C 0xCA6A 0xDBC0 = la espera
+C 0xCA6D 0xB550 = 0
+C 0xCA70 HL = DE
+C 0xCA71 al controlador
+C 0xCA8C 0xF7 bytes a 0
+C 0xCA9C HL - 2: la palabra 0xFFFF
+C 0xCA9E bancos normales
+C 0xCAA5 0xDBC4 bit 0 = 0
+C 0xCAA8 y lo de detras del guion
+C 0xCAB1 bancos 4-5
+C 0xCAB6 0xFFFF: fin
+C 0xCAB8 0xFExx: tipo
+C 0xCAC0 no hay hueco
+C 0xCAC3 HL = la posicion
+C 0xCAC7 la siguiente
+C 0xCAD5 HL de la pila
+C 0xCADB salta por la tabla de detras (0xCADE)
+L 0xCAE6 precarga_17  una entrada del fichero 17: 0x204 bytes a lo libre
+C 0xCAE7 HL = la posicion
+C 0xCAEF +2/+3 = la posicion
+C 0xCAFD +1 = el fichero
+C 0xCB07 +4/+5 = el destino (0x81F1)
+C 0xCB11 HL = el destino
+C 0xCB12 a medir el largo
+L 0xCB15 precarga_1a  una entrada del fichero 1A: 0x504 bytes
+C 0xCB16 HL = la posicion
+C 0xCB1E +2/+3
+C 0xCB2C +1 = el fichero
+C 0xCB36 +4/+5 = el destino
+C 0xCB40 HL = el destino
+C 0xCB41 a medir
+L 0xCB43 precarga_1d  una entrada del fichero 1D: 0xA04 bytes
+C 0xCB44 HL = la posicion
+C 0xCB4C +2/+3
+C 0xCB5A +1 = el fichero
+C 0xCB64 +4/+5 = el destino
+C 0xCB6E HL = el destino
+C 0xCB6F a medir
+L 0xCB71 precarga_texto  una pagina de texto: hasta 0xBE00
+C 0xCB72 HL = la posicion
+C 0xCB7A +2/+3
+C 0xCB88 +1 = el fichero
+C 0xCB92 +4/+5 = el destino
+C 0xCB9B BC = 0xBE00 - el destino
+C 0xCBA0 HL = la posicion
+C 0xCBA7 HL = el destino
+L 0xCBA8 precarga_mide  el largo del registro: hasta la palabra 0xFFFF (incluida); y lo ocupado sube; si pasa de 0xBE00, error 5
+C 0xCBAF A = bajo & alto
+C 0xCBB2 no es 0xFFFF: otra
+C 0xCBB7 +6/+7
+C 0xCBBE 0x81F1 = lo libre
+C 0xCBC7 cabe
+C 0xCBCC y su fichero
+C 0xCBD2 error 5
+C 0xCBDB 0x1F entradas
+C 0xCBDF libre: esta
+C 0xCBE2 las 0x1F
+C 0xCBE5 CF = 0: ninguna
+C 0xCBE9 IX
+C 0xCBEE 0x1F entradas
+C 0xCBF9 vacia: la siguiente
+C 0xCC10 la lee otra vez
+C 0xCC16 la siguiente
+C 0xCC19 las 0x1F
+C 0xCC24 A = bloques, B = resto
+C 0xCC30 los bloques
+C 0xCC32 DE = la RAM
+C 0xCC39 resto 0: A = B bloques
+C 0xCC3A si no: uno mas
+C 0xCC3F HL = la VRAM
+C 0xCC43 A = bloques, B = resto
+C 0xCC4F los bloques
+C 0xCC5D resto 0: B bloques justos
+C 0xCC5F si no: uno mas
+C 0xCC64 A = el byte
+C 0xCC68 D veces...
+C 0xCC6A ...y B tandas
+C 0xCC76 C = puerto de control
+C 0xCC80 R14
+C 0xCC8E bit 6 = escribir
+C 0xCC93 EI
+C 0xCC9D C = puerto de control
+C 0xCCA7 R14
+C 0xCCB3 bits 8-13 (bit 6 a 0: leer)
+C 0xCCB8 EI
+L 0xCCBA copia_ventana  el recuadro de IX (+2 Y, +3 X, +4 alto, +5 ancho) sube 10 lineas: copia desde 10 lineas mas abajo (pagina 0)
+C 0xCCBA DE = destino: Y (+2), X (+3)
+C 0xCCC0 L = Y + 10: el origen
+C 0xCCC4 la misma X
+C 0xCCC8 B = ancho, C = alto
+C 0xCCCB A = 0: pagina 0 a pagina 0
+C 0xCCD7 B = 0: la linea entera; C = 0xEC lineas
+C 0xCCDA pagina 0
+C 0xCCDF espera al VDP
+C 0xCCE4 R23 (el desplazamiento vertical)
+C 0xCCEE B = R1 con el bit 6
+C 0xCCF7 sin el bit 1: sprites
+C 0xCD02 sin el bit 6: pantalla apagada
+C 0xCD0D bit 1: sin sprites
+C 0xCD1A C = el puerto de control
+C 0xCD20 L = 0x80 + color
+C 0xCD24 C = puerto de datos
+C 0xCD2C EI
+C 0xCD35 EI
+C 0xCD42 R16 = el color
+C 0xCD49 el segundo
+C 0xCD51 desde el 0
+C 0xCD5C el siguiente
+C 0xCD5D los 16
+C 0xCD83 0xFF: fin
+C 0xCD89 lo pone
+C 0xCD8C el siguiente
+C 0xCD9E C = puerto de control, L = puerto de estado
+C 0xCDAC R15 = 0
+C 0xCDB5 EI
+C 0xCDC8 R17 = 36 con incremento
+C 0xCDCB C = el puerto de los registros indirectos (0x9B)
+C 0xCDD2 DX alto
+C 0xCDD4 DY bajo
+C 0xCDD6 DY alto (la pagina)
+C 0xCDDF NX alto
+C 0xCDE2 NY bajo
+C 0xCDE5 distinto de 0
+C 0xCDE7 0: 256 lineas
+C 0xCDEE R45 = 0
+C 0xCDF4 EI
+C 0xCE07 R17 = 32 con incremento
+C 0xCE0A puerto 0x9B
+C 0xCE11 SX alto
+C 0xCE13 SY bajo
+C 0xCE19 SY alto = A' bit 0: la pagina de origen
+C 0xCE21 DX alto
+C 0xCE23 DY bajo
+C 0xCE29 DY alto = A' bit 1: la de destino
+C 0xCE32 NX alto
+C 0xCE34 NY bajo
+C 0xCE39 NY alto 0 y el color 0
+C 0xCE3E A' bits 2-5: R45
+C 0xCE44 EI
+C 0xCE46 A' = la pagina / operacion
+C 0xCE4F C = puerto de control
+C 0xCE57 R17 = 36 con incremento
+C 0xCE5A puerto 0x9B
+C 0xCE61 DX alto
+C 0xCE63 DY bajo
+C 0xCE66 DY alto
+C 0xCE68 DE = el tamano (era BC)
+C 0xCE6F NX alto
+C 0xCE71 NY bajo
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0xC4D6 0xC4D8 leido_C4D6  lo nombran f04@D214, f04@D215 (2 bytes)
 D 0xCADE 0xCAE6 saltos_CADE  tabla de saltos detras de la llamada de 0xCADB (4 palabras)

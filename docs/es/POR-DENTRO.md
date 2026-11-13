@@ -63,7 +63,7 @@ disco en los 3 bits altos y el sector en los siguientes) que cubre los tres disc
 | f44 | 1 | 0x6000 | 4.608 | el depurador de Konami, que no se carga nunca ([Curiosidades](CURIOSIDADES.html)) |
 
 En total, 35.104 bytes de código y 27.360 de datos dentro de los módulos; 2.194 rutinas y 18.020 instrucciones
-con 6.001 comentarios (33,3 %), ninguna rutina floja (un test lo vigila).
+con 6.478 comentarios (35,9 %), ninguna rutina floja (un test lo vigila).
 
 ## El arranque
 
