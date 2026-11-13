@@ -98,6 +98,2786 @@ L 0x5147 orden_84  orden 0x84 del guion
 L 0x519C orden_05  orden 0x05 del guion (el depurador la llama set_rnd_tims)
 L 0x5301 orden_63  orden 0x63 del guion
 L 0x6E15 orden_82  orden 0x82 del guion
+C 0x4001 mascaras del slot (0x4021)
+C 0x4004 slot expandido: 0x400E
+C 0x4007 el slot primario de la pagina
+L 0x400E enaslt_exp  slot expandido: el subslot (0x4046), apuntado en 0xFCC5 + slot, y despues el primario
+C 0x400F el subslot
+C 0x4018 SLTTBL (0xFCC5 + slot)
+C 0x401E y el primario
+L 0x4021 slot_mascaras  A = slot, H = pagina: E = bits de la pagina, C = su mascara, B = el slot en su sitio; signo = expandido
+C 0x4023 pagina = H / 0x40
+L 0x402B slot_mascaras2  E = 0x03 << (pagina * 2)
+C 0x402B dos bits por pagina
+C 0x4035 slot primario
+L 0x403C slot_mascaras3  D = slot repetido en las 4 paginas (0x55 * slot)
+C 0x403C + 0x55
+L 0x4046 subslot  el registro de subslots (0xFFFF) del slot A: la pagina 3 al slot, cambia los bits y la devuelve
+C 0x4047 la pagina 3 del slot pedido
+C 0x4056 el subslot
+L 0x405E subslot2  repetido en las 4 paginas
+C 0x405E + 0x55
+C 0x4069 0xFFFF se lee invertido
+C 0x4073 la pagina 3 como estaba
+C 0x407A 0xDB11: cuadros
+C 0x407E 0xDB10: el estado
+C 0x408E pantalla negra
+C 0x4091 f06 en 0x8000
+L 0x40A2 estado_sig  0xDB10 + 1
+C 0x40A2 el estado siguiente
+L 0x40A7 estado_1  f06 cada cuadro hasta que 0xDB7A = 1
+C 0x40A7 0x806D
+L 0x40B1 estado_2  pasa al 3 (saltandose el depurador)
+C 0x40B1 al siguiente
+C 0x40B4 banco 8 en 0x8000
+C 0x40BF fichero 44
+C 0x40CD banco 2 otra vez
+L 0x40D9 estado_3  prepara el juego (0x450F) y al estado 4
+C 0x40D9 seis nop
+C 0x40DF 0x450F
+C 0x40E4 A = 0
+L 0x40E5 rellena  BC bytes de A desde HL
+C 0x40E5 DE = HL + 1
+L 0x40EC azar_guarda  0xB51C = la semilla del azar (0xDB13)
+C 0x40EC 0xDB13
+L 0x40F5 azar_repon  la semilla otra vez desde 0xB51C
+C 0x40F5 0xB51C
+L 0x40FE azar_mod  A = azar (0x4136) modulo A+1
+C 0x40FE 0x4136
+L 0x4104 azar_mod2  A = azar (0x4110) modulo A+1
+C 0x4104 0x4110
+L 0x4108 modulo  A modulo B
+C 0x4108 B = el maximo + 1
+L 0x410B modulo2  resta
+C 0x410B hasta que no se pueda
+L 0x4110 azar  0xDB13 = f(0xDB13) (desplazamientos, xor y + 0x95ED + 1); A = H xor L
+C 0x4112 HL * 8
+C 0x411F mezcla con las mascaras 0xB3 y 0x5A
+C 0x4129 + 0x95EE
+L 0x4136 azar_r  azar mezclado con el registro R
+C 0x4136 0x4110
+C 0x413B R / 8
+L 0x4144 tabla_de  DE = la palabra A de la tabla DE
+C 0x4144 A * 2
+L 0x4152 tabla_palabra2  la palabra
+C 0x4152 (HL)
+L 0x415F salta_tabla2  el destino
+C 0x415F la palabra
+L 0x417D compara_debc  Z si DE = BC
+C 0x417D alto
+C 0x4183 alto
+L 0x4189 por_40  HL = E * 0x28 + D (fila * 40 + columna)
+C 0x418A E * 0x28
+L 0x4194 por_28  HL = A * 0x28
+C 0x4194 A * 5 * 8
+L 0x41A1 multiplica  HL = H * E (8 bits por 8 bits)
+C 0x41A1 desplaza y suma
+L 0x41A8 multiplica2  bit 6
+C 0x41A8 *2
+L 0x41AC multiplica3  bit 5
+C 0x41AC *2
+L 0x41B0 multiplica4  bit 4
+C 0x41B0 *2
+L 0x41B4 multiplica5  bit 3
+C 0x41B4 *2
+L 0x41B8 multiplica6  bit 2
+C 0x41B8 *2
+L 0x41BC multiplica7  bit 1
+C 0x41BC *2
+L 0x41C0 multiplica8  bit 0
+C 0x41C0 *2
+L 0x41C9 sale_dos  quita dos direcciones de vuelta de la pila
+C 0x41C9 una
+L 0x41CB sale_uno  quita una direccion de vuelta de la pila
+C 0x41CB una
+L 0x41CE negativo  HL = -HL
+C 0x41CE complemento a 2
+L 0x41D6 lee_dos  DE y BC de (HL)
+C 0x41D6 DE
+L 0x41DA lee_bc  BC de (HL)
+C 0x41DA BC
+L 0x41DF lee_bc_de  BC y DE de (HL)
+C 0x41DF BC
+L 0x41E8 casilla_a_trabajo  la casilla A de la pagina de dibujos a (0x40, 0) de la de trabajo (8x8)
+C 0x41E8 destino
+C 0x41EE la casilla
+C 0x41F5 8x8, operacion 3
+L 0x41FD casilla_a_recuadro  la casilla A a la casilla HL del recuadro (8x8)
+C 0x41FE el destino en el recuadro
+C 0x4206 el origen
+C 0x420F 8x8
+L 0x4217 trabajo_a_recuadro  (0x40, 0) de la pagina de trabajo a la casilla HL del recuadro
+C 0x4217 el destino
+C 0x4221 8x8
+L 0x4229 casilla_a_recuadro2  como 0x41FD con la operacion 2
+C 0x422A destino
+C 0x423C 8x8
+L 0x4244 casilla_lmmm  la casilla A a (0x40, 0) con LMMM (operacion 0x38)
+C 0x4244 destino
+C 0x424D 8x8
+L 0x4255 casilla_lmmm2  la casilla A a la casilla HL del recuadro con LMMM (0x28)
+C 0x4256 destino
+C 0x4263 8x8
+L 0x426B casilla_mezcla  la casilla A con la de 0x5A41 (de la pagina 0 o de la 0x80) en (0,0)
+C 0x426B la casilla A a (0, 0)
+C 0x427C la casilla de 0x5A41
+C 0x4287 0x5A3B: de la otra mitad
+L 0x4291 casilla_mezcla2  LMMM con la operacion 0x11
+C 0x4291 a (0, 0)
+L 0x429C trabajo_lmmm  (0x40, 0) a (0, 0) con LMMM 0x38
+C 0x429C origen
+L 0x42AA trabajo_a_recuadro2  (0x40, 0) a la casilla HL del recuadro
+C 0x42AA destino
+C 0x42B3 8x8
+L 0x42BB casilla_xy  HL = casilla (fila en H*8+.. columna 0-31): H = columna * 8, L = fila * 8
+C 0x42BB columna
+C 0x42C1 fila
+L 0x42CF casilla_xy2  DE = la posicion de la casilla HL (fila desde 1)
+C 0x42CF columna * 8
+C 0x42D6 fila - 1
+L 0x42E4 en_recuadro  DE + la esquina del recuadro (0xB586/0xB587) + el desplazamiento (0xDB7E)
+C 0x42E4 el desplazamiento
+C 0x42E8 x
+C 0x42F1 y
+L 0x42FA transicion_a_paso  un paso de la transicion de tipo A (1-4): copia una franja de 4 pixeles del borde (0xCDF6)
+C 0x42FA DE = HL
+C 0x42FD tipo 1, 2, 3; si no, el 4
+C 0x4305 borde derecho, 4 menos
+L 0x4316 trans_a1  tipo 1: borde izquierdo
+C 0x4316 x + 4
+L 0x4323 trans_a2  tipo 2: borde de abajo
+C 0x4323 y + alto - 1
+L 0x4334 trans_a3  tipo 3: borde de arriba
+C 0x4334 y + 4
+L 0x4341 transicion_b_paso  otra franja de 4 pixeles segun el tipo y el avance 0xB58A
+C 0x4342 L * 8
+C 0x4348 tipo
+C 0x4351 tipo 4: x = 0xB58A + L + E
+L 0x4363 trans_b1  tipo 1
+C 0x4363 avance
+L 0x437A trans_b2  tipo 2
+C 0x437A avance
+L 0x438C trans_b3  tipo 3
+C 0x438C avance
+L 0x43A3 transicion_c_paso  la franja que se guarda en 0xD200 para 0xD1E4 (segun el tipo)
+C 0x43A3 tipo
+C 0x43AC tipo 4: x = 0x78
+L 0x43C3 trans_c1  tipo 1
+C 0x43C3 HL = DE
+L 0x43D6 trans_c2  tipo 2
+C 0x43D6 y = 0xF8
+L 0x43ED trans_c3  tipo 3
+C 0x43ED y = 0xF8
+L 0x4400 escena_pedida  NC si hay escena que cargar: 0xB536 = su posicion (0x4E2B)
+C 0x4400 0x71CD: algo pendiente
+C 0x4405 0x4E2B: la posicion
+L 0x440D escena_carga  si 0xB536 tiene una escena: el registro del fichero 14 (0x60 bytes en 0xB6A0) y f08 desde la VRAM para pintarla
+C 0x440D 0xDB1E: no
+C 0x4412 0xB536: la escena
+C 0x4418 0xB538 = la escena
+C 0x441C 0x6CA7
+C 0x4420 0x1F0 bytes de 0x8000 (cache) a 0xBE00
+C 0x4436 esta en la cache grande?
+C 0x4445 no: musica fuera
+C 0x4453 0x60 bytes del fichero 14 + disco en 0xB6A0
+C 0x4461 f08 de la VRAM 0x18000 a 0x7000
+C 0x446D los bancos 4-5 (0x8200) a la VRAM 0x18000 mientras
+C 0x447F f08 pinta la escena
+C 0x4485 la cache otra vez
+C 0x4496 los bancos 4-5 de la VRAM
+C 0x44A5 f08 (cambiado) otra vez a la VRAM
+C 0x44B1 la parte alta del motor de la VRAM 0x19000
+C 0x44BD 0xDBAA: hay que releer la cache
+C 0x44C4 escena hecha
+C 0x44CA 0x71E1
+C 0x44CD 0xDBA9 a 0; con musica pedida (0xDBB2) o fuera (0xDBB9), 0xC85D
+C 0x44ED impar: el 0x11
+C 0x44FA 0xB701: el metido; 0xB700: el que pide el guion
+C 0x4505 + disco
+C 0x4509 el numero del disco
+L 0x450F juego_prepara  estado 3: el guion inicial (0x4582), objetos, colores, 0xB800 y 0x9800 a 0, la semilla 0x1091 y la paleta
+C 0x450F el guion
+C 0x4512 0x71B0
+C 0x4515 0x5749
+C 0x4518 0xB800 a 0
+C 0x451B 0x9800 a 0
+C 0x451E semilla del azar
+L 0x4527 f0c_sonido  con f0C (0xDBB7) y 0xB881 bit 3, su 0x9402
+C 0x4527 f0C cargado?
+C 0x452C 0xB881 bit 3
+L 0x4535 borra_9800  0x800 bytes a 0 en 0x9800
+C 0x4535 0x9800
+L 0x4543 borra_b800  0x200 bytes a 0 en 0xB800
+C 0x4543 0xB800
+L 0x454C estado_4  EL JUEGO, cada 2 cuadros: objetos, escena, mira, sonido, guion, texto, trozos de 0x9400
+C 0x454C 0x66C0
+C 0x454F la escena pedida
+C 0x4552 0x6992 (con f0C)
+C 0x4555 f45
+C 0x4558 0xDBB2 = 1: sin 0x5A4D
+C 0x4560 0x7E1C
+C 0x4563 el guion (0x45D7)
+C 0x4566 el texto (0x72B6)
+C 0x456C 0xB5D4 = 0: 0x5768
+L 0x4573 estado_4b  f0C y 0x6C36
+C 0x4573 f0C
+L 0x4579 f45_cuadro  con 0xDBBE bit 7, f45 0x940A
+C 0x4579 bit 7
+L 0x4582 guion_inicial  0xB702 = 0xA700; si no hay escena (0xB540), la primera: segun el disco, de la cabecera del fichero 17
+C 0x4582 0xB702: lo primero libre de 0xA700
+C 0x4588 0x4844, 0x48D3, 0x4783
+C 0x4591 0xA200 = 0xFF00 (vacio)
+C 0x4598 0xB540: ya hay escena
+L 0x45A6 escena_de_disco  el disco metido; los textos a la VRAM; la tecla; y la palabra 0 de los 0x40 bytes del principio del fichero 17 + disco
+C 0x45A7 que disco hay
+C 0x45B0 0x6000 bytes de texto a la VRAM
+C 0x45B7 seis nop
+C 0x45C5 0x40 bytes del fichero 17 + disco a 0xD300
+C 0x45D0 la palabra 0
+L 0x45D7 guion_cuadro  el guion de cada cuadro: teclas, f07, escenas pedidas, ordenes de 0xA700...
+C 0x45D7 0x5497
+C 0x45DA f07 (0xDB81)
+C 0x45E1 escena nueva?
+C 0x45F0 algo pendiente: nada
+C 0x45F4 ordenes en 0xA700
+C 0x45FA 0xB532
+C 0x45FF la tecla
+C 0x4608 0xB741: 0x5645
+L 0x4615 guion_5645  0x5645
+C 0x4615 0x5645
+L 0x4618 guion_otra  si hay algo (0x462C), 0xB508 = 0 y, si 0xB522 = 1, 0xB516 = 0
+C 0x4618 0x462C
+C 0x4620 0x4669
+L 0x462C guion_algo  NZ si hay escena (0xB536, 0xB51F), escena nueva (0xB540) o guion 0xB522
+C 0x462C 0xB51F y 0xB536
+L 0x4638 guion_algo2  0xB540 o 0xB522
+C 0x4638 0xB540
+L 0x4645 guion_1a  si 0xB522 trae un registro del fichero 1A (mas de 1): 0xA200 vacio, 0xB516 = el y se lee (0x72DA)
+C 0x4645 0xB522
+C 0x464C 1: no se lee
+C 0x4652 0xA200 = 0xFF00
+L 0x465F guion_1a2  0x48D3
+C 0x465F 0x48D3
+L 0x4662 guion_1a_fin  0xB522 = 0
+C 0x4662 0
+L 0x4669 uno  Z si DE = 1
+C 0x4669 D = 0 y E = 1?
+L 0x466F f07_cuadro  f07 (0x9000); si 0xDB1D, se acaba: 0xDB81, 0xB5D9 a 0 y 0xB5AE = 1
+C 0x466F f07
+C 0x4672 0xDB1D: acabo
+C 0x4679 fuera
+L 0x4685 escena_nueva  si 0xB540 trae una: 0xB528 = ella, 0xA000 vacio, su registro del fichero 17 (0x72CC) y 0x476C
+C 0x4685 0xB540
+C 0x468B la escena de ahora
+C 0x468E 0xA000 = 0xFF00
+C 0x4695 0x200 del fichero 17
+L 0x469B escena_hecha  0xB540 = 0
+C 0x469B 0
+L 0x46A2 ordenes_a700  ejecuta las ordenes de 0xA700 (0x5009) y quita lo ejecutado del bufer
+C 0x46A2 0xB56A: limite
+C 0x46A9 pendiente: nada
+C 0x46AD 0xB514 = 4
+C 0x46B7 las ordenes
+C 0x46BD 0xB526 bit 2: se quedan
+C 0x46C4 cuantos bytes se ejecutaron
+C 0x46CE pasa de 0x200: error 0x25
+C 0x46DE lo que queda al principio
+C 0x46E5 y lo de detras a 0
+C 0x46EF 0xB702 - lo ejecutado
+C 0x46F9 0x474E
+C 0x46FC 0x4725: copiar la orden al bufer?
+L 0x4703 guardar_orden4  0x474E y copia 4 palabras de la orden al bufer de 0xA700
+C 0x4703 0x474E
+C 0x4706 se copia?
+C 0x470B la orden y su parametro (4 bytes)
+L 0x470F guardar_orden2  2 palabras
+C 0x470F 4 bytes mas
+L 0x4715 guardar_orden0  0x474E y solo la palabra de la orden
+C 0x4715 0x474E
+C 0x4718 se copia?
+L 0x471E guardar_orden_fin  0xB702 = el final del bufer; vuelve dos niveles
+C 0x471E el final
+L 0x4725 guardar_mira  CF si no hay que copiar: en el modo 4 (ejecutando el bufer) se ejecuta; si no, se copia la palabra al bufer de 0xA700 (0x4734)
+C 0x4725 modo 4: ejecutar
+C 0x472D 0xB50D distinto de 0: CF
+L 0x4734 guardar_palabra  copia la orden (HL-2) al bufer 0xB702; si pasa de 0xA8FC, error 0x21
+C 0x4734 el final del bufer
+C 0x4741 error 0x21: bufer lleno
+C 0x4746 la palabra de la orden
+L 0x474E salto_saltar  en el modo 1 con 0xB561 y sin 0xB53D, la vuelta salta 3 bytes mas y CF
+C 0x474E modo 1?
+C 0x4754 0xB53D
+C 0x4759 0xB561
+C 0x475E la vuelta + 3
+L 0x4765 salta_4  HL + 4 y vuelve dos niveles
+C 0x4765 +2
+L 0x4767 salta_2  HL + 2 y vuelve dos niveles
+C 0x4767 +2
+L 0x476C escena_empieza  0x47F2, 0x6C31, la escena hecha, 0xB881/0xB870/0xB871 a 0 y el guion de 0xA000 (0x4783)
+C 0x476C 0xB53D = 0: 0x47F2
+C 0x4773 0x6C31
+C 0x4779 a 0
+L 0x4783 guion_a000  0xB524 = 0xA000 (el guion de la escena), 0x4830 y 0x4844
+C 0x4783 por donde va el guion
+L 0x478F guion_paso  cada cuadro: si hay ordenes en 0xA700, esas; si no, modo 1 y el guion de 0xA000 (0x47FC)
+C 0x478F la pila, para salir de golpe
+C 0x4797 0xA700
+C 0x479F modo 1
+C 0x47A9 variable 0x1009 = 0xB510
+L 0x47B5 guion_salto  0xB56C bit 7: 0x47D9; si no, si se ha llegado a 0xB560, se acaba el salto
+C 0x47B5 bit 7
+C 0x47BC 0xB53C
+C 0x47C3 0xB524 >= 0xB560?
+L 0x47CE guion_salto_fin  0xB560 y 0xB56C a 0
+C 0x47CE a 0
+L 0x47D9 guion_salto2  la lectura acabo: 0xEF0B, 0x4D19 con 0xDBC5 y el guion sigue en 0xB560
+C 0x47D9 0xDBC4 bit 0
+C 0x47DE 0xC86D
+C 0x47E1 0x4D19
+C 0x47E8 sigue en 0xB560
+L 0x47F2 guion_cuenta  0xB56C - 1 (0 lo para)
+C 0x47F2 0xB56C
+L 0x47FC guion_escena  ejecuta el guion de 0xB524 (limite 0xA002) hasta una palabra que no sea orden, o hasta que 0xB526 bit 0 lo pare
+C 0x47FC el limite
+C 0x4803 el reloj (0x48B6)
+C 0x4806 saltos
+C 0x4809 el guion
+L 0x480C guion_escena2  una orden
+C 0x480D ejecuta
+C 0x4810 0xB526 bit 0: espera
+C 0x4818 avanza
+C 0x481B la siguiente es orden?
+L 0x4824 guion_espera  bit 0 -> bit 4: se sigue en el cuadro siguiente
+C 0x4824 donde se quedo
+L 0x4830 guion_escena_var  si 0xA000 no es 0xFFxx, 0x54C3 (salvo 0xFF81); variable 0x1001 = 0
+C 0x4830 0xA000
+C 0x483D variable 0x1001 = 0
+L 0x4844 b515_0  0xB515 = 0
+C 0x4844 0
+L 0x4849 guion_tablas  con 0xB50D = 1, ejecuta las listas de 0xB554 (4 de 3 bytes) por la tabla de 0x4CE3
+C 0x4849 0xB50D = 1
+C 0x484E 4 listas
+L 0x4854 guion_tablas2  una
+C 0x4854 activa?
+C 0x485D siguiente
+L 0x4864 guion_tabla  la lista C: su limite de 0x4CE3 y sus ordenes hasta la 0x00
+C 0x4864 0x4CE3 + C * 2
+C 0x4870 el limite
+L 0x4875 guion_tabla2  una orden
+C 0x4875 ejecuta
+C 0x487D hasta la 0x00
+L 0x4882 b508  si 0xB508: 0x7441, 0x71F9 y a 0
+C 0x4882 0xB508
+C 0x4887 0x7441
+L 0x4892 menu_fin  el tiempo (0x48A5), variable 0x1001 y la ventana de 0xB600
+C 0x4892 0x48A5
+C 0x4895 variable 0x1001
+C 0x489B la ventana
+L 0x48A5 tiempo_menu  0xB52C = cuanto ha pasado desde 0xB530 (0xFF si mucho); 0xB530 = ahora (0xDB24)
+C 0x48A5 el reloj
+L 0x48B6 tiempo_guion  0xB52A = cuanto desde 0xB52E; 0xB52E = ahora
+C 0x48B6 el reloj
+L 0x48C7 tiempo_diferencia  A = HL - DE (0xFF si pasa de 255)
+C 0x48C7 resta
+C 0x48D0 0xFF
+L 0x48D3 menu_borra  el menu vacio (0x48E5), 0xB50D = 0, sin guion 1A
+C 0x48D3 0xB549 = 0
+L 0x48E5 menu_vacio  0xB510 = 0; la lista de 0xB400 vacia (0xFF00, 0xFF25) y el texto de 0xB300 (0xFF2B)
+C 0x48E5 0 opciones
+C 0x48E9 0xB502 = 0xB404
+C 0x48F0 0xFF00
+C 0x48F7 0xFF25
+L 0x4900 texto_vacio  0xB504 = 0xB300 y 0xFF2B (fin) en el
+C 0x4900 0xB300
+C 0x4907 0xFF2B
+L 0x4911 menu_tecla2  la tecla 0xDB15
+C 0x4911 0xDB15
+L 0x4916 menu_cuadro  el menu de ordenes: con un registro 1A (0xB516), lee la tecla, elige la opcion y ejecuta su guion
+C 0x4916 0xB51E y 0xB50C: nada
+C 0x491F la semilla
+C 0x4922 0xB516: el registro
+C 0x4928 modo 2
+C 0x4930 0x7228
+C 0x4933 0xB527
+C 0x4939 0xB300 = 0x2B: sin texto
+C 0x4940 la tecla
+C 0x4948 la misma que antes
+C 0x494D 6: la de antes
+L 0x4954 menu_elige  la opcion A (0x514D); con ella, el sonido y 0xB50D = 1
+C 0x4954 0x514D
+C 0x4958 sonido
+C 0x495B 0xB50D = 1
+L 0x4966 menu_cancela  el menu borrado
+C 0x4966 0x48D3
+L 0x4969 menu_ejecuta  el guion de la opcion; si se acabo todo, el tiempo y el menu vacio
+C 0x4969 0x4981
+C 0x496C nada pendiente?
+C 0x4978 la semilla
+L 0x4981 menu_guion  el guion del registro 1A (0xA200) hasta la orden 0x00, despues 0x4849 y 0x51FF
+C 0x4981 0xB548 = 0
+C 0x4985 el texto vacio
+C 0x4988 0x4C8F
+C 0x498B el limite
+L 0x4997 tecla_menu  Z si la tecla A es el punto (0x2E) y no hay 0xB740
+C 0x4997 0xB740
+L 0x49A2 menu_guion2  una orden
+C 0x49A3 ejecuta
+L 0x49A6 menu_guion3  la siguiente
+C 0x49A7 orden?
+C 0x49AC hasta la 0x00
+C 0x49B0 las listas
+L 0x49B6 texto_del_guion  una palabra que no es orden: en el modo 2 (menu), es una opcion del menu
+C 0x49B6 modo 2?
+C 0x49BE 0xB511 = 0xFF
+C 0x49C3 0xB50D = 1: apunta la opcion
+C 0x49CA ya estan todas?
+C 0x49D4 0x5209
+L 0x49DF menu_opcion  la opcion nueva (0x5255, 0x51EF); una mas
+C 0x49E0 su sitio en 0xB404
+C 0x49ED 0x51EF
+C 0x49F2 una mas
+# Las condiciones del guion: D' (el D de los registros alternativos) guarda el resultado; 0x4C1A le
+# hace OR de 0x01 (cierto) o 0xFF (falso). La orden 0x09 abre un bloque que acaba en la 0x00; dentro,
+# 0x21 ejecuta lo suyo si D' = 1 y 0x22 si D' = 0xFF; 0x13 corta.
+L 0x4A01 menu_llena  todas las opciones: salta la orden (0x4A10) y una menos
+C 0x4A01 0x4A10
+C 0x4A05 una menos
+L 0x4A0A menu_salta  salta la orden y lo que sigue (0x5294)
+C 0x4A0A salta
+L 0x4A10 menu_salta2  salta la orden y 0x518C
+C 0x4A10 salta
+L 0x4A16 menu_tipo  C = 1 si lo siguiente es la orden 0x05, 2 si es otra; CF si no es orden; Z con la 0x25
+C 0x4A17 salta esta
+C 0x4A1F 0x25
+C 0x4A23 0x05: C = 1
+L 0x4A2B menu_completo  el menu ya tiene todas: segun 0xB548, cuantas se saltan
+C 0x4A2B 0xB548
+C 0x4A35 lo que sigue
+L 0x4A3B menu_completo2  0xB548 = C
+C 0x4A3B lo que sigue
+L 0x4A44 menu_completo3  salta con 0xB50D = 0 y lo vuelve a 1
+C 0x4A44 0xB50D = 0
+L 0x4A51 menu_menos  0xB50E - 1
+C 0x4A51 una menos
+L 0x4A59 opcion_cuenta  0xB510 + 1 y si 0xB50E + 1 era la elegida, 0x4D68
+C 0x4A5A una opcion mas
+C 0x4A61 la elegida?
+C 0x4A69 en el menu?
+C 0x4A71 0xB527: ya elegida
+C 0x4A77 la ultima?
+C 0x4A83 0xB527 = 1 y la orden al bufer
+C 0x4A90 0xB702
+L 0x4A98 orden_7a_b  elegida: todo a 0, 0x518C y 0xB549 = 0x80
+C 0x4A98 la palabra
+C 0x4AA9 0x518C
+C 0x4AB7 error 0x22: orden sin uso
+C 0x4ABC la orden 0x00 se queda: el guion se para en ella
+C 0x4ABF D' a 0 mientras dura el bloque
+C 0x4AC4 el bloque
+L 0x4ACB bloque  las ordenes hasta la 0x00 (0x0005-0x000E y 0x0F-0x1C no cuentan)
+C 0x4ACB una
+L 0x4ACE bloque2  que es lo siguiente
+C 0x4ACE orden?
+C 0x4AD3 0x00: fin
+C 0x4AD6 0x21: si es cierto
+C 0x4ADA 0x22: si es falso
+C 0x4ADE 0x13: corta
+C 0x4AE3 menos de 5: fin
+C 0x4AE6 0x0F-0x1C: fin
+C 0x4AED orden 0x66: Y de la condicion siguiente con la de antes
+C 0x4AF2 la condicion
+C 0x4AF6 Y
+C 0x4AFC orden 0x69: O negado
+C 0x4B01 la condicion
+C 0x4B05 -D' O D'
+L 0x4B0D bloque_si  0x21: si D' = 1, lo de dentro (0x51AE)
+C 0x4B0D salta la orden
+C 0x4B0F D'
+L 0x4B18 bloque_no  0x22: si D' = 0xFF, lo de dentro
+C 0x4B18 salta la orden
+C 0x4B1A D'
+L 0x4B21 bloque_ejecuta  0x51AE
+C 0x4B21 ejecuta
+L 0x4B24 bloque_salta  salta hasta la 0x00, la 0x21/0x22 siguiente o la 0x13 (con bloques dentro)
+C 0x4B24 salta una
+C 0x4B2A 0x21
+C 0x4B34 0x13
+C 0x4B37 0x0B o 0x09: bloque dentro
+L 0x4B3F bloque_dentro  salta el bloque de dentro
+C 0x4B3F 0x4B44
+L 0x4B44 bloque_salta2  salta hasta su 0x00 o 0x13 (anidados)
+C 0x4B44 una
+C 0x4B4C 0x13
+C 0x4B4F 0x0B o 0x09
+L 0x4B57 bloque_dentro2  otro nivel
+C 0x4B57 recursivo
+C 0x4B5C orden 0x25: D' = 0
+C 0x4B61 al bufer si toca
+C 0x4B64 N
+C 0x4B68 la vuelta
+C 0x4B6C 0: nada
+C 0x4B71 la tabla de 0x7927: N - 1
+L 0x4B7C orden_5c_fin  HL
+C 0x4B7C el guion
+C 0x4B7E orden 0x59: variable DE + 1 (si no estaba a 0xFF)
+C 0x4B81 0xB50D = 0
+L 0x4B87 variable_mas  la variable DE + 1, salvo si es 0xFF
+C 0x4B87 su valor
+C 0x4B8C 0xFF: se queda
+C 0x4B91 orden 0x5A: las variables de la lista, a 0, hasta la orden 0x25
+C 0x4B94 0xB50D = 0
+C 0x4B9E la siguiente
+C 0x4BA3 0x25: fin
+L 0x4BA6 salta_orden  HL + 2
+C 0x4BA6 +2
+C 0x4BA9 orden 0x7B: variable = valor
+C 0x4BAD el valor
+C 0x4BB0 0xB50D = 0
+C 0x4BB8 a la variable
+C 0x4BBD orden 0x58: variable = 1
+C 0x4BC0 0xB50D = 0
+C 0x4BC6 1
+C 0x4BCB orden 0x68: la palabra (variable) + el tiempo; si su contador llega a la palabra siguiente, cierto
+C 0x4BCC la variable
+C 0x4BD4 su sitio
+C 0x4BD8 el limite
+C 0x4BE0 no llego
+C 0x4BE3 llego: a 0
+L 0x4BEA mas_tiempo  DE + el tiempo (0x4BF2)
+C 0x4BEA el tiempo
+L 0x4BF2 tiempo_de  A = el tiempo pasado: del menu (0xB52C) o del guion (0xB52A)
+C 0x4BF2 en el menu?
+L 0x4BFD tiempo_menu2  0xB52C
+C 0x4BFD el del menu
+C 0x4C01 orden 0x79: cierto si 0xB545 no es 0
+C 0x4C09 orden 0x50: cierto si la variable es distinta de 0 (lista de variables)
+C 0x4C0C su valor
+L 0x4C11 condicion_lista  la condicion y la siguiente variable mientras haya
+C 0x4C11 0x4C1A
+C 0x4C14 mas?
+L 0x4C1A condicion  CF -> D' |= 0xFF (falso); NC -> D' |= 1 (cierto)
+C 0x4C1A 0xFF o 1
+C 0x4C1D a D'
+C 0x4C22 orden 0x74: 0xB800 y 0xB8A0 a 0 (0x5F bytes)
+C 0x4C2C 0xB8A0
+C 0x4C37 orden 0x52: dos variables distintas
+C 0x4C3E la segunda
+C 0x4C45 iguales: falso
+C 0x4C4C orden 0x51: dos variables iguales
+C 0x4C53 la segunda
+C 0x4C5A iguales: cierto
+C 0x4C5D orden 0x6A: si la palabra esta en la lista de 0xB750 (0x51EF): cierto y 0xB545 + 1
+C 0x4C5F 0xB750
+C 0x4C68 0xB545 + 1 si estaba
+C 0x4C71 salta
+L 0x4C79 listas_borra  0xB552 (12 bytes) a 0
+C 0x4C79 0xB552
+C 0x4C82 orden 0x62: lista de posiciones del fichero 1D hasta 0xFFxx: cada una, una lista de guion (0x4C9C)
+C 0x4C85 0xFFxx: fin
+C 0x4C89 una
+L 0x4C8F listas_quita  las 4 listas de 0xB552 sin activar
+C 0x4C8F 0xB552
+L 0x4C94 listas_quita2  una
+C 0x4C94 +2: activa = 0
+L 0x4C9C lista_carga  si la posicion no esta ya (0x4CF3): su cabecera (4 bytes) y la lista del fichero 1D, en su sitio (tabla de 0x4CE3)
+C 0x4C9C ya esta?
+C 0x4CA2 la cabecera a 0xD300
+C 0x4CAB +2: cual de las 4; mas de 3, error 0x26
+C 0x4CB3 su sitio (0x4CE3)
+C 0x4CC3 la lista
+C 0x4CC6 su entrada en 0xB552: posicion y activa
+L 0x4CDB lee_1d  BC bytes del fichero 1D (+disco) en DE por la cache
+C 0x4CDB fichero 1D
+L 0x4CEB lista_mala  error 0x26 y vuelve dos niveles
+C 0x4CEB error 0x26
+L 0x4CF3 lista_esta  Z si la posicion ya esta en las 4 de 0xB552
+C 0x4CF3 las 4
+L 0x4CF8 lista_esta2  una
+C 0x4CF8 0x4D04
+C 0x4D00 ya estaba: activa otra vez
+L 0x4D04 lista_compara  Z si la entrada (HL) es DE; HL a la siguiente
+C 0x4D04 bajo
+C 0x4D0D orden 0x5F: el registro del fichero 1A (el menu) siguiente = la palabra (0xB522)
+C 0x4D10 la palabra
+C 0x4D13 0xB50D = 0
+L 0x4D19 pide_menu  0xB522 = DE
+C 0x4D19 0xB522
+C 0x4D1E orden 0x60: la ESCENA siguiente = la palabra (0xB540)
+C 0x4D21 la palabra
+L 0x4D24 pide_escena  0xB540 = DE (con 0xB50D = 0)
+C 0x4D24 0xB50D = 0
+C 0x4D2A 0xB540
+C 0x4D2F orden 0x76: la palabra y busca la 0x25 (0x531B); si no esta, para
+C 0x4D32 la palabra
+C 0x4D37 0x531B
+C 0x4D40 orden 0x38: llamada: guarda el sitio con 0xFF76 / 0xFF5E en el bufer (0x5461) y para
+C 0x4D45 0xFF76
+C 0x4D4C 0x5317
+C 0x4D52 0xFF5E
+C 0x4D5C orden 0x77: espera a que acabe el texto (0x739D)
+C 0x4D61 0x739D
+C 0x4D68 orden 0x75: guarda 0xFF77 en el bufer, la palabra (0x4DBB) y para
+C 0x4D6D 0xFF77
+C 0x4D73 0x4DBB
+C 0x4D79 orden 0x78: EL DISCO: la palabra = el disco que hace falta (0xFF = el mismo); mira el metido y lo dice en las variables 0x100A y 0x1010
+C 0x4D81 la palabra
+C 0x4D85 0xFF: el que ya pedia
+C 0x4D89 0xB700 = el disco pedido
+L 0x4D8C disco_mira  lee el sector 0 del disco metido y compara
+C 0x4D8D 0xC301: el numero del disco metido
+C 0x4D96 variable 0x100A = 1 si es el bueno
+C 0x4D9D el bueno: 0xB701 = el, y 0x1010 = 0
+L 0x4DA4 disco_mira2  variable 0x1010 = 1 si no es el bueno (para el texto de cambiar de disco)
+C 0x4DA4 0x1010
+L 0x4DAA disco_mira3  variable 0x100A = 1 (Z) o 0
+C 0x4DAA guarda A
+L 0x4DB0 disco_mira4  0x100A
+C 0x4DB0 la variable
+C 0x4DB8 orden 0x57: escena pedida = la palabra (0x550C) si no hay ya una
+L 0x4DBB pide_escena2  la palabra; si ya hay escena pedida (0xB536), para; si no, 0x550C
+C 0x4DBB la palabra
+C 0x4DC4 0xB536
+C 0x4DCE 0x550C
+C 0x4DD3 orden 0x73: una sola vez por numero (tabla de 0xB770): la primera vez, escena pedida
+C 0x4DD6 BC = numero, DE = la escena
+C 0x4DDA 0xB770 + numero
+C 0x4DE4 menos de 0x10: 0x4E17
+C 0x4DEA orden 0x65: escena pedida (0x4E0E) y, en el modo 1, 0xDBA9 = 0x7F o 0x82 si lo siguiente es esa orden
+C 0x4DF2 0x4E0E
+C 0x4DF9 modo 1?
+L 0x4E01 marca_precarga  0xDBA9 = 0x7F, 0x82 o 0
+C 0x4E01 0x7F o 0x82
+L 0x4E0A marca_precarga2  0xDBA9
+C 0x4E0A guarda
+L 0x4E0E escena_pedida2  0xB51F = 0xAF, al bufer y la palabra
+C 0x4E0E 0xB51F
+C 0x4E14 la palabra
+L 0x4E17 escena_pide  si DE no es 0: la escena (0x4400); si no hay, para
+C 0x4E17 0?
+C 0x4E1D 0x4400
+C 0x4E24 lo siguiente
+L 0x4E2A b51f  0xB51F = 0xAF
+C 0x4E2A 0xAF
+C 0x4E30 orden 0x06: una de las opciones al azar: cuenta las 0x20 (0x4E41), elige (0x4104) y la ejecuta (0x4EA0)
+C 0x4E33 al azar
+C 0x4E38 salta hasta ella
+L 0x4E41 opciones_cuenta  B = cuantas 0x20 hay hasta la 0x12
+C 0x4E41 0
+L 0x4E49 opciones_cuenta2  una mas
+C 0x4E4A 0x12, 0x20
+C 0x4E07 0x82?
+C 0x4E55 orden 0x07: si la variable es menor que el byte de la orden, salta; si no, como la 0x06
+C 0x4E57 0xB50D = 0: guarda
+C 0x4E5C la variable
+C 0x4E60 su valor
+C 0x4E63 menor: sigue
+C 0x4E67 0x11, 0x20
+L 0x4E70 guarda_byte  (HL) = B con 0xB50D = 0
+C 0x4E70 0xB50D
+C 0x4E78 orden 0x0A: la opcion numero (variable) + 1
+C 0x4E7B su valor
+C 0x4E80 salta hasta ella
+C 0x4E89 orden 0x08: la opcion de su byte (y lo guarda)
+C 0x4E8B 0xB50D = 0
+C 0x4E95 salta hasta ella
+L 0x4E9E guarda_byte2  (HL) = B
+C 0x4E9E guarda
+L 0x4EA0 opcion_salta  salta B - 1 opciones (0x4ECE) y ejecuta hasta la 0x25
+C 0x4EA0 B - 1
+L 0x4EA3 opcion_salta2  una
+C 0x4EA5 0x4ECE
+C 0x4EAA las que faltan
+L 0x4EB0 opcion_salta3  ya
+C 0x4EB0 limpia la pila
+L 0x4EB2 opcion_ejecuta  hasta la 0x25
+C 0x4EB2 0x4EB7
+L 0x4EB4 opcion_ejecuta2  una orden
+C 0x4EB4 ejecuta
+L 0x4EB7 opcion_ejecuta3  0x25, menos de 5, 0x0F-0x1C o 0x20-0x22: fin
+C 0x4EB7 orden?
+C 0x4EBC 0x25: fin
+C 0x4EC2 0x0F-0x1C
+C 0x4EC7 0x20-0x22
+L 0x4ECE opcion_busca  salta hasta la siguiente 0x20 (0x52BA)
+C 0x4ECF 0x12, 0x20
+C 0x4EDA orden 0x44: 0xB50F = 1 mientras se ejecuta el bloque hasta la 0x45 o la 0x00
+C 0x4EDF el bloque
+L 0x4EE7 bloque44  una
+C 0x4EE7 ejecuta
+L 0x4EEA bloque44b  hasta la 0x00 o la 0x45
+C 0x4EEA orden?
+C 0x4EF2 0x45
+C 0x4EF9 orden 0x7D: espera a que se pulse el espacio
+C 0x4EFD la tecla
+C 0x4F01 espacio?
+C 0x4F07 orden 0x64: "SPACEKEY" y espera el espacio
+C 0x4F0A 0xB600: ventana
+C 0x4F12 el letrero
+C 0x4F15 la tecla
+C 0x4F1E pulsado: la ventana se borra
+L 0x4F29 letrero_spacekey  una vez (0xB546): "SPACEKEY" de 0x4F45 en 0xD300 y se pinta (0x747C)
+C 0x4F29 escena o guion pendientes: no
+C 0x4F31 0xB546
+C 0x4F39 el texto
+L 0x4F4E espera_inicio  0xB500 = DE / 2 + 1 y para
+C 0x4F4E 0: nada
+C 0x4F51 / 2 + 1
+C 0x4F5C orden 0x6C: espera N cuadros (0xB500): para hasta que se acaben
+C 0x4F5F N
+C 0x4F62 la cuenta
+C 0x4F6A una menos
+C 0x4F74 orden 0x61: para (salvo en el menu)
+L 0x4F7A guion_para  0xB526 |= modo; 0xB50D = 1; en el modo 1 vuelve a la pila de 0xB51A (se acaba el cuadro)
+C 0x4F7A 0xB526
+C 0x4F85 0xB50D = 1
+C 0x4F8A modo 1: sale del guion
+C 0x4F96 orden 0x37: al bufer y 0x5317
+C 0x4F9D orden 0x6D: guarda donde va (0xB560, 0xDBC5, 0xB53C), el sonido de 0xB790 y escena = la palabra (0x60)
+C 0x4FA0 0xB524 -> 0xB560
+C 0x4FA8 0xB516 -> 0xDBC5
+C 0x4FB0 0xB528 -> 0xB53C
+C 0x4FB8 0xC7E4
+C 0x4FC0 orden 0x6E: guarda el menu (0xB53A) y el siguiente = la palabra (0x5F)
+C 0x4FC4 0xB53A
+C 0x4FCB orden 0x86: vuelve a la escena guardada (0x4FDA) y 0xB56C = 0xFF
+C 0x4FCE 0x4FDA
+C 0x4FD7 orden 0x70: vuelve a la escena guardada (0xB53C) con 0xB56C = 1
+L 0x4FDA vuelve_escena  escena = 0xB53C y 0xB53C = 0
+C 0x4FDC 0xB53C
+C 0x4FEF orden 0x71: vuelve al menu guardado (0xB53A)
+C 0x4FF2 0xB53A
+C 0x4FF9 orden 0x6F: salta la palabra de bytes y sigue buscando (0x51B8 con 0x72)
+C 0x4FFD + desplazamiento
+C 0x5000 B = 0, C = 0x72
+C 0x500F 0xB56A: el limite (alto) del guion
+C 0x5016 fuera: error 0x27
+C 0x501B la orden
+C 0x501E 0x89 o mas: error 0x23
+C 0x513C orden 0x87: 0xEF0B
+C 0x5142 orden 0x85: 0xDBBF = 0
+C 0x5147 orden 0x84: 0x54C3
+L 0x514D menu_cifra  A = tecla: 0 = nada (CF); una cifra 0-9: la opcion de ese numero (0x5255) a la lista del menu
+C 0x514D 0: CF
+C 0x5151 0xB527: elegida ya: 0x552D
+C 0x515B cifra?
+C 0x5162 0xDB15 = 0
+C 0x5168 0xB509 = cifra
+C 0x516B la cifra-esima opcion del texto de 0xB300
+C 0x5172 se copia a la lista (0xB502)
+C 0x5183 una opcion mas
+L 0x5189 menu_ya  0x552D
+C 0x5189 0x552D
+L 0x518C opcion_sig  lo siguiente: si es la orden 0x05-0x0E, se ejecuta; si no, salta hasta la 0x25
+C 0x518C orden?
+C 0x5191 0x05-0x0E
+C 0x519C orden 0x05: busca hasta la 0x0F ejecutando, con D' guardado y OR al final
+C 0x519F hasta la 0x0F
+C 0x51A5 D' de antes OR el nuevo
+L 0x51AE hasta_25  salta hasta la 0x25 (0x51B8)
+C 0x51AE C = 0x25
+L 0x51B3 busca_ejecuta  ejecuta la orden y sigue buscando
+C 0x51B4 ejecuta
+L 0x51B8 busca  hasta la orden C o la B (0x52FF); 0x05 abre un bloque hasta la 0x0F; menos de 5, 0x0F-0x1C o 0x20-0x22 acaban
+C 0x51B8 orden?
+C 0x51BD la que se busca
+C 0x51C0 la otra: 0x52FF
+C 0x51C4 menos de 5
+C 0x51C7 0x05: bloque
+C 0x51CB 0x0F-0x1C
+C 0x51D0 0x20-0x22
+L 0x51D7 busca_ejecuta2  ejecuta y sigue
+C 0x51D8 ejecuta
+L 0x51DE busca_bloque  el bloque de la 0x05 hasta su 0x0F
+C 0x51DE salta la orden
+C 0x51E1 C = A + 0x0A
+L 0x51EC busca_encontrada  salta la orden
+C 0x51EC +2
+L 0x51EF esta_en_lista  CF = 0 si las palabras de DE estan en la lista HL (hasta la 0x25); salta la orden
+C 0x51EF hasta la 0x25
+C 0x51FA salta
+L 0x51FF texto_menu_fin  0x5340 con el final del texto y 0x4910
+C 0x51FF 0xB504
+L 0x5209 texto_menu_pon  la palabra (texto de una opcion) al texto de 0xB300 si no esta ya; 0xB508 = 1
+C 0x5209 dentro del limite?
+C 0x5215 ya esta?
+C 0x5219 se copia
+C 0x522A 0xB508 = 1
+L 0x5230 texto_esta  CF si el texto DE ya esta en 0xB300
+C 0x5231 0x5237
+L 0x5237 texto_esta2  recorre 0xB300 hasta la 0x2B
+C 0x5237 0xB300
+L 0x523A texto_esta3  una palabra
+C 0x523A orden?
+C 0x523F 0x2B: fin
+L 0x5247 texto_esta4  compara un texto (0x5270)
+C 0x5247 C = 0xFF
+C 0x5250 salta
+L 0x5255 opcion_n  la opcion numero A de la lista HL (separadas por 0x25, fin 0x2B); CF si no la hay
+C 0x5255 0x2B / 0x25
+C 0x525C la 0x2B: no hay
+L 0x5265 salta_n  salta A tramos (0x52F1)
+C 0x5265 A + 1
+L 0x5268 salta_n2  uno
+C 0x5268 se acabo?
+C 0x526A un tramo
+L 0x5270 compara_textos  compara palabra a palabra DE con HL hasta 0xFFxx; Z/NC si iguales (con la orden C o B al final)
+C 0x5270 bajo
+C 0x5275 alto
+C 0x527B 0xFF: orden
+L 0x5284 compara_orden  las dos acaban en orden
+C 0x5284 C = 0xFF: cualquiera
+L 0x5290 compara_orden2  la de HL es la C?
+C 0x5290 C?
+L 0x5294 salta_opcion  salta lo de esta opcion
+C 0x5294 orden?
+C 0x5299 0x05-0x0E
+L 0x52AD hasta_25b  C = 0x25
+C 0x52AD 0x25
+L 0x52B0 busca_c  hasta la orden C; vuelve con HL en ella
+C 0x52B0 0x52BA
+L 0x52B7 busca_c2  HL en la orden
+C 0x52B7 -2
+L 0x52BA salta_hasta  salta palabras hasta la orden C (o la B) teniendo en cuenta los bloques 0x05-0x0E
+C 0x52BA una palabra
+C 0x52BD alto 0xFF?
+C 0x52C2 la orden
+C 0x52C9 menos de 5
+C 0x52CC 0x05-0x0E: bloque
+C 0x52D0 0x0F-0x1C
+L 0x52D5 salta_bloque  salta el bloque
+C 0x52D5 0x52DC
+L 0x52DA salta_bloque2  +2
+C 0x52DA +2
+L 0x52DC salta_bloque3  hasta su cierre (A + 0x0A)
+C 0x52DD el cierre
+L 0x52EA valor  A = DE si es pequeno (D = 0), o la variable DE (0x53A9)
+C 0x52EA variable?
+L 0x52F1 salta_hasta2  sin bloques: hasta la orden C o B
+C 0x52F1 una palabra
+C 0x52F9 C?
+# LAS VARIABLES DEL GUION (0x53A9 lee, 0x5446 escribe; DE = numero): 0x0234 vale siempre 1; 0x00xx-0x07xx
+# son bits desde 0xB800 (0x04xx en 0xB860, 0x05xx en 0xB870, 0x06xx-0x07xx en 0xB880); 0x08xx bits en
+# 0xBB20 (0xBB50 al escribir); 0xFDxx bits en 0xBB00 (0xBB30 al escribir); 0x10xx bytes en 0xA8A0 (o
+# 0xA850 si xx < 0x80); cualquier otra, error 0x24.
+L 0x52FF encontrada_b  CF: era la orden B
+C 0x52FF CF
+C 0x5301 orden 0x63: salta palabras hasta la siguiente orden
+C 0x5304 0xFF?
+C 0x5307 HL en la orden, A = cual
+C 0x530B el byte bajo
+C 0x5310 alto 0xFF: orden
+L 0x5317 objeto_orden  DE = palabra, A = byte: el objeto de la orden (0x61A4) guardando D'
+C 0x5317 la palabra
+L 0x531B objeto_orden2  A y DE a 0x61A4
+C 0x531B salta
+C 0x5324 0x61A4: objetos
+L 0x532D copia_texto  copia palabras de HL a DE hasta la orden (0xFFxx)
+C 0x532D bajo
+C 0x5330 alto 0xFF: fin
+L 0x533E copia_texto2  HL en la orden
+C 0x533E -1
+L 0x5340 pon_ff2b  0xFF2B en (DE)
+C 0x5340 0x2B
+L 0x5344 pon_ff00  0xFF00 en (DE)
+C 0x5344 0x00
+L 0x5348 pon_ff25  0xFF25 en (DE)
+C 0x5348 0x25
+L 0x534A pon_ff  A' = 0xFF
+C 0x534A alto 0xFF
+L 0x534E pon_palabra  (DE) = A, A'
+C 0x534E bajo
+L 0x5354 ascii_sjis  DE = Shift-JIS de la letra A (espacio 0x8140, coma 0x8143, cifras desde 0x824F, letras desde 0x8260); si no, vuelve dos niveles
+C 0x5354 espacio
+C 0x535A coma
+C 0x5361 cifras
+L 0x5370 ascii_sjis2  letras (mayusculas y minusculas)
+C 0x5370 'A' = 0
+L 0x5378 ascii_sjis3  0-25
+C 0x5378 mas: no
+L 0x5382 ascii_sjis4  base + E
+C 0x5382 suma
+L 0x5388 pon_ascii  la letra A en Shift-JIS en (DE)
+C 0x5388 HL = DE
+L 0x538C pon_cifra  la cifra A (maximo 9) en Shift-JIS en (DE)
+C 0x538C hasta 9
+L 0x5394 pon_cifra2  + '0'
+C 0x5394 ASCII
+L 0x5396 pon_ascii2  a Shift-JIS y guardada
+C 0x5396 0x5354
+L 0x53A0 pon_cadena  la cadena ASCII de (HL) hasta 0 en Shift-JIS en (DE)
+C 0x53A0 0: fin
+C 0x53A3 la letra
+L 0x53A9 lee_variable  A = la variable DE del guion
+C 0x53AA 0x0234: 1
+C 0x53B5 su sitio (0x53C7, C = 0: leer)
+C 0x53BD un byte entero
+L 0x53BF lee_bit  un bit: 0 o 0xFF
+C 0x53BF mascara
+L 0x53C7 sitio_variable  DE = direccion de la variable DE (y A = mascara si es un bit; Z si es un byte); C = 1 al escribir
+C 0x53C8 0x53CD
+L 0x53CD sitio_variable2  por el byte alto
+C 0x53CD 0x08xx
+C 0x53D2 0xFDxx
+C 0x53D6 0x10xx
+C 0x53DD otra: error 0x24
+L 0x53E2 sitio_b800  0x00xx-0x07xx: bits desde 0xB800 (0x5430)
+C 0x53E2 0xB800
+L 0x53EC sitio_bb20  0x08xx: bits en 0xBB20 o 0xBB50
+C 0x53EC leer
+L 0x53F9 sitio_bb00  0xFDxx: bits en 0xBB00 o 0xBB30
+C 0x53F9 leer
+L 0x5404 sitio_bit  byte = numero / 8, bit = numero % 8
+C 0x5404 / 8
+L 0x5407 sitio_bit2  un bit
+C 0x5407 desplaza
+C 0x540E el resto: el bit
+L 0x5417 sitio_bit3  la mascara
+C 0x5417 1 << bit
+L 0x541E sitio_10  0x10xx: byte
+C 0x541E 0x5425
+L 0x5425 sitio_10b  0xA8A0 si xx < 0x80, si no 0xA850
+C 0x5425 0x80?
+L 0x5430 grupo_b8  segun D: base 0xB800 (0-3), 0xB860 (4), 0xB870 (5) o 0xB880 (6-7), y B = lo que se resta
+C 0x5430 0-3
+C 0x5437 4
+C 0x543C 5
+L 0x5446 pon_variable  la variable DE = A (byte o bit)
+C 0x5447 C = 1: escribir
+C 0x544F un byte
+L 0x5452 pon_bit  el bit a 1 si A no es 0
+C 0x5453 0 o la mascara
+C 0x5459 se cambia el bit
+L 0x5461 pon_de  (HL) = DE y HL + 2
+C 0x5461 bajo
+C 0x5466 SIN LLAMADA: el bit 0xFDxx + 0x30 a 1
+C 0x546C + 0x30
+L 0x547A bits_fd_junta  0xB567 bit 0 y los bits 0xBB30 (los escritos) sobre los de 0xBB60; 0xBB30 a 0
+C 0x547A 0xB567
+C 0x5480 0x2F bytes a 0
+L 0x5486 bits_fd_junta2  la primera vez copia; despues OR
+C 0x5487 bit 0
+C 0x548C 0xBB30 -> 0xBB60
+L 0x5497 bits_fd_pasa  los bits acumulados (0xBB60) pasan a ser los de lectura (0xBB00) y se borran
+C 0x549B bit 0
+C 0x549D 0xBB60 -> 0xBB00
+C 0x54A6 a 0
+L 0x54AC copia_30  0x30 bytes
+C 0x54AC 0x30
+L 0x54B5 or_30  0x30 bytes con OR
+C 0x54B6 0x30
+L 0x54B9 or_30b  uno
+C 0x54B9 OR
+L 0x54C3 guarda_estado  si no hay vuelta pendiente: el estado del sonido (0xBC00), 7 palabras de 0x54FE a 0xBC30, 0xB800 a 0xB900 y 0xBD80 a 0xBD00
+C 0x54C3 0xB53C
+C 0x54CA el sonido a 0xBC00
+C 0x54CD 7 variables de 0x54FE
+C 0x54E7 0x100 bytes de 0xB800 a 0xB900
+C 0x54F2 0x80 de 0xBD80 a 0xBD00
+L 0x54D5 guarda_estado2  una palabra
+C 0x54D5 su direccion
+C 0x54DD 2 bytes
+L 0x550C pide_escena3  la escena DE a la lista de 0xB50A
+C 0x550C 0: nada
+C 0x5510 la lista
+L 0x551C copia_bd80  el texto HL a 0xBD80 con 0xFF25
+C 0x551C 0xBD80
+L 0x5521 copia_bdc0  el texto HL a 0xBDC0 con 0xFF25
+C 0x5521 0xBDC0
+L 0x5524 copia_texto25  copia y 0xFF25
+C 0x5525 copia
+L 0x552D escribe  EL JUGADOR ESCRIBE: una letra (0x7A7D), borrar (0x0D = acabar), cifras y letras al texto de 0xB740
+C 0x552D 0x562C
+C 0x5530 sitio?
+C 0x5539 la tecla
+C 0x5540 RETURN: acaba
+C 0x5545 la letra (0x5583)
+C 0x554A la ventana
+C 0x5556 sitio
+C 0x555A el cursor
+L 0x5560 escribe_fin  acaba: 0xFF2B al final, 0xB740 = 0, la lista de 0xB750 y la ventana
+C 0x5560 el cursor fuera
+C 0x5568 0xFF2B
+L 0x556D escribe_fin2  0xB740 = 0
+C 0x556D 0
+C 0x5573 0x55F1
+L 0x557D escribe_ventana  0x562C y 0x7869
+C 0x557D IX
+L 0x5583 escribe_letra  A = tecla: 0x21 y 0x26 (marcas), 0x08 (borrar), cifras y letras a Shift-JIS en (HL)
+C 0x5583 0x21
+C 0x5587 0x26
+C 0x558B 0x08: borrar
+C 0x558F 0x8151 (_)
+L 0x5598 escribe_26  la 0x26 sobre la letra de antes
+C 0x5598 una menos
+C 0x55A0 la de antes
+L 0x55AA escribe_21  la 0x21 sobre la de antes
+C 0x55AA una menos
+C 0x55B2 la de antes
+L 0x55BB escribe_letra2  0xF0 (0x89C6), 0x23 (0x817C), menos de 0x50 (0x82xx), mas (0x83xx)
+C 0x55BB 0xF0
+C 0x55BF 0x23
+C 0x55C3 0x50
+L 0x55CD escribe_f0  0x89C6
+C 0x55CD 0x89C6
+L 0x55D2 escribe_23  0x817C
+C 0x55D2 0x817C
+L 0x55D7 escribe_83  0x83xx
+C 0x55D7 - 0x50
+L 0x55DB escribe_8x  E
+C 0x55DB E
+L 0x55DC escribe_pon  (HL) = DE
+C 0x55DC guarda
+L 0x55DF escribe_mas  una letra mas (0xB744)
+C 0x55DF 0xB744 + 1
+L 0x55E5 escribe_menos  una letra menos; CF si no habia
+C 0x55E5 0xB744
+L 0x55F1 lista_b750  0x55FB con 0xB750 y 0xFF2B
+C 0x55F2 0xB750
+L 0x55FB lista_b750b  15 entradas
+C 0x55FB 15
+C 0x5600 el texto N
+C 0x5607 su primera palabra
+C 0x560E (salta 0x5610: los 3 bytes 0x01 0x25 0xFF no se ejecutan)
+C 0x5614 a la lista
+C 0x561B el siguiente
+L 0x561F texto_escrito  HL = el texto que se esta escribiendo (0xB744 letras; 0xB68E)
+C 0x561F 0xB744
+L 0x5622 texto_escrito2  el tramo A de 0xB68E (0x5265)
+C 0x5623 0x2B, 0x36
+L 0x562C ventana_d200  la ventana de 0xB680 a 0xD200 (IX) con su +0x13 bit 3 y sin el 6
+C 0x562C 0x20 bytes
+C 0x563A +0x13
+L 0x5645 cursor  el cursor que parpadea donde se escribe (0x81A4 / 0x81A5)
+C 0x5645 la ventana
+C 0x564C 0xB745: cuadros
+C 0x5654 0x81A4 o 0x81A5
+L 0x565A cursor2  lo pone y pinta
+C 0x565A 0x566A
+C 0x5661 0x75B5
+L 0x566A pon_en_9000  (HL) = DE si HL esta en 0x9000-0x97FF
+C 0x566A dentro?
+C 0x5674 dos letras hexadecimales (B, C, en Shift-JIS) -> A; CF si no lo son
+C 0x5679 * 16
+L 0x5685 sjis_hex  la letra Shift-JIS (byte bajo) A -> 0-15; CF si no es hexadecimal
+C 0x5685 cifras
+L 0x568E sjis_hex2  letras A-F
+C 0x568E A-F
+C 0x5694 si lo escrito (0xB750) empieza por "ãƒ‰ã‚¤", 6 parejas de cifras hexadecimales: variable y valor (con su suma de prueba)
+C 0x569A 4 bytes
+L 0x569C clave  compara
+C 0x569C un byte
+C 0x56A4 las 0x18 palabras siguientes a 0xD300
+C 0x56AC 6 parejas -> 6 bytes en 0xD340
+L 0x56B4 clave2  una pareja
+C 0x56B5 B y C: las dos letras
+C 0x56BB a byte
+C 0x56C3 suma de prueba: XOR de los bytes 0, 2, 4 = 0
+C 0x56CA y de los 1, 3, 5 = 0
+C 0x56D1 variable (0xD343, 0xD341) = 0xD344
+L 0x56DF xor3  XOR de 3 bytes alternos; Z si da 0
+C 0x56DF 3
+L 0x56E2 xor3b  uno
+C 0x56E2 xor
+D 0x56E9 0x56ED clave_doi  "ãƒ‰ã‚¤" en Shift-JIS (0x8368, 0x8344): la clave de 0x5694 (4 bytes)
+L 0x56ED pinta_todo  0x5977, el mapa y repintar las 0x60 filas
+C 0x56ED 0x5977
+C 0x56F3 0x87E0: cual de los dos mapas
+C 0x56FB 0x8880 o 0x8080
+L 0x5703 pinta_todo2  0x60 filas (0x5998)
+C 0x5703 0x60
+C 0x570B instala 0x572C en los operandos de 0x579C y 0x57D4 para limpiar, y luego los normales
+C 0x5714 0x5768
+C 0x571F los normales
+C 0x572C una casilla: si esta vacia (0xFF) en la fila 0xE0 par, sale; si no, la borra de los dos mapas
+C 0x5731 la fila 0xE0
+L 0x573C limpia_casilla  la casilla a 0 en los dos mapas y su marca (0x8Cxx)
+C 0x573C el otro mapa
+C 0x5743 a 0
+L 0x5749 repinta_pide  0xB580 = 1: repintar todo
+C 0x5749 1
+L 0x574F repinta_todo  0xB580 = 0, los mapas vacios (0x575B) y 0x87E0 = 0
+C 0x574F 0
+L 0x5753 repinta_todo2  0x575B
+C 0x5753 vacios
+L 0x575B mapas_vacios  0x8000-0x80FF y 0x80C0... (0x5998)
+C 0x575B 0x8000
+C 0x5763 0xC0
+L 0x5768 pinta_cambios  cada cuadro: los objetos (0x59ED) y lo que cambio entre los dos mapas de casillas (0x8100/0x8900), alternando
+C 0x5768 los objetos
+C 0x576B repintar todo?
+C 0x5772 el mapa que toca
+L 0x578A cambios_fila  una fila del mapa 0x8100: las casillas distintas (0x57ED)
+C 0x578A el desplazamiento horizontal (0xDB7F / 8)
+L 0x5797 cambios_casilla  si alguno de los dos mapas tiene algo
+C 0x5797 este o el otro
+C 0x579B (se automodifica: 0x57ED o 0x572C)
+C 0x57A1 hasta la columna 0x1F
+C 0x57A8 la fila siguiente
+C 0x57AF las dos mitades
+L 0x57B5 cambios_otro  el otro mapa
+C 0x57B5 0x8900
+C 0x57BA y borrar el de 0x8880
+L 0x57C2 cambios_fila2  igual con el otro mapa
+C 0x57C2 desplazamiento
+L 0x57CF cambios_casilla2  una
+C 0x57CF los dos
+C 0x57D3 (se automodifica: 0x57FF o 0x572C)
+C 0x57D9 hasta 0x1F
+C 0x57E0 siguiente fila
+C 0x57E7 las dos mitades
+L 0x57ED casilla_cambia  la casilla (HL) del mapa A comparada con la del B: igual, vacia o distinta
+C 0x57ED 0x87E7 = la casilla
+C 0x57F1 la del otro mapa
+C 0x57F7 vacia: 0x58AF
+L 0x57FF casilla_cambia2  lo mismo con los mapas al reves
+C 0x57FF 0x87E7
+C 0x5803 la del otro
+C 0x5809 vacia
+L 0x580F casilla_pinta  la nueva sobre el fondo: guarda el fondo (0x58C9) y pinta (0x581F)
+C 0x580F habia algo?
+C 0x5812 guarda el fondo
+L 0x581F casilla_dibujo  el dibujo (HL): 0xFF = objeto en movimiento (0x58ED); con transparencia (0x8Dxx bit 6) se mezcla con el fondo
+C 0x581F 0xFF?
+C 0x5825 su marca
+C 0x582D 0x5A42: con fondo
+C 0x5833 mezcla (0x426B) y copia al recuadro
+L 0x5846 casilla_opaca  opaca: 0x4255
+C 0x5846 copia
+L 0x584A casilla_igual  la misma: si es transparente, otra vez (por si el fondo cambio)
+C 0x584A 0xFF?
+C 0x584F su marca
+L 0x5859 casilla_encima  algo encima de algo
+C 0x5859 0xFF?
+C 0x585F la marca
+C 0x5868 0x87EB: la capa
+C 0x586F opaca: el fondo guardado
+L 0x587C casilla_encima2  y el dibujo
+C 0x587C la casilla
+L 0x5887 casilla_doble  transparente sobre transparente
+C 0x5887 mezcla
+C 0x588B 0x5A3C
+C 0x5890 la capa
+C 0x5895 el fondo
+L 0x58AF casilla_vacia  se vacia: el fondo guardado otra vez
+C 0x58AF la capa
+C 0x58B5 el fondo de esa casilla
+C 0x58C1 al recuadro
+L 0x58C9 guarda_fondo  la casilla del fondo a un hueco libre de la pagina de trabajo (0x8Cxx)
+C 0x58C9 la capa
+C 0x58CF 0x8C00 + columna
+L 0x58D4 guarda_fondo2  un hueco libre
+C 0x58D4 libre?
+L 0x58DC guarda_fondo3  ocupado, apuntado y copiado
+C 0x58DC ocupado
+C 0x58E5 copia
+L 0x58ED objeto_movil  la casilla de un objeto que se mueve: busca su entrada en la lista de 0x8700
+C 0x58ED columna
+C 0x58F2 0x87DF
+L 0x58F8 objeto_movil2  busca
+C 0x58F8 la anterior
+C 0x58FC su columna
+C 0x5901 la mitad
+C 0x5907 el dibujo y su marca
+C 0x5912 a la lista de 0x87DF
+L 0x591B objeto_movil3  no hay mas: el fondo mezclado y los de encima
+C 0x591C el fondo de la casilla
+C 0x5924 la capa
+C 0x5932 0x5963
+L 0x593A objeto_movil4  los dibujos apilados, uno a uno (0x5950)
+C 0x593A el dibujo
+C 0x5940 hasta 0xDF
+C 0x5946 al recuadro
+L 0x5950 dibujo_apila  opaco: LMMM; transparente: mezcla
+C 0x5950 su marca
+C 0x595D mezcla
+L 0x5963 trabajo_o_casilla  NC: 0x4217; CF: 0x41E8
+C 0x5963 NC
+L 0x5969 limite_columnas  hasta que columna se repinta (maximo 0x1F): en los cp de 0x57A4 y 0x57DC
+C 0x5969 maximo 0x1F
+L 0x5970 limite_columnas2  automodifica
+C 0x5970 los dos cp
+L 0x5977 capa_80  0x87EB = 0x80
+C 0x5977 0x80
+L 0x597D capa_00  0x87EB = 0
+C 0x597D 0
+L 0x5982 copia_40_0  (0, 0x40) a (0, 0) del VDP
+C 0x5982 origen y destino
+L 0x598A copia_0_40  (0, 0) a (0x40, 0)
+C 0x598A al reves
+L 0x5990 copia_cuadro  0x40 x 0x40 con la operacion 3
+C 0x5990 tamano
+L 0x5998 borra_filas  B filas de 8 bytes a 0 desde HL
+C 0x5998 A = 0
+L 0x5999 borra_filas2  8 bytes
+C 0x5999 8 seguidos
+L 0x59AC fundido_2  0x5A3B = 2
+C 0x59AC 2
+L 0x59B2 fundido_1  0x5A3B = 1
+C 0x59B2 1
+L 0x59B8 fundido_0  0x5A3B = 0
+C 0x59B8 0
+L 0x59BD fundido_pon  si no hay ya uno: fundido E (1 aparecer, 2 desaparecer) de los dibujos L-H, cada D cuadros
+C 0x59BD ya hay uno
+C 0x59C2 el tipo
+C 0x59C6 1: desde 0; si no, desde 0x10
+C 0x59CE en marcha
+C 0x59D6 cuantos dibujos
+L 0x59E0 fundido_marca  bit 6 en la marca de cada dibujo (transparente mientras dura)
+C 0x59E0 bit 6
+C 0x59E5 la velocidad
+L 0x59ED fundido_paso  cada D cuadros, un paso (0x5A41 sube o baja); al acabar, quita el bit 6
+C 0x59ED en marcha?
+C 0x59F6 cuenta
+C 0x5A05 tipo
+C 0x5A0B desapareciendo
+L 0x5A17 fundido_paso2  el paso
+C 0x5A17 0x5A41
+L 0x5A20 fundido_aparece  sube hasta 0x0F
+C 0x5A20 + 1
+L 0x5A31 fundido_fin  los dibujos sin el bit 6 y se acaba
+C 0x5A31 bit 6 a 0
+L 0x5A44 objetos_vacios  0x8E00 (0x1DF bytes) a 0
+C 0x5A44 0x8E00
+L 0x5A4D objetos_quitar  la lista de movimiento y los 15 objetos de 0x8E00 fuera (0x6264)
+C 0x5A4D 0x5A68
+C 0x5A50 15 objetos
+L 0x5A56 objetos_quitar2  uno
+C 0x5A56 activo?
+C 0x5A60 +0x20
+L 0x5A68 movimiento_vacio  0x8700 = 0x8702 (la lista vacia); con 0xB580, los objetos tambien
+C 0x5A68 repintar todo?
+C 0x5A6F la lista
+L 0x5A76 objeto_empieza  el objeto de la escena (A = 1): su animacion desde el principio
+C 0x5A76 A = 1
+L 0x5A78 objeto_empieza2  busca el objeto A (0x61EB); estado 0x30 salvo los de 1, 7, 0x31
+C 0x5A78 0x61EB
+C 0x5A7E +0: el estado
+L 0x5A91 objeto_estado30  0x30
+C 0x5A91 0x30
+L 0x5A95 objeto_empieza3  +0x1D solo el bit 4; +0x0B/+0x0C = el principio de la animacion
+C 0x5A95 +0x1D
+C 0x5A9D por donde va la animacion
+C 0x5AA3 +0x13 = 0: el numero del objeto, del registro
+L 0x5AAD objeto_numero  +0x13 = el byte 0x0B del registro + 1
+C 0x5AAD el registro
+L 0x5AB7 objeto_numero2  + 1
+C 0x5AB7 +0x13
+L 0x5ABD escena_ordenes  las ordenes 0xE9 del registro de la escena (desde 0x9806) hasta 0xE0
+C 0x5ABD 0xB5D6 bit 0: no
+C 0x5AC3 0x9800 + 0x9806
+L 0x5ACB escena_ordenes2  un byte
+C 0x5ACB 0xE9: 0x5D55
+L 0x5AD7 animacion  la animacion del objeto IX: un byte < 0xE0 es un dibujo (con su posicion), 0xE0-0xFF ordenes
+C 0x5AD7 por donde va
+C 0x5ADB 0xE0 o mas: orden
+L 0x5AE1 animacion_dibujo  +7 = el dibujo y su registro (0x5D20)
+C 0x5AE1 +7
+C 0x5AE7 +0 = 0x40: solo uno
+L 0x5AEE animacion_dibujo2  donde pintarlo (0x616E)
+C 0x5AEE 0x616E
+C 0x5AF2 estado 7 o 0x31: 7; si no, 1
+L 0x5B01 animacion_estado  +0
+C 0x5B01 guarda
+L 0x5B04 animacion_pos  el dibujo: desplazamiento (+5/+6), posicion (+3/+4) y, si no es 0xFFFF, otra (+1/+2)
+C 0x5B05 la palabra
+C 0x5B11 dos palabras
+L 0x5B25 animacion_pos2  dentro del recuadro (0x5B34); con +0x0D = 0, el siguiente
+C 0x5B25 0x5B34
+L 0x5B2F animacion_uno  +3 = 1
+C 0x5B2F 1
+L 0x5B34 recorta  los objetos 0xB4, 0x90-0xA3 y 0xE0-0xE3 se recortan al recuadro (0x5B5E, 0x5B6A, 0x5B80)
+C 0x5B34 0xB4
+C 0x5B3B 0x90-0xA3
+C 0x5B41 0xE0-0xE3
+L 0x5B46 recorta2  B, C = la posicion
+C 0x5B46 +1/+2
+L 0x5B5E recorta_izq  x por la izquierda
+C 0x5B5E + desplazamiento
+L 0x5B65 recorta_izq2  al borde
+C 0x5B65 el borde
+L 0x5B6A recorta_der  x por la derecha
+C 0x5B6A el borde derecho
+L 0x5B7B recorta_mueve  B - A
+C 0x5B7B resta
+L 0x5B80 recorta_arriba  y por arriba
+C 0x5B80 + desplazamiento
+L 0x5B87 recorta_arriba2  al borde
+C 0x5B87 el borde
+L 0x5B8F anim_puntero  HL = el puntero de la animacion segun +0x15 (0: +0x0B, 1: +0x0E, 2: +0x10)
+C 0x5B8F +0x15
+L 0x5B9F anim_puntero1  +0x0E
+C 0x5B9F 1
+L 0x5BA6 anim_puntero2  +0x10
+C 0x5BA6 2
+L 0x5BAD anim_guarda  guarda HL en el puntero que toca
+C 0x5BAD +0x15
+L 0x5BBD anim_guarda1  +0x0E
+C 0x5BBD 1
+L 0x5BC4 anim_guarda2  +0x10
+C 0x5BC4 2
+L 0x5BCB anim_orden  0xE0-0xFF por la tabla de 0x5BD8 (vuelve por 0xC26A: CF = 0)
+C 0x5BCB 0-0x1F
+C 0x5BD1 la vuelta: or a / ret
+# ANIMACIONES: bytes 0xE0-0xFF son ordenes (tabla 0x5BD8); 0xEC y 0xED llevan otra tabla detras (16 y 30).
+L 0x5C18 anim_f2  0xF2 n: el sonido n de la tabla de 0xD0FD (0xC76E)
+C 0x5C18 n * 2
+C 0x5C1E 0xD0FD + n * 2
+L 0x5C2A anim_e0  0xE0/0xE5: vuelve de una subanimacion (+0x15); en la principal, se acaba (+0x1D bit 1)
+C 0x5C2A nivel
+C 0x5C30 sube un nivel
+L 0x5C37 anim_fin  +0x1D bit 1: acabada
+C 0x5C37 bit 1
+L 0x5C3C anim_e1  0xE1 n: entra en la subanimacion n (hasta 2 niveles)
+C 0x5C3C nivel 2: no
+C 0x5C45 guarda por donde iba
+L 0x5C4C anim_salta  la animacion n del registro (0x61EB) y sigue alli
+C 0x5C4C 0x61EB
+L 0x5C51 anim_sigue  guarda el puntero y la orden siguiente
+C 0x5C51 guarda
+L 0x5C58 anim_e2  0xE2 n: salta a la animacion n
+C 0x5C58 n
+L 0x5C5C anim_f9  0xF9 d: estado 0x44 y dibujo d
+C 0x5C5C 0x44
+C 0x5C63 +7 = d
+L 0x5C67 anim_avanza  HL + 1 y guarda
+C 0x5C67 +1
+L 0x5C6B anim_fa  0xFA n xx yy: el tiroteo de f45 (0xC5CC): 0xB5DA = n, 0xBA14 = la mira
+C 0x5C6C f45
+C 0x5C75 la mira
+C 0x5C79 el tiroteo
+L 0x5C85 anim_ec  0xEC n: la orden n de la tabla de 0x5C8A
+C 0x5C85 n
+L 0x5CAA anim_ec1  0xEC 1 a b: dibujo al azar entre a y b
+C 0x5CAA la palabra
+C 0x5CAF al azar
+L 0x5CB6 anim_ec2  0xEC 2 x y: posicion (+1/+2)
+C 0x5CB6 la palabra
+L 0x5CC1 anim_ec3  0xEC 3 x y: posicion (+3/+4)
+C 0x5CC1 la palabra
+L 0x5CCA anim_nada  nada (y la siguiente)
+L 0x5CCD anim_ec7  0xEC 7 n a b: el color n de la paleta = a b (0xCD15)
+C 0x5CCD n, a, b
+C 0x5CD4 la paleta
+L 0x5CDA anim_eca  0xEC 0x0A n: 0xB5A3 = n
+C 0x5CDA 0xB5A3
+L 0x5CE2 anim_ecd  0xEC 0x0D n: el dibujo siguiente (de 0 a n-1, en vuelta)
+C 0x5CE2 n
+C 0x5CE4 +7 + 1
+L 0x5CEC anim_ecd2  el dibujo
+C 0x5CEC 0x5AE1
+L 0x5CEF anim_ece  0xEC 0x0E: el numero del objeto (+0x13) del registro
+C 0x5CEF 0x5AB7
+L 0x5CF6 anim_fb  0xFB a b: estado 0x45, +2 = a, +7 = b
+C 0x5CF6 0x45
+C 0x5CFA la palabra
+L 0x5D06 anim_e3  0xE3 a b c d: movimiento (+0x16, +0x19, +0x17, +0x18, +0x1A)
+C 0x5D06 dos palabras
+C 0x5D18 sin pasos: 0x62D4
+L 0x5D20 anim_e4  0xE4 n: la espera del dibujo (+0x0D) = n (o +0x12 en los estados 7 y 0x31)
+C 0x5D20 estado 7?
+C 0x5D2B n
+L 0x5D2F anim_e4b  +0x12
+C 0x5D2F +0x12
+L 0x5D32 anim_espera  +0x0D = A
+C 0x5D32 +0x0D
+L 0x5D38 anim_e7  0xE7/0xF7: estado 0x41 y un rectangulo (0x67A7)
+C 0x5D38 C = 0
+L 0x5D3C anim_e8  0xE8: lo mismo con C = 1
+C 0x5D3C C = 1
+L 0x5D3E anim_rect  B, BC, DE y 0x67A7
+C 0x5D3E 0x41
+C 0x5D45 las palabras
+L 0x5D4F anim_e9  0xE9 a b c d e: 0x6732
+C 0x5D4F 0x5D55
+L 0x5D55 anim_6732  BC, DE y A a 0x6732
+C 0x5D55 las palabras
+C 0x5D5B 0x6732
+L 0x5D60 anim_ea  0xEA n m: un objeto nuevo (0x6237) con estado 0x40, el registro de este y la animacion m
+C 0x5D60 el padre
+C 0x5D6A objeto nuevo
+C 0x5D72 +2 = n
+C 0x5D7C su registro (+9/+0x0A del padre)
+C 0x5D85 +0x13 = n - 0x0F
+C 0x5D8D su animacion
+L 0x5D98 anim_hijo  la animacion n del nuevo objeto
+C 0x5D98 n
+L 0x5DA5 anim_ed  0xED n: la orden n de la tabla de 0x5DAA
+C 0x5DA5 n
+L 0x5DE6 anim_ed1b  0xED 0x1B: f45 0x94AF (la mira)
+C 0x5DE7 f45
+L 0x5DED anim_ed17  0xED 0x17: 0xB5A9 = 0 y 0xB5D9 = 1
+C 0x5DED 0xB5A9
+L 0x5DF4 anim_ed18  0xED 0x18: fuera la mira de f0C, 0x69CB, 0x7EB2, 0x66B7 con 8 y 0xB5A9 = 1
+C 0x5DF5 0xBA00 = 0
+C 0x5DFF 0x66B7
+C 0x5E04 0xB5A9 = 1
+L 0x5E0B anim_b5d9  0xB5D9 = A
+C 0x5E0B guarda
+L 0x5E11 anim_ed0  0xED 0/1: estado 0x30 (o 0x31 si era 7)
+C 0x5E11 0x31?
+L 0x5E20 anim_estado  +0 = A
+C 0x5E20 guarda
+L 0x5E26 anim_ed4  0xED 4: estado 1
+C 0x5E26 1
+L 0x5E2D anim_ed1a  0xED 0x1A: rectangulo negro en 0xB000 de 0x50 x 0x38
+C 0x5E2E posicion y tamano
+L 0x5E36 anim_ed13  0xED 0x13: 0x6538
+C 0x5E37 0x6538
+L 0x5E3D anim_ed12  0xED 0x12: 0x652F y fuera
+C 0x5E3E 0x652F
+L 0x5E42 anim_ed9  0xED 9: el objeto se quita (0x5E4C) y estado 0
+C 0x5E42 0x5E4C
+L 0x5E45 anim_ed2  0xED 2: estado 0
+C 0x5E45 0
+L 0x5E4C objeto_libera  devuelve su capa (0xB5D5) y su registro (0xB582)
+C 0x5E4C la capa
+C 0x5E55 el registro
+L 0x5E60 anim_ed6  0xED 6: estado 7
+C 0x5E60 7
+L 0x5E67 anim_ed3  0xED 3 n: fuera los objetos de numero n (0x5E73)
+C 0x5E67 n
+L 0x5E73 objetos_quita_n  los 15 objetos: si es el n (0x625E), estado 0
+C 0x5E73 15
+L 0x5E79 objetos_quita_n2  uno
+C 0x5E79 activo?
+L 0x5E8B objetos_quita_n3  el siguiente
+C 0x5E8B +0x20
+L 0x5E93 anim_ed8  0xED 8/0x0B: capa 0x80
+C 0x5E93 0x5977
+L 0x5E99 anim_edc  0xED 0x0C: capa 0
+C 0x5E99 0x597D
+L 0x5E9F anim_ed1d  0xED 0x1D: rectangulo de 0xA0 x 0x68 en (8, 8)
+C 0x5EA0 tamano
+L 0x5EA8 anim_ed1c  0xED 0x1C: toda la pantalla (0xEC lineas)
+C 0x5EA8 tamano
+L 0x5EAD anim_ed19  0xED 0x19: 0xB0 x 0x78
+C 0x5EAD tamano
+L 0x5EB0 anim_negro  desde (0, 0)
+C 0x5EB0 origen
+L 0x5EB4 anim_negro2  rectangulo de color 0x88
+C 0x5EB4 0x88
+L 0x5EBE anim_ed7  0xED 7: repinta todo y fuera
+C 0x5EC1 0x5753
+L 0x5ECA anim_ed11  0xED 0x11: 0xDB1E = 1
+C 0x5ECA 1
+L 0x5ECE anim_ede  0xED 0x0E: 0xDB1E = 0
+C 0x5ECE 0
+L 0x5ECF anim_db1e  0xDB1E
+C 0x5ECF guarda
+L 0x5ED5 anim_ed14  0xED 0x14: 0xB5D4 = 1
+C 0x5ED5 1
+L 0x5ED9 anim_ed15  0xED 0x15: 0xB5D4 = 0
+C 0x5ED9 0
+L 0x5EDA anim_b5d4  0xB5D4
+C 0x5EDA guarda
+L 0x5EE0 anim_ed10  0xED 0x10: +0x1D bit 6 a 0
+C 0x5EE0 bit 6
+L 0x5EE7 anim_edf  0xED 0x0F: +0x1D bit 6 a 1
+C 0x5EE7 bit 6
+L 0x5EEE anim_eb  0xEB: copia (0, 0) a (0x40, 0)
+C 0x5EEF 0x598A
+L 0x5EF5 anim_f0  0xF0: desplazamiento de la pantalla (0xB5AC/0xB5AD)
+C 0x5EF5 -x * 4
+C 0x5EFC (automodifica el sub de 0x5F20)
+C 0x5EFF y la y en el de 0x5F0F
+C 0x5F09 x = +2 * 4 + byte - desplazamiento + la esquina * 4
+C 0x5F1A y = +1 * 4 + byte - desplazamiento
+C 0x5F23 BC = la palabra
+C 0x5F27 + la esquina * 2
+C 0x5F32 un objeto nuevo (0x6216) de estado 0x47
+C 0x5F3B posicion y +0x19/+0x1A = BC
+C 0x5F47 espera 8, tamano 2 x 2
+C 0x5F53 0x7EA3
+C 0x5F56 0xB5AB = 1
+L 0x5F5E anim_ed5  0xED 5: repinta, los objetos de estado 1 fuera, capa 0 y 0xB5D5 = 1
+C 0x5F61 repinta
+C 0x5F64 15 objetos
+L 0x5F6A anim_ed5b  uno: estado 1 -> 0
+C 0x5F6A estado
+L 0x5F75 anim_ed5c  el siguiente
+C 0x5F75 +0x20
+C 0x5F7C capa 0
+L 0x5F84 anim_saca_ix  IX de la pila
+C 0x5F84 IX
+L 0x5F86 anim_saca_hl  HL de la pila y la orden siguiente
+C 0x5F86 HL
+L 0x5F8A anim_f1  0xF1: 0xB5D4 = 0 y repinta todo
+C 0x5F8B 0
+L 0x5F94 anim_ee  0xEE a b c d: estado 0x42 y las cuatro palabras a +1-+7 y +0x18
+C 0x5F94 0x42
+C 0x5F98 BC, DE
+C 0x5FA7 BC, DE otra vez
+L 0x5FB9 anim_ef  0xEF n a b m: un objeto nuevo copiado de este (posicion, registro...) con la animacion n y el desplazamiento m
+C 0x5FB9 el padre
+C 0x5FBE n
+C 0x5FC1 BC
+C 0x5FC4 m
+C 0x5FCA un hueco
+C 0x5FD0 estado: 7 o 0x31 se quedan; si no, 0x30
+L 0x5FDB anim_ef2  copia del padre: estado, posicion, +8, el registro y +0x1E/+0x1F
+C 0x5FDB estado
+C 0x5FE8 +8 a +0x0A
+C 0x5FFB +0x1E, +0x1F
+C 0x600A su animacion
+C 0x6012 el numero del objeto
+C 0x6016 la posicion (0x6032)
+L 0x6019 anim_ef3  sigue con el padre
+C 0x6019 +1
+L 0x601F anim_ef_no  no habia sitio
+C 0x601F limpia la pila
+L 0x6021 anim_ef_no2  limpia
+C 0x6021 HL
+L 0x6025 anim_ef_anim  la animacion A del objeto nuevo (0x61EB)
+C 0x6025 0x61EB
+L 0x6032 anim_ef_pos  m = 0: la posicion BC; si no, + BC con signo (0x631E)
+C 0x6032 0: tal cual
+L 0x603C anim_ef_pos2  relativa
+C 0x603C x
+C 0x6046 y
+L 0x6051 anim_ff  0xFF a b: +0x12 = el estado del objeto ab (0x6241)
+C 0x6053 la palabra
+C 0x6058 el objeto
+L 0x6064 anim_f3  0xF3: estado 2 y 0x640B
+C 0x6064 2
+L 0x606B anim_f4  0xF4 a b: posicion nueva y la de antes a +0x17/+0x18
+C 0x606B a, b
+C 0x606E la de antes
+L 0x6081 anim_f4b  0x6475
+C 0x6081 0x6475
+L 0x6084 anim_f6  0xF6 a b c d: fundido de los dibujos del objeto (desde +8) si no hay otro
+C 0x6084 BC, DE
+C 0x6087 ya hay fundido
+C 0x608F los dibujos L-H desde la capa del objeto
+C 0x6098 bit 0: +0x1D bit 7
+C 0x60A1 bit 1: luego se suelta
+C 0x60A7 la velocidad (0x60BB)
+L 0x60A1 anim_f6b  el tipo
+C 0x60A1 bit 1
+L 0x60B8 anim_f6c  sigue
+C 0x60B8 HL
+L 0x60BB fundido_velocidad  la palabra de 0x60D1 (por los bits 4-5 de E) en el operando de 0x60CC
+C 0x60BB bits 4-5
+C 0x60C9 automodifica la llamada de 0x60CC
+D 0x60D1 0x60D7 fundido_tipos  3 rutinas para el fundido: 0x59B8, 0x59AC, 0x59B2 (6 bytes)
+F 0x60D1 w3
+L 0x60D7 anim_fc  0xFC n: +0x1D bit 4 (blanco) = n
+C 0x60D7 n
+L 0x60E3 anim_fc0  bit 4 a 0
+C 0x60E3 0
+L 0x60EA anim_ecb  0xEC 0x0B n: cuenta atras 0xB5A3; al acabar (con 0xB5A8) salta n bytes
+C 0x60EB 0xB5A3
+C 0x60F2 0xB5A8
+L 0x60FC anim_ecb2  el salto
+C 0x60FC n
+L 0x610C anim_ecb3  salta y 0xB5A8 = 1
+C 0x610C HL + n
+L 0x6115 anim_ecb4  aun no: sigue
+C 0x6115 bit 3
+L 0x6121 anim_f8  0xF8 a b: el objeto b con el estado a (0x61A4) y 0x6326
+C 0x6121 a
+L 0x6123 anim_f8b  b
+C 0x6123 b
+C 0x6129 0x61A4
+L 0x6132 anim_fe  0xFE a b c: un dibujo al azar entre b y b+a-1, distinto del de ahora, con espera c
+C 0x6132 la palabra
+C 0x6135 al azar
+L 0x6138 anim_fe2  modulo
+C 0x6138 resta
+L 0x6149 anim_fe3  +7 y la espera
+C 0x6149 +7
+L 0x6157 anim_movimiento  +0x16 = E, +0x17/+0x18 = el byte, +0x0D = E * byte
+C 0x6157 +0x16
+C 0x6165 E * byte
+L 0x616E dibujo_rect  HL = donde pintar el dibujo +7 del registro (tabla de 6 bytes por dibujo desde +2/+4); CF si no cabe
+C 0x616E el dibujo
+L 0x6171 dibujo_rect2  dibujo L
+C 0x6171 * 6
+C 0x6178 el registro
+C 0x6181 +2: ancho
+C 0x6189 +5: alto?
+L 0x61A4 objeto_busca  busca los objetos de numero DE y les pone el estado A' (0x25 = preguntar); CF si no hay
+C 0x61A4 A'
+C 0x61A5 15
+L 0x61AB objeto_busca2  uno
+C 0x61AB activo?
+C 0x61B5 +0x1D bit 2: encontrado
+L 0x61C3 objeto_busca3  bit 2 a 0
+C 0x61C3 bit 2
+L 0x61C8 objeto_estado  si es el (0x625E): +0x14 = A' (o, con 0x25, si esta acabado)
+C 0x61C8 0x625E
+C 0x61CD 0x25: pregunta
+C 0x61D1 +0x14
+L 0x61DA objeto_pregunta  encontrado: CF si esta acabado (+0x1D bit 1)
+C 0x61DA bit 2
+L 0x61E8 objeto_pregunta2  CF
+C 0x61E8 acabado
+L 0x61EB anim_n  HL = la animacion A del registro del objeto (lista desde la palabra +6); CF si no esta
+C 0x61EB el registro
+C 0x61F2 +6: donde empiezan las animaciones
+L 0x61FC anim_n2  busca la A
+C 0x61FC 0x6205
+C 0x6200 su numero
+L 0x6205 anim_salta_fin  salta hasta 0xE0 (fin de una) o 0xE5 (fin de la lista: CF)
+C 0x6205 guarda A
+L 0x6206 anim_salta_fin2  un byte
+C 0x6206 0xE5: fin
+C 0x620C 0xE0
+L 0x6213 anim_no  CF
+C 0x6213 CF
+L 0x6216 objeto_hueco  IX = un objeto libre de los 15 de 0x8E00 (a 0); CF si no hay
+C 0x6216 15
+L 0x621B objeto_hueco2  uno
+C 0x621B libre?
+L 0x6227 objeto_reusa  IX a 0
+C 0x6227 HL = IX
+L 0x622C objeto_hueco3  este
+C 0x622C IX
+L 0x622F objeto_borra  0x1F bytes a 0
+C 0x622F 0x1F
+L 0x6237 objeto_n  el objeto numero A + 0xF0 (0x6241): ese o uno libre
+C 0x6237 + 0xF0
+# LOS OBJETOS: 15 de 0x20 bytes en 0x8E00. +0 estado (0x01/0x07 en marcha, 0x30/0x31 parado, 0x40 hijo,
+# 0x41 rectangulo, 0x42, 0x44, 0x45, 0x47), +1/+2 casilla, +3/+4 tamano, +5/+6 dibujos, +7 dibujo, +8 capa,
+# +9/+0x0A registro, +0x0B-+0x11 punteros de animacion, +0x13 numero, +0x14 estado pedido, +0x1D bits.
+C 0x6241 15
+L 0x6247 objeto_n2  uno
+C 0x6247 activo?
+L 0x6254 objeto_n3  el siguiente
+C 0x6254 +0x20
+C 0x625B NZ: no esta
+L 0x625E es_objeto  Z si su numero (+0x13) es L + 1
+C 0x625E L + 1
+L 0x6264 objeto_cuadro  cada cuadro, segun el estado: pega sus dibujos (0x6358), mueve (0x62BC), fundido y estado pedido (0x6342)
+C 0x6264 0x47: nada
+C 0x626A 0x41: rectangulo
+C 0x626E 0x42
+C 0x6273 0x40: nada
+L 0x6276 objeto_cuadro2  lo normal
+C 0x6276 al mapa
+C 0x6279 moverse
+C 0x627C fundido
+L 0x6282 objeto_fundido  +0x1D bit 7: al acabar el fundido, estado 0x30
+C 0x6282 bit 7?
+C 0x6287 0x5A43
+L 0x6295 objeto_anima  la animacion y el estado pedido
+C 0x6295 animacion
+L 0x629B objeto_41  el rectangulo (0x67ED); al acabar, estado 0x30
+C 0x629B 0x67ED
+L 0x629F objeto_30  estado 0x30 y la animacion
+C 0x629F 0x30
+L 0x62A5 objeto_45  la rejilla del cargador (0xD014) con +2 y +7
+C 0x62A5 +2, +7
+L 0x62AE objeto_42  con 0xB5D4: la transicion del cargador (0xC573); al acabar, 0xDB1E = 0 y estado 0x30
+C 0x62AE 0xB5D4
+C 0x62B3 0xC573
+L 0x62BC objeto_mueve  pasos (+0x16) y la espera del dibujo (+0x0D); a 0, el dibujo siguiente
+C 0x62BC pasos
+C 0x62C3 la espera
+L 0x62D0 objeto_paso  cada +0x17 cuadros un paso
+C 0x62D0 +0x18: cuenta
+L 0x62D4 objeto_paso2  un paso menos: segun el estado
+C 0x62D4 +0x16
+C 0x62D7 2: desplazamiento de los dibujos
+C 0x62DE 0x44: la mira (0x9400)
+C 0x62E2 si no, la casilla + (+0x1A, +0x19) con signo
+L 0x62FC objeto_paso_dibujo  estado 2: +5/+6 += +3
+C 0x62FC los dibujos
+L 0x630E objeto_paso3  la cuenta otra vez
+C 0x630E +0x17
+L 0x6315 objeto_paso_mira  estado 0x44: f45 con +7 - 1
+C 0x6315 +7 - 1
+L 0x631E con_signo  A de 4 bits con signo (bit 3) a 8 bits
+C 0x631E bit 3
+L 0x6326 objetos_pedidos  el estado pedido de los objetos de numero L
+C 0x6326 15
+L 0x632C objetos_pedidos2  uno
+C 0x632D activo?
+L 0x633E objeto_pedido  si es el
+C 0x633E 0x625E
+L 0x6342 objeto_pedido2  si tiene estado pedido (+0x14), su animacion desde el principio
+C 0x6342 bit 6: no
+C 0x6347 +0x14
+C 0x634C nivel 0
+L 0x6358 objeto_al_mapa  los dibujos del objeto al mapa de casillas (0x63EE), con su capa
+C 0x6358 0x40: 0x66D8
+C 0x6360 0x45: 0x62A5
+C 0x6365 solo 1-7
+C 0x636A la casilla en el mapa
+C 0x6373 los dibujos, el tamano y la capa (D')
+L 0x6387 al_mapa  B x C dibujos de DE al mapa HL (filas de 0x20)
+C 0x6387 vacio
+L 0x638A al_mapa_fila  una fila (sin pasar de 0x8400)
+C 0x638A fuera
+L 0x638F al_mapa_casilla  un dibujo: 0 no se pone; si la casilla esta libre, el dibujo + capa
+C 0x638F 0: transparente entero
+C 0x6393 ocupada?
+L 0x6397 al_mapa_pon  dibujo + capa
+C 0x6397 + D'
+L 0x639B al_mapa_pon2  (HL)
+C 0x639B guarda
+L 0x639C al_mapa_sig  la siguiente
+C 0x639C +1
+C 0x63A1 la fila siguiente
+L 0x63AF al_mapa_encima  ocupada: si lo de debajo es opaco (marca bit 7), se tapa; si no, 0xFF y los dos a la lista de 0x8700
+C 0x63AF lo de debajo
+C 0x63BB opaco
+C 0x63C0 0xFF ya
+C 0x63C4 lo de debajo a la lista
+L 0x63C7 al_mapa_encima2  el nuevo a la lista
+C 0x63C7 + capa
+C 0x63D0 0xFF
+L 0x63D4 lista_8700  apunta (casilla, dibujo) en la lista de 0x8700
+C 0x63D4 guarda
+C 0x63DC llena?
+L 0x63EB lista_8700b  vuelve
+C 0x63EB guarda
+L 0x63EE casilla_mapa  HL = la direccion de la casilla (E, D) en el mapa 0x8000 o 0x8800 (0x87E0)
+C 0x63EE (y + 8) * 0x20
+C 0x63FA + x + 8
+C 0x63FF - 0x8008 + 0x8000
+C 0x6403 el mapa que toca
+L 0x640B anim_f3b  movimiento con tamano y dibujos que se copian a lo libre (0xB582)
+C 0x640B 0x6157
+C 0x6410 el rectangulo del dibujo
+C 0x6416 0x646C
+C 0x6419 la casilla
+C 0x6422 +0x19/+0x12: donde estan los dibujos
+L 0x6435 anim_f3c  +5/+6
+C 0x6435 guarda
+C 0x643B los dibujos a lo libre
+C 0x6449 el segundo
+C 0x6450 lo libre avanza
+C 0x6455 tamano
+L 0x6462 copia_dibujos  B filas de C bytes
+C 0x6462 DE <-> HL
+L 0x6463 copia_dibujos2  una fila
+C 0x6463 C bytes
+L 0x646C suma_lee_bc  BC, DE += BC, y BC otra vez
+C 0x646C BC
+L 0x6475 dibujos_copia  la palabra (x, y en el dibujo) y la espera: copia un trozo del dibujo a lo libre
+C 0x6475 la palabra
+C 0x647C la espera
+C 0x6481 el rectangulo
+C 0x648D fila * ancho + columna
+C 0x649F tamano
+C 0x64A5 donde
+C 0x64B3 lo libre
+L 0x64C2 dibujos_copia2  +5/+6
+C 0x64C2 guarda
+L 0x64C8 dibujos_copia3  una fila
+C 0x64C9 C bytes
+C 0x64CF + ancho
+C 0x64D8 lo libre avanza
+L 0x64E2 dibujos_copia4  sigue
+C 0x64E3 espera
+L 0x64EE anim_ec0  0xEC 0 n ...: una de n palabras al azar y 0xF8
+C 0x64EE 0x64FA
+L 0x64F4 anim_ec5  0xEC 5 n ...: una de n animaciones al azar
+C 0x64F4 0x64FA
+L 0x64FA azar_lista  A = un byte al azar de los n de la lista, distinto del de antes (+0x12)
+C 0x64FA n
+C 0x6503 automodifica el cp de 0x6512
+C 0x6506 al azar
+C 0x650C el de antes: el siguiente
+L 0x6512 azar_lista2  dentro de n
+C 0x6512 (automodificado) n
+L 0x6518 azar_lista3  +0x12 y el byte
+C 0x6518 guarda
+C 0x651E (automodificado) indice
+L 0x6526 negro_b000  rectangulo negro en 0xB000 de 0x50 x 0x38
+C 0x6527 posicion
+L 0x652F negro_1010  en (0x10, 0x10) de 0x58 x 0x88
+C 0x6530 posicion
+L 0x6538 negro_2010  en (0x10, 0x20) de 0x50 x 0x70
+C 0x6539 posicion
+L 0x653F negro  color 0x88
+C 0x653F 0x88
+L 0x6548 anim_ec8  0xEC 8 x y w h x2 y2: copia un rectangulo de la pantalla
+C 0x6548 origen
+C 0x6555 tamano
+C 0x6562 destino (en el ld de 0x6578)
+C 0x6575 copia
+L 0x657E anim_ecf  0xEC 0x0F: copia de (0,0) con la operacion 1
+C 0x657E BC, DE
+L 0x658E objeto_d_fuera  el objeto 0x0D fuera y los mapas vacios
+C 0x658E numero 0x0D
+L 0x6599 sprites_pinta  lee la tabla de sprites de la VRAM (0xF800), pinta en ella (0x65B1) y la devuelve
+C 0x6599 0x65C1
+L 0x65A2 sprites_pinta2  pinta y devuelve
+C 0x65A2 0x65B1
+L 0x65A5 sprites_a_vram  0x400 de 0xD200 a la VRAM 0xF800
+C 0x65A5 0x7C00 * 2
+L 0x65B1 sprites_rect  B lineas de patrones (0x65D6)
+C 0x65B1 0x6611, 0x661E
+L 0x65B7 sprites_rect2  una
+C 0x65B7 0x65D6
+L 0x65C1 sprites_lee  0x400 de la VRAM 0xF800 a 0xD200
+C 0x65C1 VRAM
+L 0x65CD sprites_borra  0xD200 (0x400) a 0
+C 0x65CD 0xD200
+L 0x65D6 sprites_linea  una linea: cada 16 bytes cambia de bloque (0xF0 mas)
+C 0x65D7 0x65E9
+C 0x65DC E': cuenta de 16
+L 0x65E9 sprites_bits  pone o quita los bits de la linea (0x660D, 0x6608)
+C 0x65EA el primer byte
+L 0x65F6 sprites_bits2  bytes enteros de la linea
+C 0x65F6 uno
+C 0x65FC C veces
+L 0x65FF sprites_bits3  el ultimo, parcial
+C 0x65FF mascara del final
+L 0x6608 mas_16  HL + 0x10
+C 0x6608 0x10
+L 0x660D bit_or  (HL) OR D (o AND, segun 0x6611)
+C 0x660D D
+L 0x660E bit_op  (automodificado: or (hl) / and (hl))
+C 0x660F guarda
+L 0x6611 sprites_modo  A = 0: AND (borrar), si no OR (pintar) en el operando de 0x660E
+C 0x6611 0xA6 = and (hl)
+C 0x6619 automodifica
+L 0x661E sprites_linea_prepara  de la posicion (E, D) y el ancho: HL en 0xD200, mascaras de principio y final, bytes enteros
+C 0x661E E' = filas que quedan en el bloque
+C 0x6630 el bloque (bits 4-5 de E y el 3)
+C 0x663A la columna en bytes
+C 0x6653 + 0xD200
+C 0x6659 el bit de inicio
+L 0x6664 mascara_ini  bits a 1 desde el de inicio
+C 0x6664 un 1
+L 0x666C mascara_ini2  el resto a 0
+C 0x666C un 0
+L 0x6672 mascara_ini3  D = mascara de inicio
+C 0x6672 D
+C 0x667A sobra o falta
+C 0x6680 mas de 8: bytes enteros
+L 0x669B mascara_fin  el final
+C 0x669B E = 0
+L 0x66A0 mascara_fin2  bits a 1
+C 0x66A0 uno
+L 0x66A6 mascara_borra  para borrar, las mascaras invertidas
+C 0x66A6 modo
+C 0x66AA invertir
+L 0x66AF mascara_borra2  D
+C 0x66AF E
+L 0x66B5 sprites_color8  color 8 a los sprites (0x66B7)
+C 0x66B5 8
+L 0x66B7 sprites_color  A en los colores de sprites de la VRAM 0xF480 (0x180 bytes)
+C 0x66B7 0x7A40 * 2
+L 0x66C0 objetos_hijos  cada cuadro, los objetos de estado 0x40
+C 0x66C0 15
+L 0x66C6 objetos_hijos2  uno
+C 0x66C6 0x40?
+L 0x66D8 objeto_color  estado 0x40: si +3, cambia el color +2 (de la paleta 8-15) por el +7 (lee la copia de la VRAM 0xF700)
+C 0x66D8 +3: pedido
+C 0x66E1 los dos colores (xor 8)
+C 0x66EF 0x7B80 + color: su copia en la VRAM
+C 0x6712 lee los dos bytes
+L 0x6732 rectangulo  A = tipo, BC, DE: rectangulo animado con sprites (0xB5B1-0xB5BA) dentro del recuadro
+C 0x6735 sin mira
+C 0x6739 0x69E5
+C 0x673F 0xB5B1 = tipo
+C 0x6742 los lados + 1
+L 0x6747 rectangulo2  E
+C 0x6747 E + 1
+L 0x674C rectangulo3  las esquinas de partida (0xB5B3-0xB5BA) en punto fijo
+C 0x674C 0xB5B3, 0xB5B5
+C 0x6757 0xB5B7, 0xB5B9
+C 0x6760 tipo 0-1: sprites de color 8
+C 0x6768 el recuadro: maximo
+C 0x6776 minimo 0x0F de alto
+L 0x677C rectangulo4  minimo 0x2C de ancho
+C 0x677C 0x2D?
+L 0x6783 rectangulo5  en pixeles; tipo 2 nada; 0-1 pinta; 3 lee
+C 0x6783 * 4 y * 2
+C 0x678C tipo
+L 0x6799 rectangulo_lee  lee los sprites
+C 0x6799 0x65C1
+L 0x679C rectangulo_pinta  0x6835
+C 0x679C tipo sin bit 7
+L 0x67A7 rectangulo_mueve  prepara el movimiento de las esquinas hasta (D, E)-(B, C) en 2^n pasos (0x6867)
+C 0x67A7 0xB585 = 1: en marcha
+C 0x67B0 esquina de arriba
+C 0x67BA el paso
+C 0x67C5 la de abajo
+C 0x67D9 2^n pasos
+L 0x67E4 rectangulo_pasos  2^n
+C 0x67E4 * 2
+L 0x67E8 rectangulo_pasos2  0xB5B2
+C 0x67E8 guarda
+L 0x67ED rectangulo_paso  un paso: posiciones (0x689F, 0x6808, 0x68A4), los sprites (0x68B5); CF al acabar
+C 0x67ED las de antes
+C 0x67F3 las nuevas
+C 0x67F6 pinta
+C 0x67FA pasos
+C 0x67FF se acabo
+L 0x6808 rectangulo_suma  cada esquina + su paso
+C 0x6808 0xB5B3
+C 0x6813 0xB5B5
+C 0x681E 0xB5B7
+C 0x6829 0xB5B9
+L 0x6835 rectangulo_dibuja  ancho y alto (0x6854); si no son 0, pinta
+C 0x6835 tamano
+C 0x6842 el modo contrario
+L 0x6848 rectangulo_dibuja2  B y C distintos de 0
+C 0x6848 B
+L 0x6854 rectangulo_tamano  C = ancho, B = alto
+C 0x6854 x
+C 0x685D y
+L 0x6867 paso_esquina  el paso (en punto fijo) de una esquina: (destino - origen) / pasos
+C 0x6867 y
+C 0x6872 x
+L 0x687C paso_div  A / 2^n con su signo en 0xD600
+C 0x687C signo
+L 0x6883 paso_div2  H = A
+C 0x6883 punto fijo
+C 0x688A pasos
+L 0x6890 paso_div3  / 2
+C 0x6890 >> 1
+L 0x6897 paso_signo  negativo si hace falta
+C 0x6897 0xD600
+L 0x689F guarda_esq_vieja  las posiciones de antes a 0xB5C4...
+C 0x689F 0xB5C4
+L 0x68A4 guarda_esq_nueva  las nuevas a 0xB5C3...
+C 0x68A4 0xB5C3
+L 0x68A7 guarda_esq  4 bytes altos
+C 0x68A7 4
+L 0x68AE guarda_esq2  uno
+C 0x68AE ldi
+L 0x68B5 rectangulo_sprites  lee los sprites, borra los lados viejos y pinta los nuevos (0x6937, 0x6916) y los devuelve
+C 0x68B5 lee
+C 0x68BB los jr de 0x695F y 0x6966
+C 0x68C5 lados verticales: borrar
+C 0x68D7 horizontales: borrar
+C 0x68E9 los jr al reves
+C 0x68F3 verticales: pintar
+C 0x6903 horizontales: pintar
+L 0x6916 lado_h  un lado horizontal entre (HL) y (HL+1)
+C 0x6916 modo
+C 0x691E al reves: se cambian
+L 0x6929 lado_h2  el rango
+C 0x6929 0x695B
+L 0x6937 lado_v  un lado vertical
+C 0x6937 modo
+C 0x6940 al reves: se cambian
+L 0x694A lado_v2  el rango
+C 0x694A 0x695B
+L 0x6956 lado_pinta  0x6848
+C 0x6956 pinta
+L 0x695B lado_rango  B = desde, C = largo, cogiendo el menor de los dos extremos
+C 0x695B el primero
+L 0x695F lado_rango2  (automodificado: jr nc / jr c)
+C 0x6961 el otro
+L 0x6962 lado_rango3  el segundo
+C 0x6962 el otro par
+L 0x6966 lado_rango4  (automodificado)
+C 0x6968 el otro
+L 0x6969 lado_rango5  segun C
+C 0x6969 C
+L 0x696E lado_rango6  largo
+C 0x696E resta
+L 0x6973 mira_f0c_pon  si no habia: 0xB5D9 = 0x81, 0x6A6C = 0 y las cajas de la mira (0xBA08-0xBA11)
+C 0x6973 0xB5D9
+C 0x697C 0x81
+C 0x697F 0xBA08
+L 0x6992 mira_f0c  cada cuadro con 0xB5D9: f0C (0x9400) o la mira del motor (0x7CDE)
+C 0x6992 0xB5D9
+C 0x6997 f0C
+C 0x699E 0x7CDE
+C 0x69A4 0xDB6C bit 0: tecla
+C 0x69AD sin tecla: 0
+L 0x69BE mira_estado2  el estado nuevo en 0xBA00 y repintar
+C 0x69BE E
+C 0x69C5 0xB5A9
+L 0x69CB mira_repinta  0x69E5
+C 0x69CB 0x69E5
+L 0x69CE mira_fin  0x69D4 y 0x7D57
+C 0x69CE 0x69D4
+L 0x69D4 mira_f07  con la mira a la vista y f07 en el estado 7: 0x93C2 = 1
+C 0x69D4 0xBA00
+C 0x69D9 f07
+L 0x69E5 mira_sprites_motor  colores y atributos de la mira (0x6A0E si se ve, 0x6A2E si no)
+C 0x69E5 0x6A65
+C 0x69E8 0xBA00
+L 0x69F5 mira_sprites_motor2  color 8 y 0x6A2E
+C 0x69F5 8
+L 0x69FA mira_sprites_motor3  los colores (0x80 bytes de 0xF400)
+C 0x69FA HL
+C 0x69FE 0x80 bytes
+C 0x6A05 los atributos (0x20 bytes) a la VRAM 0xF600
+L 0x6A4E disparo_libre_m  como f0C 0x95FF: el disparo C o uno libre de 0xBA1E; CF si no hay
+C 0x6A4E 3 de 0x18
+L 0x6A55 disparo_libre_m2  uno
+C 0x6A55 el mismo?
+L 0x6A63 disparo_libre_m3  CF
+C 0x6A63 no hay
+L 0x6A65 mira_sonido  con la mira a la vista, una vez (0x6A6C), el sonido 0 de 0xD139
+C 0x6A65 0xBA00
+C 0x6A6B (automodificado) ya sono
+C 0x6A73 sonido 0
+L 0x6A8A mira_sonido2  0x6A6C = 0
+C 0x6A8A guarda
+C 0x6A8E bancos 4-5: la cache
+C 0x6A97 esta?
+C 0x6AA1 no: del disco
+C 0x6AA6 texto (0x0E-0x10) por debajo de 0x5C00: de la VRAM (0x6C1F)
+L 0x6AB2 lee_disco  avisa (0x6AC0) y 0xC36A
+C 0x6AB2 0x6AC0
+L 0x6AC0 aviso_lectura  ficheros 17-19: la musica fuera y 0xDBC4 bit 0; texto: espera al sonido
+C 0x6AC0 17-19?
+C 0x6AC7 la musica fuera
+L 0x6AD5 aviso_texto  ficheros 0x0E-0x13: espera a 0xDBC0
+C 0x6AD5 0x0E-0x13?
+L 0x6ADB espera_sonido  0xDBC0 = 0
+C 0x6ADB espera
+C 0x6AE2 la cache de 0x8000 (0x3E entradas)
+L 0x6AE8 busca_cache2  una: ocupada, mismo fichero, y el trozo dentro
+C 0x6AE9 ocupada?
+C 0x6AEF fichero
+C 0x6AF4 desde
+C 0x6AFF 0xDA02: desplazamiento dentro
+C 0x6B02 + largo
+L 0x6B11 busca_cache3  la siguiente
+C 0x6B11 +8
+C 0x6B19 NZ: no esta
+L 0x6B1B busca_cache4  esta: 0xDA00 = la entrada
+C 0x6B1B IX
+L 0x6B24 de_la_cache  copia de la cache (bancos 4-5) a 0xD300 y de alli al destino (bancos normales)
+C 0x6B29 la entrada
+C 0x6B2F donde esta + desplazamiento
+C 0x6B39 a 0xD300
+C 0x6B41 al destino
+C 0x6B4C graficos (0x23 o mas): bancos normales
+C 0x6B57 en la cache grande?
+C 0x6B60 graficos: bancos 4-5
+C 0x6B6A la cache grande: tabla de 0xBEF8 (0x1F)
+L 0x6B70 busca_cache_g  una
+C 0x6B71 ocupada?
+C 0x6B77 fichero
+C 0x6B7C posicion exacta
+L 0x6B88 busca_cache_g2  la siguiente
+C 0x6B88 +8
+L 0x6B92 de_la_cache_g  de la RAM principal de la pagina 0 (salvo graficos: intercambio, 0x6BCA)
+C 0x6B97 la entrada
+C 0x6B9D RAM principal en la pagina 0
+C 0x6BA7 donde, cuanto
+C 0x6BB4 graficos?
+C 0x6BBD la BIOS otra vez
+L 0x6BCA de_la_cache_g2  graficos: se intercambian (0xDBAC-0xDBB1, 0xDBAB = 1)
+C 0x6BCA bancos 4-5
+C 0x6BD8 0xDBAB = 1: volver a intercambiar luego
+L 0x6BE3 cache_cambia  intercambia otra vez (RAM principal en la pagina 0)
+C 0x6BE3 RAM principal
+L 0x6BED cache_cambia2  0x6C06 con los datos de 0xDBAC
+C 0x6BED HL, DE, BC
+C 0x6BFB la BIOS
+L 0x6C06 intercambia  BC bytes de (HL) y (DE) se cambian
+C 0x6C07 cambia un byte
+L 0x6C15 texto_en_vram  CF si la posicion HL es menor que 0x5C00
+C 0x6C15 HL - 0x5C00
+L 0x6C1F texto_de_vram  BC bytes de la VRAM 0x1A000 + posicion a DE
+C 0x6C1F posicion / 2 + 0xD000
+C 0x6C2B 0xCC1E
+L 0x6C31 b56e_0  0xB56E = 0
+C 0x6C31 0
+L 0x6C36 cada_cuadro2  la vida (0x6CD1), los disparos (0x6C3F) y los bits del guion (0x547A)
+C 0x6C36 0x6CD1
+L 0x6C3F disparos_cuadro  con mira o disparos pendientes: f07 (0x94EE), f45 (0x957E) o 0x7F1E
+C 0x6C3F 0xB59D
+L 0x6C4C disparos_cuadro2  0xB5DA o 0xB56E
+C 0x6C4C 0xB5DA
+C 0x6C55 f07
+C 0x6C5C con f45?
+L 0x6C6A disparos_f45  0xB56E = 0: f45
+C 0x6C6A 0?
+L 0x6C71 disparos_f45b  f45 0x957E
+L 0x6C74 vida_cero  la vida (0xB5A0) y 0xB59E a 0 y fuera la barra
+C 0x6C74 0
+L 0x6C7E vida_resta  la vida - A; si se acaba, 0
+C 0x6C7E 0xB5A0
+C 0x6C87 se acabo
+L 0x6C8C vida_resta2  0x6CBD
+C 0x6C8C variable
+L 0x6C8F vida_sube  la barra pintada (0x6D17); 0xB59F + 10; al pasar de 0xFFFF, vida 0xFF
+C 0x6C8F 0xB5A1: barra pintada?
+C 0x6C96 +10
+C 0x6CA1 0xFF
+L 0x6CA7 vida_llena  vida 0x80 (la mitad) y la variable; sin barra
+C 0x6CA7 0x80
+C 0x6CB2 0xB59D = 0
+L 0x6CBD vida_variable  variable 0x1005 = la vida
+C 0x6CBD 0xB5A0
+C 0x6CC6 cinco nop
+C 0x6CCB 0x1005
+L 0x6CD1 vida_cuadro  el dano pendiente (0xB59D), subir, y la barra si cambio
+C 0x6CD1 dano
+C 0x6CD8 0
+C 0x6CDC la vida
+C 0x6CE1 menos de 0x80: sube
+C 0x6CE6 cambio?
+C 0x6CF3 0x80: la barra fuera
+L 0x6CFE barra_fuera  0xB5A1 = 0 y la barra en negro
+C 0x6CFE 0
+C 0x6D02 rectangulo
+L 0x6D0F mira_motor  SIN LLAMADA: los objetos 0xFDD6 con el estado 0x1B (0x61A4)
+C 0x6D0F 0x1B
+L 0x6D17 barra_pinta  0xB5A1 = 0x63 y la barra de vida: 5 filas de 0x14 bytes de 0x6DB1 a la VRAM y sus bordes
+C 0x6D17 pintada
+C 0x6D1C 5 filas
+C 0x6D3B bordes de 0xFF
+L 0x6D24 barra_fila  una fila
+C 0x6D27 0x14 bytes
+C 0x6D2E la siguiente (0x80)
+D 0x6DB1 0x6E15 barra_vida  el dibujo de la barra de vida: 5 filas de 0x14 bytes (100 bytes)
+F 0x6DB1 20
+L 0x6D62 barra_cambia  si 0xB5A2 lo permite, la parte llena y la vacia (0x6D80, 0x6D88)
+C 0x6D63 cada dos cuadros
+L 0x6D6D barra_cambia2  la vida nueva
+C 0x6D6D guarda
+C 0x6D70 0x80 - vida
+L 0x6D80 barra_llena  el trozo lleno (color 0xAA)
+C 0x6D80 posicion
+L 0x6D88 barra_trozo  rectangulo de A, B de ancho
+C 0x6D88 2 de alto
+C 0x6D93 x + ancho
+L 0x6D97 dano_30  dano 0x30
+C 0x6D97 0x30
+L 0x6D99 dano  dano A, salvo con 0xB881 bit 1 o 0xB566 bit 0 (el LIFE_CNTL del depurador); variable 0x0800 = 1
+C 0x6D9A 0xB881 bit 1: no
+C 0x6DA1 0xB566 bit 0: invencible
+C 0x6DA7 0xB59D
+C 0x6DAB variable 0x0800
+# LAS VENTANAS DE TEXTO: objetos de 0x20 bytes como los de 0x8E00. 0xB5E0 = la del texto (paginas en 0x9000),
+# 0xB620 = la de 0x9400, 0xB600 = la del menu, 0xB680 = la de escribir. 0xB660 = la cola de paginas pedidas.
+L 0x71B0 textos_inicio  la cola de paginas vacia (0xB660), 0xB534 = 0, ventanas paradas
+C 0x71B0 la cola
+C 0x71BC 0xB534: la cabecera
+C 0x71C0 0xB620 = 2
+C 0x71C5 0xB5F2 = 7
+L 0x71CD texto_pendiente  NZ si hay paginas en la cola o una ventana escribiendo
+C 0x71CD la cola
+C 0x71D5 0xB5E0 bit 7
+C 0x71DB 0xB620 bit 7
+L 0x71E1 texto_602  con la variable 0x0602, la pagina 0x18 a la cola; 0xB5E0 de 2 a 0
+C 0x71E1 0x0602
+C 0x71E9 la pagina 0x0018
+C 0x71EF 0xB5E0 = 2?
+L 0x71F9 menu_pinta  sin 0xB741: si hay opciones, la lista; si no, "command:"
+C 0x71F9 0xB741
+C 0x71FE opciones?
+L 0x7204 menu_command  el letrero "command:" (0x72AD) en la ventana (una vez: 0xB549 = 3)
+C 0x7204 0xB741
+C 0x7209 ya puesto
+C 0x720F 0xFF34 y la cadena
+C 0x721D a la ventana
+L 0x7228 menu_opciones  con 0xB549 = 2, las opciones (0x724B) una a una
+C 0x7228 0xB741
+C 0x722D 0xB549
+C 0x7233 sin opciones: "command:"
+L 0x7239 menu_opciones2  "command:" y desde la 1
+C 0x7239 el letrero
+L 0x723E menu_opciones3  una
+C 0x723E 0x724B
+C 0x7243 todas?
+L 0x724B menu_opcion_pinta  la opcion A entre 0x8173 y 0x8174 (los corchetes) en la ventana
+C 0x724B 0xB549 bit 0
+C 0x7253 la opcion A
+C 0x725C 0x8173
+C 0x7267 su texto
+C 0x726A 0x8174
+L 0x7274 ventana_texto  el texto de 0xD300 a la ventana 0xB5E0 (con su estado A) sin perder la posicion
+C 0x7274 0xFF2B al final
+C 0x7278 la ventana
+C 0x727C ocupada: nada
+C 0x7286 guarda la columna y el color
+C 0x729B el estado
+C 0x729F 0x7400
+C 0x72A6 la columna y el color otra vez
+D 0x72AD 0x72B6 command  "command:",0 (el letrero del menu) (9 bytes)
+C 0x72B6 la velocidad del texto
+C 0x72B9 nada pendiente
+C 0x72BD la cola
+C 0x72C5 la ventana 0xB5E0
+C 0x72C8 la de 0x9400
+C 0x72CC fichero 17 + disco: 0x200 a 0xA000
+C 0x72DA fichero 1A + disco: 0x500 a 0xA200
+C 0x72E8 fichero 1D + disco: 0xA00 a 0xA900
+L 0x72F6 pagina_carga  la pagina de la cola: con cabecera 0xFD03-06, a 0x9400 (0x733C); si no, a 0x9000
+C 0x72F6 la cabecera (0x737D)
+C 0x72FE 0xFD03 = 0, 0xFD06 = 1, 0xFD04 = 2, 0xFD05 = 3
+L 0x7317 pagina_9000  0x400 bytes del texto (0x0E/0x11 + disco) en 0x9000 si la ventana esta libre
+C 0x7317 la ventana
+C 0x7320 0x400 del texto
+C 0x732E fuera de la cola
+C 0x7331 2 -> 6
+L 0x733C pagina_9400  0x400 a 0x9400 (0xB533 = la variante)
+C 0x733C la otra ventana
+C 0x7345 0xB533
+C 0x734F del texto
+C 0x7357 libre
+C 0x735B sin f0C
+L 0x735F cola_saca  0xB534 = 0 y la cola corre una
+C 0x735F la cabecera
+C 0x7365 0xB50A - 2
+C 0x736D 0x1E bytes
+L 0x737D pagina_cabecera  DE = los 2 primeros bytes de la pagina (0xB534)
+C 0x737D ya leida
+C 0x7384 2 bytes del texto
+C 0x7393 0xB534
+L 0x739D texto_escribiendo  CF si la ventana 0xB5E0 no esta escribiendo
+C 0x739D bit 7
+L 0x73AA velocidad_texto  media de los cuadros de cada vuelta (0xDBBA) y la velocidad 0xDBBC (0, 1 o 2)
+C 0x73AA maximo 0x10
+L 0x73B3 velocidad_texto2  (3 * media + 0xDBBD) / 4
+C 0x73B3 3 *
+C 0x73BA + 0xDBBD
+C 0x73C1 / 4
+C 0x73CC 9 o mas: 2
+L 0x73D7 velocidad_texto3  menos: 1 o 0
+C 0x73D7 7 o mas: se queda
+L 0x73E2 velocidad_1  1
+C 0x73E2 1
+L 0x73E4 velocidad_0  menos de 4: 0
+C 0x73E4 4?
+L 0x73EA ventana_para  0xB5E0 = 0
+C 0x73EA 0
+L 0x73F1 ventana_texto2  la ventana de 0x9000 sigue escribiendo
+C 0x73F1 2?
+C 0x73F8 0xB549 bit 0
+L 0x73FD ventana_texto3  desde 0x9000
+C 0x73FD 0x9000
+L 0x7400 ventana_texto4  la ventana 0xB5E0 en (8, 0x1E) de 0x80 x 8 lineas
+C 0x7400 la ventana
+C 0x7404 tamano y sitio
+C 0x740A pausa a 0
+L 0x7413 ventana_9400  la ventana 0xB620 con la variante (0xB533) de la tabla de 0x7431
+C 0x7413 pausa a 0
+C 0x7417 0xB533 * 4
+D 0x7431 0x7441 ventanas_9400  4 variantes (sitio y tamano) de la ventana de 0x9400 (16 bytes)
+F 0x7431 4
+L 0x7441 menu_lista  las opciones de 0xB300 numeradas (o con S) en 0xD300 y la ventana del menu (0xB600)
+C 0x7441 de 0xB300 a 0xD300
+L 0x744B menu_lista2  una opcion
+C 0x7450 0x74DD
+C 0x7455 0xFF34
+C 0x745B el numero
+C 0x745E dos 0
+C 0x7463 su texto
+C 0x7467 fin?
+C 0x746D 0xFF25
+L 0x7475 menu_lista3  la ultima
+C 0x7475 sin la ultima 0xFF25
+L 0x747C menu_ventana  0xFF2B y la ventana de 0xB600 (copia de 0x74B7); con 0xB881 bit 2, en otro sitio
+C 0x747C fin
+C 0x747F 0xB600 a 0
+C 0x748C la plantilla
+C 0x7497 0xB881 bit 2
+L 0x74AA menu_ventana2  pinta
+C 0x74AA 0xB608
+D 0x74B7 0x74CB ventana_menu  la ventana del menu: los 0x14 primeros bytes (20 bytes)
+L 0x74CB menu_numero  la cifra B+1 (o la letra S la primera vez con 0xB54F)
+C 0x74CB 0xB54F
+C 0x74D3 la S
+L 0x74DD menu_numeracion  si el menu es el de la lista 0x74F7 o 0x7509, 0xB54F
+C 0x74DD ya
+C 0x74E2 0x74F7
+L 0x74EE menu_numeracion2  0xB54F = esta o no
+C 0x74EE 0x51EF
+D 0x74F7 0x7517 menus_s  dos textos de menu que se numeran distinto (32 bytes)
+C 0x751D +0x13 bit 3: con la segunda forma
+C 0x7524 la posicion y la letra (0x7536)
+C 0x7528 la voz (0x756D)
+C 0x752F 0xB746 bit 0 a 0
+L 0x7536 letra_sitio  la posicion en pixeles: columna (+0x0D) * ancho + x; fila (+0x0C) * alto + y; 0xCF91 la pinta
+C 0x7537 columna * ancho de letra (+0x0B)
+C 0x7540 con pausa (0xDB7D): 4 menos
+L 0x754B letra_sitio2  + x de la ventana
+C 0x754B + x + desplazamiento
+C 0x754F fila * alto (+0x0A)
+C 0x7559 + y
+C 0x7565 0xCF91
+L 0x7568 letra_b746  Z si 0xB746 = 1
+C 0x7568 0xB746 - 1
+L 0x756D letra_voz  en la ventana del texto, a partir de 3 de velocidad: el pitido (0xC8EF) y quien habla se anima (0x7595)
+C 0x756D es 0xB5E0?
+C 0x7579 +0x11 >= 2
+C 0x7582 letra de verdad: el pitido
+C 0x758B el objeto que habla
+C 0x758F +0x19: su numero
+L 0x7595 letra_boca  A = 0x1D (habla) o 0x24 segun +0x0E; CF si no se anima
+C 0x7595 letra?
+C 0x759A +0x0E bit 2: no
+C 0x75A1 bit 1: 0x1D
+L 0x75A8 letra_boca2  0x24
+C 0x75A8 0x24
+L 0x75AC es_letra  CF si D (byte alto) no esta entre 0x81 y 0xA0
+C 0x75AC 0x81 o mas
+C 0x75B1 0xA0 o menos
+L 0x75B5 ventana_cuadro  la ventana IX segun su estado: 1 escribe, 2 nada, 3 0x76A6, 4 0x782C, 5 0x76AB; 6 o mas la abre
+C 0x75B5 A' = el parametro
+C 0x75BB 1: escribir
+C 0x75BF 2: nada
+C 0x75C1 3
+C 0x75C5 4
+C 0x75C9 5
+C 0x75CD 7 o mas
+C 0x75D0 6: abre: +0x13 = A | 0x40, estado 0x81, letras de 10 x 8
+C 0x75E2 desplazamiento 0, sitio DE, tamano BC
+C 0x75F6 el texto HL
+C 0x75FC la columna de partida
+C 0x7608 colores y velocidad (0x7610)
+C 0x760B la borra
+L 0x7610 ventana_valores  +0x19 = 0xFF; velocidad 3; colores 7
+C 0x7610 sin quien habla
+C 0x7614 3
+C 0x761F 7
+L 0x7628 ventana_tamano  tamano en pixeles y +0x16/+0x17
+C 0x7628 0x7636
+L 0x7636 ventana_pixeles  +4 = C * ancho, +5 = B * alto
+C 0x7637 ancho
+C 0x7641 alto
+L 0x764D ventana_escribe  si la fila llego al final, borra; cada (+0x11 + velocidad) cuadros una palabra mas (0x76B4)
+C 0x764D fila
+C 0x7656 0xDB80: de golpe
+C 0x765C +0x10: cuenta
+L 0x7670 ventana_escribe2  la palabra siguiente
+C 0x7670 cuenta a 0
+C 0x7674 por donde va
+C 0x767A una palabra
+C 0x6E15 0xC777: hay que seguir?
+L 0x6E1B precarga_escena  orden 0x82: copia la lista a 0xBDC0, la musica fuera, la cache vacia y la lista (0x6E45); despues lee todo (0xCBEB)
+C 0x6E1B 0xBDC0
+C 0x6E1E la musica fuera
+C 0x6E21 bancos 4-5
+C 0x6E25 0x80F8 a 0
+C 0x6E2E 0x81F1 = 0x100: lo primero libre
+C 0x6E35 la lista
+C 0x6E3E todas las entradas, del disco
+L 0x6E45 precarga_lista  palabras: 0xFFFF fin; 0xFExx tipo = xx - 4; otra = posicion de un registro del tipo
+C 0x6E45 banco 3
+C 0x6E48 la palabra
+C 0x6E4E 0xFFFF
+C 0x6E51 0xFExx
+C 0x6E56 un hueco (0x6F6B)
+L 0x6E63 precarga_tipo  0x81F0 = xx - 4
+C 0x6E63 tipo
+L 0x6E6B precarga_llena  0xDB7C = 8 (error para el depurador)
+C 0x6E6B 8
+L 0x6E72 precarga_una  segun el tipo, por la tabla de 0x6E7A (0: fichero 14, 1: 20, 2: 17 con su guion)
+C 0x6E72 BC = posicion
+L 0x6E80 precarga_14  0x60 bytes del fichero 14 + disco
+C 0x6E82 entrada: ocupada, fichero, posicion, destino
+C 0x6E8D fichero 14
+C 0x6E93 0x60 bytes
+C 0x6E9E lee
+L 0x6EA7 precarga_20  un registro del fichero 20 + disco (su largo de los 2 primeros bytes)
+C 0x6EA9 entrada
+C 0x6EB4 fichero 20
+C 0x6EBC el largo
+C 0x6EC1 lee
+C 0x6EC7 a la RAM principal (0x6FB0)
+C 0x6ECE el registro dice el fichero (+8) y la posicion (+9) de sus graficos
+C 0x6EE1 ya en la cache grande?
+C 0x6EE5 no: tipo 2 (los graficos)
+L 0x6EEA precarga_graficos  los graficos del registro (0x81F5 fichero, 0x81F6 posicion) a la cache grande
+C 0x6EEA entrada
+C 0x6EFA banco 3
+C 0x6EFD fichero de graficos (con disco)
+C 0x6F09 destino
+C 0x6F13 0x81F3 = 0x8200
+C 0x6F1D el largo
+C 0x6F24 lee
+C 0x6F2A a la RAM principal
+C 0x6F2E lo libre avanza
+L 0x6F36 lee_largo  los 2 primeros bytes (el largo) a 0x81F3 y a la entrada (+6/+7)
+C 0x6F38 2 bytes
+C 0x6F3E el largo
+L 0x6F4D precarga_entrada  fichero A (+disco) y destino (0x81F1) en la entrada IX
+C 0x6F4D banco 3
+C 0x6F50 + disco
+C 0x6F56 +1: fichero
+C 0x6F59 +4/+5: destino
+C 0x6F63 0x81F3 = 0x8200
+L 0x6F6B precarga_hueco  un hueco en la cache grande (0x80F8, 0x1F) (0xCBDD)
+C 0x6F6B 0x80F8
+L 0x6F76 precarga_esta  CF = 0 si los graficos de 0x81F5/0x81F6 ya estan en la cache grande
+C 0x6F76 fichero con disco
+C 0x6F7F 0x1F entradas
+L 0x6F87 precarga_esta2  una
+C 0x6F87 ocupada?
+C 0x6F8E fichero
+C 0x6F96 posicion
+L 0x6FA4 precarga_esta3  la siguiente
+C 0x6FA4 +8
+L 0x6FA9 precarga_hueco2  IX = la libre
+C 0x6FA9 CF
+L 0x6FAE precarga_ya  esta
+C 0x6FAE NC
+C 0x6FB0 RAM principal en la pagina 0
+C 0x6FBB cabe por debajo de 0x4000?
+C 0x6FC9 de 0x81F3 al hueco de la RAM principal
+C 0x6FD2 la BIOS
+L 0x6FDA precarga_no_cabe  no cabe: la BIOS, la entrada fuera y error 8
+C 0x6FDA la BIOS
+C 0x6FE3 fuera
+C 0x6FEA error 8 (SCN_BUF_OVER)
+# DESTINOS DE LA ORDEN 0x5C DEL GUION (tabla 0x7927): una por N.
+C 0x795D variable 0x101E = el disco metido + 1
+L 0x7967 orden5c_7967  disco nuevo (0x7973) y 0xBD00 (0xFF bytes) a 0
+C 0x7967 0x7973
+C 0x796A 0xBD00
+L 0x7973 disco_cambiado  si el disco metido no es el de antes (0xDBCB): sus textos a la VRAM (0xC5E2) y las listas fuera
+C 0x7973 0xDBCB
+C 0x797C los textos del disco nuevo
+C 0x7984 0xDBB7 = 1: f0C
+C 0x7987 fichero 0C en 0x9400
+L 0x7995 orden5c_nada  ret
+L 0x7996 orden5c_ef0d  SIN LLAMADA: el sonido 0xEF0D
+C 0x7996 0xEF0D
+L 0x799C orden5c_ef0b  SIN LLAMADA: HL = 0xEF0B y dos nop
+C 0x799C 0xEF0B
+L 0x79A1 orden5c_ret  ret
+L 0x79A2 orden5c_negro  pantalla negra (0x79B0)
+C 0x79A2 apagada
+L 0x79A7 orden5c_negro2  pantalla negra, sin objetos y repinta
+C 0x79A7 apagada
+C 0x79AA sin objetos
+L 0x79B0 pantalla_negra_m  sprites a 0, la pantalla de color 0x88 y encendida
+C 0x79B0 0xF800 a 0
+C 0x79BB rectangulo
+C 0x79C8 espera al VDP
+L 0x79CE orden5c_creditos  los creditos (0xC593)
+L 0x79D1 orden5c_602  variable 0x0602 = 1
+C 0x79D1 A distinto de 0
+L 0x79D9 orden5c_mira  0xB5DD = 1 y 0xB51E = 2
+C 0x79D9 0xB5DD
+C 0x79DE 0xB51E
+L 0x79E4 orden5c_dbc9_1  0xDBC9 = 1
+C 0x79E4 1
+L 0x79E8 orden5c_dbc9_0  0xDBC9 = 0
+C 0x79E8 0
+L 0x79E9 orden5c_dbc9  0xDBC9
+C 0x79E9 guarda
+L 0x79EC orden5c_ret2  ret
+L 0x79ED orden5c_d0e8  pantalla negra con la paleta (0xD0E8)
+L 0x79F0 orden5c_nombre  lo escrito (0xB750) pasa a ser el nombre del protagonista (0x6FF0)
+C 0x79F0 de 0xB750 al texto de 0x6FF0
+C 0x79F9 fin
+L 0x79FD orden5c_ret3  ret
+L 0x79FE orden5c_mira2  la mira de f0C: 0xB5D9 = 1, 0xB51E = 1 y su caja (el recuadro en pixeles)
+C 0x79FE 0x6A6C
+C 0x7A02 en marcha
+C 0x7A09 esquina
+C 0x7A18 tamano
+L 0x7A27 tecla_cifra  0x7A33 = el byte de 0x7A73 + cifra
+C 0x7A27 0x7A73 + A
+L 0x7A34 cursor_pon  con 0x7A33: los objetos 0x0D (y 0xDBCA = 1 si esta)
+C 0x7A34 CF: quitarlo
+C 0x7A36 el cursor
+C 0x7A3E el objeto 0x0D
+L 0x7A4F cursor_pon2  vuelve
+C 0x7A4F HL
+L 0x7A53 cursor_quita  si estaba (0xDBCA): fuera los objetos 0xB5 y 0x0D y el recuadro negro
+C 0x7A53 0xDBCA
+C 0x7A58 0
+C 0x7A5F 0xB5
+C 0x7A6C negro
+D 0x7A73 0x7A7D cifras_cursor  la posicion del cursor de cada cifra 0-9 (10 bytes)
+L 0x7A7D tecla_escribe  la tecla pulsada (0x7AB0) en Shift-JIS: L = el byte bajo y H = 0x83 (katakana); '?' = cancelar; con SHIFT, la siguiente
+C 0x7A7D 0x7A33 = 0
+C 0x7A85 '?': CF
+C 0x7A89 con SHIFT (0x7A9A)
+C 0x7A90 cifra?
+L 0x7A9A tecla_shift  con la tecla de mayusculas (0xDB6C), A + 1 (y la tercera, 0x23)
+C 0x7A9A 0xDB6C bit 0
+L 0x7AA7 tecla_shift2  la tercera de la tabla: 0x23
+C 0x7AA7 tercera?
+L 0x7AB0 tecla_lee  la primera tecla nueva de la matriz (0xDB71 hacia atras): B = fila * 8 + columna, y su letra de la tabla segun el modo
+C 0x7AB0 la ultima fila
+L 0x7AB6 tecla_lee2  una fila
+C 0x7AB6 nuevas
+C 0x7ABE ninguna: CF
+L 0x7AC1 tecla_lee3  la columna
+C 0x7AC1 fila
+L 0x7AC5 tecla_lee4  el bit
+C 0x7AC5 rota
+L 0x7ACC tecla_lee5  fila * 8 + columna; las tablas: alfabeto (0x7AFD/0x7B45), o kana (0xB880 bit 3) JIS (0x7B8D/0x7BD5) o 50 sonidos (0xFCAD: 0x7C1D/0x7C65)
+C 0x7ACC indice
+C 0x7AD3 0xB880 bit 3: kana
+C 0x7AE0 0xFCAD: la disposicion del teclado
+L 0x7AF2 tecla_lee6  A = la letra, L = la otra tabla
+C 0x7AF2 la primera tabla
+C 0x7AF8 la segunda
+D 0x7AFD 0x7CAD teclas  6 tablas de 72 bytes (una por fila y columna de la matriz): letras y kana de cada tecla, con y sin SHIFT (432 bytes)
+F 0x7AFD 8
+L 0x7CAD es_dakuten  Z si A esta en la lista de 0x7CC3 (20 kana que admiten el signo de 0x21)
+C 0x7CAE 0x7CC3
+L 0x7CB8 es_handakuten  Z si A esta en la lista de 0x7CD7 (5 kana)
+C 0x7CB9 0x7CD7
+D 0x7CC3 0x7CD7 kana_dakuten  los 20 kana que admiten dakuten (20 bytes)
+D 0x7CD7 0x7CDC kana_handakuten  los 5 kana que admiten handakuten (5 bytes)
+L 0x7CDE disparos_m  como f0C 0x9637: mueve los 3 disparos; CF si alguno sigue
+C 0x7CDE ninguno
+C 0x7CE2 3
+L 0x7CE8 disparos_m2  uno
+C 0x7CE9 0x7CFB
+C 0x7CED +0x18
+C 0x7CF4 alguno?
+L 0x7CFB disparo_m  un disparo: cuadros, vida, dibujo de 0x7D52
+C 0x7CFB activo?
+C 0x7D05 cuadros
+C 0x7D09 vida
+C 0x7D0E el ultimo paso: +0x16
+L 0x7D19 disparo_m_dibujo  el dibujo del paso al sprite
+C 0x7D19 0x7D52 + paso
+C 0x7D22 su atributo
+L 0x7D38 disparo_m_fin  fuera
+C 0x7D38 el atributo
+C 0x7D42 y = 0xE0
+C 0x7D4A libre
+D 0x7D52 0x7D57 disparo_dibujos  los dibujos de cada paso (5 bytes)
+L 0x7D57 dispara_m  como f0C 0x96B0: cifras 1-9 o U I O / J K L
+C 0x7D57 la mira a la vista?
+C 0x7D5C cifras
+C 0x7D66 letras
+L 0x7D87 dispara_m2  C = casilla + 1: un disparo libre, cuenta, sonido y sprite
+C 0x7D87 + 1
+C 0x7D88 libre?
+C 0x7D8C cuenta
+C 0x7D8F sonido
+C 0x7D93 los 6 bytes de la casilla (0x7EE2)
+C 0x7DA1 numero, 0, 1
+C 0x7DA9 la caja
+C 0x7DBD y, x
+C 0x7DCC vida 4
+C 0x7DD7 el atributo
+C 0x7DE8 los colores
+L 0x7E01 sonido_disparo  el sonido 2 de la tabla de 0xD139
+C 0x7E01 2
+C 0x7E09 la peticion
+L 0x7E1C explosiones  cada cuadro, los objetos 0x47 (disparos del enemigo que se acercan): se pintan con sprites y, si llegan, dano
+C 0x7E1C 0x7E3B y 0xB5AB a 0
+C 0x7E23 15
+L 0x7E29 explosiones2  uno
+C 0x7E29 0x47?
+C 0x7E3A (automodificado) alguno: a la VRAM
+L 0x7E41 explosion  la primera vez borra los sprites; un cuadro menos; al acabar, dano 0x30 y 0xB5A5 = 1
+C 0x7E41 la primera
+C 0x7E48 0x7E3B = 1
+C 0x7E4D +0x0D
+C 0x7E52 llego: dano
+L 0x7E5F explosion2  crece: la caja se abre por los dos lados (+0x19, +0x1A)
+C 0x7E5F 0xB5AB = 1
+C 0x7E64 x - paso
+C 0x7E6D y - paso
+C 0x7E76 ancho + 2 pasos
+C 0x7E82 alto + 2 pasos
+C 0x7E8E 0xB5A9: no se pinta
+C 0x7E93 el rectangulo con sprites
+L 0x7EA3 explosion_color  con explosiones y sin 0xB5A9, sprites de color 0x0E
+C 0x7EA3 0xB5A9
+C 0x7EA8 0xB5AB
+L 0x7EB2 disparos_acaban  los 3 disparos al ultimo cuadro y 0x7CDE
+C 0x7EB4 3
+L 0x7EBD disparos_acaban2  uno
+C 0x7EBD 1 y 1
+L 0x7ECF cuenta_disparos_m  con f07 en el estado 7-9, 0xB5A2 + 1 en BCD
+C 0x7ECF 0x93C4
+L 0x7EDD cuenta_disparos_m2  + 1
+C 0x7EDD BCD
+D 0x7EE2 0x7F1E casillas_disparo  6 bytes por casilla (1-9): caja y posicion del disparo (60 bytes)
+F 0x7EE2 6
+L 0x7F1E disparos_tocan  los disparos contra los blancos (0x7F31); variable 0x0801 = ningun blanco 0xD9/0x20 vivo
+C 0x7F1E 0x7F31
+C 0x7F21 0x7FBE
+C 0x7F27 0x0801
+L 0x7F31 disparos_tocan2  los 3 disparos en su ultimo paso
+C 0x7F31 3
+L 0x7F37 disparos_tocan3  uno
+C 0x7F37 +0x16
+L 0x7F46 disparo_blancos  los 15 objetos blanco (+0x1D bit 4)
+C 0x7F46 15
+L 0x7F4C disparo_blancos2  uno
+C 0x7F4D blanco?
+L 0x7F5E disparo_toca  si cae en su caja (y no estaba tocado)
+C 0x7F5E tocado
+C 0x7F63 caja en pixeles
+C 0x7F7E horizontal
+C 0x7F8C vertical
+L 0x7F9A blanco_tocado  tocado: +0x0D = 1; segun su numero (+0x13): 8 -> variable 0x0803 y dano, 0x0D -> dano, otro -> 0x0802
+C 0x7F9A bit 3
+C 0x7FA2 numero
+C 0x7FAD variable 0x0802
+L 0x7FB5 blanco_tocado8  variable 0x0803
+C 0x7FB5 0x0803
+L 0x7FBB blanco_dano  dano 0x30
+C 0x7FBB dano
+L 0x7FBE blancos_vivos  CF si hay algun objeto de numero 0xD9 o 0x20 (C = cuantos)
+C 0x7FBE 15
+L 0x7FC8 blancos_vivos2  uno
+C 0x7FC8 activo?
+C 0x7FCE numero
+L 0x7FDB blancos_vivos3  el siguiente
+C 0x7FDB +0x20
+C 0x7FDF alguno?
+L 0x7FE4 cuenta_c  C + 1
+C 0x7FE4 uno mas
+C 0x4158 indice * 2
+C 0x4159 HL = la tabla (la vuelta del call)
+C 0x4164 HL a la pila, la vuelta a HL
+C 0x416A la palabra A de la tabla
+C 0x4171 el destino queda en la pila: ret salta
+C 0x419C * 16
+C 0x432B ancho - 4
+C 0x432F copia del VDP, operacion 4
+C 0x436B ancho - 4
+C 0x4372 0xD202
+C 0x4394 alto - 4
+C 0x439B 0xD202
+C 0x43E0 origen y tamano para 0xD1E4
+C 0x59A8 la siguiente fila
+C 0x5B70 + la mitad del ancho del recuadro
+C 0x5B77 se pasa?
+C 0x613B el resto
+C 0x613F el mismo de antes: el siguiente
+C 0x6628 B' = alto
+C 0x662F guarda
+L 0x7680 texto_ff2b  0xFF2B (fin de pagina): si venia de un nombre (0xFD00, +0x1A/+0x1B), vuelve al texto; si no, la ventana se para
+C 0x7680 +0x1B: dentro de un nombre
+C 0x7686 vuelve por donde iba
+C 0x7690 ya no
+L 0x7695 texto_fin  sin pausa y estado 2 (acabada)
+C 0x7695 pausa a 0
+C 0x7698 estado 2
+L 0x769C texto_pon  por donde va (+0x0E/+0x0F) = HL
+C 0x769C guarda
+L 0x76A3 ventana_7  valores (0x7610) y 0x76A6
+C 0x76A3 0x7610
+L 0x76A6 ventana_3  linea nueva (0x77B2)
+C 0x76A7 0x77B2
+L 0x76AB ventana_5  el texto HL y estado 0x81 (escribiendo)
+C 0x76AB HL
+C 0x76AE 0x81
+C 0x76B8 0x0D0A = 0xFF25 (0x7895)
+C 0x76BB alto 0xFF: codigo
+C 0x76C0 0xFD: nombre
+C 0x76C5 0x00: pausa
+C 0x76C8 0xDB7D = 1
+L 0x76CE texto_letra  0x7517
+C 0x76CE pinta
+L 0x76D1 texto_columna  una columna mas; al llegar al ancho (+9), linea nueva (0x77BD)
+C 0x76D1 +0x0D
+C 0x76D8 el ancho
+C 0x76E0 E - 0x25
+C 0x76E3 0x25-0x54 por la tabla; fuera, fin (0x7680)
+C 0x7723 0xFF33 a b: el sonido de la palabra (0xC7D2)
+C 0x7728 0xC7D2
+C 0x772C sigue
+L 0x7723 texto_ff33  0xFF33
+L 0x7732 texto_ff3c  0xFF3C: borra la ventana (0x7869)
+C 0x7732 0x7869
+L 0x7738 texto_ff36  0xFF36: 0xB746 bit 0 y sigue
+C 0x7739 0xB746
+C 0x773F sigue
+L 0x7745 texto_ff3b  0xFF3B a b: el byte de la direccion a = b (0x41D6); con 0xE0 en a, sale
+C 0x7745 DE = direccion, BC = valor
+C 0x7749 (DE) = C
+C 0x774D 0xE0: 0x41CB
+C 0x7755 sigue
+L 0x7758 texto_ff39  0xFF39: centra la linea (busca la 0xFF3A y calcula la columna)
+C 0x7758 linea nueva
+C 0x775D hasta 0x2B o 0x3A
+C 0x7766 cuantas letras
+C 0x776D (ancho - letras) / 2
+L 0x7774 texto_ff39b  / 2
+C 0x7774 +0x0D
+L 0x7779 texto_ff39c  sigue
+C 0x7779 HL
+L 0x777A texto_ff3a  0xFF3A: fin del centrado
+L 0x777D texto_ff35  0xFF35: borra, guarda la ventana (0xB740-0xB744) y copia la de escribir (0xB680)
+C 0x777D sigue
+C 0x7783 0xB744 = 0
+C 0x7787 0xB740 = IX
+C 0x778E 0xB742 = por donde va
+C 0x7797 la ventana a 0xB680
+C 0x77A2 0xB693 bit 3
+L 0x77AA texto_nada  0xFF26-0xFF2A, 0xFF2C, 0xFF38: nada (ret)
+L 0x77AB texto_ff34  0xFF34: columna 0
+C 0x77AB +0x0D = 0
+L 0x77B2 texto_ff2d  0xFF2D: si la columna pasa del margen (+0x13), linea nueva
+C 0x77B2 margen
+L 0x77BD linea_nueva  sin pausa y la linea siguiente (0x77DE); salta una 0xFF25 detras
+C 0x77BD pausa a 0
+C 0x77C0 0x77DE
+C 0x77C3 la siguiente palabra
+C 0x77C7 0xFF25?
+C 0x77D0 salta
+L 0x77D5 texto_ff25  0xFF25: salto de linea
+C 0x77D5 pausa a 0
+L 0x77DE linea_sig  columna = margen y una fila mas; al pasar del alto (+8), sube todo (0x77FB)
+C 0x77DE margen
+C 0x77E6 fila + 1
+L 0x77F3 linea_sube  sube
+C 0x77F3 0x77FB
+L 0x77FB sube_texto  el texto de la ventana sube una fila (copia con el VDP) y la de abajo se borra
+C 0x77FB sitio
+C 0x7802 en pixeles
+C 0x7805 tamano
+C 0x7814 0xCCBA
+C 0x781A la de abajo
+L 0x7821 ventana_guarda_estado  +0x18 = el estado y 0x84
+C 0x7821 guarda
+C 0x7827 0x84
+L 0x782C ventana_4  vuelve al estado guardado
+C 0x782C +0x18
+L 0x7834 texto_ff2e  0xFF2E c: color c (guarda el de antes en +0x14)
+C 0x7834 guarda
+C 0x783A el nuevo
+L 0x7843 texto_ff2f  0xFF2F: el color de antes
+C 0x7843 +0x14
+L 0x784C texto_ff30  0xFF30 v: velocidad (4 - v) & 3 + 1 (guarda la de antes)
+C 0x784C guarda
+C 0x7852 4 - v
+L 0x7860 texto_ff31  0xFF31: la velocidad de antes
+C 0x7860 +0x15
+L 0x7869 ventana_borra  la ventana entera en negro (color 0x88) y columna y fila a 0
+C 0x786A sitio y tamano
+C 0x7876 0x88
+C 0x787D a 0
+L 0x7887 rect_negro  rectangulo negro DE
+C 0x7887 HL = DE
+L 0x7890 pausa_0  0xDB7D = 0
+C 0x7890 0
+L 0x7895 crlf  0x0D0A -> 0xFF25
+C 0x7896 0x0D0A?
+C 0x789E 0xFF25
+C 0x78A4 la columna y el estado se guardan
+C 0x78A8 0xFD00: el texto del protagonista (0x791B)
+C 0x78AD por donde va, estado y color
+C 0x78BB +0x19 = quien habla
+C 0x78BF 0x01-0x2E: la tabla de 0x700C
+L 0x78CD nombre_pinta  el nombre (byte de color y letras): con color, linea propia en ese color
+C 0x78CD HL = el nombre
+C 0x78CE 0xFF: sin nombre
+C 0x78D2 el color
+C 0x78DE estado 3
+C 0x78E6 linea nueva
+C 0x78F7 lo pinta
+L 0x78FA nombre_vuelve  el texto, el estado y el color de antes
+C 0x78FA guarda
+C 0x790E la columna
+L 0x791B nombre_00  0xFD00: guarda por donde iba (+0x1A/+0x1B) y sigue en 0x6FF0 (el protagonista)
+C 0x791B guarda
+C 0x7921 0x6FF0
+C 0x6649 (fila * 0x10 + columna) * 8
+C 0x664D + la fila dentro del bloque
+C 0x66F5 direccion de lectura de la VRAM
+C 0x671D R16 = el color
+C 0x672A los dos bytes
+C 0x692C B, C para pintar
+C 0x6932 E
+C 0x6C0D el siguiente
+C 0x6C0F BC veces
+C 0x7F6A x
+C 0x7F70 ancho
+C 0x7F78 alto
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x41C5 0x41C9 relleno_41C5  0x33 repetido; nadie lo lee (4 bytes)
 D 0x4CE3 0x4CEB leido_4CE3  lo nombran f05@4868, f05@4CB4 (8 bytes)
@@ -105,7 +2885,6 @@ D 0x4F45 0x4F4E leido_4F45  lo nombran f05@4F3C (9 bytes)
 D 0x52A3 0x52AD suelto_52A3  nadie lo lee ni lo apunta (10 bytes)
 D 0x54FE 0x550C leido_54FE  lo nombran f05@54CD (14 bytes)
 D 0x5610 0x5613 suelto_5610  nadie lo lee ni lo apunta (3 bytes)
-D 0x56E9 0x56ED leido_56E9  lo nombran f05@5697 (4 bytes)
 D 0x5A3B 0x5A3C leido_5A3B  lo nombran f05@4287, f05@59AE, f05@59B4, f05@59B9 (1 bytes)
 D 0x5A3C 0x5A3D leido_5A3C  lo nombran f05@588B, f05@59BD, f05@59C3, f05@59ED y 4 mas (1 bytes)
 D 0x5A3D 0x5A3F leido_5A3D  lo nombran f05@59DB, f05@59FF (2 bytes)
@@ -119,66 +2898,15 @@ D 0x5BED 0x5C00 saltos_5BED  tabla de saltos detras de la llamada de 0x5BD5 (9 p
 D 0x5C00 0x5C18 saltos_5C00  tabla de saltos detras de la llamada de 0x5BD5 (12 palabras)
 D 0x5C8A 0x5CAA saltos_5C8A  tabla de saltos detras de la llamada de 0x5C87 (16 palabras)
 D 0x5DAA 0x5DE6 saltos_5DAA  tabla de saltos detras de la llamada de 0x5DA7 (30 palabras)
-D 0x60D1 0x60D7 leido_60D1  lo nombran f05@60C3 (6 bytes)
 D 0x6A0E 0x6A2E leido_6A0E  lo nombran f05@69F0 (32 bytes)
 D 0x6A2E 0x6A4E leido_6A2E  lo nombran f05@69F7 (32 bytes)
-D 0x6DB1 0x6DBD leido_6DB1  lo nombran f05@6D1C (12 bytes)
-D 0x6DBD 0x6DD4 leido_6DBD  lo nombran f44@6DAA (23 bytes)
-D 0x6DD4 0x6DE0 leido_6DD4  lo nombran f44@6DC8, f44@6DCF (12 bytes)
-D 0x6DE0 0x6DEA leido_6DE0  lo nombran f44@6C32, f44@6CA1, f44@6CAF, f44@6CBD y 2 mas (10 bytes)
-D 0x6DEA 0x6DF8 leido_6DEA  lo nombran f44@6C3B, f44@6CAA, f44@6CB8, f44@6CC6 y 2 mas (14 bytes)
-D 0x6DF8 0x6E15 leido_6DF8  lo nombran f44@6160 (29 bytes)
 D 0x6E7A 0x6E7D saltos_6E7A  tabla de saltos detras de la llamada de 0x6E77 (1 palabras) y un byte
 D 0x6E7D 0x6E80 saltos_6E7D  tabla de saltos detras de la llamada de 0x6E77 (1 palabras) y un byte
-D 0x72AD 0x72B4 leido_72AD  lo nombran f05@7217 (7 bytes)
-D 0x72B4 0x72B6 leido_72B4  lo nombran f08@729F, f08@72AB, f08@7301, f08@730D (2 bytes)
-D 0x7431 0x7441 leido_7431  lo nombran f05@741F (16 bytes)
-D 0x74B7 0x74C6 leido_74B7  lo nombran f05@748C (15 bytes)
-D 0x74C6 0x74CB leido_74C6  lo nombran f08@74B0 (5 bytes)
-D 0x74F7 0x74FE leido_74F7  lo nombran f05@74E2 (7 bytes)
-D 0x74FE 0x7509 leido_74FE  lo nombran f08@712A, f08@7374 (11 bytes)
-D 0x7509 0x750E leido_7509  lo nombran f05@74EB (5 bytes)
-D 0x750E 0x7511 leido_750E  lo nombran f08@72AF (3 bytes)
-D 0x7511 0x7517 leido_7511  lo nombran f08@7308, f08@7310 (6 bytes)
 D 0x7A33 0x7A34 leido_7A33  lo nombran f05@7A2F, f05@7A36, f05@7A7E (1 bytes)
-D 0x7A73 0x7A7D leido_7A73  lo nombran f05@7A2A (10 bytes)
-D 0x7AFD 0x7B00 leido_7AFD  lo nombran f05@7AD8 (3 bytes)
-D 0x7B00 0x7B01 leido_7B00  lo nombran f05@6A05, f05@7D3C, f05@7DD9, f0C@9593 y 2 mas (1 bytes)
-D 0x7B01 0x7B08 leido_7B01  lo nombran f05@7D26, f0C@967F (7 bytes)
-D 0x7B08 0x7B14 leido_7B08  lo nombran f0C@957C (12 bytes)
-D 0x7B14 0x7B23 leido_7B14  lo nombran f05@6745, f08@7B0B (15 bytes)
-D 0x7B23 0x7B45 leido_7B23  lo nombran f08@7B1E (34 bytes)
-D 0x7B45 0x7B57 leido_7B45  lo nombran f05@7ADB (18 bytes)
-D 0x7B57 0x7B80 leido_7B57  lo nombran f0D@8AAB (41 bytes)
-D 0x7B80 0x7B88 leido_7B80  lo nombran f04@CD1B, f05@66EF (8 bytes)
-D 0x7B88 0x7B8D leido_7B88  lo nombran f08@72E1 (5 bytes)
-D 0x7B8D 0x7B9D leido_7B8D  lo nombran f05@7AE4 (16 bytes)
-D 0x7B9D 0x7BAD leido_7B9D  lo nombran f08@7B92 (16 bytes)
-D 0x7BAD 0x7BBC leido_7BAD  lo nombran f08@7B8B (15 bytes)
-D 0x7BBC 0x7BC0 leido_7BBC  lo nombran f08@7BB6 (4 bytes)
-D 0x7BC0 0x7BC9 leido_7BC0  lo nombran f0D@8A84 (9 bytes)
-D 0x7BC9 0x7BD5 leido_7BC9  lo nombran f0D@8ACB (12 bytes)
-D 0x7BD5 0x7BD9 leido_7BD5  lo nombran f05@7AE7 (4 bytes)
-D 0x7BD9 0x7BE5 leido_7BD9  lo nombran f08@7BCD (12 bytes)
-D 0x7BE5 0x7BEF leido_7BE5  lo nombran f08@7BA7 (10 bytes)
-D 0x7BEF 0x7C00 leido_7BEF  lo nombran f08@7BE7 (17 bytes)
-D 0x7C00 0x7C1D leido_7C00  lo nombran f05@65A5, f05@65C1, f05@79B0, f08@7220 y 1 mas (29 bytes)
-D 0x7C1D 0x7C65 leido_7C1D  lo nombran f05@7AEC (72 bytes)
-D 0x7C65 0x7CAD leido_7C65  lo nombran f05@7AEF (72 bytes)
-D 0x7CC3 0x7CD7 leido_7CC3  lo nombran f05@7CAE (20 bytes)
-D 0x7CD7 0x7CDE leido_7CD7  lo nombran f05@7CB9 (7 bytes)
-D 0x7D52 0x7D57 leido_7D52  lo nombran f05@7D1C (5 bytes)
+D 0x7CDC 0x7CDE relleno_7CDC  0x00 repetido; nadie lo lee (2 bytes)
 D 0x7DFD 0x7DFE leido_7DFD  lo nombran f05@7DC1, f05@7DDF (1 bytes)
 D 0x7DFE 0x7E00 leido_7DFE  lo nombran f05@7DC9 (2 bytes)
 D 0x7E00 0x7E01 leido_7E00  lo nombran f05@7DF4, f46@80BB (1 bytes)
-D 0x7EE8 0x7EEE suelto_7EE8  nadie lo lee ni lo apunta (6 bytes)
-D 0x7EEE 0x7EFD leido_7EEE  lo nombran f08@7DD2 (15 bytes)
-D 0x7EFD 0x7F01 leido_7EFD  lo nombran f05@7FA1 (4 bytes)
-D 0x7F01 0x7F02 leido_7F01  lo nombran f09@7094 (1 bytes)
-D 0x7F02 0x7F0B leido_7F02  lo nombran f08@7DD8 (9 bytes)
-D 0x7F0B 0x7F14 leido_7F0B  lo nombran f08@7DDE (9 bytes)
-D 0x7F14 0x7F1D leido_7F14  lo nombran f08@7DE4 (9 bytes)
-D 0x7F1D 0x7F1E leido_7F1D  lo nombran f08@7DEA (1 bytes)
 D 0x7FE6 0x7FF8 suelto_7FE6  nadie lo lee ni lo apunta (18 bytes)
 D 0x7FF8 0x7FFF leido_7FF8  lo nombran f05@63FF (7 bytes)
 D 0x7FFF 0x8000 leido_7FFF  lo nombran f44@6D63 (1 bytes)

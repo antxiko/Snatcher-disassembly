@@ -128,3 +128,31 @@ class Interprete(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Listados(unittest.TestCase):
+    def test_ninguna_rutina_floja(self):
+        """Ninguna rutina de 6 instrucciones o mas con menos del 10 % comentado (tools/densidad.py)."""
+        for m in MODULOS:
+            lineas = open(os.path.join(RAIZ, "src", "snatcher_%s.asm" % m), encoding="utf-8").read().splitlines()
+            bloques, n, c = [], 0, 0
+            for ln in lineas:
+                if re.match(r"^[A-Za-z_][A-Za-z_0-9]*:", ln):
+                    if n:
+                        bloques.append((n, c))
+                    n = c = 0
+                    continue
+                mm = re.match(r"^\t.*;([0-9a-f]{4})(.*)$", ln)
+                if mm:
+                    n += 1
+                    c += ";" in mm.group(2)
+            if n:
+                bloques.append((n, c))
+            flojas = [b for b in bloques if b[0] >= 6 and b[1] * 100 // b[0] < 10]
+            self.assertEqual(flojas, [], m)
+
+    def test_mapa_sin_interrogantes(self):
+        import mapa
+        for i, dd, s, k in disco.ficheros(D):
+            t, txt = mapa.describe(i, dd)
+            self.assertNotEqual(t, "?", "f%02X" % i)

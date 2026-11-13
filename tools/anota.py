@@ -16,7 +16,15 @@ nuevas = [l.rstrip() for l in sys.stdin.read().splitlines() if l.strip()]
 clave = lambda l: tuple(l.split()[:2]) if l.split()[0] in ("C", "L") else None
 quitar = {clave(l) for l in nuevas if clave(l)}
 viejas = [l for l in mano.rstrip("\n").splitlines() if not (l.strip() and l.split()[0] in ("C", "L") and clave(l) in quitar)]
-out = "\n".join(viejas + nuevas) + "\n"
+todas = viejas + nuevas
+vistos = {}
+for l in todas:
+    p_ = l.split()
+    if len(p_) >= 3 and p_[0] == "L":
+        if p_[2] in vistos and vistos[p_[2]] != p_[1]:
+            sys.exit("FALLO: la etiqueta %s ya esta en %s (y ahora en %s)" % (p_[2], vistos[p_[2]], p_[1]))
+        vistos[p_[2]] = p_[1]
+out = "\n".join(todas) + "\n"
 if auto:
     out += MARCA + auto
 open(p, "w", encoding="utf-8", newline="\n").write(out)
