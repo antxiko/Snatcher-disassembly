@@ -1,0 +1,4 @@
+# Sin ninguna llamada en lo trazado (empiezan tras un ret y acaban en ret):
+0x9425   # SIN LLAMADA: lee el puerto 0x08
+0x9492   # SIN LLAMADA: tabla de 0x94B4 por 0xDB15 - 0x31
+0x9616   # SIN LLAMADA: (nop) y una vez por 0x6A6C, 0xC8B9 con la entrada 0 de 0xD139

@@ -1,0 +1,3 @@
+# Para todos los modulos: rutinas con datos en linea detras del CALL.
+!tabla 0x4158   # motor: A = indice; detras del call, la tabla de saltos (add a,a / pop hl / ... / jp (hl))
+!tabla 0x4164   # motor: igual, pero guarda los registros (ex (sp),hl ... ex (sp),hl / ret)

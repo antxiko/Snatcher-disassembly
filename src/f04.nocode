@@ -1,0 +1,2 @@
+0xC1F7 0xC23F   # teclado: caracteres por fila y columna (ld hl,0xC1F7 en 0xC166 y 0xC1E5)
+0xC6CC 0xC75A   # LA TABLA DE FICHEROS: 71 palabras, disco<<13 | sector<<2

@@ -1,0 +1,1638 @@
+; ==========================================================================
+; SNATCHER - Konami (1988) - MSX2 + cartucho de sonido - tres discos de 720 KB - f44 (se ejecuta en 0x6000)
+; ==========================================================================
+; Generado por tools/mkasm.py a partir del trazado de flujo real.
+; Los comentarios provienen de tools/../src/*.notes y estan anclados a
+; direccion, de modo que sobreviven a un retrazado.
+; ==========================================================================
+
+	org 0x06000
+
+
+; ======================================================================
+; CODIGO 0x6000..0x6088  (136 bytes)
+; ======================================================================
+
+
+L_6000:
+	di			;6000
+	ld a,d			;6001
+	or a			;6002
+	jp nz,L_6C32		;6003
+	call 0cd13h		;6006
+	ld b,007h		;6009
+	ld c,009h		;600b
+	ld hl,00000h		;600d
+L_6010:
+	push bc			;6010
+	push hl			;6011
+	call 0c2edh		;6012
+	ld a,c			;6015
+	ld (09000h),a		;6016
+	call 0c2fbh		;6019
+	ld bc,02000h		;601c
+	ld de,08000h		;601f
+	call 0cc27h		;6022
+	pop hl			;6025
+	ld de,01000h		;6026
+	add hl,de			;6029
+	pop bc			;602a
+	inc c			;602b
+	djnz L_6010		;602c
+	ld hl,00000h		;602e
+	ld bc,000d0h		;6031
+	ld a,000h		;6034
+	call 0cdc0h		;6036
+	call 0c2edh		;6039
+	ld a,002h		;603c
+	ld (09000h),a		;603e
+	inc a			;6041
+	ld (0b000h),a		;6042
+	call 0c2fbh		;6045
+	di			;6048
+	call L_6089		;6049
+	ld b,007h		;604c
+	ld c,009h		;604e
+	ld de,00000h		;6050
+L_6053:
+	push bc			;6053
+	push de			;6054
+	call 0c2edh		;6055
+	ld a,c			;6058
+	ld (09000h),a		;6059
+	call 0c2fbh		;605c
+	ld hl,08000h		;605f
+	ld bc,02000h		;6062
+	call 0cc45h		;6065
+	pop de			;6068
+	ld hl,01000h		;6069
+	add hl,de			;606c
+	ex de,hl			;606d
+	pop bc			;606e
+	inc c			;606f
+	djnz L_6053		;6070
+	call 0ccfdh		;6072
+	call 0c2edh		;6075
+	ld a,(0db07h)		;6078
+	ld (09000h),a		;607b
+	ld a,(0db08h)		;607e
+	ld (0b000h),a		;6081
+	call 0c2fbh		;6084
+	ret			;6087
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x6088..0x6089  (1 bytes)
+DATA_6088:
+	defb 000h	; 6088
+
+; ======================================================================
+; CODIGO 0x6089..0x60cb  (66 bytes)
+; ======================================================================
+
+
+L_6089:
+	ld a,(0b54ah)		;6089
+	or a			;608c
+	jr nz,L_6098		;608d
+	ld a,(0db7ch)		;608f
+	or a			;6092
+	jr nz,L_6098		;6093
+	jp L_6120		;6095
+L_6098:
+	push af			;6098
+	push af			;6099
+	call L_65B3		;609a
+	pop af			;609d
+	call L_665D		;609e
+	ld hl,060e5h		;60a1
+	ld (hl),b			;60a4
+	inc hl			;60a5
+	ld (hl),c			;60a6
+	ld hl,060cbh		;60a7
+	ld de,00510h		;60aa
+	call L_6466		;60ad
+	ld (0b54ah),a		;60b0
+	ld (0db7ch),a		;60b3
+	pop af			;60b6
+	ld de,06eb1h		;60b7
+	ld l,a			;60ba
+	ld h,000h		;60bb
+	add hl,hl			;60bd
+	add hl,de			;60be
+	ld e,(hl)			;60bf
+	inc hl			;60c0
+	ld d,(hl)			;60c1
+	ex de,hl			;60c2
+	ld de,00630h		;60c3
+	call L_6466		;60c6
+	jr $+94		;60c9
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x60cb..0x60e9  (30 bytes)
+DATA_60CB:
+	defb 045h,052h,052h,04fh,052h,05fh,042h,072h,065h,061h,06bh,065h,020h,020h,045h,052h	; 60cb  ERROR_Breake  ER
+	defb 052h,04fh,052h,020h,043h,04fh,044h,045h,020h,028h,000h,000h,029h,000h	; 60db  ROR CODE (..).
+
+; ======================================================================
+; CODIGO 0x60e9..0x60ef  (6 bytes)
+; ======================================================================
+
+
+L_60E9:
+	ld a,(06088h)		;60e9
+	call 04158h		;60ec
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x60ef..0x611d  (46 bytes)
+DATA_60EF:
+	defb 02dh,061h,01dh,061h,03bh,061h,01dh,061h,06eh,061h,01dh,061h,08eh,061h,0d3h,061h	; 60ef  -a.a.a.ana.a.a.a
+	defb 0f4h,061h,01dh,061h,01dh,061h,019h,062h,01dh,061h,01dh,061h,03ah,062h,0b1h,062h	; 60ff  .a.a.a.b.a.a:b.b
+	defb 01dh,061h,0d5h,062h,01dh,061h,01dh,061h,01dh,061h,05ah,061h,000h,000h	; 610f  .a.b.a.a.aZa..
+
+; ======================================================================
+; CODIGO 0x611d..0x614b  (46 bytes)
+; ======================================================================
+
+
+L_611D:
+	jp L_6127		;611d
+L_6120:
+	ld (0611bh),sp		;6120
+	call L_65B3		;6124
+L_6127:
+	ld hl,06334h		;6127
+	call L_6463		;612a
+L_612D:
+	call L_659D		;612d
+	call L_62DF		;6130
+	jr nz,L_612D		;6133
+	ld a,c			;6135
+	ld (06088h),a		;6136
+	jr $-80		;6139
+L_613B:
+	ld hl,0614bh		;613b
+	call L_6463		;613e
+	call L_6514		;6141
+	ld (0b540h),bc		;6144
+	jp L_6127		;6148
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x614b..0x615a  (15 bytes)
+DATA_614B:
+	defb 053h,054h,050h,020h,053h,045h,054h,020h,04dh,04fh,044h,045h,020h,020h,000h	; 614b  STP SET MODE  .
+
+; ======================================================================
+; CODIGO 0x615a..0x6166  (12 bytes)
+; ======================================================================
+
+
+L_615A:
+	ld hl,06166h		;615a
+	call L_6463		;615d
+	call L_6DF8		;6160
+	jp L_6127		;6163
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x6166..0x616e  (8 bytes)
+DATA_6166:
+	defb 048h,049h,053h,054h,04fh,052h,059h,000h	; 6166  HISTORY.
+
+; ======================================================================
+; CODIGO 0x616e..0x617f  (17 bytes)
+; ======================================================================
+
+
+L_616E:
+	ld hl,0617fh		;616e
+	call L_6463		;6171
+	call L_6514		;6174
+	ld d,b			;6177
+	ld e,c			;6178
+	call L_63A9		;6179
+	jp L_6127		;617c
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x617f..0x618e  (15 bytes)
+DATA_617F:
+	defb 04bh,045h,059h,020h,044h,049h,053h,050h,020h,04dh,04fh,044h,045h,020h,000h	; 617f  KEY DISP MODE .
+
+; ======================================================================
+; CODIGO 0x618e..0x61a5  (23 bytes)
+; ======================================================================
+
+
+L_618E:
+	ld hl,061a5h		;618e
+	call L_6463		;6191
+	call L_64F4		;6194
+	call L_61C3		;6197
+	call L_6514		;619a
+	ld d,b			;619d
+	ld e,c			;619e
+	call L_6344		;619f
+	jp L_6127		;61a2
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x61a5..0x61c3  (30 bytes)
+DATA_61A5:
+	defb 057h,04fh,052h,04bh,020h,044h,049h,053h,050h,04ch,041h,059h,020h,028h,050h,041h	; 61a5  WORK DISPLAY (PA
+	defb 047h,045h,032h,029h,05bh,041h,044h,044h,052h,045h,053h,053h,05dh,000h	; 61b5  GE2)[ADDRESS].
+
+; ======================================================================
+; CODIGO 0x61c3..0x61e4  (33 bytes)
+; ======================================================================
+
+
+L_61C3:
+	push af			;61c3
+	call 0c2edh		;61c4
+	pop af			;61c7
+	ld (09000h),a		;61c8
+	inc a			;61cb
+	ld (0b000h),a		;61cc
+	call 0c2fbh		;61cf
+	ret			;61d2
+L_61D3:
+	ld hl,061e4h		;61d3
+	call L_6463		;61d6
+	call L_659D		;61d9
+	cp 059h		;61dc
+	jp nz,L_6127		;61de
+	jp L_64F3		;61e1
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x61e4..0x61f4  (16 bytes)
+DATA_61E4:
+	defb 043h,04ch,04fh,053h,045h,020h,04dh,04fh,044h,045h,020h,028h,059h,03fh,029h,000h	; 61e4  CLOSE MODE (Y?).
+
+; ======================================================================
+; CODIGO 0x61f4..0x620a  (22 bytes)
+; ======================================================================
+
+
+L_61F4:
+	ld hl,0620ah		;61f4
+	call L_6463		;61f7
+	call L_6514		;61fa
+	push bc			;61fd
+	inc de			;61fe
+	inc de			;61ff
+	call L_6500		;6200
+	pop de			;6203
+	call L_66C8		;6204
+	jp L_6127		;6207
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x620a..0x6219  (15 bytes)
+DATA_620A:
+	defb 04bh,045h,059h,020h,053h,045h,054h,020h,04dh,04fh,044h,045h,020h,020h,000h	; 620a  KEY SET MODE  .
+
+; ======================================================================
+; CODIGO 0x6219..0x622a  (17 bytes)
+; ======================================================================
+
+
+L_6219:
+	ld hl,0622ah		;6219
+	call L_6463		;621c
+	call L_6514		;621f
+	ld h,b			;6222
+	ld l,c			;6223
+	call L_66D5		;6224
+	jp L_6127		;6227
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x622a..0x623a  (16 bytes)
+DATA_622A:
+	defb 043h,04fh,04dh,04dh,041h,04eh,044h,020h,04ch,049h,053h,054h,049h,04eh,047h,000h	; 622a  COMMAND LISTING.
+
+; ======================================================================
+; CODIGO 0x623a..0x6277  (61 bytes)
+; ======================================================================
+
+
+L_623A:
+	ld hl,06127h		;623a
+	push hl			;623d
+	ld hl,06277h		;623e
+	call L_6463		;6241
+	call L_659D		;6244
+	cp 043h		;6247
+	jr z,L_625C		;6249
+	cp 052h		;624b
+	jr z,L_625C		;624d
+	cp 053h		;624f
+	jr z,L_625C		;6251
+	cp 04ch		;6253
+	jr z,L_6271		;6255
+	cp 044h		;6257
+	jr z,L_626B		;6259
+	ret			;625b
+L_625C:
+	ld a,0c9h		;625c
+	ld (0c0bah),a		;625e
+	ld (0c895h),a		;6261
+	ld (0c8a3h),a		;6264
+	ld (0c8f8h),a		;6267
+	ret			;626a
+L_626B:
+	ld hl,0c26fh		;626b
+	ld (hl),0c9h		;626e
+	ret			;6270
+L_6271:
+	ld hl,0b566h		;6271
+	set 0,(hl)		;6274
+	ret			;6276
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x6277..0x62b1  (58 bytes)
+DATA_6277:
+	defb 04bh,049h,04ch,04ch,020h,028h,043h,03ah,043h,048h,052h,05fh,04ch,044h,02fh,053h	; 6277  KILL (C:CHR_LD/S
+	defb 03ah,053h,04fh,055h,04eh,044h,02fh,044h,03ah,044h,045h,042h,055h,047h,045h,052h	; 6287  :SOUND/D:DEBUGER
+	defb 02fh,04ch,03ah,04ch,049h,046h,045h,05fh,043h,04eh,054h,04ch,020h,028h,052h,03ah	; 6297  /L:LIFE_CNTL (R:
+	defb 043h,048h,052h,05fh,052h,045h,043h,029h,029h,000h	; 62a7  CHR_REC)).
+
+; ======================================================================
+; CODIGO 0x62b1..0x62c2  (17 bytes)
+; ======================================================================
+
+
+L_62B1:
+	ld hl,062c2h		;62b1
+	call L_6463		;62b4
+	call L_659D		;62b7
+	cp 059h		;62ba
+	call z,04c22h		;62bc
+	jp L_6127		;62bf
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x62c2..0x62d5  (19 bytes)
+DATA_62C2:
+	defb 04bh,045h,059h,020h,041h,04ch,04ch,020h,043h,04ch,045h,041h,052h,03fh,020h,028h	; 62c2  KEY ALL CLEAR? (
+	defb 059h,029h,000h	; 62d2
+
+; ======================================================================
+; CODIGO 0x62d5..0x6334  (95 bytes)
+; ======================================================================
+
+
+L_62D5:
+	xor a			;62d5
+	ld (0b54ah),a		;62d6
+	call L_65B3		;62d9
+	jp L_6127		;62dc
+L_62DF:
+	ld c,001h		;62df
+	cp 043h		;62e1
+	ret z			;62e3
+	inc c			;62e4
+	cp 053h		;62e5
+	ret z			;62e7
+	inc c			;62e8
+	cp 056h		;62e9
+	ret z			;62eb
+	inc c			;62ec
+	cp 04bh		;62ed
+	ret z			;62ef
+	inc c			;62f0
+	cp 054h		;62f1
+	ret z			;62f3
+	inc c			;62f4
+	cp 057h		;62f5
+	ret z			;62f7
+	inc c			;62f8
+	cp 045h		;62f9
+	ret z			;62fb
+	inc c			;62fc
+	cp 04dh		;62fd
+	ret z			;62ff
+	inc c			;6300
+	cp 052h		;6301
+	ret z			;6303
+	inc c			;6304
+	cp 04fh		;6305
+	ret z			;6307
+	inc c			;6308
+	cp 04ch		;6309
+	ret z			;630b
+	inc c			;630c
+	cp 044h		;630d
+	ret z			;630f
+	inc c			;6310
+	cp 050h		;6311
+	ret z			;6313
+	inc c			;6314
+	cp 04eh		;6315
+	ret z			;6317
+	inc c			;6318
+	cp 041h		;6319
+	ret z			;631b
+	inc c			;631c
+	cp 055h		;631d
+	ret z			;631f
+	inc c			;6320
+	cp 049h		;6321
+	ret z			;6323
+	inc c			;6324
+	cp 042h		;6325
+	ret z			;6327
+	inc c			;6328
+	cp 058h		;6329
+	ret z			;632b
+	inc c			;632c
+	cp 04ah		;632d
+	ret z			;632f
+	inc c			;6330
+	cp 048h		;6331
+	ret			;6333
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x6334..0x6344  (16 bytes)
+DATA_6334:
+	defb 053h,045h,04ch,045h,043h,054h,020h,043h,04fh,04dh,04dh,041h,04eh,044h,03ah,000h	; 6334  SELECT COMMAND:.
+
+; ======================================================================
+; CODIGO 0x6344..0x641b  (215 bytes)
+; ======================================================================
+
+
+L_6344:
+	push de			;6344
+	ld de,00500h		;6345
+	ld hl,06445h		;6348
+	call L_6466		;634b
+	ld hl,00030h		;634e
+	ld bc,000a0h		;6351
+	ld a,000h		;6354
+	call 0cdc0h		;6356
+	call 0cd97h		;6359
+	ld hl,00700h		;635c
+	ld c,010h		;635f
+	pop de			;6361
+L_6362:
+	push hl			;6362
+	ld b,008h		;6363
+	ld a,d			;6365
+	call L_642B		;6366
+	ld a,010h		;6369
+	call 04173h		;636b
+	ld a,e			;636e
+	call L_642B		;636f
+	ld a,010h		;6372
+	call 04173h		;6374
+	ld a,03ah		;6377
+	ld (06443h),a		;6379
+	push de			;637c
+	push hl			;637d
+	ex de,hl			;637e
+	ld hl,06443h		;637f
+	push bc			;6382
+	call L_6466		;6383
+	pop bc			;6386
+	pop hl			;6387
+	ld de,00010h		;6388
+	add hl,de			;638b
+	pop de			;638c
+L_638D:
+	push bc			;638d
+	push de			;638e
+	exx			;638f
+	pop de			;6390
+	ld a,(de)			;6391
+	exx			;6392
+	inc de			;6393
+	call L_642C		;6394
+	ld bc,00018h		;6397
+	add hl,bc			;639a
+	pop bc			;639b
+	djnz L_638D		;639c
+	pop hl			;639e
+	push bc			;639f
+	ld bc,00100h		;63a0
+	add hl,bc			;63a3
+	pop bc			;63a4
+	dec c			;63a5
+	jr nz,L_6362		;63a6
+	ret			;63a8
+L_63A9:
+	push de			;63a9
+	ld de,00500h		;63aa
+	ld hl,06445h		;63ad
+	call L_6466		;63b0
+	ld hl,00028h		;63b3
+	ld bc,000a0h		;63b6
+	ld a,000h		;63b9
+	call 0cdc0h		;63bb
+	call 0cd97h		;63be
+	ld hl,00700h		;63c1
+	ld c,008h		;63c4
+	pop de			;63c6
+L_63C7:
+	push hl			;63c7
+	ld b,008h		;63c8
+	ld a,d			;63ca
+	call L_642B		;63cb
+	ld a,010h		;63ce
+	call 04173h		;63d0
+	ld a,e			;63d3
+	call L_642B		;63d4
+	ld a,010h		;63d7
+	call 04173h		;63d9
+	ld a,03ah		;63dc
+	ld (06443h),a		;63de
+	push de			;63e1
+	push hl			;63e2
+	ex de,hl			;63e3
+	ld hl,06443h		;63e4
+	push bc			;63e7
+	call L_6466		;63e8
+	pop bc			;63eb
+	pop hl			;63ec
+	ld de,00010h		;63ed
+	add hl,de			;63f0
+	pop de			;63f1
+L_63F2:
+	push bc			;63f2
+	push de			;63f3
+	exx			;63f4
+	pop de			;63f5
+	call L_66B1		;63f6
+	exx			;63f9
+	inc de			;63fa
+	call L_642C		;63fb
+	ld bc,00018h		;63fe
+	add hl,bc			;6401
+	pop bc			;6402
+	djnz L_63F2		;6403
+	pop hl			;6405
+	push bc			;6406
+	ld bc,00100h		;6407
+	add hl,bc			;640a
+	pop bc			;640b
+	dec c			;640c
+	jr nz,L_63C7		;640d
+	ret			;640f
+L_6410:
+	or a			;6410
+	push bc			;6411
+	call L_665D		;6412
+	ld (hl),b			;6415
+	inc hl			;6416
+	ld (hl),c			;6417
+	inc hl			;6418
+	pop bc			;6419
+	ret			;641a
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x641b..0x642b  (16 bytes)
+DATA_641B:
+	defb 032h,043h,064h,0d5h,0e5h,0ebh,021h,043h,064h,0c5h,0cdh,066h,064h,0c1h,0e1h,0c9h	; 641b  2Cd...!Cd..fd...
+
+; ======================================================================
+; CODIGO 0x642b..0x6442  (23 bytes)
+; ======================================================================
+
+
+L_642B:
+	or a			;642b
+L_642C:
+	push bc			;642c
+	call L_665D		;642d
+	push de			;6430
+	ex de,hl			;6431
+	ld hl,06442h		;6432
+	ld (hl),b			;6435
+	inc hl			;6436
+	ld (hl),c			;6437
+	dec hl			;6438
+	push de			;6439
+	call L_6466		;643a
+	pop de			;643d
+	ex de,hl			;643e
+	pop de			;643f
+	pop bc			;6440
+	ret			;6441
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x6442..0x6463  (33 bytes)
+DATA_6442:
+	defb 000h,000h,000h,058h,058h,058h,058h,03ah,020h,02bh,030h,020h,02bh,031h,020h,02bh	; 6442  ...XXXX: +0 +1 +
+	defb 032h,020h,02bh,033h,020h,02bh,034h,020h,02bh,035h,020h,02bh,036h,020h,02bh,037h	; 6452  2 +3 +4 +5 +6 +7
+	defb 000h	; 6462
+
+; ======================================================================
+; CODIGO 0x6463..0x658b  (296 bytes)
+; ======================================================================
+
+
+L_6463:
+	ld de,00300h		;6463
+L_6466:
+	call 0cd97h		;6466
+	call L_6491		;6469
+	ld a,00fh		;646c
+	ld (0db7bh),a		;646e
+	ld c,0ffh		;6471
+L_6473:
+	ld a,(hl)			;6473
+	inc hl			;6474
+	and a			;6475
+	ret z			;6476
+	push hl			;6477
+	call L_64A8		;6478
+	push bc			;647b
+	ld a,(0db7bh)		;647c
+	ld c,a			;647f
+	call 0c622h		;6480
+	pop bc			;6483
+	pop hl			;6484
+	ld a,d			;6485
+	add a,008h		;6486
+	ld d,a			;6488
+	jr nz,L_6473		;6489
+	ld a,e			;648b
+	add a,008h		;648c
+	ld e,a			;648e
+	jr L_6473		;648f
+L_6491:
+	push hl			;6491
+	ex de,hl			;6492
+	ld de,00100h		;6493
+	ld b,000h		;6496
+L_6498:
+	inc b			;6498
+	and a			;6499
+	sbc hl,de		;649a
+	jr nc,L_6498		;649c
+	add hl,de			;649e
+	dec b			;649f
+	ld a,b			;64a0
+	add a,a			;64a1
+	add a,a			;64a2
+	add a,a			;64a3
+	ld e,a			;64a4
+	ld d,l			;64a5
+	pop hl			;64a6
+	ret			;64a7
+L_64A8:
+	cp 020h		;64a8
+	ld hl,08140h		;64aa
+	ret z			;64ad
+	cp 05bh		;64ae
+	ld hl,0816dh		;64b0
+	ret z			;64b3
+	cp 05dh		;64b4
+	ld hl,0816eh		;64b6
+	ret z			;64b9
+	cp 03ah		;64ba
+	ld hl,08146h		;64bc
+	ret z			;64bf
+	cp 03fh		;64c0
+	ld hl,08148h		;64c2
+	ret z			;64c5
+	cp 02ah		;64c6
+	ld hl,08196h		;64c8
+	ret z			;64cb
+	cp 05fh		;64cc
+	ld hl,08151h		;64ce
+	ret z			;64d1
+	cp 02bh		;64d2
+	ld hl,0817bh		;64d4
+	ret z			;64d7
+	cp 028h		;64d8
+	ld hl,08169h		;64da
+	ret z			;64dd
+	cp 029h		;64de
+	ld hl,0816ah		;64e0
+	ret z			;64e3
+	cp 061h		;64e4
+	jr c,L_64E9		;64e6
+	inc a			;64e8
+L_64E9:
+	sub 030h		;64e9
+	ld c,a			;64eb
+	ld b,000h		;64ec
+	ld hl,0824fh		;64ee
+	add hl,bc			;64f1
+	ret			;64f2
+L_64F3:
+	ret			;64f3
+L_64F4:
+	ld de,00100h		;64f4
+	ld hl,0658bh		;64f7
+	call L_6466		;64fa
+	ld de,06595h		;64fd
+L_6500:
+	call L_659D		;6500
+	ld (de),a			;6503
+	inc de			;6504
+	call L_659D		;6505
+	ld (de),a			;6508
+	dec de			;6509
+	ex de,hl			;650a
+	ld b,(hl)			;650b
+	inc hl			;650c
+	ld c,(hl)			;650d
+	inc hl			;650e
+	ex de,hl			;650f
+	call L_6680		;6510
+	ret			;6513
+L_6514:
+	ld de,00400h		;6514
+	ld hl,0658bh		;6517
+	call L_6466		;651a
+	ld de,00478h		;651d
+	call L_659D		;6520
+	ld hl,06595h		;6523
+	ld (hl),a			;6526
+	push de			;6527
+	call L_6466		;6528
+	pop de			;652b
+	ld hl,00008h		;652c
+	add hl,de			;652f
+	ex de,hl			;6530
+	call L_659D		;6531
+	ld hl,06597h		;6534
+	ld (hl),a			;6537
+	push de			;6538
+	call L_6466		;6539
+	pop de			;653c
+	ld hl,00008h		;653d
+	add hl,de			;6540
+	ex de,hl			;6541
+	call L_659D		;6542
+	ld hl,06599h		;6545
+	ld (hl),a			;6548
+	push de			;6549
+	call L_6466		;654a
+	pop de			;654d
+	ld hl,00008h		;654e
+	add hl,de			;6551
+	ex de,hl			;6552
+	call L_659D		;6553
+	ld hl,0659bh		;6556
+	ld (hl),a			;6559
+	push de			;655a
+	call L_6466		;655b
+	pop de			;655e
+	ld hl,06591h		;655f
+	ld a,(06595h)		;6562
+	ld (hl),a			;6565
+	inc hl			;6566
+	ld a,(06597h)		;6567
+	ld (hl),a			;656a
+	inc hl			;656b
+	ld a,(06599h)		;656c
+	ld (hl),a			;656f
+	inc hl			;6570
+	ld a,(0659bh)		;6571
+	ld (hl),a			;6574
+	dec hl			;6575
+	dec hl			;6576
+	dec hl			;6577
+	ld b,(hl)			;6578
+	inc hl			;6579
+	ld c,(hl)			;657a
+	inc hl			;657b
+	call L_6680		;657c
+	push af			;657f
+	ld b,(hl)			;6580
+	inc hl			;6581
+	ld c,(hl)			;6582
+	inc hl			;6583
+	ex de,hl			;6584
+	call L_6680		;6585
+	pop bc			;6588
+	ld c,a			;6589
+	ret			;658a
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x658b..0x659d  (18 bytes)
+DATA_658B:
+	defb 049h,04eh,050h,055h,054h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 658b  INPUT...........
+	defb 000h,000h	; 659b
+
+; ======================================================================
+; CODIGO 0x659d..0x65bf  (34 bytes)
+; ======================================================================
+
+
+L_659D:
+	push hl			;659d
+	push de			;659e
+	push bc			;659f
+	di			;65a0
+L_65A1:
+	call L_669E		;65a1
+	or a			;65a4
+	jr z,L_65A1		;65a5
+	push af			;65a7
+L_65A8:
+	call L_669E		;65a8
+	or a			;65ab
+	jr nz,L_65A8		;65ac
+	pop af			;65ae
+	pop bc			;65af
+	pop de			;65b0
+	pop hl			;65b1
+	ret			;65b2
+L_65B3:
+	call L_660B		;65b3
+	ld hl,065bfh		;65b6
+	ld de,00000h		;65b9
+	jp L_6466		;65bc
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x65bf..0x660b  (76 bytes)
+DATA_65BF:
+	defb 020h,020h,053h,054h,050h,05bh,05fh,05fh,05fh,05fh,05dh,020h,043h,04dh,050h,05bh	; 65bf    STP[____] CMP[
+	defb 05fh,05fh,05fh,05fh,05dh,020h,053h,04eh,050h,05bh,05fh,05fh,05fh,05fh,05dh,020h	; 65cf  ____] SNP[____]
+	defb 045h,043h,04dh,030h,05bh,05fh,05fh,05fh,05fh,05dh,020h,045h,043h,04dh,031h,05bh	; 65df  ECM0[____] ECM1[
+	defb 05fh,05fh,05fh,05fh,05dh,020h,045h,043h,04dh,032h,05bh,05fh,05fh,05fh,05fh,05dh	; 65ef  ____] ECM2[____]
+	defb 020h,045h,043h,04dh,033h,05bh,05fh,05fh,05fh,05fh,05dh,000h	; 65ff   ECM3[____].
+
+; ======================================================================
+; CODIGO 0x660b..0x670b  (256 bytes)
+; ======================================================================
+
+
+L_660B:
+	ld bc,(0b538h)		;660b
+	ld hl,065d9h		;660f
+	call L_6652		;6612
+	ld bc,(0b528h)		;6615
+	ld hl,065c5h		;6619
+	call L_6652		;661c
+	ld bc,(0b516h)		;661f
+	ld hl,065cfh		;6623
+	call L_6652		;6626
+	ld bc,(0b552h)		;6629
+	ld hl,065e4h		;662d
+	call L_6652		;6630
+	ld bc,(0b555h)		;6633
+	ld hl,065efh		;6637
+	call L_6652		;663a
+	ld bc,(0b558h)		;663d
+	ld hl,065fah		;6641
+	call L_6652		;6644
+	ld bc,(0b55bh)		;6647
+	ld hl,06605h		;664b
+	call L_6652		;664e
+	ret			;6651
+L_6652:
+	or a			;6652
+	ld a,b			;6653
+	call L_6410		;6654
+	ld a,c			;6657
+	or a			;6658
+	call L_6410		;6659
+	ret			;665c
+L_665D:
+	ld bc,02a2ah		;665d
+	ret c			;6660
+	ld c,a			;6661
+	and 0f0h		;6662
+	rrca			;6664
+	rrca			;6665
+	rrca			;6666
+	rrca			;6667
+	call L_6674		;6668
+	ld b,a			;666b
+	ld a,c			;666c
+	and 00fh		;666d
+	call L_6674		;666f
+	ld c,a			;6672
+	ret			;6673
+L_6674:
+	cp 00ah		;6674
+	jr nc,L_667B		;6676
+	add a,030h		;6678
+	ret			;667a
+L_667B:
+	sub 00ah		;667b
+	add a,041h		;667d
+	ret			;667f
+L_6680:
+	ld a,b			;6680
+	call L_6691		;6681
+	ret c			;6684
+	add a,a			;6685
+	add a,a			;6686
+	add a,a			;6687
+	add a,a			;6688
+	ld b,a			;6689
+	ld a,c			;668a
+	call L_6691		;668b
+	ret c			;668e
+	or b			;668f
+	ret			;6690
+L_6691:
+	cp 03ah		;6691
+	jr nc,L_6698		;6693
+	sub 030h		;6695
+	ret			;6697
+L_6698:
+	sub 037h		;6698
+	cp 010h		;669a
+	ccf			;669c
+	ret			;669d
+L_669E:
+	in a,(009h)		;669e
+	bit 7,a		;66a0
+	jr z,L_66AA		;66a2
+	call 0c170h		;66a4
+	jp 0c149h		;66a7
+L_66AA:
+	ld sp,(0611bh)		;66aa
+	jp L_6127		;66ae
+L_66B1:
+	push hl			;66b1
+	push de			;66b2
+	push bc			;66b3
+	ld a,d			;66b4
+	cp 0fdh		;66b5
+	jr z,L_66BD		;66b7
+	cp 011h		;66b9
+	jr nc,L_66C5		;66bb
+L_66BD:
+	call 053a9h		;66bd
+	or a			;66c0
+L_66C1:
+	pop bc			;66c1
+	pop de			;66c2
+	pop hl			;66c3
+	ret			;66c4
+L_66C5:
+	scf			;66c5
+	jr L_66C1		;66c6
+L_66C8:
+	push hl			;66c8
+	push de			;66c9
+	push bc			;66ca
+	call 05446h		;66cb
+	or a			;66ce
+	jr L_66C1		;66cf
+L_66D1:
+	ld b,008h		;66d1
+	jr L_66D7		;66d3
+L_66D5:
+	ld b,011h		;66d5
+L_66D7:
+	push bc			;66d7
+	call L_670C		;66d8
+	push hl			;66db
+	call L_66FD		;66dc
+	pop hl			;66df
+	pop bc			;66e0
+	djnz L_66D7		;66e1
+L_66E3:
+	ld a,008h		;66e3
+	call 00141h		;66e5   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
+	bit 5,a		;66e8
+	ret z			;66ea
+	bit 7,a		;66eb
+	jr z,L_66D1		;66ed
+	bit 6,a		;66ef
+	jr nz,L_66E3		;66f1
+	call L_670C		;66f3
+	push hl			;66f6
+	call L_66FD		;66f7
+	pop hl			;66fa
+	jr L_66E3		;66fb
+L_66FD:
+	ld hl,00038h		;66fd
+	ld de,00030h		;6700
+	ld bc,000a0h		;6703
+	ld a,000h		;6706
+	jp 0cdffh		;6708
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x670b..0x670c  (1 bytes)
+DATA_670B:
+	defb 000h	; 670b
+
+; ======================================================================
+; CODIGO 0x670c..0x67c5  (185 bytes)
+; ======================================================================
+
+
+L_670C:
+	xor a			;670c
+	ld (0670bh),a		;670d
+	ld de,01900h		;6710
+	call L_671E		;6713
+	ld a,(0670bh)		;6716
+	or a			;6719
+	ret z			;671a
+	jp L_67BC		;671b
+L_671E:
+	push hl			;671e
+	ld b,h			;671f
+	ld c,l			;6720
+	ld hl,067d7h		;6721
+	call L_6652		;6724
+	ld hl,067d5h		;6727
+	ld a,(0b50dh)		;672a
+	call L_6410		;672d
+	ld hl,067d7h		;6730
+	call L_6466		;6733
+	pop hl			;6736
+	ld a,(hl)			;6737
+	ex af,af'			;6738
+	inc hl			;6739
+	ld a,(hl)			;673a
+	inc a			;673b
+	inc hl			;673c
+	push hl			;673d
+	jp nz,L_67AC		;673e
+	ex af,af'			;6741
+	ld hl,06803h		;6742
+	cp 084h		;6745
+	jr c,L_674B		;6747
+	ld a,084h		;6749
+L_674B:
+	call 0414dh		;674b
+	ld a,(hl)			;674e
+	and 007h		;674f
+	ld b,a			;6751
+	inc hl			;6752
+L_6753:
+	push bc			;6753
+	ld de,01930h		;6754
+	push hl			;6757
+	ld a,(0b50eh)		;6758
+	add a,a			;675b
+	add a,a			;675c
+	ld h,000h		;675d
+	ld l,a			;675f
+	add hl,de			;6760
+	ex de,hl			;6761
+	pop hl			;6762
+	push de			;6763
+	call L_6466		;6764
+	pop de			;6767
+	pop bc			;6768
+	dec b			;6769
+	pop hl			;676a
+	ret z			;676b
+	push hl			;676c
+	ld hl,00058h		;676d
+	add hl,de			;6770
+	ex de,hl			;6771
+	pop hl			;6772
+L_6773:
+	push bc			;6773
+	push de			;6774
+	ld c,(hl)			;6775
+	inc hl			;6776
+	ld b,(hl)			;6777
+	dec hl			;6778
+	ld a,b			;6779
+	inc a			;677a
+	jp z,041c9h		;677b
+	inc hl			;677e
+	inc hl			;677f
+	push hl			;6780
+	ld hl,067d7h		;6781
+	call L_6652		;6784
+	pop hl			;6787
+	pop de			;6788
+	push hl			;6789
+	push de			;678a
+	ld hl,067d7h		;678b
+	call L_6466		;678e
+	pop de			;6791
+	ld hl,00028h		;6792
+	add hl,de			;6795
+	ex de,hl			;6796
+	pop hl			;6797
+	pop bc			;6798
+	push hl			;6799
+	push bc			;679a
+	ld a,e			;679b
+	and a			;679c
+	jr nz,L_67A7		;679d
+	push de			;679f
+	call L_66FD		;67a0
+	pop de			;67a3
+	ld e,088h		;67a4
+	dec d			;67a6
+L_67A7:
+	pop bc			;67a7
+	pop hl			;67a8
+	djnz L_6773		;67a9
+	ret			;67ab
+L_67AC:
+	pop hl			;67ac
+	dec hl			;67ad
+	dec hl			;67ae
+	push hl			;67af
+	ld a,001h		;67b0
+	ld (0670bh),a		;67b2
+	ld b,00bh		;67b5
+	ld hl,067c5h		;67b7
+	jr L_6753		;67ba
+L_67BC:
+	inc hl			;67bc
+	ld a,(hl)			;67bd
+	inc hl			;67be
+	inc a			;67bf
+	jr nz,L_67BC		;67c0
+	dec hl			;67c2
+	dec hl			;67c3
+	ret			;67c4
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x67c5..0x6c32  (1133 bytes)
+DATA_67C5:
+	defb 02ah,053h,054h,052h,049h,04eh,047h,000h,02ah,02ah,02ah,02ah,02ah,02ah,02ah,000h	; 67c5  *STRING.*******.
+	defb 000h,000h,000h,000h,000h,000h,03ah,000h,011h,006h,084h,0ebh,0e5h,0c5h,0cdh,0ech	; 67d5  ......:.........
+	defb 067h,0c1h,0e1h,0c8h,010h,0f6h,0c9h,0e5h,011h,003h,068h,068h,026h,000h,029h,019h	; 67e5  g.........hh&.).
+	defb 05eh,023h,056h,0e1h,013h,01ah,0beh,0c0h,0b7h,0c8h,023h,013h,018h,0f7h,00eh,069h	; 67f5  ^#V.......#....i
+	defb 013h,069h,00bh,069h,00bh,069h,00bh,069h,01dh,069h,027h,069h,030h,069h,03eh,069h	; 6805  .i.i.i.i.i'i0i>i
+	defb 048h,069h,04ch,069h,056h,069h,00bh,069h,00bh,069h,00bh,069h,05fh,069h,069h,069h	; 6815  HiLiVi.i.i.i_iii
+	defb 072h,069h,080h,069h,08ah,069h,091h,069h,00bh,069h,00bh,069h,00bh,069h,00bh,069h	; 6825  ri.i.i.i.i.i.i.i
+	defb 00bh,069h,00bh,069h,00bh,069h,00bh,069h,09bh,069h,0a2h,069h,0aah,069h,0b0h,069h	; 6835  .i.i.i.i.i.i.i.i
+	defb 0b6h,069h,0bch,069h,0c2h,069h,00bh,069h,0cah,069h,0d2h,069h,00bh,069h,00bh,069h	; 6845  .i.i.i.i.i.i.i.i
+	defb 00bh,069h,00bh,069h,0d9h,069h,0e2h,069h,0ebh,069h,0f1h,069h,0fah,069h,003h,06ah	; 6855  .i.i.i.i.i.i.i.j
+	defb 00ch,06ah,015h,06ah,01fh,06ah,026h,06ah,02ch,06ah,036h,06ah,03bh,06ah,043h,06ah	; 6865  .j.j.j&j,j6j.jCj
+	defb 04ch,06ah,053h,06ah,05ah,06ah,064h,06ah,00bh,069h,00bh,069h,00bh,069h,00bh,069h	; 6875  LjSjZjdj.i.i.i.i
+	defb 00bh,069h,00bh,069h,00bh,069h,069h,06ah,072h,06ah,07bh,06ah,084h,06ah,00bh,069h	; 6885  .i.i.iijrj{j.j.i
+	defb 00bh,069h,00bh,069h,00bh,069h,00bh,069h,00bh,069h,08dh,06ah,093h,06ah,099h,06ah	; 6895  .i.i.i.i.i.j.j.j
+	defb 0a1h,06ah,0a6h,06ah,00bh,069h,00bh,069h,00bh,069h,00bh,069h,0adh,06ah,0b3h,06ah	; 68a5  .j.j.i.i.i.i.j.j
+	defb 0bch,06ah,0c4h,06ah,0cdh,06ah,0d7h,06ah,0ddh,06ah,0e2h,06ah,0e9h,06ah,0f2h,06ah	; 68b5  .j.j.j.j.j.j.j.j
+	defb 0fbh,06ah,001h,06bh,009h,06bh,00fh,06bh,019h,06bh,024h,06bh,028h,06bh,02eh,06bh	; 68c5  .j.k.k.k.k$k(k.k
+	defb 033h,06bh,038h,06bh,040h,06bh,04ah,06bh,054h,06bh,05eh,06bh,068h,06bh,072h,06bh	; 68d5  3k8k@kJkTk^khkrk
+	defb 07eh,06bh,08ah,06bh,096h,06bh,0a1h,06bh,0aeh,06bh,0b5h,06bh,0c6h,06bh,0d5h,06bh	; 68e5  ~k.k.k.k.k.k.k.k
+	defb 0dbh,06bh,0e6h,06bh,0edh,06bh,0f7h,06bh,0fdh,06bh,00ah,06ch,012h,06ch,01ch,06ch	; 68f5  .k.k.k.k.k.l.l.l
+	defb 00bh,069h,026h,06ch,00bh,069h,001h,02ah,000h,001h,065h,06eh,064h,000h,001h,074h	; 6905  .i&l.i.*..end..t
+	defb 065h,072h,06dh,05fh,065h,06eh,064h,000h,001h,073h,065h,074h,05fh,073h,062h,06ch	; 6915  erm_end..set_sbl
+	defb 06bh,000h,001h,073h,065h,074h,05fh,072h,06eh,064h,000h,002h,073h,065h,074h,05fh	; 6925  k..set_rnd..set_
+	defb 072h,06eh,064h,05fh,074h,069h,06dh,073h,000h,002h,073h,065h,074h,05fh,074h,069h	; 6935  rnd_tims..set_ti
+	defb 06dh,073h,000h,001h,069h,066h,000h,003h,073h,065h,074h,05fh,070h,072h,06dh,073h	; 6945  ms..if..set_prms
+	defb 000h,002h,069h,066h,06bh,065h,079h,063h,073h,000h,001h,073h,062h,06ch,06bh,05fh	; 6955  ..ifkeycs..sblk_
+	defb 065h,06eh,064h,000h,001h,072h,06eh,064h,05fh,065h,06eh,064h,000h,001h,072h,06eh	; 6965  end..rnd_end..rn
+	defb 064h,05fh,074h,069h,06dh,073h,05fh,065h,06eh,064h,000h,001h,074h,069h,06dh,073h	; 6975  d_tims_end..tims
+	defb 05fh,065h,06eh,064h,000h,001h,069h,066h,065h,06eh,064h,000h,001h,070h,072h,06dh	; 6985  _end..ifend..prm
+	defb 073h,05fh,065h,06eh,064h,000h,001h,063h,06ch,06fh,073h,065h,000h,001h,06dh,061h	; 6995  s_end..close..ma
+	defb 072h,06bh,065h,072h,000h,001h,074h,065h,072h,06dh,000h,001h,074h,069h,06dh,073h	; 69a5  rker..term..tims
+	defb 000h,001h,074h,068h,065h,06eh,000h,001h,065h,06ch,073h,065h,000h,008h,073h,064h	; 69b5  ..then..else..sd
+	defb 05fh,072h,065h,067h,000h,001h,074h,065h,072h,06dh,06eh,06ch,000h,001h,063h,06fh	; 69c5  _reg..termnl..co
+	defb 06ch,06fh,06eh,000h,001h,063h,06eh,073h,05fh,065h,06eh,064h,000h,001h,06eh,065h	; 69d5  lon..cns_end..ne
+	defb 077h,05fh,070h,06fh,073h,000h,001h,063h,067h,072h,032h,000h,001h,073h,065h,074h	; 69e5  w_pos..cgr2..set
+	defb 05fh,063h,06fh,06ch,000h,001h,062h,061h,06bh,05fh,063h,06fh,06ch,000h,001h,073h	; 69f5  _col..bak_col..s
+	defb 065h,074h,05fh,073h,070h,064h,000h,001h,062h,061h,06bh,05fh,073h,070h,064h,000h	; 6a05  et_spd..bak_spd.
+	defb 001h,077h,061h,069h,074h,05fh,072h,065h,074h,000h,002h,073h,06fh,075h,06eh,064h	; 6a15  .wait_ret..sound
+	defb 000h,001h,06ch,065h,066h,074h,000h,001h,065h,06eh,074h,05fh,06dh,06fh,064h,065h	; 6a25  ..left..ent_mode
+	defb 000h,001h,065h,06eh,074h,000h,003h,061h,063h,074h,069h,06fh,06eh,000h,003h,077h	; 6a35  ..ent..action..w
+	defb 061h,063h,074h,069h,06fh,06eh,000h,001h,063h,06eh,074h,05fh,073h,000h,001h,063h	; 6a45  action..cnt_s..c
+	defb 06eh,074h,05fh,065h,000h,003h,064h,061h,074h,061h,05fh,073h,065h,074h,000h,001h	; 6a55  nt_e..data_set..
+	defb 063h,06ch,073h,000h,001h,073h,065h,074h,05fh,063h,06dh,064h,000h,001h,073h,065h	; 6a65  cls..set_cmd..se
+	defb 074h,05fh,065h,06eh,064h,000h,001h,043h,04dh,044h,05fh,073h,065h,074h,000h,001h	; 6a75  t_end..CMD_set..
+	defb 043h,04dh,044h,05fh,061h,070h,064h,000h,001h,069h,06eh,069h,074h,000h,001h,066h	; 6a85  CMD_apd..init..f
+	defb 069h,06eh,064h,000h,008h,06bh,065h,079h,05fh,063h,06bh,000h,003h,063h,06dh,070h	; 6a95  ind..key_ck..cmp
+	defb 000h,003h,06dh,061h,074h,063h,068h,000h,002h,074h,061h,06ch,06bh,000h,002h,06bh	; 6aa5  ..match..talk..k
+	defb 065h,079h,05fh,073h,065h,074h,000h,002h,06bh,065h,079h,05fh,075h,070h,000h,008h	; 6ab5  ey_set..key_up..
+	defb 06bh,065h,079h,05fh,072h,065h,073h,000h,002h,043h,04dh,044h,05fh,063h,061h,06ch	; 6ac5  key_res..CMD_cal
+	defb 06ch,000h,002h,065h,078h,065h,063h,000h,001h,06eh,06fh,070h,000h,001h,064h,075h	; 6ad5  l..exec..nop..du
+	defb 06dh,06dh,079h,000h,002h,073h,065h,074h,05fh,063h,06dh,070h,000h,002h,073h,065h	; 6ae5  mmy..set_cmp..se
+	defb 074h,05fh,073h,074h,070h,000h,001h,077h,061h,069h,074h,000h,008h,061h,063h,074h	; 6af5  t_stp..wait..act
+	defb 069h,076h,065h,000h,008h,06bh,065h,065h,070h,000h,001h,077h,061h,069h,074h,05fh	; 6b05  ive..keep..wait_
+	defb 073h,070h,063h,000h,002h,073h,063h,065h,06eh,065h,05fh,073h,065h,074h,000h,001h	; 6b15  spc..scene_set..
+	defb 06fh,072h,000h,001h,070h,061h,072h,06dh,000h,003h,074h,069h,06dh,000h,001h,06eh	; 6b25  or..parm..tim..n
+	defb 06fh,074h,000h,008h,065h,06eh,074h,05fh,063h,06bh,000h,001h,077h,061h,069h,074h	; 6b35  ot..ent_ck..wait
+	defb 05fh,065h,06eh,074h,000h,002h,077h,061h,069h,074h,05fh,073h,065h,063h,000h,002h	; 6b45  _ent..wait_sec..
+	defb 063h,061h,06ch,06ch,05fh,073h,074h,070h,000h,002h,063h,061h,06ch,06ch,05fh,063h	; 6b55  call_stp..call_c
+	defb 06dh,070h,000h,002h,063h,061h,06ch,06ch,05fh,065h,063h,063h,000h,001h,073h,074h	; 6b65  mp..call_ecc..st
+	defb 070h,05fh,072h,065h,074h,075h,072h,06eh,000h,001h,063h,06dh,070h,05fh,072h,065h	; 6b75  p_return..cmp_re
+	defb 074h,075h,072h,06eh,000h,001h,065h,063h,063h,05fh,072h,065h,074h,075h,072h,06eh	; 6b85  turn..ecc_return
+	defb 000h,003h,073h,063h,065h,06eh,065h,05fh,073h,075h,062h,000h,001h,06bh,065h,079h	; 6b95  ..scene_sub..key
+	defb 05fh,061h,06ch,06ch,05fh,063h,06ch,072h,000h,002h,077h,074h,061h,06ch,06bh,000h	; 6ba5  _all_clr..wtalk.
+	defb 003h,077h,061h,069h,074h,05fh,061h,063h,074h,069h,06fh,06eh,05fh,065h,06eh,064h	; 6bb5  .wait_action_end
+	defb 000h,002h,077h,061h,069h,074h,05fh,074h,061h,06ch,06bh,05fh,065h,06eh,064h,000h	; 6bc5  ..wait_talk_end.
+	defb 002h,064h,069h,073h,063h,000h,001h,065h,06eh,074h,05fh,063h,06bh,05fh,06eh,06fh	; 6bd5  .disc..ent_ck_no
+	defb 000h,002h,065h,06eh,074h,072h,079h,000h,003h,062h,064h,065h,072h,05fh,073h,065h	; 6be5  ..entry..bder_se
+	defb 074h,000h,002h,070h,075h,073h,068h,000h,001h,077h,061h,069h,074h,05fh,073h,070h	; 6bf5  t..push..wait_sp
+	defb 063h,065h,078h,065h,000h,002h,065h,063h,06dh,05fh,06eh,06fh,000h,008h,063h,06dh	; 6c05  cexe..ecm_no..cm
+	defb 064h,05fh,06ch,06fh,061h,064h,000h,002h,063h,06dh,064h,05fh,06ch,06fh,061h,064h	; 6c15  d_load..cmd_load
+	defb 000h,008h,073h,063h,06eh,05fh,06ch,06fh,061h,064h,000h,000h,070h	; 6c25  ..scn_load..p
+
+; ======================================================================
+; CODIGO 0x6c32..0x6c48  (22 bytes)
+; ======================================================================
+
+
+L_6C32:
+	call L_6DE0		;6c32
+	call L_6D4C		;6c35
+	call L_6D35		;6c38
+	call L_6DEA		;6c3b
+	call L_6C90		;6c3e
+	call L_6D8D		;6c41
+	call L_6D52		;6c44
+	ret			;6c47
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x6c48..0x6c90  (72 bytes)
+DATA_6C48:
+	defb 07ah,03dh,0feh,002h,03fh,0d0h,0b7h,0cdh,0e0h,06dh,0cdh,05dh,06ch,0d2h,0eah,06dh	; 6c48  z=..?....m.]l..m
+	defb 0cdh,0eah,06dh,037h,0c9h,006h,009h,021h,071h,06ch,07eh,0bbh,020h,005h,023h,07eh	; 6c58  ..m7...!ql~. .#~
+	defb 02bh,0bah,0c8h,023h,023h,010h,0f3h,037h,0c9h,06ah,0a1h,012h,0a2h,066h,0a2h,0beh	; 6c68  +..##..7.j...f..
+	defb 0a1h,037h,0a3h,05ch,0a4h,0b4h,0a3h,008h,0a4h,0bah,0a2h,021h,000h,070h,001h,0ffh	; 6c78  .7.\.......!.p..
+	defb 00fh,0cdh,0e4h,040h,0cdh,06bh,06dh,0c9h	; 6c88  ...@.km.
+
+; ======================================================================
+; CODIGO 0x6c90..0x6c99  (9 bytes)
+; ======================================================================
+
+
+L_6C90:
+	ld c,a			;6c90
+	ld a,d			;6c91
+	dec a			;6c92
+	cp 004h		;6c93
+	ret nc			;6c95
+	call 04164h		;6c96
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x6c99..0x6ca1  (8 bytes)
+DATA_6C99:
+	defb 0a1h,06ch,0afh,06ch,0bdh,06ch,0cbh,06ch	; 6c99  .l.l.l.l
+
+; ======================================================================
+; CODIGO 0x6ca1..0x6d0a  (105 bytes)
+; ======================================================================
+
+
+L_6CA1:
+	call L_6DE0		;6ca1
+	ld de,06d0ah		;6ca4
+	call L_6D01		;6ca7
+	call L_6DEA		;6caa
+	jr L_6CDF		;6cad
+L_6CAF:
+	call L_6DE0		;6caf
+	ld de,06d13h		;6cb2
+	call L_6D01		;6cb5
+	call L_6DEA		;6cb8
+	jr L_6CDF		;6cbb
+L_6CBD:
+	call L_6DE0		;6cbd
+	ld de,06d1fh		;6cc0
+	call L_6D01		;6cc3
+	call L_6DEA		;6cc6
+	jr L_6CEA		;6cc9
+L_6CCB:
+	call L_6DE0		;6ccb
+	ld de,06d2ah		;6cce
+	call L_6D01		;6cd1
+	call L_6DEA		;6cd4
+	jr L_6CD9		;6cd7
+L_6CD9:
+	push hl			;6cd9
+	ld a,e			;6cda
+	call L_6D97		;6cdb
+	pop hl			;6cde
+L_6CDF:
+	push hl			;6cdf
+	pop bc			;6ce0
+L_6CE1:
+	call L_6D9D		;6ce1
+	ld a,03ah		;6ce4
+	call L_6D8F		;6ce6
+	ret			;6ce9
+L_6CEA:
+	ld c,(hl)			;6cea
+	inc hl			;6ceb
+	ld b,(hl)			;6cec
+	inc hl			;6ced
+	ld a,b			;6cee
+	inc a			;6cef
+	ret z			;6cf0
+	call L_6CE1		;6cf1
+	call L_6DE0		;6cf4
+	ld a,03ah		;6cf7
+	call L_6D8F		;6cf9
+	call L_6DEA		;6cfc
+	jr L_6CEA		;6cff
+L_6D01:
+	ld a,(de)			;6d01
+	inc de			;6d02
+	or a			;6d03
+	ret z			;6d04
+	call L_6D8F		;6d05
+	jr L_6D01		;6d08
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x6d0a..0x6d35  (43 bytes)
+DATA_6D0A:
+	defb 053h,044h,05fh,053h,045h,054h,04dh,03ah,000h,053h,044h,05fh,053h,045h,054h,04dh	; 6d0a  SD_SETM:.SD_SETM
+	defb 05fh,045h,044h,03ah,000h,073h,06fh,075h,06eh,064h,05fh,072h,065h,067h,03ah,000h	; 6d1a  _ED:.sound_reg:.
+	defb 064h,069h,073h,063h,05fh,072h,065h,061h,064h,03ah,000h	; 6d2a  disc_read:.
+
+; ======================================================================
+; CODIGO 0x6d35..0x6e28  (243 bytes)
+; ======================================================================
+
+
+L_6D35:
+	ld a,001h		;6d35
+	call L_6D84		;6d37
+	ld bc,(0dbc1h)		;6d3a
+	call L_6D9D		;6d3e
+	ld a,001h		;6d41
+	call L_6D84		;6d43
+	ld a,001h		;6d46
+	call L_6D84		;6d48
+	ret			;6d4b
+L_6D4C:
+	exx			;6d4c
+	ld hl,(06c30h)		;6d4d
+	exx			;6d50
+	ret			;6d51
+L_6D52:
+	exx			;6d52
+	ld (06c30h),hl		;6d53
+	exx			;6d56
+	ret			;6d57
+L_6D58:
+	push de			;6d58
+	push hl			;6d59
+	ld de,07000h		;6d5a
+	or a			;6d5d
+	sbc hl,de		;6d5e
+	pop hl			;6d60
+	pop de			;6d61
+	ret nc			;6d62
+	ld hl,07fffh		;6d63
+	ret			;6d66
+L_6D67:
+	call L_6D74		;6d67
+	ret c			;6d6a
+	exx			;6d6b
+	ld hl,07000h		;6d6c
+	ld (06c30h),hl		;6d6f
+	exx			;6d72
+	ret			;6d73
+L_6D74:
+	exx			;6d74
+	push hl			;6d75
+	push de			;6d76
+	ld de,08000h		;6d77
+	or a			;6d7a
+	sbc hl,de		;6d7b
+	pop de			;6d7d
+	pop hl			;6d7e
+	exx			;6d7f
+	ld hl,07000h		;6d80
+	ret			;6d83
+L_6D84:
+	ld b,a			;6d84
+L_6D85:
+	ld a,020h		;6d85
+	call L_6D8F		;6d87
+	djnz L_6D85		;6d8a
+	ret			;6d8c
+L_6D8D:
+	ld a,000h		;6d8d
+L_6D8F:
+	exx			;6d8f
+	ld (hl),a			;6d90
+	inc hl			;6d91
+	exx			;6d92
+	call L_6D67		;6d93
+	ret			;6d96
+L_6D97:
+	exx			;6d97
+	call L_6DA8		;6d98
+	exx			;6d9b
+	ret			;6d9c
+L_6D9D:
+	push bc			;6d9d
+	ld a,b			;6d9e
+	call L_6D97		;6d9f
+	pop bc			;6da2
+	ld a,c			;6da3
+	call L_6D97		;6da4
+	ret			;6da7
+L_6DA8:
+	or a			;6da8
+	push bc			;6da9
+	call L_6DBD		;6daa
+	ld (hl),b			;6dad
+	inc hl			;6dae
+	exx			;6daf
+	call L_6D67		;6db0
+	exx			;6db3
+	ld (hl),c			;6db4
+	inc hl			;6db5
+	exx			;6db6
+	call L_6D67		;6db7
+	exx			;6dba
+	pop bc			;6dbb
+	ret			;6dbc
+L_6DBD:
+	ld bc,02a2ah		;6dbd
+	ret c			;6dc0
+	ld c,a			;6dc1
+	and 0f0h		;6dc2
+	rrca			;6dc4
+	rrca			;6dc5
+	rrca			;6dc6
+	rrca			;6dc7
+	call L_6DD4		;6dc8
+	ld b,a			;6dcb
+	ld a,c			;6dcc
+	and 00fh		;6dcd
+	call L_6DD4		;6dcf
+	ld c,a			;6dd2
+	ret			;6dd3
+L_6DD4:
+	cp 00ah		;6dd4
+	jr nc,L_6DDB		;6dd6
+	add a,030h		;6dd8
+	ret			;6dda
+L_6DDB:
+	sub 00ah		;6ddb
+	add a,041h		;6ddd
+	ret			;6ddf
+L_6DE0:
+	ex (sp),hl			;6de0
+	push de			;6de1
+	push bc			;6de2
+	push af			;6de3
+	push ix		;6de4
+	push iy		;6de6
+	push hl			;6de8
+	ret			;6de9
+L_6DEA:
+	pop hl			;6dea
+	pop iy		;6deb
+	pop ix		;6ded
+	pop af			;6def
+	pop bc			;6df0
+	pop de			;6df1
+	ex (sp),hl			;6df2
+	ret			;6df3
+L_6DF4:
+	ld b,008h		;6df4
+	jr L_6DFE		;6df6
+L_6DF8:
+	ld hl,(06c30h)		;6df8
+	dec hl			;6dfb
+	ld b,005h		;6dfc
+L_6DFE:
+	push bc			;6dfe
+	call L_6E33		;6dff
+	pop bc			;6e02
+	djnz L_6DFE		;6e03
+L_6E05:
+	ld a,008h		;6e05
+	call 00141h		;6e07   ; BIOS SNSMAT - Returns the value of the specified line from the keyboard matrix
+	bit 5,a		;6e0a
+	ret z			;6e0c
+	bit 7,a		;6e0d
+	jr z,L_6DF4		;6e0f
+	bit 6,a		;6e11
+	jr nz,L_6E05		;6e13
+	call L_6E33		;6e15
+	jr L_6E05		;6e18
+L_6E1A:
+	ld hl,00038h		;6e1a
+	ld de,00030h		;6e1d
+	ld bc,000a0h		;6e20
+	ld a,000h		;6e23
+	jp 0cdffh		;6e25
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x6e28..0x6e29  (1 bytes)
+DATA_6E28:
+	defb 000h	; 6e28
+
+; ======================================================================
+; CODIGO 0x6e29..0x6e89  (96 bytes)
+; ======================================================================
+
+
+L_6E29:
+	xor a			;6e29
+	dec hl			;6e2a
+	call L_6D58		;6e2b
+L_6E2E:
+	cp (hl)			;6e2e
+	ret z			;6e2f
+	dec hl			;6e30
+	jr L_6E2E		;6e31
+L_6E33:
+	call L_6E29		;6e33
+	ld de,01900h		;6e36
+	push hl			;6e39
+	inc hl			;6e3a
+	call L_6E40		;6e3b
+	pop hl			;6e3e
+	ret			;6e3f
+L_6E40:
+	ld b,003h		;6e40
+L_6E42:
+	push bc			;6e42
+	call L_6E5C		;6e43
+	push hl			;6e46
+	ld hl,06e89h		;6e47
+	ld de,01900h		;6e4a
+	call L_6466		;6e4d
+	call L_6E1A		;6e50
+	call L_6E7D		;6e53
+	pop hl			;6e56
+	pop bc			;6e57
+	ret z			;6e58
+	djnz L_6E42		;6e59
+	ret			;6e5b
+L_6E5C:
+	push hl			;6e5c
+	ld hl,06e89h		;6e5d
+	ld de,06e8ah		;6e60
+	ld bc,0001dh		;6e63
+	ld (hl),000h		;6e66
+	ldir		;6e68
+	pop hl			;6e6a
+	ld de,06e89h		;6e6b
+	ld bc,0001eh		;6e6e
+L_6E71:
+	ldi		;6e71
+	exx			;6e73
+	call L_6D74		;6e74
+	exx			;6e77
+	ld a,b			;6e78
+	or c			;6e79
+	jr nz,L_6E71		;6e7a
+	ret			;6e7c
+L_6E7D:
+	ld hl,06e89h		;6e7d
+	xor a			;6e80
+	ld b,01eh		;6e81
+L_6E83:
+	cp (hl)			;6e83
+	ret z			;6e84
+	inc hl			;6e85
+	djnz L_6E83		;6e86
+	ret			;6e88
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x6e89..0x7200  (887 bytes)
+DATA_6E89:
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 6e89  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 6e99  ................
+	defb 000h,000h,000h,000h,000h,03ah,000h,011h,05bh,06fh,05fh,06fh,06bh,06fh,07bh,06fh	; 6ea9  .....:..[o_oko{o
+	defb 08eh,06fh,09fh,06fh,0ach,06fh,0c1h,06fh,0d2h,06fh,05bh,06fh,05bh,06fh,05bh,06fh	; 6eb9  .o.o.o.o.o[o[o[o
+	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh	; 6ec9  [o[o[o[o[o[o[o[o
+	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh	; 6ed9  [o[o[o[o[o[o[o[o
+	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,0dfh,06fh,0eeh,06fh,0fdh,06fh	; 6ee9  [o[o[o[o[o.o.o.o
+	defb 013h,070h,029h,070h,03ch,070h,04dh,070h,05ch,070h,06fh,070h,05bh,06fh,05bh,06fh	; 6ef9  .p)p<pMp\pop[o[o
+	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,081h,070h,08fh,070h,09ch,070h	; 6f09  [o[o[o[o[o.p.p.p
+	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh	; 6f19  [o[o[o[o[o[o[o[o
+	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,0a7h,070h,05bh,06fh,05bh,06fh	; 6f29  [o[o[o[o[o.p[o[o
+	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh	; 6f39  [o[o[o[o[o[o[o[o
+	defb 05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,05bh,06fh,0b6h,070h,0c2h,070h,0ceh,070h	; 6f49  [o[o[o[o[o.p.p.p
+	defb 0dbh,070h,03fh,03fh,03fh,000h,053h,044h,05fh,042h,055h,046h,05fh,04fh,056h,045h	; 6f59  .p???.SD_BUF_OVE
+	defb 052h,000h,054h,05fh,04fh,042h,04ah,05fh,053h,041h,056h,045h,05fh,04fh,056h,045h	; 6f69  R.T_OBJ_SAVE_OVE
+	defb 052h,000h,04eh,04fh,04eh,05fh,04dh,041h,053h,04bh,05fh,054h,059h,050h,045h,05fh	; 6f79  R.NON_MASK_TYPE_
+	defb 04dh,041h,053h,04bh,000h,046h,04eh,054h,05fh,050h,052h,053h,05fh,04fh,050h,04eh	; 6f89  MASK.FNT_PRS_OPN
+	defb 05fh,04fh,056h,045h,052h,000h,043h,04dh,044h,05fh,042h,055h,046h,05fh,04fh,056h	; 6f99  _OVER.CMD_BUF_OV
+	defb 045h,052h,000h,050h,04fh,053h,045h,05fh,054h,041h,042h,04ch,045h,05fh,057h,04fh	; 6fa9  ER.POSE_TABLE_WO
+	defb 052h,04bh,05fh,04fh,056h,045h,052h,000h,053h,041h,056h,045h,05fh,041h,052h,045h	; 6fb9  RK_OVER.SAVE_ARE
+	defb 041h,05fh,042h,052h,04fh,04bh,045h,04eh,000h,053h,043h,04eh,05fh,042h,055h,046h	; 6fc9  A_BROKEN.SCN_BUF
+	defb 05fh,04fh,056h,045h,052h,000h,045h,043h,04dh,05fh,04eh,04fh,05fh,044h,049h,046h	; 6fd9  _OVER.ECM_NO_DIF
+	defb 05fh,045h,052h,052h,000h,044h,049h,052h,05fh,043h,04dh,044h,05fh,057h,05fh,04fh	; 6fe9  _ERR.DIR_CMD_W_O
+	defb 056h,045h,052h,000h,043h,04dh,044h,05fh,049h,04eh,05fh,043h,04eh,054h,04ch,05fh	; 6ff9  VER.CMD_IN_CNTL_
+	defb 043h,04dh,044h,05fh,046h,049h,04eh,044h,053h,000h,049h,04ch,04ch,049h,047h,041h	; 7009  CMD_FINDS.ILLIGA
+	defb 04ch,05fh,043h,04fh,04dh,04dh,041h,04eh,044h,05fh,046h,049h,04eh,044h,053h,000h	; 7019  L_COMMAND_FINDS.
+	defb 049h,04ch,04ch,045h,047h,041h,04ch,05fh,04bh,045h,059h,05fh,04eh,055h,04dh,042h	; 7029  ILLEGAL_KEY_NUMB
+	defb 045h,052h,000h,044h,049h,052h,05fh,043h,04dh,044h,05fh,04fh,056h,045h,052h,05fh	; 7039  ER.DIR_CMD_OVER_
+	defb 052h,055h,04eh,000h,045h,043h,04dh,05fh,049h,04ch,045h,041h,047h,041h,04ch,05fh	; 7049  RUN.ECM_ILEAGAL_
+	defb 049h,044h,000h,043h,04fh,04dh,04dh,041h,04eh,044h,05fh,052h,045h,04eh,047h,045h	; 7059  ID.COMMAND_RENGE
+	defb 05fh,04fh,056h,045h,052h,000h,043h,04dh,044h,05fh,049h,046h,05fh,04bh,045h,059h	; 7069  _OVER.CMD_IF_KEY
+	defb 043h,053h,05fh,046h,049h,04eh,044h,000h,053h,044h,05fh,04dh,04fh,044h,049h,046h	; 7079  CS_FIND.SD_MODIF
+	defb 059h,05fh,045h,052h,052h,000h,053h,044h,05fh,045h,049h,05fh,048h,041h,050h,050h	; 7089  Y_ERR.SD_EI_HAPP
+	defb 045h,04eh,000h,053h,044h,05fh,056h,045h,052h,05fh,045h,052h,052h,000h,045h,052h	; 7099  EN.SD_VER_ERR.ER
+	defb 052h,05fh,053h,054h,041h,043h,04bh,05fh,04fh,056h,045h,052h,000h,044h,049h,053h	; 70a9  R_STACK_OVER.DIS
+	defb 043h,05fh,049h,04fh,05fh,045h,052h,052h,000h,044h,049h,053h,043h,05fh,049h,044h	; 70b9  C_IO_ERR.DISC_ID
+	defb 05fh,045h,052h,052h,000h,044h,049h,053h,043h,05fh,043h,052h,043h,05fh,045h,052h	; 70c9  _ERR.DISC_CRC_ER
+	defb 052h,000h,044h,049h,053h,043h,05fh,056h,045h,052h,05fh,045h,052h,052h,000h,000h	; 70d9  R.DISC_VER_ERR..
+	defb 020h,001h,0d9h,01ah,013h,0d9h,012h,013h,0f1h,028h,001h,0d9h,010h,0efh,018h,0cfh	; 70e9   ........(......
+	defb 082h,000h,0b7h,03ah,0bch,014h,0edh,06fh,082h,028h,0b5h,030h,0bch,0a0h,090h,0b7h	; 70f9  ...:...o.(.0....
+	defb 000h,0bch,081h,018h,0b5h,032h,0bch,081h,0c9h,0dbh,03ch,0bch,082h,050h,0b5h,034h	; 7109  .....2....<..P.4
+	defb 0bch,082h,05eh,0b5h,036h,0bch,082h,064h,0b5h,038h,0bch,000h,021h,000h,0b9h,011h	; 7119  ..^.6..d.8..!...
+	defb 000h,0d4h,001h,000h,001h,0edh,0b0h,0c9h,011h,000h,0b8h,0cdh,03ah,071h,0c3h,06ah	; 7129  ............:q.j
+	defb 0c3h,021h,000h,001h,03ah,001h,0d2h,084h,067h,001h,000h,001h,03eh,043h,0c9h,021h	; 7139  .!..:...g...>C.!
+	defb 000h,000h,03ah,001h,0d2h,084h,067h,001h,000h,003h,011h,000h,0d3h,03eh,043h,0c9h	; 7149  ..:...g......>C.
+	defb 021h,000h,0bdh,011h,000h,0d5h,001h,080h,000h,0edh,0b0h,0c9h,021h,000h,002h,03ah	; 7159  !...........!..:
+	defb 001h,0d2h,084h,067h,001h,000h,001h,03eh,043h,011h,000h,0bdh,0cdh,06ah,0c3h,021h	; 7169  ...g...>C....j.!
+	defb 000h,0bdh,011h,080h,0bdh,001h,000h,001h,0edh,0b0h,0c9h,0f3h,0ddh,0e5h,0e5h,021h	; 7179  ...............!
+	defb 09ah,0fdh,036h,0c9h,000h,000h,000h,000h,000h,000h,000h,0e1h,0cdh,0aah,071h,0f3h	; 7189  ..6...........q.
+	defb 0ddh,021h,09ah,0fdh,0ddh,036h,000h,0c3h,000h,000h,000h,000h,000h,000h,0ddh,0e1h	; 7199  .!...6..........
+	defb 0c9h,0f3h,032h,000h,0dah,022h,001h,0dah,0edh,053h,003h,0dah,0edh,043h,005h,0dah	; 71a9  ..2.."...S...C..
+	defb 0ddh,021h,000h,0dah,0cdh,03dh,0c4h,0cdh,091h,0c4h,0cdh,0c9h,071h,0c3h,0bbh,0c3h	; 71b9  .!...=......q...
+	defb 0ddh,05eh,003h,0ddh,056h,004h,0ddh,0e5h,00eh,01ah,0cdh,07dh,0f3h,0ddh,0e1h,02eh	; 71c9  .^..V......}....
+	defb 000h,0ddh,066h,00bh,0ddh,05eh,007h,0ddh,056h,008h,0ddh,0e5h,00eh,030h,0cdh,07dh	; 71d9  ..f..^..V....0.}
+	defb 0f3h,0ddh,0e1h,0c9h,0efh,071h,00eh,001h,0c9h,000h,073h,09ah,073h,0a9h,073h,0b4h	; 71e9  .....q....s.s.s.
+	defb 073h,05ch,072h,09fh,072h,00dh,073h	; 71f9

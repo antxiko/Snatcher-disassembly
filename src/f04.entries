@@ -1,0 +1,29 @@
+# Puntos de entrada del cargador (disco 1, sectores 2-12, en 0xC000; el sector 1 salta a 0xC000).
+0xC000   # el sector 1 (0xB01A) salta aqui
+0xC007   # H.TIMI (0xFD9A) = jp 0xC007, lo pone 0xD304
+0xC4D6   # DISKVE (0xF323) = 0xC4D6, lo pone 0xD215: errores del disco
+# Orden 0x5C del guion (cmd_load, motor 0x4B61): destinos de la tabla 0x7927 del motor
+0xC4DB   # tabla 0x7927 del motor
+0xC4EA   # tabla 0x7927 del motor
+0xC51A   # tabla 0x7927 del motor
+0xC51E   # tabla 0x7927 del motor
+0xC521   # tabla 0x7927 del motor
+0xC564   # tabla 0x7927 del motor
+# Lo que dejo el depurador. La version vendida lo desactivo apuntando las llamadas al
+# `ret` que hay justo antes: 0xC12D llama 0xC0C7 (ret) en vez de 0xC0C8, y 0xC351
+# (con f0D 0x8259/0x8276) llaman 0xC102 (ret) en vez de 0xC103.
+0xC0C8   # MUERTO: banco 8 en 0x6000 y call 0x6000 = el depurador (f44)
+0xC103   # MUERTO: guarda todos los registros y entra al depurador (call 0xC0C7)
+# Rutinas sin ninguna llamada en lo trazado (empiezan tras un ret y acaban en ret).
+0xC29E   # SIN LLAMADA: banco 1 en 0x8000 (como 0xC275/0xC27F con otros bancos)
+0xC2E5   # SIN LLAMADA: 0xC2ED con di/ei
+0xC2F3   # SIN LLAMADA: 0xC2FB con di/ei
+0xC771   # SIN LLAMADA
+0xCF0D   # SIN LLAMADA: pinta con 0xCE46 desde 0xD500
+0xCFD4   # SIN LLAMADA
+# 0xD379 copia 0xD38E-0xD3CE (0x41 bytes) a 0x0038 con RAM en la pagina 0: se ejecuta ALLI.
+# Las instrucciones no dependen de donde estan (el jp 0x004B es una constante).
+0xD38E   # en 0x0038: jp 0x004B (la interrupcion)
+0xD391   # en 0x003B: cambio de slot de la pagina 3
+0xD3A1   # en 0x004B: la interrupcion con RAM en la pagina 0 (llama 0xC007)
+0xC26A   # or a / ret: f05 0x5BD1 la empuja como direccion de vuelta

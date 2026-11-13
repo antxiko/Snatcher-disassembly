@@ -1,0 +1,130 @@
+"""Lo que el desensamblado afirma de los tres discos, comprobado sobre los discos."""
+import hashlib
+import os
+import re
+import sys
+import unittest
+
+RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.join(RAIZ, "tools"))
+import disco                                   # noqa: E402
+from modulos import MODULOS, bytes_de, situacion   # noqa: E402
+
+D = disco.discos()
+
+
+def mod(m):
+    return bytes_de(m, D)
+
+
+def w(b, org, a):
+    return b[a - org] | b[a - org + 1] << 8
+
+
+class Discos(unittest.TestCase):
+    def test_sha1_de_los_tres_discos(self):
+        for ln in open(os.path.join(RAIZ, "tools", "discos.sha1")):
+            h, n = ln.split()
+            self.assertEqual(hashlib.sha1(open(os.path.join(RAIZ, n), "rb").read()).hexdigest(), h, n)
+
+    def test_tabla_de_ficheros(self):
+        f = disco.ficheros(D)
+        self.assertEqual(len(f), 0x47)
+        # los tres primeros son el sector 0 de cada disco
+        self.assertEqual([(dd, s) for _, dd, s, _ in f[:3]], [(0, 0), (1, 0), (2, 0)])
+        # los ficheros de cada disco cubren el disco entero, sin huecos
+        for dd in range(3):
+            tot = sum(k for _, d2, _, k in f if d2 == dd)
+            self.assertEqual(tot, disco.N_SECTORES)
+
+
+class Modulos(unittest.TestCase):
+    def test_org_del_makefile_igual_que_modulos(self):
+        mk = open(os.path.join(RAIZ, "Makefile")).read()
+        org = dict(re.findall(r"(?m)^ORG_(\w+)\s*=\s*(0x[0-9A-F]+)", mk))
+        self.assertEqual(set(org), set(MODULOS))
+        for m, v in org.items():
+            self.assertEqual(int(v, 16), MODULOS[m][3], m)
+        lista = re.search(r"(?m)^MODULOS\s*=\s*(.*)$", mk).group(1).split()
+        self.assertEqual(lista, list(MODULOS))
+
+    def test_modulos_no_se_pisan(self):
+        usados = {}
+        for m in MODULOS:
+            dd, o, n = situacion(m, D)
+            for x in range(o, o + n):
+                self.assertNotIn((dd, x), usados, m)
+                usados[(dd, x)] = m
+
+    def test_listados_reensamblan(self):
+        for m in MODULOS:
+            p = os.path.join(RAIZ, "work", m + ".out.bin")
+            if not os.path.exists(p):
+                self.skipTest("falta make verify")
+            self.assertEqual(open(p, "rb").read(), mod(m), m)
+
+
+class Arranque(unittest.TestCase):
+    def test_disco_1_mira_el_sector_1_y_los_otros_no(self):
+        # disco 1: ld a,(0xB000) / cp 0xE5 / jr z ; discos 2 y 3: jp 0xB000 directo
+        self.assertEqual(mod("f00")[0x41:0x47], bytes.fromhex("3a00b0fee528"))
+        for m in ("f01", "f02"):
+            self.assertEqual(mod(m)[0x41:0x44], bytes.fromhex("c300b0"))
+
+    def test_cola_del_sector_0_es_un_trozo_del_cargador(self):
+        f04 = mod("f04")
+        for m in ("f00", "f01", "f02"):
+            s = mod(m)
+            self.assertEqual(s[0x103:0x180], f04[0x103:0x180], m)
+
+
+class Depurador(unittest.TestCase):
+    def test_el_estado_que_carga_el_depurador_no_se_usa(self):
+        f05 = mod("f05")
+        # tabla de estados detras de call 0x4158 en 0x4081
+        t = [w(f05, 0x4000, 0x4084 + 2 * i) for i in range(5)]
+        self.assertEqual(t, [0x408E, 0x40A7, 0x40B1, 0x40D9, 0x454C])
+        self.assertEqual(f05[0x40B1 - 0x4000:0x40B3 - 0x4000], bytes([0x18, 0xEF]))   # jr 0x40A2
+        # y el codigo que lo carga, saltado: fichero 44 al banco 8
+        self.assertEqual(f05[0x40B7 - 0x4000:0x40C1 - 0x4000], bytes.fromhex("3e08cdddc2cdfbc23e44"))
+
+    def test_las_llamadas_al_depurador_van_al_ret_de_antes(self):
+        f04 = mod("f04")
+        self.assertEqual(f04[0xC12D - 0xC000:0xC130 - 0xC000], bytes.fromhex("cdc7c0"))
+        self.assertEqual(f04[0xC0C7 - 0xC000], 0xC9)
+        self.assertEqual(f04[0xC351 - 0xC000:0xC354 - 0xC000], bytes.fromhex("cd02c1"))
+        self.assertEqual(f04[0xC102 - 0xC000], 0xC9)
+        # 0xC0C8 pone el banco 8 en 0x6000 y llama 0x6000
+        self.assertEqual(f04[0xC0D9 - 0xC000:0xC0E4 - 0xC000], bytes.fromhex("3e08320070cdfbc2cd0060"))
+
+    def test_nombres_de_las_ordenes_en_el_depurador(self):
+        f44 = mod("f44")
+        i = 0x90B
+        nombres = []
+        while f44[i]:
+            j = f44.index(0, i + 1)
+            nombres.append(f44[i + 1:j].decode())
+            i = j + 1
+        self.assertEqual(len(nombres), 95)
+        self.assertEqual(nombres[0x5C], "cmd_load")
+        f05 = mod("f05")
+        self.assertEqual(w(f05, 0x4000, 0x502A + 2 * 0x5C), 0x4B61)   # la orden 0x5C del motor
+
+
+class Interprete(unittest.TestCase):
+    def test_orden_5c_salta_por_27_palabras(self):
+        f05 = mod("f05")
+        self.assertEqual(f05[0x4B71 - 0x4000:0x4B74 - 0x4000], bytes.fromhex("112779"))
+        t = [w(f05, 0x4000, 0x7927 + 2 * i) for i in range(27)]
+        self.assertTrue(all(0x4000 <= a < 0x8000 or 0xC000 <= a < 0xD600 for a in t))
+        self.assertEqual(f05[0x795D - 0x4000], 0x3A)    # detras de la tabla, codigo (ld a,(nn))
+
+    def test_tabla_del_sonido_47_palabras(self):
+        f0D = mod("f0D")
+        t = [w(f0D, 0x8000, 0x8E37 + 2 * i) for i in range(48)]
+        self.assertTrue(all(0x8E95 <= a < 0x9300 for a in t[:47]))
+        self.assertEqual(t[47], 0x7EE1)   # la 48 ya es el codigo de 0x8E95
+
+
+if __name__ == "__main__":
+    unittest.main()

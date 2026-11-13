@@ -1,0 +1,179 @@
+; ==========================================================================
+; SNATCHER - Konami (1988) - MSX2 + cartucho de sonido - tres discos de 720 KB - f46 (se ejecuta en 0x8000)
+; ==========================================================================
+; Generado por tools/mkasm.py a partir del trazado de flujo real.
+; Los comentarios provienen de tools/../src/*.notes y estan anclados a
+; direccion, de modo que sobreviven a un retrazado.
+; ==========================================================================
+
+	org 0x08000
+
+
+; ======================================================================
+; CODIGO 0x8000..0x8038  (56 bytes)
+; ======================================================================
+
+
+L_8000:
+	ld hl,000f0h		;8000
+	ld bc,00007h		;8003
+	xor a			;8006
+	call 0cdb7h		;8007
+	ld hl,000f8h		;800a
+	ld bc,00008h		;800d
+	xor a			;8010
+	call 0cdb7h		;8011
+	ld hl,0d600h		;8014
+	ld de,0d601h		;8017
+	ld bc,001ffh		;801a
+	ld (hl),008h		;801d
+	ldir		;801f
+	ld hl,08038h		;8021
+	ld de,0d800h		;8024
+	ld bc,00080h		;8027
+	ldir		;802a
+	ld hl,0d600h		;802c
+	ld de,07a00h		;802f
+	ld bc,00280h		;8032
+	jp 0cc3ch		;8035
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x8038..0x80b8  (128 bytes)
+DATA_8038:
+	defb 0ffh,0c0h,018h,000h,0ffh,0e0h,01ch,000h,01fh,0c0h,038h,000h,01fh,0e0h,03ch,000h	; 8038  ..........8...<.
+	defb 03fh,0c0h,058h,000h,03fh,0e0h,05ch,000h,05fh,0c0h,078h,000h,05fh,0e0h,07ch,000h	; 8048  ?.X.?.\._.x._.|.
+	defb 0ffh,000h,000h,000h,0ffh,020h,004h,000h,0ffh,040h,008h,000h,0ffh,060h,00ch,000h	; 8058  ..... ...@...`..
+	defb 0ffh,080h,010h,000h,0ffh,0a0h,014h,000h,01fh,000h,020h,000h,01fh,020h,024h,000h	; 8068  .......... .. $.
+	defb 01fh,040h,028h,000h,01fh,060h,02ch,000h,01fh,080h,030h,000h,01fh,0a0h,034h,000h	; 8078  .@(..`,...0...4.
+	defb 03fh,000h,040h,000h,03fh,020h,044h,000h,03fh,040h,048h,000h,03fh,060h,04ch,000h	; 8088  ?.@.? D.?@H.?`L.
+	defb 03fh,080h,050h,000h,03fh,0a0h,054h,000h,05fh,000h,060h,000h,05fh,020h,064h,000h	; 8098  ?.P.?.T._.`._ d.
+	defb 05fh,040h,068h,000h,05fh,060h,06ch,000h,05fh,080h,070h,000h,05fh,0a0h,074h,000h	; 80a8  _@h._`l._.p._.t.
+
+; ======================================================================
+; CODIGO 0x80b8..0x80c4  (12 bytes)
+; ======================================================================
+
+
+L_80B8:
+	ld hl,080c4h		;80b8
+	ld de,07e00h		;80bb
+	ld bc,000a0h		;80be
+	jp 0cc3ch		;80c1
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x80c4..0x8164  (160 bytes)
+DATA_80C4:
+	defb 001h,001h,001h,001h,001h,001h,001h,0ffh,0ffh,001h,001h,001h,001h,001h,001h,001h	; 80c4  ................
+	defb 080h,080h,080h,080h,080h,080h,080h,0ffh,0ffh,080h,080h,080h,080h,080h,080h,080h	; 80d4  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; 80e4  ................
+	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; 80f4  ................
+	defb 000h,000h,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,03fh,000h,000h	; 8104  ..????????????..
+	defb 000h,000h,0fch,0fch,0fch,0fch,0fch,0fch,0fch,0fch,0fch,0fch,0fch,0fch,000h,000h	; 8114  ................
+	defb 000h,000h,000h,000h,00fh,00fh,00fh,00fh,00fh,00fh,00fh,00fh,000h,000h,000h,000h	; 8124  ................
+	defb 000h,000h,000h,000h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,000h,000h,000h,000h	; 8134  ................
+	defb 000h,000h,000h,000h,000h,000h,003h,003h,003h,003h,000h,000h,000h,000h,000h,000h	; 8144  ................
+	defb 000h,000h,000h,000h,000h,000h,0c0h,0c0h,0c0h,0c0h,000h,000h,000h,000h,000h,000h	; 8154  ................
+
+; ======================================================================
+; CODIGO 0x8164..0x81c1  (93 bytes)
+; ======================================================================
+
+
+L_8164:
+	ld hl,07600h		;8164
+	ld b,004h		;8167
+L_8169:
+	push bc			;8169
+	push hl			;816a
+	ld de,081c1h		;816b
+	ld bc,00080h		;816e
+	ex de,hl			;8171
+	call 0cc3ch		;8172
+	pop hl			;8175
+	ld de,00080h		;8176
+	add hl,de			;8179
+	push hl			;817a
+	ld de,08241h		;817b
+	ld bc,00080h		;817e
+	ex de,hl			;8181
+	call 0cc3ch		;8182
+	pop hl			;8185
+	ld de,00080h		;8186
+	add hl,de			;8189
+	pop bc			;818a
+	djnz L_8169		;818b
+	ld hl,07640h		;818d
+	ld de,0043ch		;8190
+	ld b,008h		;8193
+L_8195:
+	push bc			;8195
+	push hl			;8196
+	ld a,d			;8197
+	add a,a			;8198
+	ld c,a			;8199
+	ld b,000h		;819a
+	xor a			;819c
+	call 0cc52h		;819d
+	pop hl			;81a0
+	push hl			;81a1
+	ld a,l			;81a2
+	add a,d			;81a3
+	ld l,a			;81a4
+	ld a,e			;81a5
+	add a,a			;81a6
+	ld c,a			;81a7
+	ld b,000h		;81a8
+	ld a,0ffh		;81aa
+	call 0cc52h		;81ac
+	pop hl			;81af
+	ld a,080h		;81b0
+	call 04173h		;81b2
+	ld a,e			;81b5
+	sub 008h		;81b6
+	ld e,a			;81b8
+	ld a,d			;81b9
+	add a,008h		;81ba
+	ld d,a			;81bc
+	pop bc			;81bd
+	djnz L_8195		;81be
+	ret			;81c0
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x81c1..0x8400  (575 bytes)
+DATA_81C1:
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,0f0h,000h,000h,000h,0f0h,000h,000h,000h	; 81c1  ................
+	defb 0f0h,000h,000h,000h,0f0h,000h,000h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h	; 81d1  ................
+	defb 0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,0f0h,0f0h,000h,0f0h,0f0h	; 81e1  ................
+	defb 0f0h,000h,0f0h,0f0h,0f0h,000h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h	; 81f1  ................
+	defb 0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0ffh,0f0h,0f0h,0f0h,0ffh,0f0h,0f0h,0f0h	; 8201  ................
+	defb 0ffh,0f0h,0f0h,0f0h,0ffh,0f0h,0f0h,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h	; 8211  ................
+	defb 0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0ffh,0ffh,0f0h,0ffh,0ffh	; 8221  ................
+	defb 0ffh,0f0h,0ffh,0ffh,0ffh,0f0h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; 8231  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 8241  ................
+	defb 000h,0f0h,000h,000h,000h,0f0h,000h,000h,000h,0f0h,000h,000h,000h,0f0h,000h,000h	; 8251  ................
+	defb 000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h,000h,0f0h	; 8261  ................
+	defb 000h,0f0h,0f0h,0f0h,000h,0f0h,0f0h,0f0h,000h,0f0h,0f0h,0f0h,000h,0f0h,0f0h,0f0h	; 8271  ................
+	defb 0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h,0f0h	; 8281  ................
+	defb 0f0h,0ffh,0f0h,0f0h,0f0h,0ffh,0f0h,0f0h,0f0h,0ffh,0f0h,0f0h,0f0h,0ffh,0f0h,0f0h	; 8291  ................
+	defb 0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh,0f0h,0ffh	; 82a1  ................
+	defb 0f0h,0ffh,0ffh,0ffh,0f0h,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; 82b1  ................
+	defb 000h,021h,0c4h,0dbh,0cbh,086h,0cdh,06dh,0c8h,0ddh,0e1h,0c1h,0d1h,0f1h,0e1h,0b7h	; 82c1  .!.....m........
+	defb 0c9h,078h,0bch,0c0h,079h,0bdh,0c9h,07ch,0feh,000h,020h,006h,07dh,0feh,000h,0cah	; 82d1  .x..y..|.. .}...
+	defb 04eh,084h,07ch,0feh,0efh,020h,027h,07dh,0feh,003h,0dah,07eh,084h,0cah,083h,084h	; 82e1  N.|.. '}...~....
+	defb 0feh,004h,0cah,088h,084h,0feh,00ah,0cah,009h,085h,0feh,00bh,0cah,09dh,084h,0feh	; 82f1  ................
+	defb 00ch,0cah,065h,084h,0feh,00dh,0cah,075h,084h,0feh,00fh,0cah,054h,084h,0e5h,0cdh	; 8301  ..e....u....T...
+	defb 000h,082h,0d1h,0d8h,0edh,053h,0fbh,09fh,07ch,0feh,0a4h,030h,004h,03eh,002h,018h	; 8311  .....S..|..0.>..
+	defb 002h,03eh,01fh,032h,0c1h,09fh,022h,0f9h,09fh,021h,0c0h,09fh,0cbh,046h,0c4h,01ch	; 8321  .>.2.."..!...F..
+	defb 08dh,021h,0c0h,09fh,0cbh,086h,0cbh,0a6h,02ah,0f9h,09fh,011h,0c2h,09fh,001h,012h	; 8331  .!......*.......
+	defb 000h,0edh,0b0h,0ddh,021h,0c4h,09fh,021h,0c2h,09fh,07eh,0edh,05bh,0fbh,09fh,0cdh	; 8341  ....!..!..~.[...
+	defb 030h,084h,028h,00ch,023h,07eh,021h,0d9h,09dh,0cdh,0d0h,083h,0ddh,023h,0ddh,023h	; 8351  0.(.#~!......#.#
+	defb 0cdh,03bh,084h,028h,00ch,023h,07eh,021h,016h,09eh,0cdh,0d0h,083h,0ddh,023h,0ddh	; 8361  ...(.#~!......#.
+	defb 023h,0cdh,03bh,084h,028h,00ch,023h,07eh,021h,053h,09eh,0cdh,0d0h,083h,0ddh,023h	; 8371  #...(.#~!S.....#
+	defb 0ddh,023h,0cdh,03bh,084h,028h,00ch,023h,07eh,021h,090h,09eh,0cdh,0d0h,083h,0ddh	; 8381  .#...(.#~!......
+	defb 023h,0ddh,023h,0cdh,03bh,084h,028h,00ch,023h,07eh,021h,0cdh,09eh,0cdh,0d0h,083h	; 8391  #.#...(.#~!.....
+	defb 0ddh,023h,0ddh,023h,0cdh,03bh,084h,028h,00ch,023h,07eh,021h,00ah,09fh,0cdh,0d0h	; 83a1  .#.#...(.#~!....
+	defb 083h,0ddh,023h,0ddh,023h,0cdh,03bh,084h,028h,00ch,023h,07eh,021h,047h,09fh,0cdh	; 83b1  ..#.#...(.#~!G..
+	defb 0d0h,083h,0ddh,023h,0ddh,023h,0cdh,03bh,084h,0c8h,023h,07eh,021h,084h,09fh,046h	; 83c1  ...#.#....#~!..F
+	defb 0b8h,0d8h,0cdh,021h,084h,0ebh,012h,01bh,021h,0c1h,09fh,07eh,012h,013h,013h,02ah	; 83d1  ...!....!..~...*
+	defb 0f9h,09fh,0ddh,04eh,000h,0ddh,046h,001h,009h,0ebh,073h,023h,072h,023h,036h,001h	; 83e1  ...N..F...s#r#6.
+	defb 023h,0ebh,001h,028h,000h,0cdh,019h,084h,0ebh,0edh,05bh,0fbh,09fh,073h,023h	; 83f1  #..(......[..s#
