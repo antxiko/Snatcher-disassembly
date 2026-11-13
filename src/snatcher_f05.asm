@@ -3169,35 +3169,35 @@ or_30b:		; uno
 	ld (hl),a			;54bb
 	inc hl			;54bc
 	inc de			;54bd
-	djnz or_30b		;54be
-	ei			;54c0
+	djnz or_30b		;54be   ; los 0x30
+	ei			;54c0   ; EI
 	pop hl			;54c1
 	ret			;54c2
 guarda_estado:		; si no hay vuelta pendiente: el estado del sonido (0xBC00), 7 palabras de 0x54FE a 0xBC30, 0xB800 a 0xB900 y 0xBD80 a 0xBD00
 	ld de,(0b53ch)		;54c3   ; 0xB53C
 	ld a,d			;54c7
 	or e			;54c8
-	ret nz			;54c9
+	ret nz			;54c9   ; hay vuelta pendiente: nada
 	call 0c7dah		;54ca   ; -> f04 estado_sonido_bc00 | el sonido a 0xBC00
 	ld hl,054feh		;54cd   ; 7 variables de 0x54FE
 	ld bc,0bc30h		;54d0
-	ld a,007h		;54d3
+	ld a,007h		;54d3   ; 7 palabras
 guarda_estado2:		; una palabra
 	ld e,(hl)			;54d5   ; su direccion
 	inc hl			;54d6
 	ld d,(hl)			;54d7
 	inc hl			;54d8
 	push hl			;54d9
-	ex de,hl			;54da
+	ex de,hl			;54da   ; HL = la variable
 	ld d,b			;54db
-	ld e,c			;54dc
+	ld e,c			;54dc   ; DE = el destino
 	ldi		;54dd   ; 2 bytes
-	ldi		;54df
+	ldi		;54df   ; los 2 bytes
 	ld b,d			;54e1
-	ld c,e			;54e2
+	ld c,e			;54e2   ; BC = el destino siguiente
 	pop hl			;54e3
 	dec a			;54e4
-	jr nz,guarda_estado2		;54e5
+	jr nz,guarda_estado2		;54e5   ; las 7
 	ld hl,0b800h		;54e7   ; 0x100 bytes de 0xB800 a 0xB900
 	ld de,0b900h		;54ea
 	ld bc,00100h		;54ed
@@ -3222,14 +3222,14 @@ DATA_leido_54FE:
 pide_escena3:		; la escena DE a la lista de 0xB50A
 	ld a,d			;550c   ; 0: nada
 	or e			;550d
-	ret z			;550e
+	ret z			;550e   ; 0: nada
 	push hl			;550f
 	ld hl,(0b50ah)		;5510   ; la lista
 	ld (hl),e			;5513
 	inc hl			;5514
-	ld (hl),d			;5515
+	ld (hl),d			;5515   ; la escena
 	inc hl			;5516
-	ld (0b50ah),hl		;5517
+	ld (0b50ah),hl		;5517   ; 0xB50A = el siguiente sitio
 	pop hl			;551a
 	ret			;551b
 copia_bd80:		; el texto HL a 0xBD80 con 0xFF25
@@ -3240,74 +3240,74 @@ copia_bdc0:		; el texto HL a 0xBDC0 con 0xFF25
 copia_texto25:		; copia y 0xFF25
 	push hl			;5524
 	call copia_texto		;5525   ; copia
-	call pon_ff25		;5528
+	call pon_ff25		;5528   ; con 0xFF25
 	pop hl			;552b
 	ret			;552c
 escribe:		; EL JUGADOR ESCRIBE: una letra (0x7A7D), borrar (0x0D = acabar), cifras y letras al texto de 0xB740
 	call ventana_d200		;552d   ; 0x562C
 	call texto_escrito		;5530   ; sitio?
-	jp c,escribe_fin		;5533
+	jp c,escribe_fin		;5533   ; sin sitio: acaba
 	push hl			;5536
 	push ix		;5537
 	call tecla_escribe		;5539   ; la tecla
 	pop ix		;553c
 	pop hl			;553e
-	ret c			;553f
+	ret c			;553f   ; nada: vuelve
 	cp 00dh		;5540   ; RETURN: acaba
 	jp z,escribe_fin		;5542
 	call escribe_letra		;5545   ; la letra (0x5583)
-	ret c			;5548
+	ret c			;5548   ; no vale: vuelve
 	push af			;5549
 	ld (ix+011h),000h		;554a   ; la ventana
-	call ventana_cuadro		;554e
+	call ventana_cuadro		;554e   ; la ventana se repinta
 	pop af			;5551
 	cp 00dh		;5552
-	jr z,escribe_fin		;5554
+	jr z,escribe_fin		;5554   ; RETURN: acaba
 	call texto_escrito		;5556   ; sitio
 	push af			;5559
 	call cursor_pon		;555a   ; el cursor
 	pop af			;555d
 	ccf			;555e
-	ret c			;555f
+	ret c			;555f   ; cabe: vuelve con NC
 escribe_fin:		; acaba: 0xFF2B al final, 0xB740 = 0, la lista de 0xB750 y la ventana
 	call cursor_quita		;5560   ; el cursor fuera
 	call texto_escrito		;5563
-	jr c,escribe_fin2		;5566
+	jr c,escribe_fin2		;5566   ; sin sitio: sin 0xFF2B
 	ld (hl),02bh		;5568   ; 0xFF2B
 	inc hl			;556a
-	ld (hl),0ffh		;556b
+	ld (hl),0ffh		;556b   ; 0xFF2B
 escribe_fin2:		; 0xB740 = 0
 	ld hl,00000h		;556d   ; 0
 	ld (0b740h),hl		;5570
 	call lista_b750		;5573   ; 0x55F1
-	call escribe_ventana		;5576
+	call escribe_ventana		;5576   ; la ventana
 	or a			;5579
-	jp sale_dos		;557a
+	jp sale_dos		;557a   ; vuelve dos niveles
 escribe_ventana:		; 0x562C y 0x7869
 	call ventana_d200		;557d   ; IX
 	jp ventana_borra		;5580
 escribe_letra:		; A = tecla: 0x21 y 0x26 (marcas), 0x08 (borrar), cifras y letras a Shift-JIS en (HL)
 	cp 021h		;5583   ; 0x21
-	jr z,escribe_21		;5585
+	jr z,escribe_21		;5585   ; marca de sonoridad (dakuten)
 	cp 026h		;5587   ; 0x26
-	jr z,escribe_26		;5589
+	jr z,escribe_26		;5589   ; marca de semisonoridad (handakuten)
 	cp 008h		;558b   ; 0x08: borrar
-	jr nz,escribe_letra2		;558d
+	jr nz,escribe_letra2		;558d   ; otra: a Shift-JIS
 	ld (hl),051h		;558f   ; 0x8151 (_)
 	inc hl			;5591
-	ld (hl),081h		;5592
+	ld (hl),081h		;5592   ; 0x8151 (la raya baja) en su sitio
 	or a			;5594
-	jp escribe_menos		;5595
+	jp escribe_menos		;5595   ; una letra menos
 escribe_26:		; la 0x26 sobre la letra de antes
 	call escribe_menos		;5598   ; una menos
-	ret c			;559b
+	ret c			;559b   ; no habia: nada
 	call texto_escrito		;559c
 	ret c			;559f
 	ld a,(hl)			;55a0   ; la de antes
 	call es_handakuten		;55a1
-	jr nz,escribe_mas		;55a4
+	jr nz,escribe_mas		;55a4   ; no la admite: igual
 	inc (hl)			;55a6
-	inc (hl)			;55a7
+	inc (hl)			;55a7   ; + 2: la misma letra con handakuten
 	jr escribe_mas		;55a8
 escribe_21:		; la 0x21 sobre la de antes
 	call escribe_menos		;55aa   ; una menos
@@ -3316,18 +3316,18 @@ escribe_21:		; la 0x21 sobre la de antes
 	ret c			;55b1
 	ld a,(hl)			;55b2   ; la de antes
 	call es_dakuten		;55b3
-	jr nz,escribe_mas		;55b6
-	inc (hl)			;55b8
+	jr nz,escribe_mas		;55b6   ; no la admite: igual
+	inc (hl)			;55b8   ; + 1: con dakuten
 	jr escribe_mas		;55b9
 escribe_letra2:		; 0xF0 (0x89C6), 0x23 (0x817C), menos de 0x50 (0x82xx), mas (0x83xx)
 	cp 0f0h		;55bb   ; 0xF0
-	jr z,escribe_f0		;55bd
+	jr z,escribe_f0		;55bd   ; 0xF0
 	cp 023h		;55bf   ; 0x23
-	jr z,escribe_23		;55c1
+	jr z,escribe_23		;55c1   ; 0x23
 	cp 050h		;55c3   ; 0x50
-	jr nc,escribe_83		;55c5
-	add a,01fh		;55c7
-	ld d,082h		;55c9
+	jr nc,escribe_83		;55c5   ; 0x50 o mas: katakana (0x83xx)
+	add a,01fh		;55c7   ; + 0x1F...
+	ld d,082h		;55c9   ; ...0x82xx (cifras y letras)
 	jr escribe_8x		;55cb
 escribe_f0:		; 0x89C6
 	ld de,089c6h		;55cd   ; 0x89C6
@@ -3343,40 +3343,40 @@ escribe_8x:		; E
 escribe_pon:		; (HL) = DE
 	ld (hl),e			;55dc   ; guarda
 	inc hl			;55dd
-	ld (hl),d			;55de
+	ld (hl),d			;55de   ; el alto
 escribe_mas:		; una letra mas (0xB744)
 	ld hl,0b744h		;55df   ; 0xB744 + 1
 	inc (hl)			;55e2
-	or a			;55e3
+	or a			;55e3   ; CF = 0
 	ret			;55e4
 escribe_menos:		; una letra menos; CF si no habia
 	ld a,(0b744h)		;55e5   ; 0xB744
 	or a			;55e8
-	scf			;55e9
+	scf			;55e9   ; 0: CF
 	ret z			;55ea
 	dec a			;55eb
-	ld (0b744h),a		;55ec
-	jr $+48		;55ef
+	ld (0b744h),a		;55ec   ; 0xB744 - 1
+	jr $+48		;55ef   ; al cursor
 lista_b750:		; 0x55FB con 0xB750 y 0xFF2B
 	xor a			;55f1
 	ld de,0b750h		;55f2   ; 0xB750
-	call lista_b750b		;55f5
+	call lista_b750b		;55f5   ; la lista
 	jp pon_ff2b		;55f8
 lista_b750b:		; 15 entradas
 	ld b,00fh		;55fb   ; 15
-L_55FD:
+lista_b750_una:		; la primera palabra del texto escrito numero A a la lista de DE (si es 0x83xx, katakana)
 	push af			;55fd
 	push bc			;55fe
 	push de			;55ff
 	call texto_escrito2		;5600   ; el texto N
 	pop de			;5603
-	jp c,sale_dos		;5604
+	jp c,sale_dos		;5604   ; no hay: vuelve dos niveles
 	ld c,(hl)			;5607   ; su primera palabra
 	inc hl			;5608
 	ld b,(hl)			;5609
-	inc hl			;560a
+	inc hl			;560a   ; BC = la palabra
 	ld a,b			;560b
-	cp 083h		;560c
+	cp 083h		;560c   ; katakana?
 	jr $+5		;560e   ; (salta 0x5610: los 3 bytes 0x01 0x25 0xFF no se ejecutan)
 
 ; ----------------------------------------------------------------------
@@ -3407,71 +3407,71 @@ texto_escrito:		; HL = el texto que se esta escribiendo (0xB744 letras; 0xB68E)
 texto_escrito2:		; el tramo A de 0xB68E (0x5265)
 	inc a			;5622
 	ld bc,02b36h		;5623   ; 0x2B, 0x36
-	ld hl,(0b68eh)		;5626
-	jp salta_n		;5629
+	ld hl,(0b68eh)		;5626   ; HL = 0xB68E
+	jp salta_n		;5629   ; salta A tramos
 ventana_d200:		; la ventana de 0xB680 a 0xD200 (IX) con su +0x13 bit 3 y sin el 6
 	ld hl,0b680h		;562c   ; 0x20 bytes
 	ld de,0d200h		;562f
 	push de			;5632
-	pop ix		;5633
+	pop ix		;5633   ; IX = 0xD200
 	ld bc,00020h		;5635
-	ldir		;5638
+	ldir		;5638   ; 0x20 bytes
 	ld a,(0d213h)		;563a   ; +0x13
-	res 6,a		;563d
-	set 3,a		;563f
+	res 6,a		;563d   ; sin el bit 6
+	set 3,a		;563f   ; con el bit 3
 	ld (0d213h),a		;5641
 	ret			;5644
 cursor:		; el cursor que parpadea donde se escribe (0x81A4 / 0x81A5)
 	call ventana_d200		;5645   ; la ventana
 	call texto_escrito		;5648
-	ret c			;564b
+	ret c			;564b   ; sin sitio: nada
 	ld a,(0b745h)		;564c   ; 0xB745: cuadros
 	inc a			;564f
 	ld (0b745h),a		;5650
-	rrca			;5653
+	rrca			;5653   ; bit 0 a CF: cada cuadro cambia
 	ld de,081a4h		;5654   ; 0x81A4 o 0x81A5
-	jr c,cursor2		;5657
-	inc de			;5659
+	jr c,cursor2		;5657   ; CF: 0x81A4
+	inc de			;5659   ; si no: 0x81A5
 cursor2:		; lo pone y pinta
 	call pon_en_9000		;565a   ; 0x566A
-	ld (ix+011h),000h		;565d
+	ld (ix+011h),000h		;565d   ; la ventana se repinta
 	ld a,(0d213h)		;5661   ; 0x75B5
 	and 007h		;5664
-	call ventana_cuadro		;5666
+	call ventana_cuadro		;5666   ; los 3 bits bajos de +0x13
 	ret			;5669
 pon_en_9000:		; (HL) = DE si HL esta en 0x9000-0x97FF
 	ld a,h			;566a   ; dentro?
 	sub 090h		;566b
-	cp 008h		;566d
+	cp 008h		;566d   ; fuera de 0x9000-0x97FF: nada
 	ret nc			;566f
 	ld (hl),e			;5670
 	inc hl			;5671
-	ld (hl),d			;5672
+	ld (hl),d			;5672   ; el alto
 	ret			;5673
 L_5674:
 	ld a,b			;5674   ; dos letras hexadecimales (B, C, en Shift-JIS) -> A; CF si no lo son
 	call sjis_hex		;5675
-	ret c			;5678
+	ret c			;5678   ; no es hexadecimal
 	add a,a			;5679   ; * 16
 	add a,a			;567a
 	add a,a			;567b
 	add a,a			;567c
-	ld b,a			;567d
+	ld b,a			;567d   ; B = la alta * 16
 	ld a,c			;567e
 	call sjis_hex		;567f
-	ret c			;5682
+	ret c			;5682   ; no es hexadecimal
 	or b			;5683
-	ret			;5684
+	ret			;5684   ; A = el byte
 sjis_hex:		; la letra Shift-JIS (byte bajo) A -> 0-15; CF si no es hexadecimal
 	sub 01fh		;5685   ; cifras
 	cp 03ah		;5687
-	jr nc,sjis_hex2		;5689
+	jr nc,sjis_hex2		;5689   ; no es cifra
 	sub 030h		;568b
-	ret			;568d
+	ret			;568d   ; 0-9
 sjis_hex2:		; letras A-F
 	sub 037h		;568e   ; A-F
 	cp 010h		;5690
-	ccf			;5692
+	ccf			;5692   ; CF si mas de 15
 	ret			;5693
 L_5694:
 	ld de,0b750h		;5694   ; si lo escrito (0xB750) empieza por "ãƒ‰ã‚¤", 6 parejas de cifras hexadecimales: variable y valor (con su suma de prueba)
@@ -3482,49 +3482,49 @@ clave:		; compara
 	cp (hl)			;569d
 	inc hl			;569e
 	inc de			;569f
-	ret nz			;56a0
-	djnz clave		;56a1
-	ex de,hl			;56a3
+	ret nz			;56a0   ; distinto: NZ, no es la clave
+	djnz clave		;56a1   ; las B
+	ex de,hl			;56a3   ; HL = lo que sigue a la clave
 	ld bc,00018h		;56a4   ; las 0x18 palabras siguientes a 0xD300
 	ld de,0d300h		;56a7
-	ldir		;56aa
+	ldir		;56aa   ; a 0xD300
 	ld hl,0d300h		;56ac   ; 6 parejas -> 6 bytes en 0xD340
 	ld de,0d340h		;56af
-	ld b,006h		;56b2
+	ld b,006h		;56b2   ; 6 bytes
 clave2:		; una pareja
 	push bc			;56b4
 	ld b,(hl)			;56b5   ; B y C: las dos letras
 	inc hl			;56b6
-	inc hl			;56b7
+	inc hl			;56b7   ; (palabras: el byte bajo)
 	ld c,(hl)			;56b8
 	inc hl			;56b9
 	inc hl			;56ba
 	call L_5674		;56bb   ; a byte
-	ld (de),a			;56be
+	ld (de),a			;56be   ; el byte
 	inc de			;56bf
 	pop bc			;56c0
-	djnz clave2		;56c1
+	djnz clave2		;56c1   ; los 6
 	ld hl,0d340h		;56c3   ; suma de prueba: XOR de los bytes 0, 2, 4 = 0
 	call xor3		;56c6
-	ret nz			;56c9
+	ret nz			;56c9   ; no da 0: nada
 	ld hl,0d341h		;56ca   ; y de los 1, 3, 5 = 0
 	call xor3		;56cd
-	ret nz			;56d0
+	ret nz			;56d0   ; no da 0: nada
 	ld a,(0d343h)		;56d1   ; variable (0xD343, 0xD341) = 0xD344
-	ld d,a			;56d4
+	ld d,a			;56d4   ; D = el byte 3
 	ld a,(0d341h)		;56d5
-	ld e,a			;56d8
-	ld a,(0d344h)		;56d9
-	jp pon_variable		;56dc
+	ld e,a			;56d8   ; E = el byte 1
+	ld a,(0d344h)		;56d9   ; A = el byte 4
+	jp pon_variable		;56dc   ; variable DE = A
 xor3:		; XOR de 3 bytes alternos; Z si da 0
 	xor a			;56df   ; 3
 	ld b,003h		;56e0
 xor3b:		; uno
 	xor (hl)			;56e2   ; xor
-	inc hl			;56e3
+	inc hl			;56e3   ; de 2 en 2
 	inc hl			;56e4
-	djnz xor3b		;56e5
-	or a			;56e7
+	djnz xor3b		;56e5   ; los 3
+	or a			;56e7   ; Z si da 0
 	ret			;56e8
 
 ; ----------------------------------------------------------------------
@@ -3541,56 +3541,56 @@ DATA_clave_doi:
 
 pinta_todo:		; 0x5977, el mapa y repintar las 0x60 filas
 	call capa_80		;56ed   ; 0x5977
-	call pinta_cambios		;56f0
+	call pinta_cambios		;56f0   ; pinta lo que cambio
 	ld a,(087e0h)		;56f3   ; 0x87E0: cual de los dos mapas
 	xor 001h		;56f6
-	ld (087e0h),a		;56f8
+	ld (087e0h),a		;56f8   ; el otro
 	ld hl,08880h		;56fb   ; 0x8880 o 0x8080
-	jr z,pinta_todo2		;56fe
-	ld hl,08080h		;5700
+	jr z,pinta_todo2		;56fe   ; 0: 0x8880
+	ld hl,08080h		;5700   ; 1: 0x8080
 pinta_todo2:		; 0x60 filas (0x5998)
 	ld b,060h		;5703   ; 0x60
-	call borra_filas		;5705
-	jp capa_00		;5708
+	call borra_filas		;5705   ; borra las filas
+	jp capa_00		;5708   ; y la capa 0
 L_570B:
 	ld hl,L_572C		;570b   ; instala 0x572C en los operandos de 0x579C y 0x57D4 para limpiar, y luego los normales
-	ld (0579ch),hl		;570e
-	ld (057d4h),hl		;5711
+	ld (0579ch),hl		;570e   ; en el call de 0x579B
+	ld (057d4h),hl		;5711   ; en el de 0x57D3
 	call pinta_cambios		;5714   ; 0x5768
 	ld a,(087e0h)		;5717
 	xor 001h		;571a
-	ld (087e0h),a		;571c
+	ld (087e0h),a		;571c   ; y el mapa otra vez como estaba
 	ld hl,casilla_cambia		;571f   ; los normales
 	ld (0579ch),hl		;5722
 	ld hl,casilla_cambia2		;5725
-	ld (057d4h),hl		;5728
+	ld (057d4h),hl		;5728   ; en 0x57D3
 	ret			;572b
 L_572C:
 	ld c,h			;572c   ; una casilla: si esta vacia (0xFF) en la fila 0xE0 par, sale; si no, la borra de los dos mapas
 	ld a,(hl)			;572d
-	inc a			;572e
+	inc a			;572e   ; 0xFF: vacia?
 	jr nz,limpia_casilla		;572f
 	ld a,0e0h		;5731   ; la fila 0xE0
 	cp l			;5733
-	jr nz,limpia_casilla		;5734
+	jr nz,limpia_casilla		;5734   ; no es la fila 0xE0
 	bit 0,h		;5736
-	jr nz,limpia_casilla		;5738
-	pop hl			;573a
+	jr nz,limpia_casilla		;5738   ; H impar
+	pop hl			;573a   ; vacia en la fila 0xE0 par: sale (quita la vuelta)
 	ret			;573b
 limpia_casilla:		; la casilla a 0 en los dos mapas y su marca (0x8Cxx)
 	res 3,h		;573c   ; el otro mapa
-	set 2,h		;573e
+	set 2,h		;573e   ; el otro mapa (0x88xx -> 0x84xx)
 	ld e,(hl)			;5740
-	ld d,08ch		;5741
+	ld d,08ch		;5741   ; DE = 0x8C00 + la casilla: su marca
 	xor a			;5743   ; a 0
 	ld (hl),a			;5744
-	ld (de),a			;5745
+	ld (de),a			;5745   ; la marca
 	ld h,c			;5746
-	ld (hl),a			;5747
+	ld (hl),a			;5747   ; y la de este mapa
 	ret			;5748
 repinta_pide:		; 0xB580 = 1: repintar todo
 	ld a,001h		;5749   ; 1
-	ld (0b580h),a		;574b
+	ld (0b580h),a		;574b   ; 0xB580 = 1
 	ret			;574e
 repinta_todo:		; 0xB580 = 0, los mapas vacios (0x575B) y 0x87E0 = 0
 	xor a			;574f   ; 0
@@ -3598,7 +3598,7 @@ repinta_todo:		; 0xB580 = 0, los mapas vacios (0x575B) y 0x87E0 = 0
 repinta_todo2:		; 0x575B
 	call mapas_vacios		;5753   ; vacios
 	xor a			;5756
-	ld (087e0h),a		;5757
+	ld (087e0h),a		;5757   ; 0x87E0 = 0
 	ret			;575a
 mapas_vacios:		; 0x8000-0x80FF y 0x80C0... (0x5998)
 	ld hl,08000h		;575b   ; 0x8000
@@ -3610,43 +3610,43 @@ pinta_cambios:		; cada cuadro: los objetos (0x59ED) y lo que cambio entre los do
 	call fundido_paso		;5768   ; los objetos
 	ld a,(0b580h)		;576b   ; repintar todo?
 	or a			;576e
-	call nz,repinta_todo		;576f
+	call nz,repinta_todo		;576f   ; repintar todo
 	ld a,(087e0h)		;5772   ; el mapa que toca
 	xor 001h		;5775
-	ld (087e0h),a		;5777
+	ld (087e0h),a		;5777   ; el otro
 	ld hl,08100h		;577a
-	jr z,cambios_otro		;577d
+	jr z,cambios_otro		;577d   ; 1: el otro mapa
 	call cambios_fila		;577f
-	ld hl,08080h		;5782
+	ld hl,08080h		;5782   ; y borra 0x8080
 	ld b,060h		;5785
-	jp borra_filas		;5787
+	jp borra_filas		;5787   ; 0x60 filas
 cambios_fila:		; una fila del mapa 0x8100: las casillas distintas (0x57ED)
 	ld a,(0db7fh)		;578a   ; el desplazamiento horizontal (0xDB7F / 8)
 	sra a		;578d
 	sra a		;578f
 	sra a		;5791
-	neg		;5793
+	neg		;5793   ; - desplazamiento / 8
 	add a,l			;5795
-	ld l,a			;5796
+	ld l,a			;5796   ; L = la columna de la vista
 cambios_casilla:		; si alguno de los dos mapas tiene algo
 	ld a,(hl)			;5797   ; este o el otro
 	set 3,h		;5798
-	or (hl)			;579a
+	or (hl)			;579a   ; los dos mapas
 	call nz,casilla_cambia		;579b   ; (se automodifica: 0x57ED o 0x572C)
-	res 3,h		;579e
+	res 3,h		;579e   ; este mapa otra vez
 	inc hl			;57a0
 	ld a,l			;57a1   ; hasta la columna 0x1F
 	and 01fh		;57a2
 	cp 01fh		;57a4
-	jr c,cambios_casilla		;57a6
+	jr c,cambios_casilla		;57a6   ; hasta la columna 0x1F
 	ld a,l			;57a8   ; la fila siguiente
 	or 01fh		;57a9
-	inc a			;57ab
+	inc a			;57ab   ; la fila siguiente
 	ld l,a			;57ac
-	jr nz,cambios_fila		;57ad
+	jr nz,cambios_fila		;57ad   ; hasta 0x100
 	inc h			;57af   ; las dos mitades
 	bit 0,h		;57b0
-	jr z,cambios_fila		;57b2
+	jr z,cambios_fila		;57b2   ; la mitad de abajo
 	ret			;57b4
 cambios_otro:		; el otro mapa
 	set 3,h		;57b5   ; 0x8900
@@ -3659,35 +3659,35 @@ cambios_fila2:		; igual con el otro mapa
 	sra a		;57c5
 	sra a		;57c7
 	sra a		;57c9
-	neg		;57cb
+	neg		;57cb   ; - desplazamiento / 8
 	add a,l			;57cd
 	ld l,a			;57ce
 cambios_casilla2:		; una
 	ld a,(hl)			;57cf   ; los dos
 	res 3,h		;57d0
-	or (hl)			;57d2
+	or (hl)			;57d2   ; los dos
 	call nz,casilla_cambia2		;57d3   ; (se automodifica: 0x57FF o 0x572C)
-	set 3,h		;57d6
+	set 3,h		;57d6   ; este otra vez
 	inc hl			;57d8
 	ld a,l			;57d9   ; hasta 0x1F
 	and 01fh		;57da
 	cp 01fh		;57dc
-	jr c,cambios_casilla2		;57de
+	jr c,cambios_casilla2		;57de   ; hasta 0x1F
 	ld a,l			;57e0   ; siguiente fila
 	or 01fh		;57e1
-	inc a			;57e3
+	inc a			;57e3   ; siguiente
 	ld l,a			;57e4
-	jr nz,cambios_fila2		;57e5
+	jr nz,cambios_fila2		;57e5   ; hasta 0x100
 	inc h			;57e7   ; las dos mitades
 	bit 0,h		;57e8
-	jr z,cambios_fila2		;57ea
+	jr z,cambios_fila2		;57ea   ; la mitad de abajo
 	ret			;57ec
 casilla_cambia:		; la casilla (HL) del mapa A comparada con la del B: igual, vacia o distinta
 	ld a,(hl)			;57ed   ; 0x87E7 = la casilla
 	ld (087e7h),hl		;57ee
 	res 3,h		;57f1   ; la del otro mapa
 	cp (hl)			;57f3
-	jr z,casilla_igual		;57f4
+	jr z,casilla_igual		;57f4   ; igual: nada
 	or a			;57f6
 	jp z,casilla_vacia		;57f7   ; vacia: 0x58AF
 	ld a,(hl)			;57fa
@@ -3698,74 +3698,74 @@ casilla_cambia2:		; lo mismo con los mapas al reves
 	ld (087e7h),hl		;5800
 	set 3,h		;5803   ; la del otro
 	cp (hl)			;5805
-	jr z,casilla_igual		;5806
+	jr z,casilla_igual		;5806   ; igual: nada
 	or a			;5808
 	jp z,casilla_vacia		;5809   ; vacia
 	ld a,(hl)			;580c
-	res 3,h		;580d
+	res 3,h		;580d   ; este mapa
 casilla_pinta:		; la nueva sobre el fondo: guarda el fondo (0x58C9) y pinta (0x581F)
 	or a			;580f   ; habia algo?
-	jr nz,casilla_encima		;5810
+	jr nz,casilla_encima		;5810   ; habia: encima
 	call guarda_fondo		;5812   ; guarda el fondo
 	ld hl,(087e7h)		;5815
-	call casilla_dibujo		;5818
+	call casilla_dibujo		;5818   ; el dibujo
 	ld hl,(087e7h)		;581b
-	ret			;581e
+	ret			;581e   ; HL = la casilla
 casilla_dibujo:		; el dibujo (HL): 0xFF = objeto en movimiento (0x58ED); con transparencia (0x8Dxx bit 6) se mezcla con el fondo
 	ld a,(hl)			;581f   ; 0xFF?
 	cp 0ffh		;5820
-	jp z,objeto_movil		;5822
+	jp z,objeto_movil		;5822   ; 0xFF: objeto que se mueve
 	ld e,a			;5825   ; su marca
 	ld d,08dh		;5826
-	ld a,(de)			;5828
+	ld a,(de)			;5828   ; su marca (0x8D00 + dibujo)
 	bit 6,a		;5829
-	jr z,casilla_opaca		;582b
+	jr z,casilla_opaca		;582b   ; opaca
 	ld a,(05a42h)		;582d   ; 0x5A42: con fondo
 	or a			;5830
-	jr z,casilla_opaca		;5831
+	jr z,casilla_opaca		;5831   ; sin fondo: opaca
 	ld a,e			;5833   ; mezcla (0x426B) y copia al recuadro
 	call casilla_mezcla		;5834
 	ld hl,(087e7h)		;5837
-	call trabajo_a_recuadro		;583a
-	call trabajo_lmmm		;583d
+	call trabajo_a_recuadro		;583a   ; al recuadro...
+	call trabajo_lmmm		;583d   ; ...el fondo con LMMM...
 	ld hl,(087e7h)		;5840
-	jp trabajo_a_recuadro2		;5843
-casilla_opaca:		; opaca: 0x4255
+	jp trabajo_a_recuadro2		;5843   ; ...y el resultado
+casilla_opaca:		; opaca: el dibujo al recuadro con LMMM (0x4255)
 	ld a,e			;5846   ; copia
 	jp casilla_lmmm2		;5847
 casilla_igual:		; la misma: si es transparente, otra vez (por si el fondo cambio)
 	cp 0ffh		;584a   ; 0xFF?
-	jp z,objeto_movil		;584c
+	jp z,objeto_movil		;584c   ; 0xFF: objeto que se mueve
 	ld e,a			;584f   ; su marca
 	ld d,08dh		;5850
 	ld a,(de)			;5852
 	bit 6,a		;5853
-	ret z			;5855
-	jp casilla_doble		;5856
+	ret z			;5855   ; opaca: nada
+	jp casilla_doble		;5856   ; transparente: otra vez
 casilla_encima:		; algo encima de algo
 	ld a,(hl)			;5859   ; 0xFF?
 	cp 0ffh		;585a
-	jp z,objeto_movil		;585c
+	jp z,objeto_movil		;585c   ; 0xFF: objeto que se mueve
 	ld e,a			;585f   ; la marca
 	ld d,08dh		;5860
 	ld a,(de)			;5862
 	bit 6,a		;5863
-	jp nz,casilla_doble		;5865
+	jp nz,casilla_doble		;5865   ; transparente sobre algo
 	ld a,(087ebh)		;5868   ; 0x87EB: la capa
 	cp 080h		;586b
-	jr nc,casilla_encima2		;586d
+	jr nc,casilla_encima2		;586d   ; capa 0x80 o mas: sin fondo
 	ld a,(de)			;586f   ; opaca: el fondo guardado
-	bit 7,a		;5870
+	bit 7,a		;5870   ; bit 7 de la marca: sin fondo
 	ld c,h			;5872
-	set 2,h		;5873
+	set 2,h		;5873   ; el fondo guardado (0x84xx)
 	res 3,h		;5875
 	ld a,(hl)			;5877
-	ld h,c			;5878
-	call z,casilla_a_recuadro		;5879
+	ld h,c			;5878   ; H otra vez
+	call z,casilla_a_recuadro		;5879   ; el fondo al recuadro
 casilla_encima2:		; y el dibujo
 	ld hl,(087e7h)		;587c   ; la casilla
 	ld a,(hl)			;587f
-	call casilla_lmmm2		;5880
+	call casilla_lmmm2		;5880   ; encima con LMMM
 	ld hl,(087e7h)		;5883
 	ret			;5886
 casilla_doble:		; transparente sobre transparente
@@ -3773,34 +3773,34 @@ casilla_doble:		; transparente sobre transparente
 	call casilla_mezcla		;5888
 	ld a,(05a3ch)		;588b   ; 0x5A3C
 	or a			;588e
-	ret z			;588f
+	ret z			;588f   ; sin fundido: nada
 	ld a,(087ebh)		;5890   ; la capa
-	cp 080h		;5893
+	cp 080h		;5893   ; CF: capa menor de 0x80
 	ld hl,(087e7h)		;5895   ; el fondo
 	ld d,h			;5898
 	res 3,h		;5899
-	set 2,h		;589b
+	set 2,h		;589b   ; el fondo guardado (0x84xx)
 	ld a,(hl)			;589d
 	ld h,d			;589e
-	call trabajo_o_casilla		;589f
-	call trabajo_lmmm		;58a2
+	call trabajo_o_casilla		;589f   ; el fondo o la casilla
+	call trabajo_lmmm		;58a2   ; encima
 	ld hl,(087e7h)		;58a5
-	call trabajo_a_recuadro2		;58a8
+	call trabajo_a_recuadro2		;58a8   ; al recuadro
 	ld hl,(087e7h)		;58ab
 	ret			;58ae
 casilla_vacia:		; se vacia: el fondo guardado otra vez
 	ld a,(087ebh)		;58af   ; la capa
 	cp 080h		;58b2
-	ret nc			;58b4
+	ret nc			;58b4   ; capa 0x80 o mas: nada
 	ld c,h			;58b5   ; el fondo de esa casilla
 	set 2,h		;58b6
 	res 3,h		;58b8
 	ld e,(hl)			;58ba
 	xor a			;58bb
-	ld (hl),a			;58bc
+	ld (hl),a			;58bc   ; el sitio del fondo a 0
 	ld h,c			;58bd
 	ld d,08ch		;58be
-	ld (de),a			;58c0
+	ld (de),a			;58c0   ; su hueco libre
 	ld a,e			;58c1   ; al recuadro
 	call casilla_a_recuadro		;58c2
 	ld hl,(087e7h)		;58c5
@@ -3808,92 +3808,92 @@ casilla_vacia:		; se vacia: el fondo guardado otra vez
 guarda_fondo:		; la casilla del fondo a un hueco libre de la pagina de trabajo (0x8Cxx)
 	ld a,(087ebh)		;58c9   ; la capa
 	cp 080h		;58cc
-	ret nc			;58ce
+	ret nc			;58ce   ; capa 0x80 o mas: nada
 	ld e,l			;58cf   ; 0x8C00 + columna
 	ld d,08ch		;58d0
-	ld b,000h		;58d2
+	ld b,000h		;58d2   ; 256 huecos como mucho
 guarda_fondo2:		; un hueco libre
 	ld a,(de)			;58d4   ; libre?
 	or a			;58d5
-	jr z,guarda_fondo3		;58d6
+	jr z,guarda_fondo3		;58d6   ; libre: este
 	inc e			;58d8
-	djnz guarda_fondo2		;58d9
+	djnz guarda_fondo2		;58d9   ; todos
 	ret			;58db
 guarda_fondo3:		; ocupado, apuntado y copiado
 	inc a			;58dc   ; ocupado
-	ld (de),a			;58dd
+	ld (de),a			;58dd   ; ocupado
 	ld a,h			;58de
 	set 2,h		;58df
 	res 3,h		;58e1
-	ld (hl),e			;58e3
+	ld (hl),e			;58e3   ; el hueco, apuntado en el mapa del fondo (0x84xx)
 	ld h,a			;58e4
 	ld a,e			;58e5   ; copia
-	call casilla_a_recuadro2		;58e6
+	call casilla_a_recuadro2		;58e6   ; la casilla a ese hueco
 	ld hl,(087e7h)		;58e9
 	ret			;58ec
 objeto_movil:		; la casilla de un objeto que se mueve: busca su entrada en la lista de 0x8700
 	ld c,l			;58ed   ; columna
 	ld a,h			;58ee
 	and 001h		;58ef
-	ld b,a			;58f1
+	ld b,a			;58f1   ; B = la mitad (0 o 1)
 	ld de,087dfh		;58f2   ; 0x87DF
-	ld hl,(08700h)		;58f5
+	ld hl,(08700h)		;58f5   ; HL = el final de la lista
 objeto_movil2:		; busca
 	dec l			;58f8   ; la anterior
 	dec l			;58f9
-	jr z,objeto_movil3		;58fa
+	jr z,objeto_movil3		;58fa   ; el principio: no hay mas
 	ld a,(hl)			;58fc   ; su columna
 	dec l			;58fd
 	cp c			;58fe
-	jr nz,objeto_movil2		;58ff
+	jr nz,objeto_movil2		;58ff   ; otra columna
 	ld a,(hl)			;5901   ; la mitad
 	and 001h		;5902
 	cp b			;5904
-	jr nz,objeto_movil2		;5905
+	jr nz,objeto_movil2		;5905   ; otra mitad
 	inc l			;5907   ; el dibujo y su marca
 	inc l			;5908
 	ld a,(hl)			;5909
 	exx			;590a
 	ld l,a			;590b
 	ld h,08dh		;590c
-	ld a,(hl)			;590e
-	cp 080h		;590f
+	ld a,(hl)			;590e   ; su marca
+	cp 080h		;590f   ; opaca (0x80)?
 	exx			;5911
 	ld a,(hl)			;5912   ; a la lista de 0x87DF
-	ld (de),a			;5913
-	jr z,objeto_movil4		;5914
+	ld (de),a			;5913   ; apilado
+	jr z,objeto_movil4		;5914   ; opaca: ya no hace falta mas
 	dec e			;5916
 	dec l			;5917
 	dec l			;5918
-	jr objeto_movil2		;5919
+	jr objeto_movil2		;5919   ; la anterior
 objeto_movil3:		; no hay mas: el fondo mezclado y los de encima
 	exx			;591b
 	ld hl,(087e7h)		;591c   ; el fondo de la casilla
 	ld a,(hl)			;591f
-	call casilla_mezcla		;5920
+	call casilla_mezcla		;5920   ; mezcla
 	exx			;5923
 	ld hl,(087e7h)		;5924   ; la capa
 	set 2,h		;5927
 	res 3,h		;5929
 	ld a,(087ebh)		;592b
-	cp 080h		;592e
+	cp 080h		;592e   ; CF: capa menor de 0x80
 	ld a,(hl)			;5930
 	exx			;5931
 	ld hl,(087e7h)		;5932   ; 0x5963
-	call trabajo_o_casilla		;5935
+	call trabajo_o_casilla		;5935   ; el fondo o la casilla
 	exx			;5938
-	inc e			;5939
+	inc e			;5939   ; desde el primero apilado
 objeto_movil4:		; los dibujos apilados, uno a uno (0x5950)
 	ld a,(de)			;593a   ; el dibujo
 	push de			;593b
-	call dibujo_apila		;593c
+	call dibujo_apila		;593c   ; lo pone
 	pop de			;593f
 	ld a,e			;5940   ; hasta 0xDF
 	inc e			;5941
 	cp 0dfh		;5942
-	jr nz,objeto_movil4		;5944
+	jr nz,objeto_movil4		;5944   ; los apilados
 	ld hl,(087e7h)		;5946   ; al recuadro
-	call trabajo_a_recuadro2		;5949
+	call trabajo_a_recuadro2		;5949   ; al recuadro
 	ld hl,(087e7h)		;594c
 	ret			;594f
 dibujo_apila:		; opaco: LMMM; transparente: mezcla
@@ -3901,40 +3901,40 @@ dibujo_apila:		; opaco: LMMM; transparente: mezcla
 	ld d,08dh		;5951
 	ld a,(de)			;5953
 	bit 6,a		;5954
-	ld a,e			;5956
+	ld a,e			;5956   ; A = el dibujo
 	ld hl,(087e7h)		;5957
-	jp z,casilla_lmmm		;595a
+	jp z,casilla_lmmm		;595a   ; opaco: LMMM
 	call casilla_mezcla		;595d   ; mezcla
-	jp trabajo_lmmm		;5960
+	jp trabajo_lmmm		;5960   ; y encima
 trabajo_o_casilla:		; NC: 0x4217; CF: 0x41E8
 	jp nc,trabajo_a_recuadro		;5963   ; NC
 	jp casilla_a_trabajo		;5966
 limite_columnas:		; hasta que columna se repinta (maximo 0x1F): en los cp de 0x57A4 y 0x57DC
 	ld a,d			;5969   ; maximo 0x1F
 	cp 020h		;596a
-	jr c,limite_columnas2		;596c
-	ld a,01fh		;596e
+	jr c,limite_columnas2		;596c   ; menos de 0x20: vale
+	ld a,01fh		;596e   ; 0x1F
 limite_columnas2:		; automodifica
 	ld (057a5h),a		;5970   ; los dos cp
-	ld (057ddh),a		;5973
+	ld (057ddh),a		;5973   ; en el cp de 0x57DC
 	ret			;5976
 capa_80:		; 0x87EB = 0x80
 	ld a,080h		;5977   ; 0x80
-	ld (087ebh),a		;5979
+	ld (087ebh),a		;5979   ; 0x87EB = 0x80
 	ret			;597c
 capa_00:		; 0x87EB = 0
 	xor a			;597d   ; 0
-	ld (087ebh),a		;597e
+	ld (087ebh),a		;597e   ; 0x87EB = 0
 	ret			;5981
-copia_40_0:		; (0, 0x40) a (0, 0) del VDP
+copia_y0_a_y40:		; de Y 0 a Y 0x40 (la anchura entera, 0x40 lineas, pagina 1): DE = destino, HL = origen
 	ld de,00040h		;5982   ; origen y destino
-	ld hl,00000h		;5985
+	ld hl,00000h		;5985   ; a X 0, Y 0
 	jr copia_cuadro		;5988
-copia_0_40:		; (0, 0) a (0x40, 0)
+copia_y40_a_y0:		; de Y 0x40 a Y 0 (lo mismo al reves)
 	ld hl,00040h		;598a   ; al reves
 	ld de,00000h		;598d
-copia_cuadro:		; 0x40 x 0x40 con la operacion 3
-	ld bc,00040h		;5990   ; tamano
+copia_cuadro:		; la anchura entera (NX = 0) x 0x40 lineas, operacion 3 (pagina 1 a 1)
+	ld bc,00040h		;5990   ; B = 0: NX = 0, toda la linea; C = 0x40 lineas
 	ld a,003h		;5993
 	jp 0cdf6h		;5995   ; -> f04 vdp_copia
 borra_filas:		; B filas de 8 bytes a 0 desde HL
@@ -3956,92 +3956,92 @@ borra_filas2:		; 8 bytes
 	inc l			;59a6
 	ld (hl),a			;59a7
 	inc hl			;59a8   ; la siguiente fila
-	djnz borra_filas2		;59a9
+	djnz borra_filas2		;59a9   ; las B filas
 	ret			;59ab
 fundido_2:		; 0x5A3B = 2
 	ld a,002h		;59ac   ; 2
-	ld (05a3bh),a		;59ae
+	ld (05a3bh),a		;59ae   ; 0x5A3B = 2
 	ret			;59b1
 fundido_1:		; 0x5A3B = 1
 	ld a,001h		;59b2   ; 1
-	ld (05a3bh),a		;59b4
+	ld (05a3bh),a		;59b4   ; 0x5A3B = 1
 	ret			;59b7
 fundido_0:		; 0x5A3B = 0
 	xor a			;59b8   ; 0
-	ld (05a3bh),a		;59b9
+	ld (05a3bh),a		;59b9   ; 0x5A3B = 0
 	ret			;59bc
 fundido_pon:		; si no hay ya uno: fundido E (1 aparecer, 2 desaparecer) de los dibujos L-H, cada D cuadros
 	ld a,(05a3ch)		;59bd   ; ya hay uno
 	or a			;59c0
-	ret nz			;59c1
+	ret nz			;59c1   ; si: nada
 	ld a,e			;59c2   ; el tipo
-	ld (05a3ch),a		;59c3
+	ld (05a3ch),a		;59c3   ; 0x5A3C = el tipo
 	dec a			;59c6   ; 1: desde 0; si no, desde 0x10
-	jr z,L_59CB		;59c7
-	ld a,010h		;59c9
-L_59CB:
-	ld (05a41h),a		;59cb
+	jr z,fundido_empieza		;59c7   ; 1: desde 0
+	ld a,010h		;59c9   ; 2: desde 0x10
+fundido_empieza:		; 0x5A41 = el paso inicial; marca los dibujos L-H como transparentes
+	ld (05a41h),a		;59cb   ; 0x5A41
 	ld a,001h		;59ce   ; en marcha
-	ld (05a42h),a		;59d0
-	ld (05a43h),a		;59d3
+	ld (05a42h),a		;59d0   ; 0x5A42 = 1
+	ld (05a43h),a		;59d3   ; 0x5A43 = 1
 	ld a,h			;59d6   ; cuantos dibujos
 	sub l			;59d7
 	inc a			;59d8
-	ld h,a			;59d9
+	ld h,a			;59d9   ; H = cuantos
 	ld b,a			;59da
-	ld (05a3dh),hl		;59db
-	ld h,08dh		;59de
+	ld (05a3dh),hl		;59db   ; 0x5A3D = el primero, 0x5A3E = cuantos
+	ld h,08dh		;59de   ; las marcas: 0x8D00 + dibujo
 fundido_marca:		; bit 6 en la marca de cada dibujo (transparente mientras dura)
 	set 6,(hl)		;59e0   ; bit 6
 	inc l			;59e2
-	djnz fundido_marca		;59e3
+	djnz fundido_marca		;59e3   ; los B
 	ld a,d			;59e5   ; la velocidad
-	ld (05a3fh),a		;59e6
-	ld (05a40h),a		;59e9
+	ld (05a3fh),a		;59e6   ; 0x5A3F = cada cuantos cuadros
+	ld (05a40h),a		;59e9   ; 0x5A40 = la cuenta
 	ret			;59ec
 fundido_paso:		; cada D cuadros, un paso (0x5A41 sube o baja); al acabar, quita el bit 6
 	ld a,(05a3ch)		;59ed   ; en marcha?
 	or a			;59f0
-	ret z			;59f1
+	ret z			;59f1   ; no: nada
 	xor a			;59f2
-	ld (05a42h),a		;59f3
+	ld (05a42h),a		;59f3   ; 0x5A42 = 0
 	ld hl,05a40h		;59f6   ; cuenta
 	dec (hl)			;59f9
-	ret nz			;59fa
+	ret nz			;59fa   ; aun no
 	ld a,(05a3fh)		;59fb
-	ld (hl),a			;59fe
+	ld (hl),a			;59fe   ; la cuenta otra vez
 	ld hl,(05a3dh)		;59ff
-	ld b,h			;5a02
+	ld b,h			;5a02   ; B = cuantos
 	ld h,08dh		;5a03
 	ld a,(05a3ch)		;5a05   ; tipo
 	dec a			;5a08
-	jr z,fundido_aparece		;5a09
+	jr z,fundido_aparece		;5a09   ; 1: apareciendo
 	ld a,(05a41h)		;5a0b   ; desapareciendo
 	or a			;5a0e
-	jr z,fundido_fin		;5a0f
-	dec a			;5a11
-	jr nz,fundido_paso2		;5a12
-	ld (05a43h),a		;5a14
+	jr z,fundido_fin		;5a0f   ; llego a 0: fin
+	dec a			;5a11   ; - 1
+	jr nz,fundido_paso2		;5a12   ; no es 0
+	ld (05a43h),a		;5a14   ; 0x5A43 = 0
 fundido_paso2:		; el paso
 	ld (05a41h),a		;5a17   ; 0x5A41
 	ld a,001h		;5a1a
-	ld (05a42h),a		;5a1c
+	ld (05a42h),a		;5a1c   ; 0x5A42 = 1: hay que repintar
 	ret			;5a1f
 fundido_aparece:		; sube hasta 0x0F
 	ld a,(05a41h)		;5a20   ; + 1
 	inc a			;5a23
-	and 00fh		;5a24
-	jr z,fundido_fin		;5a26
+	and 00fh		;5a24   ; hasta 0x0F
+	jr z,fundido_fin		;5a26   ; da la vuelta: fin
 	ld (05a41h),a		;5a28
 	ld a,001h		;5a2b
-	ld (05a42h),a		;5a2d
+	ld (05a42h),a		;5a2d   ; 0x5A42 = 1
 	ret			;5a30
 fundido_fin:		; los dibujos sin el bit 6 y se acaba
 	res 6,(hl)		;5a31   ; bit 6 a 0
 	inc l			;5a33
-	djnz fundido_fin		;5a34
+	djnz fundido_fin		;5a34   ; los B
 	xor a			;5a36
-	ld (05a3ch),a		;5a37
+	ld (05a3ch),a		;5a37   ; 0x5A3C = 0
 	ret			;5a3a
 
 ; ----------------------------------------------------------------------
@@ -4113,69 +4113,69 @@ objetos_quitar2:		; uno
 	ld a,(ix+000h)		;5a56   ; activo?
 	and 07fh		;5a59
 	push bc			;5a5b
-	call nz,objeto_cuadro		;5a5c
+	call nz,objeto_cuadro		;5a5c   ; activo: lo quita
 	pop bc			;5a5f
 	ld de,00020h		;5a60   ; +0x20
-	add ix,de		;5a63
-	djnz objetos_quitar2		;5a65
+	add ix,de		;5a63   ; el siguiente
+	djnz objetos_quitar2		;5a65   ; los B
 	ret			;5a67
 movimiento_vacio:		; 0x8700 = 0x8702 (la lista vacia); con 0xB580, los objetos tambien
 	ld a,(0b580h)		;5a68   ; repintar todo?
 	or a			;5a6b
-	call nz,objetos_vacios		;5a6c
+	call nz,objetos_vacios		;5a6c   ; si: los objetos a 0
 	ld hl,08702h		;5a6f   ; la lista
-	ld (08700h),hl		;5a72
+	ld (08700h),hl		;5a72   ; 0x8700 = 0x8702
 	ret			;5a75
 objeto_empieza:		; el objeto de la escena (A = 1): su animacion desde el principio
 	ld a,001h		;5a76   ; A = 1
 objeto_empieza2:		; busca el objeto A (0x61EB); estado 0x30 salvo los de 1, 7, 0x31
 	call anim_n		;5a78   ; 0x61EB
-	jp c,anim_fin		;5a7b
+	jp c,anim_fin		;5a7b   ; no esta
 	ld a,(ix+000h)		;5a7e   ; +0: el estado
 	cp 080h		;5a81
-	jr z,objeto_estado30		;5a83
+	jr z,objeto_estado30		;5a83   ; 0x80: estado 0x30
 	cp 001h		;5a85
-	jr z,objeto_empieza3		;5a87
+	jr z,objeto_empieza3		;5a87   ; 1: se queda
 	cp 007h		;5a89
-	jr z,objeto_empieza3		;5a8b
+	jr z,objeto_empieza3		;5a8b   ; 7: se queda
 	cp 031h		;5a8d
-	jr z,objeto_empieza3		;5a8f
+	jr z,objeto_empieza3		;5a8f   ; 0x31: se queda
 objeto_estado30:		; 0x30
 	ld (ix+000h),030h		;5a91   ; 0x30
 objeto_empieza3:		; +0x1D solo el bit 4; +0x0B/+0x0C = el principio de la animacion
 	ld a,(ix+01dh)		;5a95   ; +0x1D
 	and 010h		;5a98
-	ld (ix+01dh),a		;5a9a
+	ld (ix+01dh),a		;5a9a   ; +0x1D solo el bit 4
 	ld (ix+00ch),h		;5a9d   ; por donde va la animacion
-	ld (ix+00bh),l		;5aa0
+	ld (ix+00bh),l		;5aa0   ; +0x0B/+0x0C = HL
 	ld a,(ix+013h)		;5aa3   ; +0x13 = 0: el numero del objeto, del registro
 	and a			;5aa6
-	call z,objeto_numero		;5aa7
-	jp animacion		;5aaa
+	call z,objeto_numero		;5aa7   ; 0: del registro
+	jp animacion		;5aaa   ; y a animar
 objeto_numero:		; +0x13 = el byte 0x0B del registro + 1
 	ld d,(ix+00ah)		;5aad   ; el registro
 	ld e,(ix+009h)		;5ab0
 	ld hl,0000bh		;5ab3
-	add hl,de			;5ab6
+	add hl,de			;5ab6   ; HL = el registro + 0x0B
 objeto_numero2:		; + 1
 	ld a,(hl)			;5ab7   ; +0x13
 	inc a			;5ab8
-	ld (ix+013h),a		;5ab9
+	ld (ix+013h),a		;5ab9   ; +0x13 = byte + 1
 	ret			;5abc
 escena_ordenes:		; las ordenes 0xE9 del registro de la escena (desde 0x9806) hasta 0xE0
 	ld a,(0b5d6h)		;5abd   ; 0xB5D6 bit 0: no
 	bit 0,a		;5ac0
-	ret nz			;5ac2
+	ret nz			;5ac2   ; si: nada
 	ld hl,09800h		;5ac3   ; 0x9800 + 0x9806
 	ld de,(09806h)		;5ac6
-	add hl,de			;5aca
+	add hl,de			;5aca   ; HL = 0x9800 + (0x9806)
 escena_ordenes2:		; un byte
 	ld a,(hl)			;5acb   ; 0xE9: 0x5D55
 	cp 0e9h		;5acc
-	inc hl			;5ace
-	call z,anim_6732		;5acf
+	inc hl			;5ace   ; el siguiente
+	call z,anim_6732		;5acf   ; 0xE9: un rectangulo
 	cp 0e0h		;5ad2
-	jr nz,escena_ordenes2		;5ad4
+	jr nz,escena_ordenes2		;5ad4   ; hasta 0xE0
 	ret			;5ad6
 animacion:		; la animacion del objeto IX: un byte < 0xE0 es un dibujo (con su posicion), 0xE0-0xFF ordenes
 	call anim_puntero		;5ad7   ; por donde va
@@ -4191,29 +4191,29 @@ animacion_dibujo:		; +7 = el dibujo y su registro (0x5D20)
 	jr z,animacion_uno		;5aec
 animacion_dibujo2:		; donde pintarlo (0x616E)
 	call dibujo_rect		;5aee   ; 0x616E
-	ret c			;5af1
+	ret c			;5af1   ; no cabe: nada
 	ld a,(ix+000h)		;5af2   ; estado 7 o 0x31: 7; si no, 1
 	cp 007h		;5af5
-	jr z,animacion_pos		;5af7
+	jr z,animacion_pos		;5af7   ; 7: a la posicion
 	cp 031h		;5af9
 	ld a,007h		;5afb
-	jr z,animacion_estado		;5afd
-	ld a,001h		;5aff
+	jr z,animacion_estado		;5afd   ; 0x31: 7
+	ld a,001h		;5aff   ; otro: 1
 animacion_estado:		; +0
 	ld (ix+000h),a		;5b01   ; guarda
 animacion_pos:		; el dibujo: desplazamiento (+5/+6), posicion (+3/+4) y, si no es 0xFFFF, otra (+1/+2)
 	push de			;5b04
 	call lee_palabra		;5b05   ; la palabra
 	ex (sp),hl			;5b08
-	add hl,de			;5b09
+	add hl,de			;5b09   ; + la palabra
 	ld (ix+005h),l		;5b0a
-	ld (ix+006h),h		;5b0d
+	ld (ix+006h),h		;5b0d   ; +5/+6
 	pop hl			;5b10
 	call lee_dos		;5b11   ; dos palabras
-	ld (ix+003h),d		;5b14
-	ld (ix+004h),e		;5b17
+	ld (ix+003h),d		;5b14   ; +3 = D
+	ld (ix+004h),e		;5b17   ; +4 = E
 	ld a,b			;5b1a
-	and c			;5b1b
+	and c			;5b1b   ; 0xFFFF?
 	inc a			;5b1c
 	jr z,animacion_pos2		;5b1d
 	ld (ix+001h),b		;5b1f
@@ -4222,7 +4222,7 @@ animacion_pos2:		; dentro del recuadro (0x5B34); con +0x0D = 0, el siguiente
 	call recorta		;5b25   ; 0x5B34
 	ld a,(ix+00dh)		;5b28
 	or a			;5b2b
-	jr z,animacion		;5b2c
+	jr z,animacion		;5b2c   ; sin espera: la siguiente orden
 	ret			;5b2e
 animacion_uno:		; +3 = 1
 	ld (ix+003h),001h		;5b2f   ; 1
@@ -4230,67 +4230,67 @@ animacion_uno:		; +3 = 1
 recorta:		; los objetos 0xB4, 0x90-0xA3 y 0xE0-0xE3 se recortan al recuadro (0x5B5E, 0x5B6A, 0x5B80)
 	ld a,(ix+013h)		;5b34   ; 0xB4
 	cp 0b4h		;5b37
-	jr z,recorta2		;5b39
+	jr z,recorta2		;5b39   ; 0xB4: se recorta
 	sub 090h		;5b3b   ; 0x90-0xA3
 	cp 014h		;5b3d
-	jr c,recorta2		;5b3f
+	jr c,recorta2		;5b3f   ; 0x90-0xA3: se recorta
 	sub 050h		;5b41   ; 0xE0-0xE3
 	cp 004h		;5b43
-	ret nc			;5b45
+	ret nc			;5b45   ; los demas no
 recorta2:		; B, C = la posicion
 	push hl			;5b46   ; +1/+2
 	ld b,(ix+001h)		;5b47
-	ld c,(ix+002h)		;5b4a
+	ld c,(ix+002h)		;5b4a   ; B = X (+1), C = Y (+2)
 	call recorta_izq		;5b4d
-	call recorta_der		;5b50
-	call recorta_arriba		;5b53
+	call recorta_der		;5b50   ; X por la derecha
+	call recorta_arriba		;5b53   ; Y por arriba
 	ld (ix+001h),b		;5b56
-	ld (ix+002h),c		;5b59
+	ld (ix+002h),c		;5b59   ; recortadas
 	pop hl			;5b5c
 	ret			;5b5d
 recorta_izq:		; x por la izquierda
 	ld a,(0b5ach)		;5b5e   ; + desplazamiento
 	add a,b			;5b61
-	jr z,recorta_izq2		;5b62
-	ret c			;5b64
+	jr z,recorta_izq2		;5b62   ; justo en el borde
+	ret c			;5b64   ; dentro: nada
 recorta_izq2:		; al borde
 	ld a,(0b5ach)		;5b65   ; el borde
 	jr recorta_mueve		;5b68
 recorta_der:		; x por la derecha
 	ld a,(0b5ach)		;5b6a   ; el borde derecho
-	neg		;5b6d
+	neg		;5b6d   ; - desplazamiento
 	ld h,a			;5b6f
 	ld a,(0b589h)		;5b70   ; + la mitad del ancho del recuadro
 	srl a		;5b73
-	add a,h			;5b75
+	add a,h			;5b75   ; + ancho / 2: el borde
 	ld h,a			;5b76
 	ld a,b			;5b77   ; se pasa?
 	add a,d			;5b78
-	sub h			;5b79
-	ret c			;5b7a
+	sub h			;5b79   ; X + D - borde
+	ret c			;5b7a   ; dentro: nada
 recorta_mueve:		; B - A
 	neg		;5b7b   ; resta
 	add a,b			;5b7d
-	ld b,a			;5b7e
+	ld b,a			;5b7e   ; B = B - lo que sobra
 	ret			;5b7f
 recorta_arriba:		; y por arriba
 	ld a,(0b5adh)		;5b80   ; + desplazamiento
 	add a,c			;5b83
-	jr z,recorta_arriba2		;5b84
-	ret c			;5b86
+	jr z,recorta_arriba2		;5b84   ; justo en el borde
+	ret c			;5b86   ; dentro: nada
 recorta_arriba2:		; al borde
 	ld a,(0b5adh)		;5b87   ; el borde
 	neg		;5b8a
 	add a,c			;5b8c
-	ld c,a			;5b8d
+	ld c,a			;5b8d   ; C = el borde
 	ret			;5b8e
 anim_puntero:		; HL = el puntero de la animacion segun +0x15 (0: +0x0B, 1: +0x0E, 2: +0x10)
 	ld a,(ix+015h)		;5b8f   ; +0x15
 	dec a			;5b92
-	jr z,anim_puntero1		;5b93
-	jp p,anim_puntero2		;5b95
+	jr z,anim_puntero1		;5b93   ; 1: +0x0E
+	jp p,anim_puntero2		;5b95   ; 2: +0x10
 	ld h,(ix+00ch)		;5b98
-	ld l,(ix+00bh)		;5b9b
+	ld l,(ix+00bh)		;5b9b   ; 0: +0x0B
 	ret			;5b9e
 anim_puntero1:		; +0x0E
 	ld h,(ix+00fh)		;5b9f   ; 1
@@ -4303,10 +4303,10 @@ anim_puntero2:		; +0x10
 anim_guarda:		; guarda HL en el puntero que toca
 	ld a,(ix+015h)		;5bad   ; +0x15
 	dec a			;5bb0
-	jr z,anim_guarda1		;5bb1
-	jp p,anim_guarda2		;5bb3
+	jr z,anim_guarda1		;5bb1   ; 1
+	jp p,anim_guarda2		;5bb3   ; 2
 	ld (ix+00ch),h		;5bb6
-	ld (ix+00bh),l		;5bb9
+	ld (ix+00bh),l		;5bb9   ; 0
 	ret			;5bbc
 anim_guarda1:		; +0x0E
 	ld (ix+00fh),h		;5bbd   ; 1
@@ -4324,10 +4324,10 @@ anim_orden:		; 0xE0-0xFF por la tabla de 0x5BD8 (vuelve por 0xC26A: CF = 0)
 	sub 0e0h		;5bcb   ; 0-0x1F
 	cp 020h		;5bcd
 	ccf			;5bcf
-	ret c			;5bd0
+	ret c			;5bd0   ; menos de 0xE0: CF
 	ld bc,0c26ah		;5bd1   ; la vuelta: or a / ret
 	push bc			;5bd4
-	call salta_tabla_guarda		;5bd5
+	call salta_tabla_guarda		;5bd5   ; por la tabla de detras
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_5BD8: tabla de saltos detras de la llamada de 0x5BD5 (10
@@ -4361,20 +4361,20 @@ DATA_saltos_5C00:
 anim_f2:		; 0xF2 n: el sonido n de la tabla de 0xD0FD (0xC76E)
 	ld a,(hl)			;5c18   ; n * 2
 	add a,a			;5c19
-	inc hl			;5c1a
+	inc hl			;5c1a   ; el parametro siguiente
 	push hl			;5c1b
 	push ix		;5c1c
 	ld hl,0d0fdh		;5c1e   ; 0xD0FD + n * 2
-	call suma_hl_a		;5c21
-	call 0c76eh		;5c24   ; -> f04 orden_33_d
+	call suma_hl_a		;5c21   ; HL = la peticion
+	call 0c76eh		;5c24   ; -> f04 orden_33_d | el sonido
 	jp anim_saca_ix		;5c27
 anim_e0:		; 0xE0/0xE5: vuelve de una subanimacion (+0x15); en la principal, se acaba (+0x1D bit 1)
 	ld a,(ix+015h)		;5c2a   ; nivel
 	or a			;5c2d
-	jr z,anim_fin		;5c2e
+	jr z,anim_fin		;5c2e   ; la principal: fin
 	dec (ix+015h)		;5c30   ; sube un nivel
-	pop bc			;5c33
-	jp animacion		;5c34
+	pop bc			;5c33   ; quita la vuelta
+	jp animacion		;5c34   ; y sigue
 anim_fin:		; +0x1D bit 1: acabada
 	set 1,(ix+01dh)		;5c37   ; bit 1
 	ret			;5c3b
@@ -4383,19 +4383,19 @@ anim_e1:		; 0xE1 n: entra en la subanimacion n (hasta 2 niveles)
 	cp 002h		;5c3f
 	ld a,(hl)			;5c41
 	inc hl			;5c42
-	ret nc			;5c43
+	ret nc			;5c43   ; nivel 2: nada
 	push af			;5c44
 	call anim_guarda		;5c45   ; guarda por donde iba
 	pop af			;5c48
-	inc (ix+015h)		;5c49
+	inc (ix+015h)		;5c49   ; un nivel mas
 anim_salta:		; la animacion n del registro (0x61EB) y sigue alli
 	call anim_n		;5c4c   ; 0x61EB
-	ccf			;5c4f
-	ret nc			;5c50
+	ccf			;5c4f   ; CF = 1 si la hay
+	ret nc			;5c50   ; no: nada
 anim_sigue:		; guarda el puntero y la orden siguiente
 	call anim_guarda		;5c51   ; guarda
-	pop bc			;5c54
-	jp animacion		;5c55
+	pop bc			;5c54   ; quita la vuelta
+	jp animacion		;5c55   ; y sigue
 anim_e2:		; 0xE2 n: salta a la animacion n
 	ld a,(hl)			;5c58   ; n
 	inc hl			;5c59
@@ -4414,17 +4414,17 @@ anim_fa:		; 0xFA n a b: el tiroteo de f45 (0xC5CC): 0xB5DA = n, la mira en 0xBA1
 	pop hl			;5c6f
 	ld a,(hl)			;5c70
 	inc hl			;5c71
-	call lee_palabra		;5c72
+	call lee_palabra		;5c72   ; DE = a, b
 	ld (0ba14h),de		;5c75   ; la mira
 	ld (0b5dah),a		;5c79   ; el tiroteo
 	dec a			;5c7c
-	jr z,anim_sigue		;5c7d
-	ld (ix+000h),044h		;5c7f
+	jr z,anim_sigue		;5c7d   ; 1: sigue
+	ld (ix+000h),044h		;5c7f   ; si no: estado 0x44
 	jr anim_sigue		;5c83
 anim_ec:		; 0xEC n: la orden n de la tabla de 0x5C8A
 	ld a,(hl)			;5c85   ; n
 	inc hl			;5c86
-	call salta_tabla_guarda		;5c87
+	call salta_tabla_guarda		;5c87   ; por la tabla de detras
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_5C8A: tabla de saltos detras de la llamada de 0x5C87 (16
@@ -4444,48 +4444,48 @@ anim_ec1:		; 0xEC 1 a b: dibujo al azar entre a y b
 	ld a,d			;5cad
 	sub e			;5cae
 	call azar_mod		;5caf   ; al azar
-	add a,e			;5cb2
-	jp anim_espera		;5cb3
+	add a,e			;5cb2   ; + a
+	jp anim_espera		;5cb3   ; como espera
 anim_ec2:		; 0xEC 2 x y: posicion (+1/+2)
 	call lee_palabra		;5cb6   ; la palabra
-	ld (ix+002h),e		;5cb9
-	ld (ix+001h),d		;5cbc
-	jr $-110		;5cbf
+	ld (ix+002h),e		;5cb9   ; +2 = la primera (Y)
+	ld (ix+001h),d		;5cbc   ; +1 = la segunda (X)
+	jr $-110		;5cbf   ; y sigue
 anim_ec3:		; 0xEC 3 x y: posicion (+3/+4)
 	call lee_palabra		;5cc1   ; la palabra
-	ld (ix+004h),e		;5cc4
-	ld (ix+003h),d		;5cc7
+	ld (ix+004h),e		;5cc4   ; +4
+	ld (ix+003h),d		;5cc7   ; +3
 anim_nada:		; nada (y la siguiente)
-	jp anim_sigue		;5cca
+	jp anim_sigue		;5cca   ; sigue
 anim_ec7:		; 0xEC 7 n a b: el color n de la paleta = a b (0xCD15)
 	ld a,(hl)			;5ccd   ; n, a, b
 	inc hl			;5cce
 	ld d,(hl)			;5ccf
 	inc hl			;5cd0
-	ld e,(hl)			;5cd1
+	ld e,(hl)			;5cd1   ; DE = el color
 	inc hl			;5cd2
 	push hl			;5cd3
 	call 0cd15h		;5cd4   ; -> f04 color_y_vram | la paleta
-	jp anim_saca_hl		;5cd7
+	jp anim_saca_hl		;5cd7   ; HL otra vez y sigue
 anim_eca:		; 0xEC 0x0A n: 0xB5A3 = n
 	ld a,(hl)			;5cda   ; 0xB5A3
 	inc hl			;5cdb
 	ld (0b5a3h),a		;5cdc
-	jp anim_sigue		;5cdf
+	jp anim_sigue		;5cdf   ; sigue
 anim_ecd:		; 0xEC 0x0D n: el dibujo siguiente (de 0 a n-1, en vuelta)
 	ld b,(hl)			;5ce2   ; n
 	inc hl			;5ce3
 	ld a,(ix+007h)		;5ce4   ; +7 + 1
 	inc a			;5ce7
 	cp b			;5ce8
-	jr c,anim_ecd2		;5ce9
-	xor a			;5ceb
+	jr c,anim_ecd2		;5ce9   ; menos de n: vale
+	xor a			;5ceb   ; n: vuelta a 0
 anim_ecd2:		; el dibujo
 	jp animacion_dibujo		;5cec   ; 0x5AE1
 anim_ece:		; 0xEC 0x0E: el numero del objeto (+0x13) del registro
 	call objeto_numero2		;5cef   ; 0x5AB7
 	inc hl			;5cf2
-	jp anim_sigue		;5cf3
+	jp anim_sigue		;5cf3   ; sigue
 anim_fb:		; 0xFB a b: estado 0x45, +2 = a, +7 = b
 	ld (ix+000h),045h		;5cf6   ; 0x45
 	call lee_palabra		;5cfa   ; la palabra
@@ -4495,23 +4495,23 @@ anim_fb:		; 0xFB a b: estado 0x45, +2 = a, +7 = b
 anim_e3:		; 0xE3 a b c d: movimiento (+0x16, +0x19, +0x17, +0x18, +0x1A)
 	call lee_dos		;5d06   ; dos palabras
 	ld (ix+016h),e		;5d09
-	ld (ix+01ah),c		;5d0c
+	ld (ix+01ah),c		;5d0c   ; +0x1A
 	ld (ix+019h),d		;5d0f
-	ld (ix+017h),b		;5d12
-	ld (ix+018h),b		;5d15
+	ld (ix+017h),b		;5d12   ; +0x17 = pasos...
+	ld (ix+018h),b		;5d15   ; ...+0x18 los mismos
 	ld a,b			;5d18   ; sin pasos: 0x62D4
 	and a			;5d19
-	call z,objeto_paso2		;5d1a
-	jp anim_sigue		;5d1d
+	call z,objeto_paso2		;5d1a   ; 0 pasos: 0x62D4
+	jp anim_sigue		;5d1d   ; sigue
 anim_e4:		; 0xE4 n: la espera del dibujo (+0x0D) = n (o +0x12 en los estados 7 y 0x31)
 	ld a,(ix+000h)		;5d20   ; estado 7?
 	cp 007h		;5d23
-	jr z,anim_e4b		;5d25
+	jr z,anim_e4b		;5d25   ; 7: +0x12
 	cp 031h		;5d27
-	jr z,anim_e4b		;5d29
+	jr z,anim_e4b		;5d29   ; 0x31: +0x12
 	ld a,(hl)			;5d2b   ; n
 	inc hl			;5d2c
-	jr anim_espera		;5d2d
+	jr anim_espera		;5d2d   ; como espera
 anim_e4b:		; +0x12
 	ld a,(ix+012h)		;5d2f   ; +0x12
 anim_espera:		; +0x0D = A
@@ -4524,27 +4524,27 @@ anim_e8:		; 0xE8: lo mismo con C = 1
 	ld c,001h		;5d3c   ; C = 1
 anim_rect:		; B, BC, DE y 0x67A7
 	ld (ix+000h),041h		;5d3e   ; 0x41
-	ld b,(hl)			;5d42
+	ld b,(hl)			;5d42   ; B = el byte
 	push bc			;5d43
 	inc hl			;5d44
 	call lee_bc_de		;5d45   ; las palabras
-	call anim_guarda		;5d48
+	call anim_guarda		;5d48   ; guarda por donde iba
 	pop hl			;5d4b
-	jp rectangulo_mueve		;5d4c
+	jp rectangulo_mueve		;5d4c   ; y el rectangulo
 anim_e9:		; 0xE9 a b c d e: 0x6732
 	call anim_6732		;5d4f   ; 0x5D55
 	jp anim_sigue		;5d52
 anim_6732:		; BC, DE y A a 0x6732
 	call lee_bc_de		;5d55   ; las palabras
-	ld a,(hl)			;5d58
+	ld a,(hl)			;5d58   ; A = el byte
 	inc hl			;5d59
 	push hl			;5d5a
 	call rectangulo		;5d5b   ; 0x6732
 	pop hl			;5d5e
-	ret			;5d5f
+	ret			;5d5f   ; HL detras
 anim_ea:		; 0xEA n m: un objeto nuevo (0x6237) con estado 0x40, el registro de este y la animacion m
 	push ix		;5d60   ; el padre
-	pop de			;5d62
+	pop de			;5d62   ; DE = el padre
 	push ix		;5d63
 	push hl			;5d65
 	ld a,(hl)			;5d66
@@ -4552,41 +4552,41 @@ anim_ea:		; 0xEA n m: un objeto nuevo (0x6237) con estado 0x40, el registro de e
 	push de			;5d68
 	push af			;5d69
 	call objeto_n		;5d6a   ; objeto nuevo
-	ld (ix+000h),040h		;5d6d
+	ld (ix+000h),040h		;5d6d   ; estado 0x40
 	pop af			;5d71
 	ld (ix+002h),a		;5d72   ; +2 = n
 	ld l,a			;5d75
 	pop de			;5d76
 	ld a,009h		;5d77
-	call suma_de_a		;5d79
+	call suma_de_a		;5d79   ; DE = el padre + 9
 	ld a,(de)			;5d7c   ; su registro (+9/+0x0A del padre)
-	ld (ix+009h),a		;5d7d
+	ld (ix+009h),a		;5d7d   ; +9
 	inc de			;5d80
 	ld a,(de)			;5d81
-	ld (ix+00ah),a		;5d82
+	ld (ix+00ah),a		;5d82   ; +0x0A
 	ld a,l			;5d85   ; +0x13 = n - 0x0F
 	add a,0f1h		;5d86
-	ld (ix+013h),a		;5d88
+	ld (ix+013h),a		;5d88   ; +0x13 = n - 0x0F
 	pop hl			;5d8b
 	inc hl			;5d8c
 	call anim_hijo		;5d8d   ; su animacion
 	pop hl			;5d90
 	inc hl			;5d91
 	inc hl			;5d92
-	pop ix		;5d93
-	jp anim_sigue		;5d95
+	pop ix		;5d93   ; IX = el padre
+	jp anim_sigue		;5d95   ; sigue
 anim_hijo:		; la animacion n del nuevo objeto
 	ld a,(hl)			;5d98   ; n
 	inc hl			;5d99
-	call anim_n		;5d9a
+	call anim_n		;5d9a   ; la animacion n
 	ccf			;5d9d
-	ret nc			;5d9e
+	ret nc			;5d9e   ; no la hay
 	call anim_guarda		;5d9f
-	jp animacion		;5da2
+	jp animacion		;5da2   ; a animar
 anim_ed:		; 0xED n: la orden n de la tabla de 0x5DAA
 	ld a,(hl)			;5da5   ; n
 	inc hl			;5da6
-	call salta_tabla_guarda		;5da7
+	call salta_tabla_guarda		;5da7   ; por la tabla de detras
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_5DAA: tabla de saltos detras de la llamada de 0x5DA7 (30
@@ -4606,22 +4606,22 @@ DATA_saltos_5DAA:
 anim_ed1b:		; 0xED 0x1B: f45 0x94AF (la mira)
 	push hl			;5de6
 	call 094afh		;5de7   ; -> f45 mira_dibuja | f45
-	jp anim_saca_hl		;5dea
+	jp anim_saca_hl		;5dea   ; HL otra vez y sigue
 anim_ed17:		; 0xED 0x17: 0xB5A9 = 0 y 0xB5D9 = 1
 	xor a			;5ded   ; 0xB5A9
-	ld (0b5a9h),a		;5dee
+	ld (0b5a9h),a		;5dee   ; 0xB5A9 = 0
 	inc a			;5df1
-	jr anim_b5d9		;5df2
+	jr anim_b5d9		;5df2   ; 0xB5D9 = 1
 anim_ed18:		; 0xED 0x18: fuera la mira de f0C, 0x69CB, 0x7EB2, 0x66B7 con 8 y 0xB5A9 = 1
 	push hl			;5df4
 	xor a			;5df5   ; 0xBA00 = 0
-	ld (0ba00h),a		;5df6
-	call mira_repinta		;5df9
-	call disparos_acaban		;5dfc
+	ld (0ba00h),a		;5df6   ; 0xBA00 = 0
+	call mira_repinta		;5df9   ; la mira repintada
+	call disparos_acaban		;5dfc   ; los disparos acaban
 	ld a,008h		;5dff   ; 0x66B7
-	call sprites_color		;5e01
+	call sprites_color		;5e01   ; color 8 a los sprites
 	ld a,001h		;5e04   ; 0xB5A9 = 1
-	ld (0b5a9h),a		;5e06
+	ld (0b5a9h),a		;5e06   ; 0xB5A9 = 1
 	pop hl			;5e09
 	xor a			;5e0a
 anim_b5d9:		; 0xB5D9 = A
@@ -4630,26 +4630,26 @@ anim_b5d9:		; 0xB5D9 = A
 anim_ed0:		; 0xED 0/1: estado 0x30 (o 0x31 si era 7)
 	ld a,(ix+000h)		;5e11   ; 0x31?
 	cp 031h		;5e14
-	jr z,anim_estado		;5e16
+	jr z,anim_estado		;5e16   ; 0x31: se queda
 	cp 007h		;5e18
-	ld a,030h		;5e1a
-	jr nz,anim_estado		;5e1c
-	ld a,031h		;5e1e
+	ld a,030h		;5e1a   ; 0x30
+	jr nz,anim_estado		;5e1c   ; no era 7: 0x30
+	ld a,031h		;5e1e   ; era 7: 0x31
 anim_estado:		; +0 = A
 	ld (ix+000h),a		;5e20   ; guarda
 	jp anim_sigue		;5e23
 anim_ed4:		; 0xED 4: estado 1
 	ld (ix+000h),001h		;5e26   ; 1
 	jp anim_sigue		;5e2a
-anim_ed1a:		; 0xED 0x1A: rectangulo negro en 0xB000 de 0x50 x 0x38
+anim_ed1a:		; 0xED 0x1A: rectangulo de color 0x88 en X 0xB0 parejas, Y 0, de 0x50 parejas x 0x38 lineas
 	push hl			;5e2d
-	ld hl,0b000h		;5e2e   ; posicion y tamano
-	ld bc,05038h		;5e31
-	jr anim_negro2		;5e34
+	ld hl,0b000h		;5e2e   ; H = 0xB0: X 0xB0 parejas (0x160 pixeles), L = 0: Y 0
+	ld bc,05038h		;5e31   ; NX 0x50 parejas, NY 0x38 lineas
+	jr anim_negro2		;5e34   ; de color 0x88
 anim_ed13:		; 0xED 0x13: 0x6538
 	push hl			;5e36
 	call negro_2010		;5e37   ; 0x6538
-	jp anim_saca_hl		;5e3a
+	jp anim_saca_hl		;5e3a   ; HL otra vez y sigue
 anim_ed12:		; 0xED 0x12: 0x652F y fuera
 	push hl			;5e3d
 	call negro_1010		;5e3e   ; 0x652F
@@ -4661,11 +4661,11 @@ anim_ed2:		; 0xED 2: estado 0
 	jp anim_sigue		;5e49
 objeto_libera:		; devuelve su capa (0xB5D5) y su registro (0xB582)
 	ld a,(0b5d5h)		;5e4c   ; la capa
-	sub (ix+01eh)		;5e4f
-	ld (0b5d5h),a		;5e52
+	sub (ix+01eh)		;5e4f   ; - sus dibujos (+0x1E)
+	ld (0b5d5h),a		;5e52   ; 0xB5D5 = la capa libre
 	ld d,(ix+00ah)		;5e55   ; el registro
 	ld e,(ix+009h)		;5e58
-	ld (0b582h),de		;5e5b
+	ld (0b582h),de		;5e5b   ; 0xB582 = el sitio libre: su registro
 	ret			;5e5f
 anim_ed6:		; 0xED 6: estado 7
 	ld (ix+000h),007h		;5e60   ; 7
@@ -4676,24 +4676,24 @@ anim_ed3:		; 0xED 3 n: fuera los objetos de numero n (0x5E73)
 	push hl			;5e69
 	push ix		;5e6a
 	ex de,hl			;5e6c
-	call objetos_quita_n		;5e6d
-	jp anim_saca_ix		;5e70
+	call objetos_quita_n		;5e6d   ; quita los de numero n
+	jp anim_saca_ix		;5e70   ; IX y HL otra vez y sigue
 objetos_quita_n:		; los 15 objetos: si es el n (0x625E), estado 0
 	ld ix,08e00h		;5e73   ; 15
 	ld b,00fh		;5e77
 objetos_quita_n2:		; uno
 	ld a,(ix+000h)		;5e79   ; activo?
 	and 07fh		;5e7c
-	jr z,objetos_quita_n3		;5e7e
+	jr z,objetos_quita_n3		;5e7e   ; libre: el siguiente
 	push bc			;5e80
-	call nz,es_objeto		;5e81
+	call nz,es_objeto		;5e81   ; es de numero n?
 	pop bc			;5e84
-	jr nz,objetos_quita_n3		;5e85
-	ld (ix+000h),000h		;5e87
+	jr nz,objetos_quita_n3		;5e85   ; no
+	ld (ix+000h),000h		;5e87   ; libre
 objetos_quita_n3:		; el siguiente
 	ld de,00020h		;5e8b   ; +0x20
 	add ix,de		;5e8e
-	djnz objetos_quita_n2		;5e90
+	djnz objetos_quita_n2		;5e90   ; los B
 	ret			;5e92
 anim_ed8:		; 0xED 8/0x0B: capa 0x80
 	call capa_80		;5e93   ; 0x5977
@@ -4701,11 +4701,11 @@ anim_ed8:		; 0xED 8/0x0B: capa 0x80
 anim_edc:		; 0xED 0x0C: capa 0
 	call capa_00		;5e99   ; 0x597D
 	jp anim_sigue		;5e9c
-anim_ed1d:		; 0xED 0x1D: rectangulo de 0xA0 x 0x68 en (8, 8)
+anim_ed1d:		; 0xED 0x1D: rectangulo de color 0x88 de 0xA0 parejas x 0x68 lineas en X 8 parejas, Y 8
 	push hl			;5e9f
-	ld bc,0a068h		;5ea0   ; tamano
-	ld hl,00808h		;5ea3
-	jr anim_negro2		;5ea6
+	ld bc,0a068h		;5ea0   ; NX 0xA0 parejas (0x140 pixeles), NY 0x68 lineas...
+	ld hl,00808h		;5ea3   ; ...en X 8 parejas, Y 8
+	jr anim_negro2		;5ea6   ; de color 0x88
 anim_ed1c:		; 0xED 0x1C: toda la pantalla (0xEC lineas)
 	ld bc,000ech		;5ea8   ; tamano
 	jr anim_negro		;5eab
@@ -4716,16 +4716,16 @@ anim_negro:		; desde (0, 0)
 	ld hl,00000h		;5eb1
 anim_negro2:		; rectangulo de color 0x88
 	ld a,088h		;5eb4   ; 0x88
-	ld d,000h		;5eb6
+	ld d,000h		;5eb6   ; pagina 0
 	call 0cdb7h		;5eb8   ; -> f04 vdp_rellena
-	jp anim_saca_hl		;5ebb
+	jp anim_saca_hl		;5ebb   ; HL otra vez y sigue
 anim_ed7:		; 0xED 7: repinta todo y fuera
 	push hl			;5ebe
 	push ix		;5ebf
 	call repinta_todo2		;5ec1   ; 0x5753
 	pop ix		;5ec4
 	pop hl			;5ec6
-	jp anim_ed9		;5ec7
+	jp anim_ed9		;5ec7   ; y fuera
 anim_ed11:		; 0xED 0x11: 0xDB1E = 1
 	ld a,001h		;5eca   ; 1
 	jr anim_db1e		;5ecc
@@ -4748,10 +4748,10 @@ anim_ed10:		; 0xED 0x10: +0x1D bit 6 a 0
 anim_edf:		; 0xED 0x0F: +0x1D bit 6 a 1
 	set 6,(ix+01dh)		;5ee7   ; bit 6
 	jp anim_sigue		;5eeb
-anim_eb:		; 0xEB: copia (0, 0) a (0x40, 0)
+anim_eb:		; 0xEB: copia de Y 0x40 a Y 0 (0x598A)
 	push hl			;5eee
-	call copia_0_40		;5eef   ; 0x598A
-	jp anim_saca_hl		;5ef2
+	call copia_y40_a_y0		;5eef   ; 0x598A
+	jp anim_saca_hl		;5ef2   ; HL otra vez y sigue
 anim_f0:		; 0xF0: desplazamiento de la pantalla (0xB5AC/0xB5AD)
 	ld a,(0b5ach)		;5ef5   ; -x * 4
 	neg		;5ef8
@@ -4760,33 +4760,33 @@ anim_f0:		; 0xF0: desplazamiento de la pantalla (0xB5AC/0xB5AD)
 	ld (05f21h),a		;5efc   ; (automodifica el sub de 0x5F20)
 	ld a,(0b5adh)		;5eff   ; y la y en el de 0x5F0F
 	neg		;5f02
-	add a,a			;5f04
+	add a,a			;5f04   ; * 4
 	add a,a			;5f05
-	ld (05f10h),a		;5f06
-	ld a,(ix+002h)		;5f09   ; x = +2 * 4 + byte - desplazamiento + la esquina * 4
+	ld (05f10h),a		;5f06   ; en el sub de 0x5F0F
+	ld a,(ix+002h)		;5f09   ; Y = +2 * 4 + byte - desplazamiento y (0x5F0F) + la fila de la esquina (0xB586) * 4
 	add a,a			;5f0c
 	add a,a			;5f0d
-	add a,(hl)			;5f0e
+	add a,(hl)			;5f0e   ; + el byte
 	sub 000h		;5f0f
 	inc hl			;5f11
-	ld e,a			;5f12
+	ld e,a			;5f12   ; E = la Y
 	ld a,(0b586h)		;5f13
 	add a,a			;5f16
 	add a,a			;5f17
 	add a,e			;5f18
 	ld e,a			;5f19
-	ld a,(ix+001h)		;5f1a   ; y = +1 * 4 + byte - desplazamiento
+	ld a,(ix+001h)		;5f1a   ; X = +1 * 4 + byte - desplazamiento x (0x5F20)
 	add a,a			;5f1d
 	add a,a			;5f1e
-	add a,(hl)			;5f1f
+	add a,(hl)			;5f1f   ; + el byte
 	sub 000h		;5f20
 	inc hl			;5f22
 	call lee_bc		;5f23   ; BC = la palabra
-	ld d,a			;5f26
+	ld d,a			;5f26   ; D = la X
 	ld a,(0b587h)		;5f27   ; + la esquina * 2
 	add a,a			;5f2a
 	add a,d			;5f2b
-	ld d,a			;5f2c
+	ld d,a			;5f2c   ; + la columna de la esquina (0xB587) * 2
 	push hl			;5f2d
 	push ix		;5f2e
 	push de			;5f30
@@ -4794,7 +4794,7 @@ anim_f0:		; 0xF0: desplazamiento de la pantalla (0xB5AC/0xB5AD)
 	call objeto_hueco		;5f32   ; un objeto nuevo (0x6216) de estado 0x47
 	pop bc			;5f35
 	pop de			;5f36
-	ld (ix+000h),047h		;5f37
+	ld (ix+000h),047h		;5f37   ; estado 0x47
 	ld (ix+002h),e		;5f3b   ; posicion y +0x19/+0x1A = BC
 	ld (ix+001h),d		;5f3e
 	ld (ix+019h),c		;5f41
@@ -4816,16 +4816,16 @@ anim_ed5:		; 0xED 5: repinta, los objetos de estado 1 fuera, capa 0 y 0xB5D5 = 1
 anim_ed5b:		; uno: estado 1 -> 0
 	ld a,(ix+000h)		;5f6a   ; estado
 	cp 001h		;5f6d
-	jr nz,anim_ed5c		;5f6f
-	ld (ix+000h),000h		;5f71
+	jr nz,anim_ed5c		;5f6f   ; no es 1: nada
+	ld (ix+000h),000h		;5f71   ; 0
 anim_ed5c:		; el siguiente
 	ld de,00020h		;5f75   ; +0x20
 	add ix,de		;5f78
-	djnz anim_ed5b		;5f7a
+	djnz anim_ed5b		;5f7a   ; los B
 	xor a			;5f7c   ; capa 0
-	ld (087ebh),a		;5f7d
+	ld (087ebh),a		;5f7d   ; 0x87EB = 0
 	inc a			;5f80
-	ld (0b5d5h),a		;5f81
+	ld (0b5d5h),a		;5f81   ; 0xB5D5 = 1
 anim_saca_ix:		; IX de la pila
 	pop ix		;5f84   ; IX
 anim_saca_hl:		; HL de la pila y la orden siguiente
@@ -4835,21 +4835,21 @@ anim_f1:		; 0xF1: 0xB5D4 = 0 y repinta todo
 	push hl			;5f8a
 	xor a			;5f8b   ; 0
 	ld (0b5d4h),a		;5f8c
-	call repinta_todo		;5f8f
-	jr anim_saca_hl		;5f92
+	call repinta_todo		;5f8f   ; repinta todo
+	jr anim_saca_hl		;5f92   ; HL otra vez y sigue
 anim_ee:		; 0xEE a b c d: estado 0x42 y las cuatro palabras a +1-+7 y +0x18
 	ld (ix+000h),042h		;5f94   ; 0x42
 	call lee_bc_de		;5f98   ; BC, DE
 	ld (ix+001h),c		;5f9b
-	ld (ix+002h),b		;5f9e
+	ld (ix+002h),b		;5f9e   ; +1/+2 = BC
 	ld (ix+003h),e		;5fa1
-	ld (ix+004h),d		;5fa4
+	ld (ix+004h),d		;5fa4   ; +3/+4 = DE
 	call lee_bc_de		;5fa7   ; BC, DE otra vez
 	ld (ix+005h),c		;5faa
-	ld (ix+006h),b		;5fad
+	ld (ix+006h),b		;5fad   ; +5/+6
 	ld (ix+007h),e		;5fb0
-	ld (ix+018h),d		;5fb3
-	jp anim_guarda		;5fb6
+	ld (ix+018h),d		;5fb3   ; +7 y +0x18
+	jp anim_guarda		;5fb6   ; guarda por donde iba
 anim_ef:		; 0xEF n a b m: un objeto nuevo copiado de este (posicion, registro...) con la animacion n y el desplazamiento m
 	push ix		;5fb9   ; el padre
 	pop de			;5fbb
@@ -4866,42 +4866,42 @@ anim_ef:		; 0xEF n a b m: un objeto nuevo copiado de este (posicion, registro...
 	push de			;5fc9
 	call objeto_hueco		;5fca   ; un hueco
 	pop de			;5fcd
-	jr c,anim_ef_no		;5fce
+	jr c,anim_ef_no		;5fce   ; no hay: nada
 	ld a,(de)			;5fd0   ; estado: 7 o 0x31 se quedan; si no, 0x30
 	cp 007h		;5fd1
-	jr z,anim_ef2		;5fd3
+	jr z,anim_ef2		;5fd3   ; 7: el mismo
 	cp 031h		;5fd5
-	jr z,anim_ef2		;5fd7
+	jr z,anim_ef2		;5fd7   ; 0x31: el mismo
 	ld a,030h		;5fd9
 anim_ef2:		; copia del padre: estado, posicion, +8, el registro y +0x1E/+0x1F
 	ld (ix+000h),a		;5fdb   ; estado
 	inc de			;5fde
 	ld a,(de)			;5fdf
-	ld (ix+001h),a		;5fe0
+	ld (ix+001h),a		;5fe0   ; +1
 	inc de			;5fe3
 	ld a,(de)			;5fe4
-	ld (ix+002h),a		;5fe5
+	ld (ix+002h),a		;5fe5   ; +2
 	ld a,006h		;5fe8   ; +8 a +0x0A
 	call suma_de_a		;5fea
 	ld a,(de)			;5fed
-	ld (ix+008h),a		;5fee
+	ld (ix+008h),a		;5fee   ; +8
 	inc de			;5ff1
 	ld a,(de)			;5ff2
-	ld (ix+009h),a		;5ff3
+	ld (ix+009h),a		;5ff3   ; +9
 	inc de			;5ff6
 	ld a,(de)			;5ff7
-	ld (ix+00ah),a		;5ff8
+	ld (ix+00ah),a		;5ff8   ; +0x0A
 	ld a,014h		;5ffb   ; +0x1E, +0x1F
 	call suma_de_a		;5ffd
 	ld a,(de)			;6000
-	ld (ix+01eh),a		;6001
+	ld (ix+01eh),a		;6001   ; +0x1E
 	inc de			;6004
 	ld a,(de)			;6005
-	ld (ix+01fh),a		;6006
+	ld (ix+01fh),a		;6006   ; +0x1F
 	pop af			;6009
 	call anim_ef_anim		;600a   ; su animacion
 	pop bc			;600d
-	jp c,anim_ef_no2		;600e
+	jp c,anim_ef_no2		;600e   ; no la hay: limpia
 	pop hl			;6011
 	call objeto_numero2		;6012   ; el numero del objeto
 	pop af			;6015
@@ -4909,32 +4909,32 @@ anim_ef2:		; copia del padre: estado, posicion, +8, el registro y +0x1E/+0x1F
 anim_ef3:		; sigue con el padre
 	inc hl			;6019   ; +1
 	pop ix		;601a
-	jp anim_sigue		;601c
+	jp anim_sigue		;601c   ; sigue
 anim_ef_no:		; no habia sitio
 	pop af			;601f   ; limpia la pila
 	pop bc			;6020
 anim_ef_no2:		; limpia
 	pop hl			;6021   ; HL
-	pop af			;6022
+	pop af			;6022   ; (la m)
 	jr anim_ef3		;6023
 anim_ef_anim:		; la animacion A del objeto nuevo (0x61EB)
 	call anim_n		;6025   ; 0x61EB
-	ret c			;6028
+	ret c			;6028   ; no la hay: CF
 	ld (ix+00ch),h		;6029
-	ld (ix+00bh),l		;602c
-	jp animacion		;602f
+	ld (ix+00bh),l		;602c   ; +0x0B/+0x0C
+	jp animacion		;602f   ; a animar
 anim_ef_pos:		; m = 0: la posicion BC; si no, + BC con signo (0x631E)
 	and a			;6032   ; 0: tal cual
-	jr nz,anim_ef_pos2		;6033
-	ld (ix+002h),c		;6035
-	ld (ix+001h),b		;6038
+	jr nz,anim_ef_pos2		;6033   ; m: relativa
+	ld (ix+002h),c		;6035   ; +2 (Y) = C
+	ld (ix+001h),b		;6038   ; +1 (X) = B
 	ret			;603b
 anim_ef_pos2:		; relativa
-	ld a,c			;603c   ; x
+	ld a,c			;603c   ; C a la Y (+2), con signo
 	call con_signo		;603d
 	add a,(ix+002h)		;6040
 	ld (ix+002h),a		;6043
-	ld a,b			;6046   ; y
+	ld a,b			;6046   ; B a la X (+1), con signo
 	call con_signo		;6047
 	add a,(ix+001h)		;604a
 	ld (ix+001h),a		;604d
@@ -4945,10 +4945,10 @@ anim_ff:		; 0xFF a b: +0x12 = el estado del objeto ab (0x6241)
 	push hl			;6056
 	ex de,hl			;6057
 	call L_6241		;6058   ; el objeto
-	ld (ix+012h),h		;605b
+	ld (ix+012h),h		;605b   ; +0x12 = su H (el estado)
 	pop hl			;605e
 	pop ix		;605f
-	jp anim_sigue		;6061
+	jp anim_sigue		;6061   ; sigue
 anim_f3:		; 0xF3: estado 2 y 0x640B
 	ld (ix+000h),002h		;6064   ; 2
 	jp anim_f3b		;6068
@@ -4957,11 +4957,11 @@ anim_f4:		; 0xF4 a b: posicion nueva y la de antes a +0x17/+0x18
 	inc hl			;606c
 	ld b,(hl)			;606d
 	ld e,(ix+004h)		;606e   ; la de antes
-	ld d,(ix+003h)		;6071
+	ld d,(ix+003h)		;6071   ; DE = la de antes (+3/+4)
 	ld (ix+004h),c		;6074
-	ld (ix+003h),b		;6077
+	ld (ix+003h),b		;6077   ; +3/+4 = la nueva
 	ld (ix+017h),e		;607a
-	ld (ix+018h),d		;607d
+	ld (ix+018h),d		;607d   ; +0x17/+0x18 = la de antes
 	inc hl			;6080
 anim_f4b:		; 0x6475
 	jp dibujos_copia		;6081   ; 0x6475
@@ -4969,33 +4969,33 @@ anim_f6:		; 0xF6 a b c d: fundido de los dibujos del objeto (desde +8) si no hay
 	call lee_bc_de		;6084   ; BC, DE
 	ld a,(05a3ch)		;6087   ; ya hay fundido
 	and a			;608a
-	jp nz,anim_sigue		;608b
+	jp nz,anim_sigue		;608b   ; si: nada
 	push hl			;608e
 	ld h,(ix+008h)		;608f   ; los dibujos L-H desde la capa del objeto
 	ld a,c			;6092
 	add a,h			;6093
-	ld l,a			;6094
+	ld l,a			;6094   ; L = capa + a
 	ld a,b			;6095
 	add a,h			;6096
-	ld h,a			;6097
+	ld h,a			;6097   ; H = capa + b
 	dec e			;6098   ; bit 0: +0x1D bit 7
 	bit 0,e		;6099
-	jr z,anim_f6b		;609b
+	jr z,anim_f6b		;609b   ; bit 0 a 1: nada
 	set 7,(ix+01dh)		;609d
 anim_f6b:		; el tipo
 	bit 1,e		;60a1   ; bit 1
 	push af			;60a3
 	res 1,e		;60a4
-	inc e			;60a6
+	inc e			;60a6   ; E = tipo (1 o 2)
 	call fundido_velocidad		;60a7   ; la velocidad (0x60BB)
 	ld a,e			;60aa
 	and 003h		;60ab
 	ld e,a			;60ad
-	call fundido_pon		;60ae
+	call fundido_pon		;60ae   ; el fundido
 	pop af			;60b1
-	jr z,anim_f6c		;60b2
+	jr z,anim_f6c		;60b2   ; sin el bit 1: sigue
 	xor a			;60b4
-	ld (05a3ch),a		;60b5
+	ld (05a3ch),a		;60b5   ; con el: se para ya (0x5A3C = 0)
 anim_f6c:		; sigue
 	jp anim_saca_hl		;60b8   ; HL
 fundido_velocidad:		; la palabra de 0x60D1 (por los bits 4-5 de E) en el operando de 0x60CC
@@ -5005,11 +5005,11 @@ fundido_velocidad:		; la palabra de 0x60D1 (por los bits 4-5 de E) en el operand
 	rra			;60be
 	rra			;60bf
 	rra			;60c0
-	and 003h		;60c1
+	and 003h		;60c1   ; 0-3
 	ld hl,060d1h		;60c3
-	call tabla_palabra		;60c6
+	call tabla_palabra		;60c6   ; HL = la rutina
 	ld (060cdh),hl		;60c9   ; automodifica la llamada de 0x60CC
-	call fundido_2		;60cc
+	call fundido_2		;60cc   ; (fundido_0, _1 o _2, segun la tabla)
 	pop hl			;60cf
 	ret			;60d0
 
@@ -5029,9 +5029,9 @@ anim_fc:		; 0xFC n: +0x1D bit 4 (blanco) = n
 	ld a,(hl)			;60d7   ; n
 	inc hl			;60d8
 	and a			;60d9
-	jr z,anim_fc0		;60da
+	jr z,anim_fc0		;60da   ; 0: sin el bit
 	set 4,(ix+01dh)		;60dc
-	jp anim_sigue		;60e0
+	jp anim_sigue		;60e0   ; sigue
 anim_fc0:		; bit 4 a 0
 	res 4,(ix+01dh)		;60e3   ; 0
 	jp anim_sigue		;60e7
@@ -5040,29 +5040,29 @@ anim_ecb:		; 0xEC 0x0B n: cuenta atras 0xB5A3; al acabar (con 0xB5A8) salta n by
 	ld hl,0b5a3h		;60eb   ; 0xB5A3
 	dec (hl)			;60ee
 	pop hl			;60ef
-	jr nz,anim_ecb4		;60f0
+	jr nz,anim_ecb4		;60f0   ; aun no
 	ld a,(0b5a8h)		;60f2   ; 0xB5A8
 	and a			;60f5
-	jr z,anim_ecb2		;60f6
+	jr z,anim_ecb2		;60f6   ; 0: sin salto
 	set 3,(ix+01dh)		;60f8
 anim_ecb2:		; el salto
 	ld a,(hl)			;60fc   ; n
 	inc hl			;60fd
 	bit 3,(ix+01dh)		;60fe
-	call nz,anim_ecb3		;6102
+	call nz,anim_ecb3		;6102   ; bit 3: salta n
 	res 3,(ix+01dh)		;6105
-	jp anim_sigue		;6109
+	jp anim_sigue		;6109   ; sigue
 anim_ecb3:		; salta y 0xB5A8 = 1
 	call suma_hl_a		;610c   ; HL + n
 	ld a,001h		;610f
-	ld (0b5a8h),a		;6111
+	ld (0b5a8h),a		;6111   ; 0xB5A8 = 1
 	ret			;6114
 anim_ecb4:		; aun no: sigue
 	res 3,(ix+01dh)		;6115   ; bit 3
 	xor a			;6119
-	ld (0b5a8h),a		;611a
+	ld (0b5a8h),a		;611a   ; 0xB5A8 = 0
 	inc hl			;611d
-	jp anim_sigue		;611e
+	jp anim_sigue		;611e   ; sigue
 anim_f8:		; 0xF8 a b: el objeto b con el estado a (0x61A4) y 0x6326
 	ld a,(hl)			;6121   ; a
 	inc hl			;6122
@@ -5074,40 +5074,40 @@ anim_f8b:		; b
 	ex de,hl			;6128
 	call objeto_busca		;6129   ; 0x61A4
 	call objetos_pedidos		;612c
-	jp anim_saca_ix		;612f
+	jp anim_saca_ix		;612f   ; IX y HL otra vez y sigue
 anim_fe:		; 0xFE a b c: un dibujo al azar entre b y b+a-1, distinto del de ahora, con espera c
 	call lee_palabra		;6132   ; la palabra
 	call azar_r		;6135   ; al azar
 anim_fe2:		; modulo
 	sub d			;6138   ; resta
-	jr nc,anim_fe2		;6139
+	jr nc,anim_fe2		;6139   ; hasta pasarse
 	neg		;613b   ; el resto
 	dec a			;613d
 	add a,e			;613e
 	cp (ix+007h)		;613f   ; el mismo de antes: el siguiente
-	jr nz,anim_fe3		;6142
+	jr nz,anim_fe3		;6142   ; distinto: vale
 	inc a			;6144
 	cp d			;6145
-	jr c,anim_fe3		;6146
-	xor a			;6148
+	jr c,anim_fe3		;6146   ; menos de D: vale
+	xor a			;6148   ; vuelta a 0
 anim_fe3:		; +7 y la espera
 	ld (ix+007h),a		;6149   ; +7
 	ld a,(hl)			;614c
-	ld (ix+00dh),a		;614d
+	ld (ix+00dh),a		;614d   ; +0x0D = la espera
 	inc hl			;6150
-	call anim_guarda		;6151
-	jp animacion_dibujo2		;6154
+	call anim_guarda		;6151   ; guarda por donde iba
+	jp animacion_dibujo2		;6154   ; y a pintarlo
 anim_movimiento:		; +0x16 = E, +0x17/+0x18 = el byte, +0x0D = E * byte
 	ld e,(hl)			;6157   ; +0x16
 	ld (ix+016h),e		;6158
 	inc hl			;615b
 	ld a,(hl)			;615c
 	ld (ix+017h),a		;615d
-	ld (ix+018h),a		;6160
+	ld (ix+018h),a		;6160   ; +0x18 lo mismo
 	push hl			;6163
 	ld h,a			;6164
 	call multiplica		;6165   ; E * byte
-	ld (ix+00dh),l		;6168
+	ld (ix+00dh),l		;6168   ; +0x0D = E * byte
 	pop hl			;616b
 	inc hl			;616c
 	ret			;616d
@@ -5119,9 +5119,9 @@ dibujo_rect2:		; dibujo L
 	ld b,h			;6174
 	ld c,l			;6175
 	add hl,hl			;6176
-	add hl,bc			;6177
+	add hl,bc			;6177   ; HL = dibujo * 6
 	ld d,(ix+00ah)		;6178   ; el registro
-	ld e,(ix+009h)		;617b
+	ld e,(ix+009h)		;617b   ; DE = el registro
 	push de			;617e
 	push hl			;617f
 	ex de,hl			;6180
@@ -5129,9 +5129,9 @@ dibujo_rect2:		; dibujo L
 	add hl,de			;6184
 	ld c,(hl)			;6185
 	inc hl			;6186
-	ld b,(hl)			;6187
+	ld b,(hl)			;6187   ; BC = la palabra +2
 	push bc			;6188
-	inc hl			;6189   ; +5: alto?
+	inc hl			;6189   ; +5: la palabra siguiente
 	inc hl			;618a
 	inc hl			;618b
 	ld a,(hl)			;618c
@@ -5139,7 +5139,7 @@ dibujo_rect2:		; dibujo L
 	ld h,(hl)			;618e
 	ld l,a			;618f
 	or a			;6190
-	sbc hl,bc		;6191
+	sbc hl,bc		;6191   ; HL = (+5) - (+2)
 	ex de,hl			;6193
 	pop hl			;6194
 	ex (sp),hl			;6195
@@ -5148,12 +5148,12 @@ dibujo_rect2:		; dibujo L
 	or a			;6198
 	sbc hl,de		;6199
 	pop hl			;619b
-	jp c,sale_uno		;619c
+	jp c,sale_uno		;619c   ; no cabe: vuelve dos niveles
 	add hl,de			;619f
 	pop de			;61a0
 	add hl,de			;61a1
 	or a			;61a2
-	ret			;61a3
+	ret			;61a3   ; CF = 0
 objeto_busca:		; busca los objetos de numero DE y les pone el estado A' (0x25 = preguntar); CF si no hay
 	ex af,af'			;61a4   ; A'
 	ld ix,08e00h		;61a5   ; 15
@@ -5162,35 +5162,35 @@ objeto_busca2:		; uno
 	ld a,(ix+000h)		;61ab   ; activo?
 	and 07fh		;61ae
 	push bc			;61b0
-	call nz,objeto_estado		;61b1
+	call nz,objeto_estado		;61b1   ; activo: es el?
 	pop bc			;61b4
 	bit 2,(ix+01dh)		;61b5   ; +0x1D bit 2: encontrado
-	jr nz,objeto_busca3		;61b9
+	jr nz,objeto_busca3		;61b9   ; encontrado
 	ld de,00020h		;61bb
-	add ix,de		;61be
-	djnz objeto_busca2		;61c0
-	scf			;61c2
+	add ix,de		;61be   ; el siguiente
+	djnz objeto_busca2		;61c0   ; los B
+	scf			;61c2   ; no esta: CF
 objeto_busca3:		; bit 2 a 0
 	res 2,(ix+01dh)		;61c3   ; bit 2
 	ret			;61c7
 objeto_estado:		; si es el (0x625E): +0x14 = A' (o, con 0x25, si esta acabado)
 	call es_objeto		;61c8   ; 0x625E
-	ret nz			;61cb
+	ret nz			;61cb   ; no es el: nada
 	ex af,af'			;61cc
 	cp 025h		;61cd   ; 0x25: pregunta
-	jr z,objeto_pregunta		;61cf
+	jr z,objeto_pregunta		;61cf   ; 0x25: pregunta
 	ld (ix+014h),a		;61d1   ; +0x14
-	res 1,(ix+01dh)		;61d4
+	res 1,(ix+01dh)		;61d4   ; sin el bit 1: no acabado
 	ex af,af'			;61d8
 	ret			;61d9
 objeto_pregunta:		; encontrado: CF si esta acabado (+0x1D bit 1)
 	set 2,(ix+01dh)		;61da   ; bit 2
 	ld a,(ix+01dh)		;61de
 	bit 1,a		;61e1
-	jr nz,objeto_pregunta2		;61e3
+	jr nz,objeto_pregunta2		;61e3   ; acabado: CF
 	ex af,af'			;61e5
 	or a			;61e6
-	ret			;61e7
+	ret			;61e7   ; no acabado: CF = 0
 objeto_pregunta2:		; CF
 	ex af,af'			;61e8   ; acabado
 	scf			;61e9
@@ -5205,7 +5205,7 @@ anim_n:		; HL = la animacion A del registro del objeto (lista desde la palabra +
 	inc hl			;61f7
 	ld h,(hl)			;61f8
 	ld l,a			;61f9
-	add hl,de			;61fa
+	add hl,de			;61fa   ; HL = el registro + (+6)
 	pop af			;61fb
 anim_n2:		; busca la A
 	call anim_salta_fin		;61fc   ; 0x6205

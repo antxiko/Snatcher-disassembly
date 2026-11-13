@@ -24,7 +24,7 @@ CODIGO = 35104
 DATOS = 27360
 RUTINAS = 2195
 INSTRUCCIONES = 18020
-COMENTARIOS = 7136
+COMENTARIOS = 7593
 ESCENAS = 251          # tools/guion.py: 76 + 114 + 61
 DIBUJOS = 154          # docs/imagenes/dibujos (171 PNG) sin los 17 de DIBUJOS_FUERA
 

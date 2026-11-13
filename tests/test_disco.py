@@ -167,3 +167,14 @@ class Listados(unittest.TestCase):
                     if not re.search(r";[0-9a-f]{4}\s+;", ln):
                         sin.append((m, ln.strip()))
         self.assertEqual(sin, [])
+
+    def test_cada_modulo_al_40_por_ciento(self):
+        """Cada modulo con el 40 % de sus instrucciones comentadas a mano (tools/densidad.py:
+        el nombre automatico de la BIOS o de otro modulo no cuenta)."""
+        import subprocess
+        for m in MODULOS:
+            out = subprocess.run([sys.executable, os.path.join(RAIZ, "tools", "densidad.py"),
+                                  os.path.join(RAIZ, "src", "snatcher_%s.asm" % m)],
+                                 capture_output=True, text=True, check=True).stdout
+            i, c = map(int, re.search(r"(\d+) instrucciones, (\d+) comentarios", out).groups())
+            self.assertGreaterEqual(c * 100, 40 * i, "%s: %d de %d" % (m, c, i))
