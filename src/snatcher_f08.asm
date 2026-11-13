@@ -9,14 +9,6 @@
 	org 0x07000
 
 
-; ----------------------------------------------------------------------
-; Direcciones que solo aparecen como VALOR -en un `ld`, no en
-; un salto-: son punteros que el codigo se pasa o numeros que
-; casualmente coinciden con una direccion. No hay nada que
-; trazar en ellas; el equ existe para que el listado ensamble.
-; ----------------------------------------------------------------------
-l71b1h:	equ 0x071b1
-
 ; ======================================================================
 ; CODIGO 0x7000..0x71c6  (454 bytes)
 ; ======================================================================
@@ -26,80 +18,80 @@ l71b1h:	equ 0x071b1
 ; ----------------------------------------------------------------------
 ; ===== GRAFICOS DE LAS ESCENAS: lee 0x2E00 del fichero y posicion que dicen los registros (0x20-0x22) =====
 ; ----------------------------------------------------------------------
-L_7000:
-	ld de,09800h		;7000
+objetos_inicio:		; 0xB582 = 0x9800 (el sitio libre para los registros de objetos) y 0x7007
+	ld de,09800h		;7000   ; los registros de los objetos van detras del de la escena, desde 0x9800
 	ld (0b582h),de		;7003
-L_7007:
-	xor a			;7007
+objetos_capa:		; 0x87EB = 0 y 0xB5D5 = 1 (la capa siguiente)
+	xor a			;7007   ; 0x87EB = 0
 	ld (087ebh),a		;7008
-	inc a			;700b
+	inc a			;700b   ; 0xB5D5 = 1
 	ld (0b5d5h),a		;700c
 	ret			;700f
-L_7010:
+objeto_carga:		; HL = posicion en el fichero 20 (+disco): su largo (cabecera de 2 bytes), el registro en 0xB582 y sus graficos
 	xor a			;7010
 	ld (0b5d4h),a		;7011
 	push hl			;7014
-	ld bc,00002h		;7015
+	ld bc,00002h		;7015   ; los 2 bytes de la cabecera = largo del registro
 	ld de,0d200h		;7018
 	ld a,020h		;701b
 	call 044f8h		;701d
-	call L_74DC		;7020
+	call lee_fichero20		;7020
 	pop hl			;7023
-	ld bc,(0d200h)		;7024
+	ld bc,(0d200h)		;7024   ; el registro entero en el sitio libre
 	ld de,(0b582h)		;7028
 	push de			;702c
 	push hl			;702d
-	call L_74DC		;702e
+	call lee_fichero20		;702e
 	pop de			;7031
-	call 06216h		;7032
+	call 06216h		;7032   ; 0x6216: un hueco en la tabla de objetos (IX)
 	pop hl			;7035
 	push hl			;7036
 	pop iy		;7037
-	ld (ix+000h),080h		;7039
+	ld (ix+000h),080h		;7039   ; objeto activo; +9/+0x0A = su registro
 	ld (ix+00ah),h		;703d
 	ld (ix+009h),l		;7040
 	push hl			;7043
-	ld c,(hl)			;7044
+	ld c,(hl)			;7044   ; el sitio libre avanza el largo del registro (salvo con 0xB5D3)
 	inc hl			;7045
 	ld b,(hl)			;7046
 	dec hl			;7047
 	add hl,bc			;7048
 	ld a,(0b5d3h)		;7049
 	and a			;704c
-	jr nz,L_7052		;704d
+	jr nz,objeto_graficos		;704d
 	ld (0b582h),hl		;704f
-L_7052:
-	ld a,(0b5d5h)		;7052
+objeto_graficos:		; la capa (0xB5D5), los colores del registro (+0x15) y los graficos (fichero +8, posicion +9) a 0x9000 (bancos 4-5)
+	ld a,(0b5d5h)		;7052   ; +8 = capa
 	ld (ix+008h),a		;7055
-	call L_79C2		;7058
+	call colores_defecto		;7058   ; colores por defecto (0x79C2) y los del registro (0x7AFC)
 	pop hl			;705b
 	ld de,00015h		;705c
 	add hl,de			;705f
-	call L_7AFC		;7060
-	ld a,(iy+008h)		;7063
+	call colores_registro		;7060
+	ld a,(iy+008h)		;7063   ; fichero de graficos (con el bit 7, + disco) y su posicion
 	call 044f3h		;7066
 	ld l,(iy+009h)		;7069
 	ld h,(iy+00ah)		;706c
 	call 0c275h		;706f
 	push hl			;7072
-	call L_719E		;7073
+	call d200_a_8000		;7073
 	ld hl,0dbabh		;7076
 	ld (hl),000h		;7079
 	pop hl			;707b
-	ld de,09000h		;707c
+	ld de,09000h		;707c   ; 0x2E00 bytes a 0x9000 por la cache (0x6B4C)
 	ld bc,02e00h		;707f
 	call 06b4ch		;7082
 	call 0c289h		;7085
-	ld c,(ix+008h)		;7088
+	ld c,(ix+008h)		;7088   ; C = capa: descomprime en dibujos de 8x8 (0x7566)
 	call 0c275h		;708b
 	push ix		;708e
-	call L_7566		;7090
+	call descomprime_objeto		;7090
 	ld a,(0dbabh)		;7093
 	and a			;7096
 	call nz,06be3h		;7097
 	pop ix		;709a
 	call 0c289h		;709c
-	ld a,(0da09h)		;709f
+	ld a,(0da09h)		;709f   ; la capa siguiente: + los dibujos que ha ocupado (0xDA09)
 	ld b,a			;70a2
 	ld a,(0b5d5h)		;70a3
 	add a,b			;70a6
@@ -107,113 +99,113 @@ L_7052:
 	dec (ix+008h)		;70aa
 	ld a,(0da09h)		;70ad
 	ld (ix+01eh),a		;70b0
-	ld h,(ix+00ah)		;70b3
+	ld h,(ix+00ah)		;70b3   ; +0x1F = el byte 4 del registro
 	ld l,(ix+009h)		;70b6
 	ld de,00004h		;70b9
 	add hl,de			;70bc
 	ld a,(hl)			;70bd
 	ld (ix+01fh),a		;70be
 	ret			;70c1
-L_70C2:
-	xor a			;70c2
+escena_carga:		; HL = posicion en el fichero 20 (+disco): el registro de la escena (0x800) en 0x9800, sus graficos, el recuadro y el fondo
+	xor a			;70c2   ; se acabaron los tiroteos y los trozos de 0x9000/0x9400
 	ld (0b542h),a		;70c3
 	ld (0b5d9h),a		;70c6
-	call L_7F41		;70c9
+	call sin_mira		;70c9
 	ld (0b51eh),a		;70cc
 	ld (0db81h),a		;70cf
 	ld (0dbbeh),a		;70d2
 	push hl			;70d5
-	ld a,(0b5d4h)		;70d6
+	ld a,(0b5d4h)		;70d6   ; 0x7517: los tres disparos libres
 	and a			;70d9
-	call L_7517		;70da
+	call disparos_libres		;70da
 	pop hl			;70dd
 	exx			;70de
-	ld hl,0b770h		;70df
+	ld hl,0b770h		;70df   ; 0xB770: 0x0F bytes a 0
 	ld bc,0000fh		;70e2
 	call 040e4h		;70e5
 	exx			;70e8
-	ld bc,00800h		;70e9
+	ld bc,00800h		;70e9   ; 0x800 bytes del fichero 20 en 0x9800
 	ld de,09800h		;70ec
-	call L_74DC		;70ef
-	ld a,(09804h)		;70f2
+	call lee_fichero20		;70ef
+	ld a,(09804h)		;70f2   ; 0x9804 = 0: sin colores propios (0x718C)
 	and a			;70f5
-	call z,L_718C		;70f6
-	ld a,(09808h)		;70f9
+	call z,escena_colores		;70f6
+	ld a,(09808h)		;70f9   ; fichero de graficos (0x9808) y posicion (0x9809)
 	call 044f3h		;70fc
 	ld hl,0dbabh		;70ff
 	ld (hl),000h		;7102
 	ld hl,(09809h)		;7104
 	call 0c275h		;7107
-	ld de,09000h		;710a
+	ld de,09000h		;710a   ; 0x2E00 a 0x9000 (bancos 4-5)
 	ld bc,02e00h		;710d
 	call 06b4ch		;7110
 	call 0c289h		;7113
-	ld a,(0b5d4h)		;7116
+	ld a,(0b5d4h)		;7116   ; 0xB5D4 = 1: sin recuadro
 	dec a			;7119
-	jr z,L_7133		;711a
-	ld hl,(09826h)		;711c
+	jr z,escena_fondo		;711a
+	ld hl,(09826h)		;711c   ; el recuadro de la escena: 0x9826 esquina, 0x9828 tamano
 	ld bc,(09828h)		;711f
 	ld (0b588h),bc		;7123
 	ld (0b586h),hl		;7127
-	call L_74FE		;712a
-	ld hl,(09802h)		;712d
-	call L_7533		;7130
-L_7133:
-	ld a,(09825h)		;7133
+	call recuadro_centro		;712a
+	ld hl,(09802h)		;712d   ; 0x9802: desplazamiento del dibujo
+	call desplazamiento		;7130
+escena_fondo:		; pinta el fondo: 0x9825 a 0xB596, y el dibujo descomprimido (0x77C9 o 0x7717 segun 0x9804)
+	ld a,(09825h)		;7133   ; 0xB596
 	ld (0b596h),a		;7136
 	ld bc,(09809h)		;7139
 	ld hl,00000h		;713d
 	ld de,(09828h)		;7140
-	call L_717F		;7144
-	ld a,(09804h)		;7147
+	call casilla_a_vram		;7144
+	ld a,(09804h)		;7147   ; 0x9804: dos formas de comprimir
 	call 0c275h		;714a
 	and a			;714d
-	jr z,L_7155		;714e
-	call L_77C9		;7150
-	jr L_7158		;7153
-L_7155:
-	call L_7717		;7155
-L_7158:
-	ld a,(0dbabh)		;7158
+	jr z,escena_fondo2		;714e
+	call fondo_forma2		;7150
+	jr escena_fin		;7153
+escena_fondo2:		; la forma de 0x7717
+	call fondo_forma1		;7155   ; 0x7717
+escena_fin:		; cache y bancos normales
+	ld a,(0dbabh)		;7158   ; 0xDBAB: lo leido se queda en la cache (0x6BE3)
 	and a			;715b
 	call nz,06be3h		;715c
-	jp 0c289h		;715f
-L_7162:
-	ld a,(0b5d4h)		;7162
+	jp 0c289h		;715f   ; bancos normales
+escena_pinta:		; borra el recuadro (0x7429), los colores (0x748A), el dibujo a la pantalla (0x7A9C) y el sitio libre detras del registro
+	ld a,(0b5d4h)		;7162   ; 0xB5D4 = 2: sin borrar
 	dec a			;7165
 	dec a			;7166
-	call nz,L_7429		;7167
-	call L_748A		;716a
-	call L_7A9C		;716d
-L_7170:
-	call L_7000		;7170
-	ld bc,(09800h)		;7173
+	call nz,recuadro_borra		;7167
+	call escena_colores_vdp		;716a   ; los 8 colores de la escena
+	call copia_escena		;716d
+objetos_tras_escena:		; 0xB582 = 0x9800 + el largo del registro de la escena
+	call objetos_inicio		;7170
+	ld bc,(09800h)		;7173   ; largo = la palabra de 0x9800
 	ld hl,09800h		;7177
 	add hl,bc			;717a
 	ld (0b582h),hl		;717b
 	ret			;717e
-L_717F:
-	ld a,h			;717f
+casilla_a_vram:		; HL (fila, columna en casillas) -> direccion de la VRAM / 2
+	ld a,h			;717f   ; columna * 4
 	add a,a			;7180
 	add a,a			;7181
 	ld h,l			;7182
 	ld l,a			;7183
-	ld a,h			;7184
+	ld a,h			;7184   ; fila * 8 + 0x80
 	add a,a			;7185
 	add a,a			;7186
 	add a,a			;7187
 	add a,080h		;7188
 	ld h,a			;718a
 	ret			;718b
-L_718C:
-	call L_79C2		;718c
-	ld hl,09815h		;718f
-	call L_7AFC		;7192
+escena_colores:		; los colores por defecto y los del registro de la escena (0x9815)
+	call colores_defecto		;718c   ; por defecto
+	ld hl,09815h		;718f   ; los del registro
+	call colores_registro		;7192
 	call 0c275h		;7195
-	call L_719E		;7198
+	call d200_a_8000		;7198
 	jp 0c289h		;719b
-L_719E:
-	ld hl,0d200h		;719e
+d200_a_8000:		; 0x800 bytes de 0xD200 a 0x8000 (bancos 4-5)
+	ld hl,0d200h		;719e   ; la tabla de colores, al banco
 	ld de,08000h		;71a1
 	ld bc,00800h		;71a4
 	ldir		;71a7
@@ -222,17 +214,17 @@ f08_entrada:		; el motor la llama con HL = 0xB6A0 (0x60 bytes del fichero 14 + d
 	xor a			;71aa
 	ld (0b5d6h),a		;71ab
 	ld (0b5aah),a		;71ae
-L_71B1:
-	xor a			;71b1
+orden_escena:		; la orden siguiente de la lista (HL): 0 acaba (0x7447); 1-0x26 por la tabla de 0x71C6
+	xor a			;71b1   ; 0xB59C = 0
 	ld (0b59ch),a		;71b2
-	ld a,(hl)			;71b5
+	ld a,(hl)			;71b5   ; el byte de orden
 	and a			;71b6
 	inc hl			;71b7
-	jp z,L_7447		;71b8
-	dec a			;71bb
+	jp z,recuadro_pinta		;71b8
+	dec a			;71bb   ; fuera de 1-0x26: se acaba
 	cp 027h		;71bc
 	ret nc			;71be
-	ld bc,l71b1h		;71bf
+	ld bc,orden_escena		;71bf
 	push bc			;71c2
 	call 04164h		;71c3
 
@@ -261,187 +253,187 @@ DATA_saltos_71DD:
 
 L_7212:
 	ret			;7212
-L_7213:
+orden_escena_25:		; 0x5A4D, 0x5768 (si 0xB5D4 = 0) y borra la tabla de sprites (0x721F)
 	push hl			;7213
-	call 05a4dh		;7214
+	call 05a4dh		;7214   ; 0x5A4D
 	ld a,(0b5d4h)		;7217
 	and a			;721a
 	call z,05768h		;721b
 	pop hl			;721e
-L_721F:
+borra_sprites:		; 0x400 bytes a 0 en la VRAM 0xF800 (0x7C00 * 2)
 	push hl			;721f
-	ld hl,07c00h		;7220
+	ld hl,07c00h		;7220   ; 0x7C00 * 2 = 0xF800
 	ld bc,00400h		;7223
 	xor a			;7226
 	call 0cc52h		;7227
 	pop hl			;722a
 	ret			;722b
-L_722C:
-	ld a,002h		;722c
-	jr L_7232		;722e
-L_7230:
-	ld a,001h		;7230
-L_7232:
-	call 041e3h		;7232
+orden_escena_11:		; escena nueva (palabra) con 0xB5D4 = 2
+	ld a,002h		;722c   ; 0xB5D4 = 2
+	jr escena_nueva		;722e
+orden_escena_06:		; escena nueva (palabra) con 0xB5D4 = 1
+	ld a,001h		;7230   ; 0xB5D4 = 1
+escena_nueva:		; la palabra = posicion en el fichero 20; 0xDB1E = 1; carga la escena (0x70C2)
+	call 041e3h		;7232   ; la posicion
 	push hl			;7235
 	ex de,hl			;7236
 	ld (0b5d4h),a		;7237
 	ld a,001h		;723a
-	ld (0db1eh),a		;723c
-	call L_70C2		;723f
-	ld a,(0b5d4h)		;7242
+	ld (0db1eh),a		;723c   ; 0xDB1E = 1
+	call escena_carga		;723f
+	ld a,(0b5d4h)		;7242   ; 2 pasa a 1
 	cp 002h		;7245
-	jr nz,L_724D		;7247
+	jr nz,escena_nueva2		;7247
 	dec a			;7249
 	ld (0b5d4h),a		;724a
-L_724D:
-	call L_7170		;724d
+escena_nueva2:		; el sitio libre
+	call objetos_tras_escena		;724d   ; 0x7170
 	jr L_7276		;7250
-L_7252:
-	ld a,001h		;7252
+orden_escena_0C:		; la escena de antes otra vez (0x728E) con 0xB5D6 = 1
+	ld a,001h		;7252   ; 0xB5D6 = 1
 	ld (0b5d6h),a		;7254
-	call L_728E		;7257
-	jr L_7273		;725a
-L_725C:
-	ld a,001h		;725c
+	call escena_completa		;7257
+	jr escena_objeto		;725a
+orden_escena_1B:		; como la 0x01 con 0xB59C = 1 (copia de otra forma, 0x7ACB)
+	ld a,001h		;725c   ; 0xB59C = 1
 	ld (0b59ch),a		;725e
-	jr L_726C		;7261
-L_7263:
-	ld a,002h		;7263
+	jr escena_y_pinta		;7261
+orden_escena_08:		; como la 0x01 con 0xB5D6 = 2
+	ld a,002h		;7263   ; 0xB5D6 = 2
 	jr L_7269		;7265
-L_7267:
-	ld a,001h		;7267
+orden_escena_01:		; ESCENA: la palabra = su posicion en el fichero 20; la carga y la pinta
+	ld a,001h		;7267   ; 0xB5D6 = 1
 L_7269:
 	ld (0b5d6h),a		;7269
-L_726C:
-	call 041e3h		;726c
+escena_y_pinta:		; la palabra: carga y pinta (0x728E)
+	call 041e3h		;726c   ; la posicion
 	push hl			;726f
-	call L_728E		;7270
-L_7273:
-	call 0574fh		;7273
+	call escena_completa		;7270
+escena_objeto:		; 0x574F, 0x5A44, y la escena como objeto 0 de la tabla (0x6216) con su registro en 0x9800
+	call 0574fh		;7273   ; 0x574F
 L_7276:
 	call 05a44h		;7276
 	call 06216h		;7279
-	ld (ix+000h),080h		;727c
+	ld (ix+000h),080h		;727c   ; activo, registro 0x9800
 	ld de,09800h		;7280
 	ld (ix+00ah),d		;7283
 	ld (ix+009h),e		;7286
 	call 05a76h		;7289
 	pop hl			;728c
 	ret			;728d
-L_728E:
+escena_completa:		; carga (0x70C2) y pinta (0x7162) la escena DE; 0x5ABD
 	ex de,hl			;728e
-	xor a			;728f
+	xor a			;728f   ; 0xB5D4 = 0
 	ld (0b5d4h),a		;7290
-	call L_70C2		;7293
-	call L_7162		;7296
+	call escena_carga		;7293
+	call escena_pinta		;7296
 	jp 05abdh		;7299
-L_729C:
-	call L_74A7		;729c
-L_729F:
-	call L_72B4		;729f
+orden_escena_16:		; borra objetos (0x74A7) y pone uno (0x72B4) con 0x597D
+	call objetos_borra		;729c   ; sin objetos
+orden_escena_1C:		; pone un objeto (0x72B4) y 0x597D
+	call objeto_pon		;729f   ; el objeto
 	push hl			;72a2
 	call 0597dh		;72a3
 	pop hl			;72a6
 	ret			;72a7
-L_72A8:
-	call L_74A7		;72a8
-L_72AB:
-	call L_72B4		;72ab
-L_72AE:
+orden_escena_10:		; borra objetos y pone uno, 0xB5A7 = 0
+	call objetos_borra		;72a8   ; sin objetos
+orden_escena_02:		; OBJETO: posicion en el fichero 20 y sitio (dos palabras); 0xB5A7 = 0
+	call objeto_pon		;72ab   ; el objeto
+orden_escena_22:		; 0xB5A7 = 0
 	push hl			;72ae
-	call L_750E		;72af
+	call capa_0		;72af   ; 0x750E
 	pop hl			;72b2
 	ret			;72b3
-L_72B4:
-	call 041d6h		;72b4
+objeto_pon:		; dos palabras (0x41D6): DE = posicion en el fichero 20, BC = sitio (fila, columna)
+	call 041d6h		;72b4   ; DE, BC
 	push hl			;72b7
 	push bc			;72b8
 	ex de,hl			;72b9
-	xor a			;72ba
-L_72BB:
-	ld (0b5d3h),a		;72bb
+	xor a			;72ba   ; 0xB5D3 = 0: el registro ocupa sitio
+objeto_pon2:		; carga el objeto (0x7010) y le pone el sitio
+	ld (0b5d3h),a		;72bb   ; 0xB5D3
 	xor a			;72be
 	ld (0b5d4h),a		;72bf
-	call L_7010		;72c2
+	call objeto_carga		;72c2   ; 0x7010
 	pop bc			;72c5
-	ld (ix+001h),b		;72c6
+	ld (ix+001h),b		;72c6   ; +1/+2 = sitio
 	ld (ix+002h),c		;72c9
 	call 05a76h		;72cc
 	pop hl			;72cf
 	ret			;72d0
-L_72D1:
-	call L_72D6		;72d1
-	jr L_72AE		;72d4
-L_72D6:
-	call 041d6h		;72d6
+orden_escena_03:		; como la 0x02 sin ocupar sitio (0xB5D3 = 1)
+	call objeto_pon_aparte		;72d1   ; 0x72D6
+	jr orden_escena_22		;72d4
+objeto_pon_aparte:		; dos palabras y 0xB5D3 = 1
+	call 041d6h		;72d6   ; DE, BC
 	push hl			;72d9
 	push bc			;72da
 	ex de,hl			;72db
 	ld a,001h		;72dc
-	jp L_72BB		;72de
-L_72E1:
-	jp L_7B88		;72e1
-L_72E4:
+	jp objeto_pon2		;72de
+orden_escena_04:		; 0x7B88 (tambien la 0x0D)
+	jp orden_escena_0D		;72e1   ; 0x7B88
+orden_escena_09:		; quita el objeto IX (0x6264) y vuelve a la capa 1
 	push hl			;72e4
-	call 06264h		;72e5
+	call 06264h		;72e5   ; 0x6264
 	call 05768h		;72e8
 	call 05753h		;72eb
-	call L_7007		;72ee
-	ld (ix+000h),000h		;72f1
+	call objetos_capa		;72ee
+	ld (ix+000h),000h		;72f1   ; libre
 	pop hl			;72f5
 	ret			;72f6
-L_72F7:
-	xor a			;72f7
+orden_escena_23:		; sin mira (0xB5DA, 0xB5D9) y como la 0x14
+	xor a			;72f7   ; 0xB5DA = 0xB5D9 = 0
 	ld (0b5dah),a		;72f8
 	ld (0b5d9h),a		;72fb
-L_72FE:
-	call L_74A7		;72fe
-L_7301:
-	call L_72B4		;7301
+orden_escena_14:		; borra objetos y como la 0x0B
+	call objetos_borra		;72fe   ; sin objetos
+orden_escena_0B:		; pone un objeto, 0x5977 y 0xB5A7 = 1
+	call objeto_pon		;7301   ; el objeto
 	push hl			;7304
-	call 05977h		;7305
-	call L_7511		;7308
+	call 05977h		;7305   ; 0x5977
+	call capa_1		;7308
 	pop hl			;730b
 	ret			;730c
-L_730D:
-	call L_72B4		;730d
-	call L_7511		;7310
+orden_escena_1D:		; pone un objeto, 0xB5A7 = 1 y 0x5977
+	call objeto_pon		;730d   ; el objeto
+	call capa_1		;7310
 	call 05977h		;7313
 	ret			;7316
-L_7317:
-	ld c,088h		;7317
-	jr L_731D		;7319
-L_731B:
-	ld c,0ffh		;731b
-L_731D:
-	xor a			;731d
+orden_escena_0E:		; pantalla en negro de color 0x88 (tambien la 0x21)
+	ld c,088h		;7317   ; C = 0x88
+	jr pantalla_borra		;7319
+orden_escena_07:		; pantalla en negro de color 0xFF
+	ld c,0ffh		;731b   ; C = 0xFF
+pantalla_borra:		; pantalla apagada, rectangulo de C de 0xE0 lineas y sin sprites
+	xor a			;731d   ; 0xB5D6 = 0
 	ld (0b5d6h),a		;731e
 	push hl			;7321
 	push bc			;7322
-	call L_7530		;7323
+	call desplazamiento_0		;7323   ; 0x7530: desplazamiento 0
 	call 05a44h		;7326
 	call 0ccffh		;7329
 	pop bc			;732c
-	ld a,c			;732d
+	ld a,c			;732d   ; el color
 	ld bc,000e0h		;732e
 	ld d,000h		;7331
 	ld h,d			;7333
 	ld l,d			;7334
-	call 0cdb7h		;7335
+	call 0cdb7h		;7335   ; 0xCDB7
 	call 0cd8eh		;7338
-	call L_721F		;733b
+	call borra_sprites		;733b   ; sin sprites
 	pop hl			;733e
 	ret			;733f
-L_7340:
-	ld a,(hl)			;7340
+orden_escena_12:		; un color de la paleta: byte (numero, +8 si no tiene el bit 7) y byte (color de la tabla 0xCD70)
+	ld a,(hl)			;7340   ; el numero
 	bit 7,a		;7341
-	jr nz,L_7347		;7343
+	jr nz,color_pon		;7343
 	add a,008h		;7345
-L_7347:
-	ld c,a			;7347
+color_pon:		; C = numero
+	ld c,a			;7347   ; C
 	inc hl			;7348
-	ld a,(hl)			;7349
+	ld a,(hl)			;7349   ; el color
 	inc hl			;734a
 	push hl			;734b
 	add a,a			;734c
@@ -452,80 +444,80 @@ L_7347:
 	ld e,(hl)			;7355
 	pop hl			;7356
 	ld a,c			;7357
-	jp 0cd2eh		;7358
-L_735B:
+	jp 0cd2eh		;7358   ; 0xCD2E lo pone
+orden_escena_13:		; pantalla encendida
 	push hl			;735b
-	call 0cce9h		;735c
+	call 0cce9h		;735c   ; 0xCCE9
 	pop hl			;735f
 	ret			;7360
-L_7361:
-	xor a			;7361
+orden_escena_26:		; como la 0x15 con el desplazamiento 0x9802 a 0
+	xor a			;7361   ; 0x9802 = 0
 	ld (09802h),a		;7362
 	ld (09803h),a		;7365
-L_7368:
-	call 041d6h		;7368
+orden_escena_15:		; RECUADRO: dos palabras = esquina y tamano (0xB586/0xB588)
+	call 041d6h		;7368   ; BC tamano, DE esquina
 	ld (0b588h),bc		;736b
 	ld (0b586h),de		;736f
 	push hl			;7373
-	call L_74FE		;7374
-	jr L_7384		;7377
-L_7379:
+	call recuadro_centro		;7374   ; 0x74FE
+	jr escena_574F		;7377
+orden_escena_0F:		; la cortina (0x7AD0) y 0xB5D4 = 0xDB1E = 0
 	push hl			;7379
-	call L_7AD0		;737a
+	call cortina		;737a   ; 0x7AD0
 	xor a			;737d
 	ld (0b5d4h),a		;737e
 	ld (0db1eh),a		;7381
-L_7384:
-	call 0574fh		;7384
+escena_574F:		; 0x574F
+	call 0574fh		;7384   ; 0x574F
 	pop hl			;7387
 	ret			;7388
-L_7389:
-	call L_7301		;7389
+orden_escena_17:		; como la 0x0B, 0xB5AA = 1 y 0x5982
+	call orden_escena_0B		;7389   ; 0x0B
 	push hl			;738c
-	ld a,001h		;738d
+	ld a,001h		;738d   ; 0xB5AA = 1
 	ld (0b5aah),a		;738f
-	call L_7007		;7392
+	call objetos_capa		;7392
 	call 05982h		;7395
 	pop hl			;7398
 	ret			;7399
-L_739A:
-	ld a,001h		;739a
+orden_escena_18:		; borra el recuadro (0x7429) con 0xB5D6 = 1
+	ld a,001h		;739a   ; 0xB5D6 = 1
 	ld (0b5d6h),a		;739c
 	push hl			;739f
-	call L_7429		;73a0
+	call recuadro_borra		;73a0
 	pop hl			;73a3
 	xor a			;73a4
 	ld (0b5d6h),a		;73a5
 	ret			;73a8
-L_73A9:
-	ld a,001h		;73a9
+orden_escena_19:		; pinta el recuadro (0x7447) con 0xB5D6 = 1
+	ld a,001h		;73a9   ; 0xB5D6 = 1
 	ld (0b5d6h),a		;73ab
 	push hl			;73ae
-	call L_7447		;73af
+	call recuadro_pinta		;73af
 	pop hl			;73b2
 	ret			;73b3
-L_73B4:
-	call 041d6h		;73b4
-	ld a,(hl)			;73b7
+orden_escena_1A:		; dos palabras, un byte y otra palabra: copia de un trozo de pantalla (0x7A91)
+	call 041d6h		;73b4   ; BC, DE
+	ld a,(hl)			;73b7   ; A
 	inc hl			;73b8
 	push hl			;73b9
 	push af			;73ba
-	ld a,(hl)			;73bb
+	ld a,(hl)			;73bb   ; HL
 	inc hl			;73bc
 	ld h,(hl)			;73bd
 	ld l,a			;73be
 	pop af			;73bf
-	call L_7A91		;73c0
+	call copia_trozo		;73c0
 	pop hl			;73c3
 	inc hl			;73c4
 	inc hl			;73c5
 	ret			;73c6
-L_73C7:
+orden_escena_1E:		; el recuadro (0xB586/0xB588) en negro de color 0x88
 	push hl			;73c7
-	call L_7530		;73c8
+	call desplazamiento_0		;73c8   ; 0x7530
 	call 0574fh		;73cb
 	call 05a44h		;73ce
-	ld bc,(0b588h)		;73d1
+	ld bc,(0b588h)		;73d1   ; tamano en pixeles
 	ld a,b			;73d5
 	add a,a			;73d6
 	add a,a			;73d7
@@ -535,7 +527,7 @@ L_73C7:
 	add a,a			;73db
 	add a,a			;73dc
 	ld c,a			;73dd
-	ld hl,(0b586h)		;73de
+	ld hl,(0b586h)		;73de   ; esquina en pixeles
 	ld a,h			;73e1
 	add a,a			;73e2
 	add a,a			;73e3
@@ -550,18 +542,18 @@ L_73C7:
 	call 0cdb7h		;73ee
 	pop hl			;73f1
 	ret			;73f2
-L_73F3:
+orden_escena_1F:		; rectangulo negro de 0xA0 x 0x68 en (8, 8)
 	push hl			;73f3
-	ld bc,0a068h		;73f4
+	ld bc,0a068h		;73f4   ; 0xA0 x 0x68
 	ld hl,00808h		;73f7
 	xor a			;73fa
 	ld d,a			;73fb
 	call 0cdb7h		;73fc
 	pop hl			;73ff
 	ret			;7400
-L_7401:
+orden_escena_20:		; la paleta de 0x740A (0xCD80)
 	push hl			;7401
-	ld hl,0740ah		;7402
+	ld hl,0740ah		;7402   ; 0x740A
 	call 0cd80h		;7405
 	pop hl			;7408
 	ret			;7409
@@ -578,11 +570,11 @@ DATA_leido_740A:
 ; ======================================================================
 
 
-L_7429:
-	ld a,(0b5d6h)		;7429
+recuadro_borra:		; con 0xB5D6, el recuadro de 0xB586/0xB588 en color 0 (0x6732)
+	ld a,(0b5d6h)		;7429   ; 0xB5D6 = 0: nada
 	and a			;742c
 	ret z			;742d
-	ld bc,(0b586h)		;742e
+	ld bc,(0b586h)		;742e   ; esquina y tamano
 	ld de,(0b588h)		;7432
 	ld a,e			;7436
 	add a,c			;7437
@@ -598,11 +590,11 @@ L_7429:
 	sla b		;7441
 	xor a			;7443
 	jp 06732h		;7444
-L_7447:
+recuadro_pinta:		; fin de la lista de la escena: 0xBA01-0xBA08 (0x7548) y, con 0xB5D6 bit 0, el recuadro con 0x67A7 y 0x67ED
 	push hl			;7447
-	call L_7548		;7448
+	call caja_mira		;7448   ; la caja de la mira
 	pop hl			;744b
-	ld a,(0b5d6h)		;744c
+	ld a,(0b5d6h)		;744c   ; sin pintar
 	bit 0,a		;744f
 	ret z			;7451
 	push hl			;7452
@@ -610,7 +602,7 @@ L_7447:
 	ld a,(0b5d4h)		;7456
 	and a			;7459
 	call z,05768h		;745a
-	ld hl,00300h		;745d
+	ld hl,00300h		;745d   ; esquina y tamano en pixeles
 	ld bc,(0b586h)		;7460
 	ld de,(0b588h)		;7464
 	ld a,e			;7468
@@ -627,42 +619,42 @@ L_7447:
 	sla b		;7473
 	sla c		;7475
 	sla c		;7477
-	call 067a7h		;7479
-L_747C:
-	call 067edh		;747c
+	call 067a7h		;7479   ; 0x67A7
+recuadro_espera:		; 0x67ED hasta que 0xB585 = 0
+	call 067edh		;747c   ; 0x67ED
 	ld a,(0b585h)		;747f
 	and a			;7482
-	jr nz,L_747C		;7483
+	jr nz,recuadro_espera		;7483
 	ld (0b5d6h),a		;7485
 	pop hl			;7488
 	ret			;7489
-L_748A:
-	ld b,008h		;748a
+escena_colores_vdp:		; los 8 colores de 0x980D a la paleta 8-15 (tabla 0xCD70, 0xCD2E)
+	ld b,008h		;748a   ; 8 colores desde el 8
 	ld c,008h		;748c
 	ld hl,0980dh		;748e
-L_7491:
+color_escena:		; un color
 	push hl			;7491
-	ld a,(hl)			;7492
+	ld a,(hl)			;7492   ; de la tabla de 0xCD70
 	add a,a			;7493
 	ld hl,0cd70h		;7494
 	call 04173h		;7497
-	ld d,(hl)			;749a
+	ld d,(hl)			;749a   ; el color (dos bytes)
 	inc hl			;749b
 	ld e,(hl)			;749c
 	ld a,c			;749d
-	call 0cd2eh		;749e
-	inc c			;74a1
+	call 0cd2eh		;749e   ; al registro de paleta C
+	inc c			;74a1   ; el siguiente numero
 	pop hl			;74a2
 	inc hl			;74a3
-	djnz L_7491		;74a4
+	djnz color_escena		;74a4
 	ret			;74a6
-L_74A7:
+objetos_borra:		; vuelve al sitio libre de la escena y borra los objetos de 0x8E20 (14) y 0x8100/0x8900
 	push hl			;74a7
-	call L_7170		;74a8
-	ld hl,08e20h		;74ab
+	call objetos_tras_escena		;74a8   ; 0x7170
+	ld hl,08e20h		;74ab   ; 14 objetos de 0x8E20
 	ld b,00eh		;74ae
-	call L_74C6		;74b0
-	ld hl,08100h		;74b3
+	call objeto_borra		;74b0
+	ld hl,08100h		;74b3   ; 0x200 bytes a 0 en 0x8100 y en 0x8900
 	ld bc,00200h		;74b6
 	push bc			;74b9
 	call 040e4h		;74ba
@@ -671,28 +663,28 @@ L_74A7:
 	call 040e4h		;74c1
 	pop hl			;74c4
 	ret			;74c5
-L_74C6:
+objeto_borra:		; 0x1F bytes a 0, salvo los de 0x40
 	push hl			;74c6
 	push bc			;74c7
-	ld a,(hl)			;74c8
+	ld a,(hl)			;74c8   ; 0x40: se queda
 	cp 040h		;74c9
-	jr z,L_74D3		;74cb
+	jr z,objeto_borra2		;74cb
 	ld bc,0001fh		;74cd
 	call 040e4h		;74d0
-L_74D3:
+objeto_borra2:		; el siguiente
 	pop bc			;74d3
 	pop hl			;74d4
-	ld de,00020h		;74d5
+	ld de,00020h		;74d5   ; 0x20 bytes
 	add hl,de			;74d8
-	djnz L_74C6		;74d9
+	djnz objeto_borra		;74d9
 	ret			;74db
-L_74DC:
-	call 0c275h		;74dc
+lee_fichero20:		; BC bytes del fichero 20 (+disco) en DE por la cache (0x6B4C); salva 0xBE00 en 0x8000
+	call 0c275h		;74dc   ; bancos 4-5 y banco 3
 	call 0c2b0h		;74df
 	push hl			;74e2
 	push de			;74e3
 	push bc			;74e4
-	ld hl,0be00h		;74e5
+	ld hl,0be00h		;74e5   ; 0xF8 bytes de 0xBE00 a 0x8000
 	ld de,08000h		;74e8
 	ld bc,000f8h		;74eb
 	ldir		;74ee
@@ -700,47 +692,47 @@ L_74DC:
 	pop de			;74f1
 	pop hl			;74f2
 	call 0c289h		;74f3
-	ld a,020h		;74f6
+	ld a,020h		;74f6   ; fichero 20 + disco
 	call 044f8h		;74f8
 	jp 06b4ch		;74fb
-L_74FE:
-	ld a,(0b589h)		;74fe
+recuadro_centro:		; 0x5969 con la mitad del tamano menos el desplazamiento de 0x9803
+	ld a,(0b589h)		;74fe   ; tamano / 2
 	srl a		;7501
 	ld d,a			;7503
-	ld a,(09803h)		;7504
+	ld a,(09803h)		;7504   ; - 0x9803
 	neg		;7507
 	add a,d			;7509
 	ld d,a			;750a
 	jp 05969h		;750b
-L_750E:
-	xor a			;750e
-	jr L_7513		;750f
-L_7511:
-	ld a,001h		;7511
-L_7513:
-	ld (0b5a7h),a		;7513
+capa_0:		; 0xB5A7 = 0
+	xor a			;750e   ; 0
+	jr capa_pon		;750f
+capa_1:		; 0xB5A7 = 1
+	ld a,001h		;7511   ; 1
+capa_pon:		; 0xB5A7 = A
+	ld (0b5a7h),a		;7513   ; 0xB5A7
 	ret			;7516
-L_7517:
+disparos_libres:		; los 3 disparos de 0xBA1E a 0
 	push ix		;7517
-	ld ix,0ba1eh		;7519
+	ld ix,0ba1eh		;7519   ; 3 de 0x18
 	ld b,003h		;751d
 	ld de,00018h		;751f
-L_7522:
-	xor a			;7522
+disparo_libre_f08:		; uno
+	xor a			;7522   ; +0 y +0x16
 	ld (ix+000h),a		;7523
 	ld (ix+016h),a		;7526
 	add ix,de		;7529
-	djnz L_7522		;752b
+	djnz disparo_libre_f08		;752b
 	pop ix		;752d
 	ret			;752f
-L_7530:
-	ld hl,00000h		;7530
-L_7533:
-	ld a,h			;7533
+desplazamiento_0:		; HL = 0
+	ld hl,00000h		;7530   ; 0
+desplazamiento:		; 0xB5AC/0xB5AD = HL y 0xDB7E = HL * 8
+	ld a,h			;7533   ; 0xB5AC/0xB5AD
 	ld (0b5ach),a		;7534
 	ld a,l			;7537
 	ld (0b5adh),a		;7538
-	add a,a			;753b
+	add a,a			;753b   ; por 8
 	add a,a			;753c
 	add a,a			;753d
 	ld l,a			;753e
@@ -751,25 +743,25 @@ L_7533:
 	ld h,a			;7543
 	ld (0db7eh),hl		;7544
 	ret			;7547
-L_7548:
-	ld hl,(0b586h)		;7548
+caja_mira:		; 0xBA01/0xBA08 = esquina del recuadro en pixeles, 0xBA03 = tamano
+	ld hl,(0b586h)		;7548   ; esquina
 	sla l		;754b
 	sla l		;754d
 	sla h		;754f
 	ld (0ba01h),hl		;7551
 	ld (0ba08h),hl		;7554
-	ld de,(0b588h)		;7557
+	ld de,(0b588h)		;7557   ; tamano
 	sla e		;755b
 	sla e		;755d
 	sla d		;755f
 	ld (0ba03h),de		;7561
 	ret			;7565
-L_7566:
-	ld ix,0da00h		;7566
+descomprime_objeto:		; C = capa: descomprime los graficos de 0x9000 a dibujos de 8x8 en 0xD200 (bloques de 0x20 dibujos) y los pasa a la tabla de 0x8800
+	ld ix,0da00h		;7566   ; IX = 0xDA00: el estado de la descompresion
 	xor a			;756a
 	ld (0da05h),a		;756b
 	ld (0da09h),a		;756e
-	ld a,c			;7571
+	ld a,c			;7571   ; fila de la capa (C / 0x20) -> 0x8000 + fila * 0x400
 	and 0e0h		;7572
 	rrca			;7574
 	rrca			;7575
@@ -779,7 +771,7 @@ L_7566:
 	ld de,08000h		;757a
 	add hl,de			;757d
 	ex de,hl			;757e
-	ld a,c			;757f
+	ld a,c			;757f   ; columna (C & 0x1F) * 4
 	and 01fh		;7580
 	add a,a			;7582
 	add a,a			;7583
@@ -789,15 +781,15 @@ L_7566:
 	add hl,de			;7588
 	ld (0da00h),hl		;7589
 	ex de,hl			;758c
-	add hl,hl			;758d
+	add hl,hl			;758d   ; y su sitio en 0x8800
 	ld de,08800h		;758e
 	add hl,de			;7591
 	ld (0da02h),hl		;7592
-	ld a,c			;7595
+	ld a,c			;7595   ; 0x8D00 + C: la marca de cada dibujo
 	ld hl,08d00h		;7596
 	call 04173h		;7599
 	ld (0da06h),hl		;759c
-	ld a,c			;759f
+	ld a,c			;759f   ; dibujos que caben en la fila (0x20 - columna)
 	and 01fh		;75a0
 	ld d,020h		;75a2
 	jr z,L_75AB		;75a4
@@ -806,9 +798,9 @@ L_7566:
 	sub b			;75a9
 	ld d,a			;75aa
 L_75AB:
-	ld a,d			;75ab
+	ld a,d			;75ab   ; fin del bloque en 0xD200
 	ld (0da04h),a		;75ac
-	ld l,a			;75af
+	ld l,a			;75af   ; bytes: dibujos * 0x40
 	ld h,000h		;75b0
 	add hl,hl			;75b2
 	add hl,hl			;75b3
@@ -819,87 +811,87 @@ L_75AB:
 	ld de,0d200h		;75b8
 	add hl,de			;75bb
 	ld (0da0ah),hl		;75bc
-	ld hl,(0da00h)		;75bf
+	ld hl,(0da00h)		;75bf   ; el destino de la tabla
 	ld e,008h		;75c2
 	exx			;75c4
-	ld hl,0d200h		;75c5
+	ld hl,0d200h		;75c5   ; lee de 0x9000 por nibbles (C, B = 0xF0) y escribe en 0xD200
 	ld de,09000h		;75c8
 	ld c,0f0h		;75cb
 	ld b,c			;75cd
 	exx			;75ce
-L_75CF:
-	call L_7799		;75cf
+descomprime_tramo:		; un nibble de control: 0 = cabecera larga; con el bit 3, N nibbles distintos; sin el, N veces el mismo
+	call lee_nibble		;75cf   ; el nibble de control
 	or a			;75d2
-	jr z,L_75F3		;75d3
-	bit 3,a		;75d5
-	jr z,L_75E6		;75d7
+	jr z,cabecera_larga		;75d3
+	bit 3,a		;75d5   ; bit 3: copia
+	jr z,repite_nibble		;75d7
 	and 0f7h		;75d9
-L_75DB:
-	ld b,a			;75db
-L_75DC:
-	call L_7799		;75dc
-	call L_762D		;75df
-	djnz L_75DC		;75e2
-	jr L_75CF		;75e4
-L_75E6:
-	ld b,a			;75e6
-	call L_7799		;75e7
+copia_nibbles:		; B nibbles tal cual
+	ld b,a			;75db   ; cuantos
+copia_nibble:		; uno
+	call lee_nibble		;75dc   ; el nibble
+	call pon_nibble		;75df
+	djnz copia_nibble		;75e2
+	jr descomprime_tramo		;75e4
+repite_nibble:		; B veces el nibble siguiente
+	ld b,a			;75e6   ; cuantos
+	call lee_nibble		;75e7
 	ld c,a			;75ea
-L_75EB:
-	ld a,c			;75eb
-	call L_762D		;75ec
-	djnz L_75EB		;75ef
-	jr L_75CF		;75f1
-L_75F3:
-	call L_7799		;75f3
+repite_nibble2:		; uno
+	ld a,c			;75eb   ; el nibble
+	call pon_nibble		;75ec
+	djnz repite_nibble2		;75ef
+	jr descomprime_tramo		;75f1
+cabecera_larga:		; dos nibbles mas: 0 = fin; con el bit 7, copia; sin el, repeticion (hasta 0x7F)
+	call lee_nibble		;75f3   ; nibble alto
 	rrca			;75f6
 	rrca			;75f7
 	rrca			;75f8
 	rrca			;75f9
 	ld c,a			;75fa
-	call L_7799		;75fb
+	call lee_nibble		;75fb   ; nibble bajo
 	or c			;75fe
 	or a			;75ff
-	jr z,L_760A		;7600
+	jr z,descomprime_fin		;7600
 	bit 7,a		;7602
-	jr z,L_75E6		;7604
+	jr z,repite_nibble		;7604
 	and 07fh		;7606
-	jr L_75DB		;7608
-L_760A:
-	ld a,(0da05h)		;760a
+	jr copia_nibbles		;7608
+descomprime_fin:		; si quedaba un bloque a medias, se pasa
+	ld a,(0da05h)		;760a   ; dibujos pendientes
 	and a			;760d
 	ret z			;760e
 	ld (0da04h),a		;760f
-L_7612:
-	call L_768B		;7612
-	ld a,(0da05h)		;7615
+bloque_pasa:		; los dibujos del bloque a la tabla (0x768B), las marcas (0x76B3) y a la VRAM (0x79DF, 0x79E4)
+	call bloque_a_tabla		;7612   ; 0x768B
+	ld a,(0da05h)		;7615   ; la cuenta de dibujos
 	ld b,a			;7618
 	ld a,(0da09h)		;7619
 	add a,b			;761c
 	ld (0da09h),a		;761d
 	push bc			;7620
-	call L_79DF		;7621
+	call bloque_colores		;7621   ; colores (0x7A55)
 	pop bc			;7624
 	push bc			;7625
-	call L_76B3		;7626
+	call marcas_dibujos		;7626
 	pop bc			;7629
-	jp L_79E4		;762a
-L_762D:
-	exx			;762d
+	jp bloque_vram		;762a
+pon_nibble:		; A (nibble) en el bufer (HL') por mitades; al llenar el bloque lo pasa (0x7661)
+	exx			;762d   ; B' = mascara de la mitad
 	bit 0,b		;762e
-	jr nz,L_7639		;7630
+	jr nz,pon_nibble_bajo		;7630
 	rrca			;7632
 	rrca			;7633
 	rrca			;7634
 	rrca			;7635
 	and b			;7636
-	jr L_763B		;7637
-L_7639:
-	and b			;7639
+	jr pon_nibble2		;7637
+pon_nibble_bajo:		; la mitad baja, con la alta que ya estaba
+	and b			;7639   ; mascara y lo que habia
 	or (hl)			;763a
-L_763B:
-	ld (hl),a			;763b
-	rrc b		;763c
+pon_nibble2:		; guarda y cambia de mitad
+	ld (hl),a			;763b   ; guarda
+	rrc b		;763c   ; la mitad siguiente
 	rrc b		;763e
 	rrc b		;7640
 	rrc b		;7642
@@ -907,28 +899,28 @@ L_763B:
 	exx			;7646
 	ret z			;7647
 	exx			;7648
-	inc hl			;7649
+	inc hl			;7649   ; un byte mas; cada 0x40, un dibujo mas (+5)
 	ld a,l			;764a
 	and 03fh		;764b
-	jr nz,L_7652		;764d
+	jr nz,bloque_lleno		;764d
 	inc (ix+005h)		;764f
-L_7652:
+bloque_lleno:		; si se llega al final del bloque (0xDA0A), se pasa
 	push de			;7652
-	ex de,hl			;7653
+	ex de,hl			;7653   ; fin del bloque?
 	ld hl,(0da0ah)		;7654
 	and a			;7657
 	sbc hl,de		;7658
 	ex de,hl			;765a
-	call z,L_7661		;765b
+	call z,bloque_nuevo		;765b
 	pop de			;765e
 	exx			;765f
 	ret			;7660
-L_7661:
+bloque_nuevo:		; pasa el bloque y empieza otro de 0x20 dibujos en la fila siguiente
 	exx			;7661
 	push de			;7662
 	push bc			;7663
-	call L_7612		;7664
-	ld l,000h		;7667
+	call bloque_pasa		;7664   ; 0x7612
+	ld l,000h		;7667   ; la fila siguiente
 	ld a,h			;7669
 	and 0fch		;766a
 	ld h,a			;766c
@@ -936,7 +928,7 @@ L_7661:
 	pop bc			;7670
 	pop de			;7671
 	exx			;7672
-	xor a			;7673
+	xor a			;7673   ; bloque vacio
 	ld (0da05h),a		;7674
 	ld (ix+004h),020h		;7677
 	ld hl,0da00h		;767b
@@ -945,81 +937,81 @@ L_7661:
 	ld (0da02h),hl		;7684
 	ld hl,0d200h		;7687
 	ret			;768a
-L_768B:
-	ld hl,(0da02h)		;768b
+bloque_a_tabla:		; los dibujos de 0xD200 (8 filas de 8 bytes) a su sitio en la tabla de 0x8800 (filas de 0x100)
+	ld hl,(0da02h)		;768b   ; destino y origen
 	ld de,0d200h		;768e
 	ld a,(0da04h)		;7691
 	ld b,a			;7694
-L_7695:
+dibujo_a_tabla:		; un dibujo
 	push bc			;7695
 	push hl			;7696
-	ld c,008h		;7697
-L_7699:
+	ld c,008h		;7697   ; 8 filas
+fila_a_tabla:		; 8 bytes
 	push hl			;7699
-	ld b,008h		;769a
-L_769C:
-	ld a,(de)			;769c
+	ld b,008h		;769a   ; 8
+byte_a_tabla:		; un byte
+	ld a,(de)			;769c   ; ldi a mano
 	ld (hl),a			;769d
 	inc de			;769e
 	inc hl			;769f
-	djnz L_769C		;76a0
+	djnz byte_a_tabla		;76a0
 	pop hl			;76a2
-	inc h			;76a3
+	inc h			;76a3   ; la fila siguiente esta 0x100 mas alla
 	dec c			;76a4
-	jr nz,L_7699		;76a5
+	jr nz,fila_a_tabla		;76a5
 	pop hl			;76a7
 	ld a,008h		;76a8
 	add a,l			;76aa
 	ld l,a			;76ab
-	jr nc,L_76AF		;76ac
+	jr nc,dibujo_siguiente		;76ac
 	inc h			;76ae
-L_76AF:
-	pop bc			;76af
-	djnz L_7695		;76b0
+dibujo_siguiente:		; 8 bytes a la derecha
+	pop bc			;76af   ; el siguiente
+	djnz dibujo_a_tabla		;76b0
 	ret			;76b2
-L_76B3:
-	xor a			;76b3
+marcas_dibujos:		; por dibujo: 0x80 si tiene algun pixel transparente (0) y 0 si es opaco, en 0x8D00
+	xor a			;76b3   ; 0xDA08 = 0
 	ld (0da08h),a		;76b4
 	ld hl,(0da02h)		;76b7
 	ld (0da0ch),hl		;76ba
-	ld a,(0da04h)		;76bd
+	ld a,(0da04h)		;76bd   ; dibujos
 	ld c,a			;76c0
-L_76C1:
-	ld hl,(0da0ch)		;76c1
+marca_dibujo:		; un dibujo de 8x8
+	ld hl,(0da0ch)		;76c1   ; su sitio
 	ld b,008h		;76c4
-L_76C6:
+marca_fila:		; 8 filas
 	push bc			;76c6
-	ld b,008h		;76c7
-L_76C9:
+	ld b,008h		;76c7   ; 8 bytes
+marca_byte:		; dos pixeles: si alguno es 0, cuenta
 	push bc			;76c9
-	ld a,(hl)			;76ca
+	ld a,(hl)			;76ca   ; pixel bajo
 	and 00fh		;76cb
-	jr z,L_76D4		;76cd
-	ld a,(hl)			;76cf
+	jr z,marca_transparente		;76cd
+	ld a,(hl)			;76cf   ; pixel alto
 	and 0f0h		;76d0
-	jr nz,L_76D7		;76d2
-L_76D4:
-	inc (ix+008h)		;76d4
-L_76D7:
-	inc hl			;76d7
+	jr nz,marca_byte2		;76d2
+marca_transparente:		; un pixel 0 mas (+8)
+	inc (ix+008h)		;76d4   ; cuenta
+marca_byte2:		; el siguiente
+	inc hl			;76d7   ; siguiente byte
 	pop bc			;76d8
-	djnz L_76C9		;76d9
-	ld de,000f8h		;76db
+	djnz marca_byte		;76d9
+	ld de,000f8h		;76db   ; la fila siguiente
 	add hl,de			;76de
 	pop bc			;76df
-	djnz L_76C6		;76e0
-	ld hl,(0da0ch)		;76e2
+	djnz marca_fila		;76e0
+	ld hl,(0da0ch)		;76e2   ; el dibujo siguiente
 	ld de,00008h		;76e5
 	add hl,de			;76e8
 	ld (0da0ch),hl		;76e9
 	call 0c289h		;76ec
-	ld a,(0da08h)		;76ef
+	ld a,(0da08h)		;76ef   ; opaco = 0x80; con transparentes = 0
 	and a			;76f2
 	ld a,000h		;76f3
-	jr nz,L_76F9		;76f5
+	jr nz,marca_pon		;76f5
 	ld a,080h		;76f7
-L_76F9:
-	ld de,(0da06h)		;76f9
+marca_pon:		; la marca en 0x8D00 y el siguiente
+	ld de,(0da06h)		;76f9   ; 0xDA06
 	ld (de),a			;76fd
 	inc de			;76fe
 	ld (0da06h),de		;76ff
@@ -1027,18 +1019,18 @@ L_76F9:
 	xor a			;7706
 	ld (0da08h),a		;7707
 	dec c			;770a
-	jr nz,L_76C1		;770b
+	jr nz,marca_dibujo		;770b
 	ret			;770d
-L_770E:
-	sub 080h		;770e
-	jr nc,L_7713		;7710
+capa_altura:		; 0x87EB = A - 0x80 (minimo 0)
+	sub 080h		;770e   ; A - 0x80
+	jr nc,capa_altura2		;7710
 	xor a			;7712
-L_7713:
-	ld (087ebh),a		;7713
+capa_altura2:		; 0x87EB
+	ld (087ebh),a		;7713   ; guarda
 	ret			;7716
-L_7717:
+fondo_forma1:		; descomprime el fondo (de 0x9000) a 0x8800 por nibbles, D filas de 0x20 dibujos, y lo manda a la VRAM
 	push hl			;7717
-	ld l,d			;7718
+	ld l,d			;7718   ; D * 0x20 + 0x8800: el final
 	ld h,000h		;7719
 	add hl,hl			;771b
 	add hl,hl			;771c
@@ -1050,65 +1042,65 @@ L_7717:
 	ld (0da00h),hl		;7724
 	pop hl			;7727
 	exx			;7728
-	ld hl,08800h		;7729
+	ld hl,08800h		;7729   ; de 0x9000 a 0x8800
 	ld de,09000h		;772c
 	ld c,0f0h		;772f
 	ld b,c			;7731
 	exx			;7732
-L_7733:
-	call L_7799		;7733
+fondo_tramo:		; como 0x75CF
+	call lee_nibble		;7733   ; nibble de control
 	or a			;7736
-	jr z,L_7757		;7737
+	jr z,fondo_larga		;7737
 	bit 3,a		;7739
-	jr z,L_774A		;773b
+	jr z,fondo_repite		;773b
 	res 3,a		;773d
-L_773F:
-	ld b,a			;773f
-L_7740:
-	call L_7799		;7740
-	call L_776D		;7743
-	djnz L_7740		;7746
-	jr L_7733		;7748
-L_774A:
-	ld b,a			;774a
-	call L_7799		;774b
+fondo_copia:		; B nibbles
+	ld b,a			;773f   ; cuantos
+fondo_copia1:		; uno
+	call lee_nibble		;7740   ; el nibble
+	call fondo_nibble		;7743
+	djnz fondo_copia1		;7746
+	jr fondo_tramo		;7748
+fondo_repite:		; B veces el siguiente
+	ld b,a			;774a   ; cuantos
+	call lee_nibble		;774b
 	ld c,a			;774e
-L_774F:
-	ld a,c			;774f
-	call L_776D		;7750
-	djnz L_774F		;7753
-	jr L_7733		;7755
-L_7757:
-	call L_7799		;7757
+fondo_repite1:		; uno
+	ld a,c			;774f   ; el nibble
+	call fondo_nibble		;7750
+	djnz fondo_repite1		;7753
+	jr fondo_tramo		;7755
+fondo_larga:		; cabecera larga
+	call lee_nibble		;7757   ; alto
 	rrca			;775a
 	rrca			;775b
 	rrca			;775c
 	rrca			;775d
 	ld c,a			;775e
-	call L_7799		;775f
+	call lee_nibble		;775f   ; bajo
 	or c			;7762
 	or a			;7763
 	ret z			;7764
 	bit 7,a		;7765
-	jr z,L_774A		;7767
+	jr z,fondo_repite		;7767
 	res 7,a		;7769
-	jr L_773F		;776b
-L_776D:
-	exx			;776d
+	jr fondo_copia		;776b
+fondo_nibble:		; como 0x762D; al llenar 0x8800-final, a la VRAM (0x77BB)
+	exx			;776d   ; mitad
 	bit 0,b		;776e
-	jr nz,L_7779		;7770
+	jr nz,fondo_nibble_bajo		;7770
 	rrca			;7772
 	rrca			;7773
 	rrca			;7774
 	rrca			;7775
 	and b			;7776
-	jr L_777B		;7777
-L_7779:
-	and b			;7779
+	jr fondo_nibble2		;7777
+fondo_nibble_bajo:		; mitad baja
+	and b			;7779   ; con lo que habia
 	or (hl)			;777a
-L_777B:
-	ld (hl),a			;777b
-	rrc b		;777c
+fondo_nibble2:		; guarda y cambia de mitad
+	ld (hl),a			;777b   ; guarda
+	rrc b		;777c   ; cambia de mitad
 	rrc b		;777e
 	rrc b		;7780
 	rrc b		;7782
@@ -1116,22 +1108,22 @@ L_777B:
 	exx			;7786
 	ret z			;7787
 	exx			;7788
-	inc hl			;7789
+	inc hl			;7789   ; fin del bufer?
 	push de			;778a
 	ex de,hl			;778b
 	ld hl,(0da00h)		;778c
 	and a			;778f
 	sbc hl,de		;7790
 	ex de,hl			;7792
-	call z,L_77BB		;7793
+	call z,fondo_vram		;7793
 	pop de			;7796
 	exx			;7797
 	ret			;7798
-L_7799:
-	exx			;7799
+lee_nibble:		; A = el nibble siguiente de (DE'), alto o bajo segun C'
+	exx			;7799   ; C' = mascara
 	bit 0,c		;779a
-	jr nz,L_77AE		;779c
-	ld a,(de)			;779e
+	jr nz,lee_nibble_bajo		;779c
+	ld a,(de)			;779e   ; nibble alto
 	and c			;779f
 	rrc c		;77a0
 	rrc c		;77a2
@@ -1143,30 +1135,30 @@ L_7799:
 	rrca			;77ab
 	exx			;77ac
 	ret			;77ad
-L_77AE:
-	ld a,(de)			;77ae
+lee_nibble_bajo:		; el bajo y DE' + 1
+	ld a,(de)			;77ae   ; nibble bajo
 	and c			;77af
 	rrc c		;77b0
 	rrc c		;77b2
 	rrc c		;77b4
 	rrc c		;77b6
-	inc de			;77b8
+	inc de			;77b8   ; el byte siguiente
 	exx			;77b9
 	ret			;77ba
-L_77BB:
+fondo_vram:		; el bufer a la VRAM (0x7A31) y otra vez desde 0x8800
 	exx			;77bb
 	push de			;77bc
 	push bc			;77bd
 	ld b,d			;77be
-	call L_7A31		;77bf
+	call tabla_vram		;77bf   ; 0x7A31
 	pop bc			;77c2
 	pop de			;77c3
 	exx			;77c4
 	ld hl,08800h		;77c5
 	ret			;77c8
-L_77C9:
+fondo_forma2:		; el fondo por planos: 4 flujos (0xD210-0xD216) de bits 8, 4, 2 y 1 que se suman en 0x8800
 	push hl			;77c9
-	ld l,d			;77ca
+	ld l,d			;77ca   ; el final del bufer
 	ld h,000h		;77cb
 	add hl,hl			;77cd
 	add hl,hl			;77ce
@@ -1177,20 +1169,20 @@ L_77C9:
 	add hl,bc			;77d5
 	ld (0da00h),hl		;77d6
 	push de			;77d9
-	ld hl,0d200h		;77da
+	ld hl,0d200h		;77da   ; 0xD200-0xD207 a 0
 	ld de,0d201h		;77dd
 	ld (hl),000h		;77e0
 	ld bc,00007h		;77e2
 	ldir		;77e5
-	ld hl,09000h		;77e7
+	ld hl,09000h		;77e7   ; cabecera de 0x10 bytes de 0x9000 a 0xD208
 	ld de,0d208h		;77ea
 	ld bc,00010h		;77ed
 	ldir		;77f0
-	ld de,09000h		;77f2
+	ld de,09000h		;77f2   ; los cuatro desplazamientos, desde 0x9000
 	ld hl,(0d210h)		;77f5
 	add hl,de			;77f8
 	ld (0d210h),hl		;77f9
-	ld a,(hl)			;77fc
+	ld a,(hl)			;77fc   ; el primer byte del primer plano - 0x80: 0xD225
 	sub 080h		;77fd
 	ld (0d225h),a		;77ff
 	ld hl,(0d212h)		;7802
@@ -1202,84 +1194,84 @@ L_77C9:
 	ld hl,(0d216h)		;7810
 	add hl,de			;7813
 	ld (0d216h),hl		;7814
-	ld hl,0d208h		;7817
+	ld hl,0d208h		;7817   ; bit 3 en los 8 contadores
 	ld b,008h		;781a
-L_781C:
-	set 3,(hl)		;781c
+marca_planos:		; bit 3
+	set 3,(hl)		;781c   ; bit 3
 	inc hl			;781e
-	djnz L_781C		;781f
-	ld hl,08800h		;7821
+	djnz marca_planos		;781f
+	ld hl,08800h		;7821   ; 0x8800 a 0
 	ld de,08801h		;7824
 	ld (hl),000h		;7827
 	ld bc,007ffh		;7829
 	ldir		;782c
 	pop de			;782e
 	pop hl			;782f
-	exx			;7830
+	exx			;7830   ; plano de 8 (o lleno, 0x7948)
 	ld c,008h		;7831
 	ld de,(0d210h)		;7833
 	ld hl,0d218h		;7837
 	ld (0da02h),hl		;783a
 	ld a,(0d225h)		;783d
 	and a			;7840
-	jr nz,L_7848		;7841
-	call L_7948		;7843
-	jr L_784B		;7846
-L_7848:
-	call L_78DB		;7848
-L_784B:
-	ld c,004h		;784b
+	jr nz,plano8		;7841
+	call plano_lleno		;7843
+	jr planos_resto		;7846
+plano8:		; el plano de 8 con 0x78DB
+	call plano_tramo		;7848   ; 0x78DB
+planos_resto:		; los de 4, 2 y 1
+	ld c,004h		;784b   ; 4
 	ld de,(0d212h)		;784d
 	ld hl,0d220h		;7851
 	ld (0da02h),hl		;7854
-	call L_78DB		;7857
-	ld c,002h		;785a
+	call plano_tramo		;7857
+	ld c,002h		;785a   ; plano de 2
 	ld de,(0d214h)		;785c
 	ld hl,0d228h		;7860
 	ld (0da02h),hl		;7863
-	call L_78DB		;7866
-	ld c,001h		;7869
+	call plano_tramo		;7866
+	ld c,001h		;7869   ; plano de 1
 	ld de,(0d216h)		;786b
 	ld hl,0d230h		;786f
 	ld (0da02h),hl		;7872
-	call L_78DB		;7875
-	call L_795F		;7878
-	call L_798A		;787b
-L_787E:
-	ld c,008h		;787e
+	call plano_tramo		;7875
+	call colores_bufer		;7878   ; colores y a la VRAM
+	call fondo_a_vram		;787b
+planos_sigue:		; la tanda siguiente de cada plano, hasta que se acaben
+	ld c,008h		;787e   ; 8
 	ld hl,0d218h		;7880
 	ld (0da02h),hl		;7883
 	ld a,(0d225h)		;7886
 	and a			;7889
-	jr nz,L_7891		;788a
-	call L_7948		;788c
-	jr L_7894		;788f
-L_7891:
-	call L_78C3		;7891
-L_7894:
-	exx			;7894
+	jr nz,plano8_sigue		;788a
+	call plano_lleno		;788c
+	jr planos_sigue2		;788f
+plano8_sigue:		; 0x78C3
+	call plano_sigue		;7891   ; sigue
+planos_sigue2:		; Z: se acabo
+	exx			;7894   ; fin?
 	ret z			;7895
 	exx			;7896
-	ld c,004h		;7897
+	ld c,004h		;7897   ; 4
 	ld hl,0d220h		;7899
 	ld (0da02h),hl		;789c
-	call L_78C3		;789f
+	call plano_sigue		;789f
 	exx			;78a2
 	ret z			;78a3
 	exx			;78a4
-	ld c,002h		;78a5
+	ld c,002h		;78a5   ; 2
 	ld hl,0d228h		;78a7
 	ld (0da02h),hl		;78aa
-	call L_78C3		;78ad
-	ld c,001h		;78b0
+	call plano_sigue		;78ad
+	ld c,001h		;78b0   ; 1
 	ld hl,0d230h		;78b2
 	ld (0da02h),hl		;78b5
-	call L_78C3		;78b8
-	call L_795F		;78bb
-	call L_798A		;78be
-	jr L_787E		;78c1
-L_78C3:
-	ld hl,(0da02h)		;78c3
+	call plano_sigue		;78b8
+	call colores_bufer		;78bb
+	call fondo_a_vram		;78be
+	jr planos_sigue		;78c1
+plano_sigue:		; retoma un plano donde lo dejo (contador y puntero en (0xDA02))
+	ld hl,(0da02h)		;78c3   ; contador, puntero
 	ld a,(hl)			;78c6
 	inc hl			;78c7
 	ld e,(hl)			;78c8
@@ -1288,66 +1280,66 @@ L_78C3:
 	ld hl,08800h		;78cb
 	ld b,a			;78ce
 	and 07fh		;78cf
-	jr z,L_78DB		;78d1
-	bit 7,b		;78d3
-	jr z,L_78FF		;78d5
+	jr z,plano_tramo		;78d1
+	bit 7,b		;78d3   ; bit 7: estaba en una copia
+	jr z,plano_repite		;78d5
 	res 7,b		;78d7
-	jr L_78E9		;78d9
-L_78DB:
-	ld hl,08800h		;78db
-L_78DE:
-	ld a,(de)			;78de
+	jr plano_copia		;78d9
+plano_tramo:		; bytes de control: 0 fin; bit 7 = N bytes copiados; sin el = N veces el siguiente
+	ld hl,08800h		;78db   ; al principio del bufer
+plano_control:		; el byte de control
+	ld a,(de)			;78de   ; 0: fin
 	and a			;78df
 	ret z			;78e0
 	inc de			;78e1
 	ld b,a			;78e2
-	and 07fh		;78e3
+	and 07fh		;78e3   ; bit 7?
 	cp b			;78e5
-	jr z,L_78FF		;78e6
+	jr z,plano_repite		;78e6
 	ld b,a			;78e8
-L_78E9:
-	ld a,(de)			;78e9
+plano_copia:		; N bytes, cada uno sumado (0x792C)
+	ld a,(de)			;78e9   ; el byte
 	inc de			;78ea
 	push de			;78eb
-	call L_792C		;78ec
+	call suma_plano		;78ec
 	push hl			;78ef
-	ld de,(0da00h)		;78f0
+	ld de,(0da00h)		;78f0   ; bufer lleno?
 	and a			;78f4
 	sbc hl,de		;78f5
 	pop hl			;78f7
 	pop de			;78f8
-	jr z,L_7917		;78f9
-	djnz L_78E9		;78fb
-	jr L_78DE		;78fd
-L_78FF:
-	ld a,(de)			;78ff
+	jr z,plano_lleno_copia		;78f9
+	djnz plano_copia		;78fb
+	jr plano_control		;78fd
+plano_repite:		; N veces el mismo
+	ld a,(de)			;78ff   ; el byte
 	inc de			;7900
-L_7901:
+plano_repite1:		; uno
 	push de			;7901
 	push af			;7902
-	call L_792C		;7903
+	call suma_plano		;7903   ; sumado
 	pop af			;7906
 	push hl			;7907
-	ld de,(0da00h)		;7908
+	ld de,(0da00h)		;7908   ; lleno?
 	and a			;790c
 	sbc hl,de		;790d
 	pop hl			;790f
 	pop de			;7910
-	jr z,L_791A		;7911
-	djnz L_7901		;7913
-	jr L_78DE		;7915
-L_7917:
-	inc de			;7917
+	jr z,plano_guarda		;7911
+	djnz plano_repite1		;7913
+	jr plano_control		;7915
+plano_lleno_copia:		; se paro en una copia: bit 7
+	inc de			;7917   ; bit 7
 	set 7,b		;7918
-L_791A:
-	dec de			;791a
+plano_guarda:		; guarda contador y puntero en (0xDA02) para seguir
+	dec de			;791a   ; uno menos
 	dec b			;791b
 	ld a,b			;791c
 	and a			;791d
 	jr nz,L_7921		;791e
 	inc de			;7920
 L_7921:
-	ld hl,(0da02h)		;7921
+	ld hl,(0da02h)		;7921   ; guarda
 	ld (hl),b			;7924
 	inc hl			;7925
 	ld (hl),e			;7926
@@ -1356,8 +1348,8 @@ L_7921:
 	xor a			;7929
 	inc a			;792a
 	ret			;792b
-L_792C:
-	push bc			;792c
+suma_plano:		; 4 pixeles: cada pareja de bits de D suma C*16 y C a los nibbles de (HL)
+	push bc			;792c   ; C*16
 	ld d,a			;792d
 	ld a,c			;792e
 	add a,a			;792f
@@ -1365,52 +1357,52 @@ L_792C:
 	add a,a			;7931
 	add a,a			;7932
 	ld e,a			;7933
-	ld b,004h		;7934
-L_7936:
+	ld b,004h		;7934   ; 4 bytes
+suma_pixel:		; dos pixeles
 	xor a			;7936
-	rl d		;7937
-	jr nc,L_793C		;7939
+	rl d		;7937   ; el de la izquierda
+	jr nc,suma_pixel2		;7939
 	add a,e			;793b
-L_793C:
-	rl d		;793c
-	jr nc,L_7941		;793e
+suma_pixel2:		; el de la derecha
+	rl d		;793c   ; bit
+	jr nc,suma_guarda		;793e
 	add a,c			;7940
-L_7941:
-	add a,(hl)			;7941
+suma_guarda:		; suma y guarda
+	add a,(hl)			;7941   ; suma
 	ld (hl),a			;7942
 	inc hl			;7943
-	djnz L_7936		;7944
+	djnz suma_pixel		;7944
 	pop bc			;7946
 	ret			;7947
-L_7948:
-	ld hl,08800h		;7948
+plano_lleno:		; todo el bufer con el plano lleno (0xFF)
+	ld hl,08800h		;7948   ; 0xFF
 	ld a,0ffh		;794b
-L_794D:
+plano_lleno1:		; un byte
 	push af			;794d
-	call L_792C		;794e
+	call suma_plano		;794e   ; suma
 	pop af			;7951
-	push hl			;7952
+	push hl			;7952   ; se acabo el bufer?
 	ld de,(0da00h)		;7953
 	and a			;7957
 	sbc hl,de		;7958
 	pop hl			;795a
-	jr nz,L_794D		;795b
+	jr nz,plano_lleno1		;795b
 	and a			;795d
 	ret			;795e
-L_795F:
-	push bc			;795f
+colores_bufer:		; cada nibble de 0x8800 pasa por la tabla de colores de 0xD200 (0x800 bytes)
+	push bc			;795f   ; 0x800 bytes
 	ld de,08800h		;7960
 	ld bc,00800h		;7963
-L_7966:
+color_byte:		; un byte: los dos nibbles por la tabla
 	push bc			;7966
-	ld a,(de)			;7967
+	ld a,(de)			;7967   ; alto
 	ld b,a			;7968
 	rra			;7969
 	rra			;796a
 	rra			;796b
 	rra			;796c
 	and 00fh		;796d
-	ld h,0d2h		;796f
+	ld h,0d2h		;796f   ; la tabla de colores (0xD2xx)
 	ld l,a			;7971
 	ld a,(hl)			;7972
 	add a,a			;7973
@@ -1418,47 +1410,47 @@ L_7966:
 	add a,a			;7975
 	add a,a			;7976
 	ld c,a			;7977
-	ld a,b			;7978
+	ld a,b			;7978   ; bajo
 	and 00fh		;7979
 	ld h,0d2h		;797b
 	ld l,a			;797d
 	ld a,(hl)			;797e
-	or c			;797f
+	or c			;797f   ; junta los dos
 	ld (de),a			;7980
 	inc de			;7981
 	pop bc			;7982
-	dec bc			;7983
+	dec bc			;7983   ; 0x800 veces
 	ld a,b			;7984
 	or c			;7985
-	jr nz,L_7966		;7986
+	jr nz,color_byte		;7986
 	pop bc			;7988
 	ret			;7989
-L_798A:
-	exx			;798a
+fondo_a_vram:		; el bufer a la VRAM (0x7A38) y a 0
+	exx			;798a   ; 0x7A38
 	push de			;798b
 	ld b,d			;798c
-	call L_7A38		;798d
+	call tabla_vram2		;798d
 	pop de			;7990
 	exx			;7991
-	ld hl,08800h		;7992
+	ld hl,08800h		;7992   ; borra 0x8800
 	ld de,08801h		;7995
 	ld (hl),000h		;7998
 	ld bc,007ffh		;799a
 	ldir		;799d
 	ret			;799f
-L_79A0:
-	add a,a			;79a0
+colores_tabla:		; A = fila de la tabla de 0xD200: los 16 colores de (DE) en nibbles, 8 veces
+	add a,a			;79a0   ; fila * 8
 	add a,a			;79a1
 	add a,a			;79a2
 	ld c,a			;79a3
 	ld h,0d2h		;79a4
 	ld b,008h		;79a6
-L_79A8:
-	push bc			;79a8
+colores_fila:		; una fila
+	push bc			;79a8   ; de la tabla
 	ld l,c			;79a9
 	ld b,004h		;79aa
-L_79AC:
-	ld a,(de)			;79ac
+colores_par:		; dos colores de un byte
+	ld a,(de)			;79ac   ; alto
 	and 0f0h		;79ad
 	rrca			;79af
 	rrca			;79b0
@@ -1466,44 +1458,44 @@ L_79AC:
 	rrca			;79b2
 	ld (hl),a			;79b3
 	inc l			;79b4
-	ld a,(de)			;79b5
+	ld a,(de)			;79b5   ; bajo
 	and 00fh		;79b6
 	ld (hl),a			;79b8
 	inc de			;79b9
 	inc l			;79ba
-	djnz L_79AC		;79bb
+	djnz colores_par		;79bb
 	pop bc			;79bd
 	inc h			;79be
-	djnz L_79A8		;79bf
+	djnz colores_fila		;79bf
 	ret			;79c1
-L_79C2:
-	ld b,008h		;79c2
+colores_defecto:		; la tabla de 0xD200: 8 filas con los colores 0-15 seguidos
+	ld b,008h		;79c2   ; 8 filas
 	ld hl,0d200h		;79c4
 	xor a			;79c7
-L_79C8:
+colores_defecto2:		; una fila
 	push bc			;79c8
-	ld b,010h		;79c9
-L_79CB:
+	ld b,010h		;79c9   ; 16
+colores_defecto3:		; 8 veces el color
 	push bc			;79cb
-	ld bc,00008h		;79cc
+	ld bc,00008h		;79cc   ; 0x40E5
 	call 040e5h		;79cf
 	pop bc			;79d2
-	inc a			;79d3
+	inc a			;79d3   ; el color siguiente (0-15)
 	and 00fh		;79d4
-	djnz L_79CB		;79d6
+	djnz colores_defecto3		;79d6
 	pop bc			;79d8
 	inc h			;79d9
 	ld l,000h		;79da
-	djnz L_79C8		;79dc
+	djnz colores_defecto2		;79dc
 	ret			;79de
-L_79DF:
-	ld b,000h		;79df
-	jp L_7A55		;79e1
-L_79E4:
-	ld de,(0da00h)		;79e4
+bloque_colores:		; la tabla de colores al bloque (0x7A55) con B = 0
+	ld b,000h		;79df   ; B = 0
+	jp colores_dibujo		;79e1
+bloque_vram:		; 8 filas del bloque a la VRAM (0xCC3C), con los sprites apagados si 0xB880 bit 6
+	ld de,(0da00h)		;79e4   ; origen y destino
 	ld hl,(0da02h)		;79e8
 	di			;79eb
-	ld a,020h		;79ec
+	ld a,020h		;79ec   ; banco 3 para mirar 0xB880 y otra vez el 5
 	ld (0bffeh),a		;79ee
 	ld a,003h		;79f1
 	ld (0b000h),a		;79f3
@@ -1514,8 +1506,8 @@ L_79E4:
 	ld a,030h		;7a00
 	ld (0bffeh),a		;7a02
 	ei			;7a05
-	jr z,L_7A13		;7a06
-	push bc			;7a08
+	jr z,bloque_vram2		;7a06
+	push bc			;7a08   ; bit 6: sprites fuera
 	push de			;7a09
 	push hl			;7a0a
 	call 0cd0ah		;7a0b
@@ -1523,78 +1515,78 @@ L_79E4:
 	pop de			;7a0f
 	pop bc			;7a10
 	res 7,d		;7a11
-L_7A13:
-	ld c,008h		;7a13
-L_7A15:
+bloque_vram2:		; 8 filas
+	ld c,008h		;7a13   ; 8
+bloque_fila:		; una fila: B * 8 bytes (o 0x100)
 	push bc			;7a15
 	push hl			;7a16
-	ld a,b			;7a17
+	ld a,b			;7a17   ; bytes
 	add a,a			;7a18
 	add a,a			;7a19
 	add a,a			;7a1a
 	ld c,a			;7a1b
 	ld b,000h		;7a1c
-	jr nz,L_7A21		;7a1e
+	jr nz,bloque_fila2		;7a1e
 	inc b			;7a20
-L_7A21:
-	call 0cc3ch		;7a21
-	ld hl,00080h		;7a24
+bloque_fila2:		; a la VRAM
+	call 0cc3ch		;7a21   ; 0xCC3C
+	ld hl,00080h		;7a24   ; la fila siguiente de la VRAM
 	add hl,de			;7a27
 	ex de,hl			;7a28
 	pop hl			;7a29
 	inc h			;7a2a
 	pop bc			;7a2b
 	dec c			;7a2c
-	jr nz,L_7A15		;7a2d
+	jr nz,bloque_fila		;7a2d
 	ex de,hl			;7a2f
 	ret			;7a30
-L_7A31:
+tabla_vram:		; colores (0x7A55) y a la VRAM (0x7A38)
 	push hl			;7a31
 	push bc			;7a32
-	call L_7A55		;7a33
+	call colores_dibujo		;7a33   ; 0x7A55
 	pop bc			;7a36
 	pop hl			;7a37
-L_7A38:
-	ld de,08800h		;7a38
+tabla_vram2:		; 8 filas de B * 4 bytes de 0x8800 a la VRAM HL
+	ld de,08800h		;7a38   ; 8
 	ld c,008h		;7a3b
-L_7A3D:
+tabla_fila:		; una fila
 	push bc			;7a3d
-	ld a,b			;7a3e
+	ld a,b			;7a3e   ; bytes
 	add a,a			;7a3f
 	add a,a			;7a40
 	ld c,a			;7a41
 	ld b,000h		;7a42
-	jr nz,L_7A47		;7a44
+	jr nz,tabla_fila2		;7a44
 	inc b			;7a46
-L_7A47:
+tabla_fila2:		; a la VRAM
 	ex de,hl			;7a47
-	call 0cc3ch		;7a48
+	call 0cc3ch		;7a48   ; 0xCC3C
 	ex de,hl			;7a4b
 	ld bc,00080h		;7a4c
 	add hl,bc			;7a4f
 	pop bc			;7a50
 	dec c			;7a51
-	jr nz,L_7A3D		;7a52
+	jr nz,tabla_fila		;7a52
 	ret			;7a54
-L_7A55:
-	ld hl,08800h		;7a55
+colores_dibujo:		; cada pixel de 0x8800 por la tabla de colores (D2xx), 8 filas
+	ld hl,08800h		;7a55   ; B * 4 bytes
 	ld a,b			;7a58
 	add a,a			;7a59
 	add a,a			;7a5a
 	ld b,a			;7a5b
 	ld de,00000h		;7a5c
 	ld c,008h		;7a5f
-L_7A61:
-	push bc			;7a61
-L_7A62:
+colores_fila2:		; una fila
+	push bc			;7a61   ; B
+colores_byte2:		; un byte
 	push bc			;7a62
-	ld a,(hl)			;7a63
+	ld a,(hl)			;7a63   ; pixel alto: indice + columna
 	and 0f0h		;7a64
 	rrca			;7a66
 	or d			;7a67
 	ld c,a			;7a68
 	ld a,e			;7a69
-	add a,080h		;7a6a
+	add a,080h		;7a6a   ; fila de la tabla: 0x80 + fila
 	ld b,a			;7a6c
 	ld a,(bc)			;7a6d
 	add a,a			;7a6e
@@ -1603,31 +1595,31 @@ L_7A62:
 	add a,a			;7a71
 	push af			;7a72
 	inc d			;7a73
-	ld a,(hl)			;7a74
+	ld a,(hl)			;7a74   ; pixel bajo
 	and 00fh		;7a75
 	add a,a			;7a77
 	add a,a			;7a78
 	add a,a			;7a79
 	or d			;7a7a
 	ld c,a			;7a7b
-	ld a,(bc)			;7a7c
+	ld a,(bc)			;7a7c   ; el color
 	and 00fh		;7a7d
 	pop bc			;7a7f
-	or b			;7a80
+	or b			;7a80   ; los dos pixeles juntos
 	ld (hl),a			;7a81
 	inc hl			;7a82
 	inc d			;7a83
-	res 3,d		;7a84
-	pop bc			;7a86
-	djnz L_7A62		;7a87
+	res 3,d		;7a84   ; columna 0-7
+	pop bc			;7a86   ; B bytes
+	djnz colores_byte2		;7a87
 	pop bc			;7a89
 	inc e			;7a8a
 	res 3,e		;7a8b
 	dec c			;7a8d
-	jr nz,L_7A61		;7a8e
+	jr nz,colores_fila2		;7a8e
 	ret			;7a90
-L_7A91:
-	ld a,h			;7a91
+copia_trozo:		; HL (fila, columna) en pixeles y a 0x7AA7
+	ld a,h			;7a91   ; columna * 4
 	add a,a			;7a92
 	add a,a			;7a93
 	ld h,a			;7a94
@@ -1636,15 +1628,15 @@ L_7A91:
 	add a,a			;7a97
 	add a,a			;7a98
 	ld l,a			;7a99
-	jr L_7AA7		;7a9a
-L_7A9C:
-	ld hl,00000h		;7a9c
+	jr copia_rect		;7a9a
+copia_escena:		; el recuadro de 0x9826/0x9828 de la pagina de trabajo a la pantalla
+	ld hl,00000h		;7a9c   ; desde (0,0)
 	ld de,(09826h)		;7a9f
 	ld bc,(09828h)		;7aa3
-L_7AA7:
-	ld (07aabh),hl		;7aa7
+copia_rect:		; HL origen (automodificado en 0x7AAB), DE destino, BC tamano: copia del VDP (0xCDF6, o 0xCEA0 con 0xB59C)
+	ld (07aabh),hl		;7aa7   ; el origen en el ld de 0x7AAA
 	ld hl,00000h		;7aaa
-	ld a,e			;7aad
+	ld a,e			;7aad   ; destino y tamano en pixeles
 	add a,a			;7aae
 	add a,a			;7aaf
 	add a,a			;7ab0
@@ -1662,20 +1654,20 @@ L_7AA7:
 	add a,a			;7abc
 	add a,a			;7abd
 	ld b,a			;7abe
-	ld a,(0b59ch)		;7abf
+	ld a,(0b59ch)		;7abf   ; 0xB59C: la otra forma
 	and a			;7ac2
-	jp nz,L_7ACB		;7ac3
+	jp nz,copia_rect2		;7ac3
 	ld a,001h		;7ac6
 	jp 0cdf6h		;7ac8
-L_7ACB:
-	ld a,028h		;7acb
+copia_rect2:		; 0xCEA0 con 0x28
+	ld a,028h		;7acb   ; 0x28
 	jp 0cea0h		;7acd
-L_7AD0:
-	ld hl,07adeh		;7ad0
+cortina:		; las 30 posiciones de 0x7ADE a 0xDB82 y la cortina que se abre (0x7D97)
+	ld hl,07adeh		;7ad0   ; 0x1E bytes
 	ld de,0db82h		;7ad3
 	ld bc,0001eh		;7ad6
 	ldir		;7ad9
-	jp L_7D97		;7adb
+	jp cortina_abre		;7adb
 
 ; ----------------------------------------------------------------------
 ; DATOS leido_7ADE: lo nombran f08@7AD0 (30 bytes)
@@ -1689,42 +1681,42 @@ DATA_leido_7ADE:
 ; ======================================================================
 
 
-L_7AFC:
-	ld de,0da00h		;7afc
+colores_registro:		; los colores del registro (HL): 8 entradas de 2 bytes = color de la fuente kanji en 0xBA00 (RAM principal)
+	ld de,0da00h		;7afc   ; 0x10 bytes a 0xDA00
 	ld bc,00010h		;7aff
 	ldir		;7b02
-	ld hl,0da00h		;7b04
+	ld hl,0da00h		;7b04   ; 7 filas + la 0
 	ld bc,00701h		;7b07
-L_7B0A:
+colores_registro1:		; una fila
 	push bc			;7b0a
-	call L_7B14		;7b0b
+	call colores_entrada		;7b0b   ; 0x7B14
 	pop bc			;7b0e
 	inc c			;7b0f
-	djnz L_7B0A		;7b10
+	djnz colores_registro1		;7b10
 	ld c,000h		;7b12
-L_7B14:
-	ld e,(hl)			;7b14
+colores_entrada:		; la palabra: 0xFFFF = nada; si no, 0x7B23
+	ld e,(hl)			;7b14   ; la palabra
 	inc hl			;7b15
 	ld d,(hl)			;7b16
 	inc hl			;7b17
-	ld a,e			;7b18
+	ld a,e			;7b18   ; 0xFFFF?
 	and d			;7b19
 	inc a			;7b1a
 	ret z			;7b1b
-	push hl			;7b1c
+	push hl			;7b1c   ; la entrada N
 	ex de,hl			;7b1d
-	call L_7B23		;7b1e
+	call colores_de_ram		;7b1e
 	pop hl			;7b21
 	ret			;7b22
-L_7B23:
-	push hl			;7b23
+colores_de_ram:		; 4 bytes de 0xBA00 + 4*N (RAM principal, fichero 3C) copiados 4 veces y a la tabla de colores (0x79A0)
+	push hl			;7b23   ; RAM principal en la pagina 2
 	push bc			;7b24
 	ld a,(0f343h)		;7b25
 	ld hl,08000h		;7b28
 	call 00024h		;7b2b   ; BIOS ENASLT - Switches to specified slot and page definitively
 	pop bc			;7b2e
 	pop hl			;7b2f
-	ld a,c			;7b30
+	ld a,c			;7b30   ; 0xBA00 + N * 4
 	add hl,hl			;7b31
 	add hl,hl			;7b32
 	ld de,0ba00h		;7b33
@@ -1732,13 +1724,13 @@ L_7B23:
 	ld bc,00004h		;7b37
 	ld de,0da10h		;7b3a
 	ldir		;7b3d
-	push af			;7b3f
+	push af			;7b3f   ; el cartucho otra vez
 	ld a,(0db03h)		;7b40
 	ld hl,08000h		;7b43
 	call 00024h		;7b46   ; BIOS ENASLT - Switches to specified slot and page definitively
 	pop af			;7b49
 	ei			;7b4a
-	ld de,(0da10h)		;7b4b
+	ld de,(0da10h)		;7b4b   ; 4 bytes -> 8, y tres copias
 	ld bc,(0da12h)		;7b4f
 	ld hl,0da12h		;7b53
 	ld (hl),e			;7b56
@@ -1765,60 +1757,60 @@ L_7B23:
 	ld bc,00008h		;7b7d
 	ldir		;7b80
 	ld de,0da10h		;7b82
-	jp L_79A0		;7b85
-L_7B88:
+	jp colores_tabla		;7b85
+orden_escena_0D:		; quita objetos (0x7BAD) y otros cambian de dibujo (0x7B9D)
 	push ix		;7b88
 	push hl			;7b8a
-	call L_7BAD		;7b8b
-	call 056edh		;7b8e
+	call objetos_quita		;7b8b   ; 0x7BAD
+	call 056edh		;7b8e   ; 0x56ED
 	pop hl			;7b91
-	call L_7B9D		;7b92
+	call objetos_cambia		;7b92   ; los cambios
 	pop ix		;7b95
 	push hl			;7b97
-	call 05768h		;7b98
+	call 05768h		;7b98   ; 0x5768
 	pop hl			;7b9b
 	ret			;7b9c
-L_7B9D:
-	call 041e3h		;7b9d
-	ld a,d			;7ba0
+objetos_cambia:		; pares (palabra, byte) hasta 0: el objeto de esa palabra pasa a la capa del byte
+	call 041e3h		;7b9d   ; la palabra
+	ld a,d			;7ba0   ; 0: fin
 	or e			;7ba1
 	ret z			;7ba2
-	ld c,(hl)			;7ba3
+	ld c,(hl)			;7ba3   ; la capa
 	inc hl			;7ba4
 	push hl			;7ba5
-	ex de,hl			;7ba6
-	call L_7BE5		;7ba7
+	ex de,hl			;7ba6   ; el objeto
+	call objeto_cambia		;7ba7
 	pop hl			;7baa
-	jr L_7B9D		;7bab
-L_7BAD:
-	call 041e3h		;7bad
+	jr objetos_cambia		;7bab
+objetos_quita:		; palabras hasta 0: quita los objetos con ese numero (0x7BBC)
+	call 041e3h		;7bad   ; la palabra
 	ld a,d			;7bb0
 	or e			;7bb1
 	ret z			;7bb2
 	inc hl			;7bb3
 	push hl			;7bb4
 	ex de,hl			;7bb5
-	call L_7BBC		;7bb6
+	call objeto_quita		;7bb6
 	pop hl			;7bb9
-	jr L_7BAD		;7bba
-L_7BBC:
-	push hl			;7bbc
+	jr objetos_quita		;7bba
+objeto_quita:		; 0x5A68 y busca en los 15 objetos de 0x8E00 el de numero L+1 (+0x13)
+	push hl			;7bbc   ; 0x5A68
 	call 05a68h		;7bbd
 	pop hl			;7bc0
 	ld ix,08e00h		;7bc1
 	ld b,00fh		;7bc5
-L_7BC7:
-	ld a,(ix+000h)		;7bc7
+objeto_quita2:		; uno
+	ld a,(ix+000h)		;7bc7   ; activo?
 	and 07fh		;7bca
 	push bc			;7bcc
-	call nz,L_7BD9		;7bcd
+	call nz,objeto_quita3		;7bcd
 	pop bc			;7bd0
 	ld de,00020h		;7bd1
 	add ix,de		;7bd4
-	djnz L_7BC7		;7bd6
+	djnz objeto_quita2		;7bd6
 	ret			;7bd8
-L_7BD9:
-	ld a,l			;7bd9
+objeto_quita3:		; si es el, 0x6264
+	ld a,l			;7bd9   ; +0x13
 	inc a			;7bda
 	cp (ix+013h)		;7bdb
 	ret nz			;7bde
@@ -1826,31 +1818,31 @@ L_7BD9:
 	call 06264h		;7be0
 	pop hl			;7be3
 	ret			;7be4
-L_7BE5:
-	push hl			;7be5
+objeto_cambia:		; 0x7BEF hasta que no haya mas
+	push hl			;7be5   ; 0x7BEF
 	push bc			;7be6
-	call L_7BEF		;7be7
+	call objeto_capa		;7be7
 	pop bc			;7bea
 	pop hl			;7beb
 	ret nz			;7bec
-	jr L_7BE5		;7bed
-L_7BEF:
-	ld a,c			;7bef
+	jr objeto_cambia		;7bed
+objeto_capa:		; mueve los dibujos de un objeto a otra capa y recoloca los demas
+	ld a,c			;7bef   ; la capa nueva
 	ld (0d200h),a		;7bf0
-	call 06241h		;7bf3
+	call 06241h		;7bf3   ; 0x6241: el objeto
 	ret nz			;7bf6
-	ld a,(ix+008h)		;7bf7
+	ld a,(ix+008h)		;7bf7   ; su capa
 	ld (0d201h),a		;7bfa
 	inc a			;7bfd
 	ld b,a			;7bfe
 	ld a,c			;7bff
 	and a			;7c00
 	ld a,b			;7c01
-	jr z,L_7C07		;7c02
+	jr z,objeto_capa2		;7c02
 	add a,(ix+01fh)		;7c04
-L_7C07:
-	ld (0d202h),a		;7c07
-	ld d,a			;7c0a
+objeto_capa2:		; posiciones de origen y destino en la VRAM
+	ld (0d202h),a		;7c07   ; destino
+	ld d,a			;7c0a   ; fila * 8 (bits 5-7) y columna * 8 (bits 0-4)
 	and 0e0h		;7c0b
 	srl a		;7c0d
 	srl a		;7c0f
@@ -1861,8 +1853,8 @@ L_7C07:
 	add a,a			;7c16
 	add a,a			;7c17
 	ld d,a			;7c18
-	ld a,b			;7c19
-	add a,(ix+01eh)		;7c1a
+	ld a,b			;7c19   ; origen
+	add a,(ix+01eh)		;7c1a   ; + la altura de su capa
 	ld b,a			;7c1d
 	ld h,a			;7c1e
 	and 0e0h		;7c1f
@@ -1876,17 +1868,17 @@ L_7C07:
 	add a,a			;7c2b
 	ld h,a			;7c2c
 	push bc			;7c2d
-	ld a,(0b5d5h)		;7c2e
+	ld a,(0b5d5h)		;7c2e   ; 0xB5D5 - capa
 	sub b			;7c31
-	jr z,L_7C52		;7c32
-	jp c,L_7D79		;7c34
+	jr z,objeto_capa3		;7c32
+	jp c,objeto_fuera		;7c34   ; detras: fuera
 	ld b,a			;7c37
 	ld c,000h		;7c38
 	push bc			;7c3a
-	call L_7D7F		;7c3b
+	call mueve_dibujos		;7c3b   ; los dibujos a su sitio nuevo (0x7D7F)
 	pop bc			;7c3e
 	ld a,(0d202h)		;7c3f
-	ld de,08d00h		;7c42
+	ld de,08d00h		;7c42   ; y sus marcas en 0x8D00
 	call 04178h		;7c45
 	ld h,d			;7c48
 	ld l,e			;7c49
@@ -1895,29 +1887,29 @@ L_7C07:
 	ld c,a			;7c4c
 	call 04173h		;7c4d
 	ldir		;7c50
-L_7C52:
-	ld a,(0d200h)		;7c52
+objeto_capa3:		; la capa siguiente libre
+	ld a,(0d200h)		;7c52   ; 0xD200
 	and a			;7c55
 	ld a,(ix+01eh)		;7c56
-	jr z,L_7C5E		;7c59
+	jr z,objeto_capa4		;7c59
 	sub (ix+01fh)		;7c5b
-L_7C5E:
-	ld (0d203h),a		;7c5e
+objeto_capa4:		; 0xB5D5
+	ld (0d203h),a		;7c5e   ; 0xD203
 	ld b,a			;7c61
 	ld a,(0b5d5h)		;7c62
 	sub b			;7c65
-	jr nz,L_7C69		;7c66
+	jr nz,objeto_capa5		;7c66
 	inc a			;7c68
-L_7C69:
-	ld (0b5d5h),a		;7c69
-	call L_770E		;7c6c
+objeto_capa5:		; la altura
+	ld (0b5d5h),a		;7c69   ; 0xB5D5
+	call capa_altura		;7c6c   ; 0x87EB
 	pop bc			;7c6f
-	dec c			;7c70
+	dec c			;7c70   ; C = 1: el objeto se queda; si no, se quita su registro
 	ld l,(ix+009h)		;7c71
 	ld h,(ix+00ah)		;7c74
-	jp z,L_7CAE		;7c77
+	jp z,objeto_marcas		;7c77
 	push hl			;7c7a
-	ld (0d204h),hl		;7c7b
+	ld (0d204h),hl		;7c7b   ; 0xD204: su registro; 0xD206 su largo (0x41DA)
 	call 041dah		;7c7e
 	pop hl			;7c81
 	push hl			;7c82
@@ -1927,7 +1919,7 @@ L_7C69:
 	push hl			;7c89
 	ld c,l			;7c8a
 	ld b,h			;7c8b
-	ld hl,(0b582h)		;7c8c
+	ld hl,(0b582h)		;7c8c   ; lo que hay detras, hasta el sitio libre, se corre hacia atras
 	or a			;7c8f
 	sbc hl,bc		;7c90
 	ld c,l			;7c92
@@ -1935,21 +1927,21 @@ L_7C69:
 	ld a,l			;7c94
 	or h			;7c95
 	pop hl			;7c96
-	jr z,L_7C9B		;7c97
+	jr z,objeto_registro		;7c97
 	ldir		;7c99
-L_7C9B:
-	ld de,(0d206h)		;7c9b
+objeto_registro:		; quita su registro del sitio libre
+	ld de,(0d206h)		;7c9b   ; 0xB582 - largo
 	ld hl,(0b582h)		;7c9f
 	or a			;7ca2
 	sbc hl,de		;7ca3
 	ld (0b582h),hl		;7ca5
 	ld (ix+000h),000h		;7ca8
-	jr L_7CCF		;7cac
-L_7CAE:
-	push hl			;7cae
+	jr objetos_recoloca		;7cac
+objeto_marcas:		; las marcas de transparencia que tocan a 0
+	push hl			;7cae   ; las dos palabras del registro
 	call 041d6h		;7caf
 	pop hl			;7cb2
-	push hl			;7cb3
+	push hl			;7cb3   ; +0 del registro: el largo
 	add hl,bc			;7cb4
 	ld c,(hl)			;7cb5
 	inc hl			;7cb6
@@ -1958,44 +1950,44 @@ L_7CAE:
 	add hl,bc			;7cb9
 	ex de,hl			;7cba
 	or a			;7cbb
-	sbc hl,bc		;7cbc
+	sbc hl,bc		;7cbc   ; desde el registro hasta el final
 	ld c,l			;7cbe
 	ld b,h			;7cbf
-	ld hl,0d202h		;7cc0
-L_7CC3:
-	ld a,(de)			;7cc3
+	ld hl,0d202h		;7cc0   ; 0xD202: la capa nueva
+objeto_marca:		; una marca
+	ld a,(de)			;7cc3   ; menor que la capa?
 	cp (hl)			;7cc4
-	jr c,L_7CC9		;7cc5
+	jr c,objeto_marca2		;7cc5
 	xor a			;7cc7
 	ld (de),a			;7cc8
-L_7CC9:
-	inc de			;7cc9
+objeto_marca2:		; la siguiente
+	inc de			;7cc9   ; siguiente
 	dec bc			;7cca
 	ld a,b			;7ccb
 	or c			;7ccc
-	jr nz,L_7CC3		;7ccd
-L_7CCF:
-	ld ix,08e00h		;7ccf
+	jr nz,objeto_marca		;7ccd
+objetos_recoloca:		; los 15 objetos (0x7CE9)
+	ld ix,08e00h		;7ccf   ; 15
 	ld b,00fh		;7cd3
 	ld hl,0d201h		;7cd5
-L_7CD8:
-	ld a,(ix+000h)		;7cd8
+objetos_recoloca1:		; uno
+	ld a,(ix+000h)		;7cd8   ; activo?
 	and a			;7cdb
 	push bc			;7cdc
-	call nz,L_7CE9		;7cdd
+	call nz,objeto_recoloca		;7cdd
 	pop bc			;7ce0
 	ld de,00020h		;7ce1
 	add ix,de		;7ce4
-	djnz L_7CD8		;7ce6
+	djnz objetos_recoloca1		;7ce6
 	ret			;7ce8
-L_7CE9:
-	ld a,(ix+008h)		;7ce9
+objeto_recoloca:		; baja su capa y sus punteros si estaban detras del quitado
+	ld a,(ix+008h)		;7ce9   ; capa
 	cp (hl)			;7cec
-	call nc,L_7D6C		;7ced
-	ld a,(0d200h)		;7cf0
+	call nc,objeto_baja_capa		;7ced
+	ld a,(0d200h)		;7cf0   ; 0xD200: solo se mueve
 	and a			;7cf3
 	ret nz			;7cf4
-	push hl			;7cf5
+	push hl			;7cf5   ; su registro detras del quitado?
 	ld hl,(0d204h)		;7cf6
 	ld e,(ix+009h)		;7cf9
 	ld d,(ix+00ah)		;7cfc
@@ -2003,7 +1995,7 @@ L_7CE9:
 	sbc hl,de		;7d00
 	pop hl			;7d02
 	ret nc			;7d03
-	ex de,hl			;7d04
+	ex de,hl			;7d04   ; resta el largo a sus punteros (+9, +5, +0x10, +0x0E, +0x0B, +0x1B)
 	ld bc,(0d206h)		;7d05
 	or a			;7d09
 	sbc hl,bc		;7d0a
@@ -2015,295 +2007,295 @@ L_7CE9:
 	sbc hl,bc		;7d19
 	ld (ix+005h),l		;7d1b
 	ld (ix+006h),h		;7d1e
-	ld a,(ix+015h)		;7d21
+	ld a,(ix+015h)		;7d21   ; +0x15: 1 o 2 punteros mas
 	dec a			;7d24
-	jr z,L_7D39		;7d25
-	dec a			;7d27
-	jr nz,L_7D48		;7d28
+	jr z,objeto_recoloca2		;7d25
+	dec a			;7d27   ; 2: tambien +0x10
+	jr nz,objeto_recoloca3		;7d28
 	ld l,(ix+010h)		;7d2a
 	ld h,(ix+011h)		;7d2d
 	or a			;7d30
 	sbc hl,bc		;7d31
 	ld (ix+010h),l		;7d33
 	ld (ix+011h),h		;7d36
-L_7D39:
-	ld l,(ix+00eh)		;7d39
+objeto_recoloca2:		; +0x0E
+	ld l,(ix+00eh)		;7d39   ; +0x0E
 	ld h,(ix+00fh)		;7d3c
 	or a			;7d3f
 	sbc hl,bc		;7d40
 	ld (ix+00eh),l		;7d42
 	ld (ix+00fh),h		;7d45
-L_7D48:
-	ld l,(ix+00bh)		;7d48
+objeto_recoloca3:		; +0x0B y +0x1B
+	ld l,(ix+00bh)		;7d48   ; +0x0B
 	ld h,(ix+00ch)		;7d4b
 	or a			;7d4e
-	sbc hl,bc		;7d4f
+	sbc hl,bc		;7d4f   ; resta
 	ld (ix+00bh),l		;7d51
 	ld (ix+00ch),h		;7d54
-	ld l,(ix+01bh)		;7d57
+	ld l,(ix+01bh)		;7d57   ; +0x1B si no es 0
 	ld h,(ix+01ch)		;7d5a
 	ld a,h			;7d5d
 	or l			;7d5e
-	jr z,L_7D6A		;7d5f
+	jr z,objeto_recoloca4		;7d5f   ; 0: sin el
 	or a			;7d61
 	sbc hl,bc		;7d62
 	ld (ix+01bh),l		;7d64
 	ld (ix+01ch),h		;7d67
-L_7D6A:
-	ex de,hl			;7d6a
+objeto_recoloca4:		; vuelve
+	ex de,hl			;7d6a   ; HL
 	ret			;7d6b
-L_7D6C:
-	ret z			;7d6c
+objeto_baja_capa:		; capa - 0xD203
+	ret z			;7d6c   ; igual: nada
 	ld a,(0d203h)		;7d6d
 	ld b,a			;7d70
 	ld a,(ix+008h)		;7d71
 	sub b			;7d74
 	ld (ix+008h),a		;7d75
 	ret			;7d78
-L_7D79:
-	xor a			;7d79
+objeto_fuera:		; sin sitio: libre
+	xor a			;7d79   ; libre
 	ld (ix+000h),a		;7d7a
 	pop bc			;7d7d
 	ret			;7d7e
-L_7D7F:
-	push bc			;7d7f
-	ld bc,00808h		;7d80
+mueve_dibujos:		; B dibujos de 8x8 de HL a DE en la VRAM
+	push bc			;7d7f   ; 8x8
+	ld bc,00808h		;7d80   ; 8 x 8 pixeles
 	ld a,003h		;7d83
 	push de			;7d85
 	push hl			;7d86
-	call 0cdf6h		;7d87
+	call 0cdf6h		;7d87   ; 0xCDF6: copia
 	pop de			;7d8a
-	call 0d00ah		;7d8b
+	call 0d00ah		;7d8b   ; siguiente columna en el origen
 	ex de,hl			;7d8e
 	pop de			;7d8f
-	call 0d00ah		;7d90
+	call 0d00ah		;7d90   ; y en el destino
 	pop bc			;7d93
-	djnz L_7D7F		;7d94
+	djnz mueve_dibujos		;7d94
 	ret			;7d96
-L_7D97:
-	ld h,090h		;7d97
+cortina_abre:		; 15 pares de franjas que se abren hacia los lados (0xDB82-0xDB9F) hasta 0xFE
+	ld h,090h		;7d97   ; rectangulo negro
 	ld l,098h		;7d99
 	ld bc,03010h		;7d9b
 	ld a,000h		;7d9e
 	ld d,000h		;7da0
 	call 0cdb7h		;7da2
-L_7DA5:
-	call L_7E1D		;7da5
-	call L_7EAF		;7da8
-	call L_7E26		;7dab
-	call L_7EB8		;7dae
-	call L_7E2F		;7db1
-	call L_7EC1		;7db4
-	call L_7E38		;7db7
-	call L_7ECA		;7dba
-	call L_7E41		;7dbd
-	call L_7ED3		;7dc0
-	call L_7E4A		;7dc3
-	call L_7EDC		;7dc6
-	call L_7E53		;7dc9
-	call L_7EE5		;7dcc
-	call L_7E5C		;7dcf
-	call L_7EEE		;7dd2
-	call L_7E70		;7dd5
-	call L_7F02		;7dd8
-	call L_7E79		;7ddb
-	call L_7F0B		;7dde
-	call L_7E82		;7de1
-	call L_7F14		;7de4
-	call L_7E8B		;7de7
-	call L_7F1D		;7dea
-	call L_7E94		;7ded
-	call L_7F26		;7df0
-	call L_7E9D		;7df3
-	call L_7F2F		;7df6
-	call L_7EA6		;7df9
-	call L_7F38		;7dfc
-	ld hl,0db82h		;7dff
+cortina_paso:		; pinta las 30 franjas y las mueve 2 pixeles
+	call cortina_i1		;7da5   ; franjas izquierdas y derechas
+	call cortina_d1		;7da8   ; derecha 1
+	call cortina_i2		;7dab
+	call cortina_d2		;7dae   ; derecha 2
+	call cortina_i3		;7db1   ; izquierda 3
+	call cortina_d3		;7db4
+	call cortina_i4		;7db7
+	call cortina_d4		;7dba
+	call cortina_i5		;7dbd
+	call cortina_d5		;7dc0
+	call cortina_i6		;7dc3   ; izquierda 6
+	call cortina_d6		;7dc6
+	call cortina_i7		;7dc9
+	call cortina_d7		;7dcc
+	call cortina_i8		;7dcf
+	call cortina_d8		;7dd2
+	call cortina_i9		;7dd5   ; izquierda 9
+	call cortina_d9		;7dd8
+	call cortina_i10		;7ddb
+	call cortina_d10		;7dde
+	call cortina_i11		;7de1
+	call cortina_d11		;7de4
+	call cortina_i12		;7de7   ; izquierda 12
+	call cortina_d12		;7dea
+	call cortina_i13		;7ded
+	call cortina_d13		;7df0
+	call cortina_i14		;7df3
+	call cortina_d14		;7df6
+	call cortina_i15		;7df9   ; izquierda 15
+	call cortina_d15		;7dfc
+	ld hl,0db82h		;7dff   ; las izquierdas, 2 a la izquierda
 	ld b,00fh		;7e02
-L_7E04:
-	dec (hl)			;7e04
+cortina_izq:		; una
+	dec (hl)			;7e04   ; -2
 	dec (hl)			;7e05
 	inc hl			;7e06
 	inc hl			;7e07
-	djnz L_7E04		;7e08
-	ld hl,0db83h		;7e0a
+	djnz cortina_izq		;7e08
+	ld hl,0db83h		;7e0a   ; las derechas, 2 a la derecha
 	ld b,00fh		;7e0d
-L_7E0F:
-	inc (hl)			;7e0f
+cortina_der:		; una
+	inc (hl)			;7e0f   ; +2
 	inc (hl)			;7e10
 	inc hl			;7e11
 	inc hl			;7e12
-	djnz L_7E0F		;7e13
-	ld a,(0db82h)		;7e15
+	djnz cortina_der		;7e13
+	ld a,(0db82h)		;7e15   ; 0xFE: la cortina se ha abierto del todo
 	cp 0feh		;7e18
 	ret z			;7e1a
-	jr L_7DA5		;7e1b
-L_7E1D:
-	ld a,(0db82h)		;7e1d
+	jr cortina_paso		;7e1b
+cortina_i1:		; franja izquierda 1
+	ld a,(0db82h)		;7e1d   ; 0xDB82, fila 0
 	ld l,000h		;7e20
 	ld e,020h		;7e22
-	jr L_7E63		;7e24
-L_7E26:
-	ld a,(0db84h)		;7e26
+	jr cortina_franja_i		;7e24
+cortina_i2:		; franja izquierda 2
+	ld a,(0db84h)		;7e26   ; 0xDB84
 	ld l,008h		;7e29
 	ld e,028h		;7e2b
-	jr L_7E63		;7e2d
-L_7E2F:
-	ld a,(0db86h)		;7e2f
+	jr cortina_franja_i		;7e2d
+cortina_i3:		; franja izquierda 3
+	ld a,(0db86h)		;7e2f   ; 0xDB86
 	ld l,010h		;7e32
 	ld e,030h		;7e34
-	jr L_7E63		;7e36
-L_7E38:
-	ld a,(0db88h)		;7e38
+	jr cortina_franja_i		;7e36
+cortina_i4:		; franja izquierda 4
+	ld a,(0db88h)		;7e38   ; 0xDB88
 	ld l,018h		;7e3b
 	ld e,038h		;7e3d
-	jr L_7E63		;7e3f
-L_7E41:
-	ld a,(0db8ah)		;7e41
+	jr cortina_franja_i		;7e3f
+cortina_i5:		; franja izquierda 5
+	ld a,(0db8ah)		;7e41   ; 0xDB8A
 	ld l,020h		;7e44
 	ld e,040h		;7e46
-	jr L_7E63		;7e48
-L_7E4A:
-	ld a,(0db8ch)		;7e4a
+	jr cortina_franja_i		;7e48
+cortina_i6:		; franja izquierda 6
+	ld a,(0db8ch)		;7e4a   ; 0xDB8C
 	ld l,028h		;7e4d
 	ld e,048h		;7e4f
-	jr L_7E63		;7e51
-L_7E53:
-	ld a,(0db8eh)		;7e53
+	jr cortina_franja_i		;7e51
+cortina_i7:		; franja izquierda 7
+	ld a,(0db8eh)		;7e53   ; 0xDB8E
 	ld l,030h		;7e56
 	ld e,050h		;7e58
-	jr L_7E63		;7e5a
-L_7E5C:
-	ld a,(0db90h)		;7e5c
+	jr cortina_franja_i		;7e5a
+cortina_i8:		; franja izquierda 8
+	ld a,(0db90h)		;7e5c   ; 0xDB90
 	ld l,038h		;7e5f
 	ld e,058h		;7e61
-L_7E63:
-	cp 0a1h		;7e63
+cortina_franja_i:		; una franja de 2 x 8 si no ha pasado de 0xA1
+	cp 0a1h		;7e63   ; fuera
 	ret nc			;7e65
 	ld h,a			;7e66
 	ld d,a			;7e67
 	ld bc,00208h		;7e68
 	ld a,001h		;7e6b
 	jp 0cdf6h		;7e6d
-L_7E70:
-	ld a,(0db92h)		;7e70
+cortina_i9:		; franja izquierda 9
+	ld a,(0db92h)		;7e70   ; 0xDB92
 	ld l,040h		;7e73
 	ld e,060h		;7e75
-	jr L_7E63		;7e77
-L_7E79:
-	ld a,(0db94h)		;7e79
+	jr cortina_franja_i		;7e77
+cortina_i10:		; franja izquierda 10
+	ld a,(0db94h)		;7e79   ; 0xDB94
 	ld l,048h		;7e7c
 	ld e,068h		;7e7e
-	jr L_7E63		;7e80
-L_7E82:
-	ld a,(0db96h)		;7e82
+	jr cortina_franja_i		;7e80
+cortina_i11:		; franja izquierda 11
+	ld a,(0db96h)		;7e82   ; 0xDB96
 	ld l,050h		;7e85
 	ld e,070h		;7e87
-	jr L_7E63		;7e89
-L_7E8B:
-	ld a,(0db98h)		;7e8b
+	jr cortina_franja_i		;7e89
+cortina_i12:		; franja izquierda 12
+	ld a,(0db98h)		;7e8b   ; 0xDB98
 	ld l,058h		;7e8e
 	ld e,078h		;7e90
-	jr L_7E63		;7e92
-L_7E94:
-	ld a,(0db9ah)		;7e94
+	jr cortina_franja_i		;7e92
+cortina_i13:		; franja izquierda 13
+	ld a,(0db9ah)		;7e94   ; 0xDB9A
 	ld l,060h		;7e97
 	ld e,080h		;7e99
-	jr L_7E63		;7e9b
-L_7E9D:
-	ld a,(0db9ch)		;7e9d
+	jr cortina_franja_i		;7e9b
+cortina_i14:		; franja izquierda 14
+	ld a,(0db9ch)		;7e9d   ; 0xDB9C
 	ld l,068h		;7ea0
 	ld e,088h		;7ea2
-	jr L_7E63		;7ea4
-L_7EA6:
-	ld a,(0db9eh)		;7ea6
+	jr cortina_franja_i		;7ea4
+cortina_i15:		; franja izquierda 15
+	ld a,(0db9eh)		;7ea6   ; 0xDB9E
 	ld l,070h		;7ea9
 	ld e,090h		;7eab
-	jr L_7E63		;7ead
-L_7EAF:
-	ld a,(0db83h)		;7eaf
+	jr cortina_franja_i		;7ead
+cortina_d1:		; franja derecha 1
+	ld a,(0db83h)		;7eaf   ; 0xDB83
 	ld l,000h		;7eb2
 	ld e,020h		;7eb4
-	jr L_7EF5		;7eb6
-L_7EB8:
-	ld a,(0db85h)		;7eb8
+	jr cortina_franja_d		;7eb6
+cortina_d2:		; franja derecha 2
+	ld a,(0db85h)		;7eb8   ; 0xDB85
 	ld l,008h		;7ebb
 	ld e,028h		;7ebd
-	jr L_7EF5		;7ebf
-L_7EC1:
-	ld a,(0db87h)		;7ec1
+	jr cortina_franja_d		;7ebf
+cortina_d3:		; franja derecha 3
+	ld a,(0db87h)		;7ec1   ; 0xDB87
 	ld l,010h		;7ec4
 	ld e,030h		;7ec6
-	jr L_7EF5		;7ec8
-L_7ECA:
-	ld a,(0db89h)		;7eca
+	jr cortina_franja_d		;7ec8
+cortina_d4:		; franja derecha 4
+	ld a,(0db89h)		;7eca   ; 0xDB89
 	ld l,018h		;7ecd
 	ld e,038h		;7ecf
-	jr L_7EF5		;7ed1
-L_7ED3:
-	ld a,(0db8bh)		;7ed3
+	jr cortina_franja_d		;7ed1
+cortina_d5:		; franja derecha 5
+	ld a,(0db8bh)		;7ed3   ; 0xDB8B
 	ld l,020h		;7ed6
 	ld e,040h		;7ed8
-	jr L_7EF5		;7eda
-L_7EDC:
-	ld a,(0db8dh)		;7edc
+	jr cortina_franja_d		;7eda
+cortina_d6:		; franja derecha 6
+	ld a,(0db8dh)		;7edc   ; 0xDB8D
 	ld l,028h		;7edf
 	ld e,048h		;7ee1
-	jr L_7EF5		;7ee3
-L_7EE5:
-	ld a,(0db8fh)		;7ee5
+	jr cortina_franja_d		;7ee3
+cortina_d7:		; franja derecha 7
+	ld a,(0db8fh)		;7ee5   ; 0xDB8F
 	ld l,030h		;7ee8
 	ld e,050h		;7eea
-	jr L_7EF5		;7eec
-L_7EEE:
-	ld a,(0db91h)		;7eee
+	jr cortina_franja_d		;7eec
+cortina_d8:		; franja derecha 8
+	ld a,(0db91h)		;7eee   ; 0xDB91
 	ld l,038h		;7ef1
 	ld e,058h		;7ef3
-L_7EF5:
-	cp 0a2h		;7ef5
+cortina_franja_d:		; una franja de 2 x 8 si ha pasado de 0xA2
+	cp 0a2h		;7ef5   ; dentro
 	ret c			;7ef7
 	ld h,a			;7ef8
 	ld d,a			;7ef9
 	ld bc,00208h		;7efa
 	ld a,001h		;7efd
 	jp 0cdf6h		;7eff
-L_7F02:
-	ld a,(0db93h)		;7f02
+cortina_d9:		; franja derecha 9
+	ld a,(0db93h)		;7f02   ; 0xDB93
 	ld l,040h		;7f05
 	ld e,060h		;7f07
-	jr L_7EF5		;7f09
-L_7F0B:
-	ld a,(0db95h)		;7f0b
+	jr cortina_franja_d		;7f09
+cortina_d10:		; franja derecha 10
+	ld a,(0db95h)		;7f0b   ; 0xDB95
 	ld l,048h		;7f0e
 	ld e,068h		;7f10
-	jr L_7EF5		;7f12
-L_7F14:
-	ld a,(0db97h)		;7f14
+	jr cortina_franja_d		;7f12
+cortina_d11:		; franja derecha 11
+	ld a,(0db97h)		;7f14   ; 0xDB97
 	ld l,050h		;7f17
 	ld e,070h		;7f19
-	jr L_7EF5		;7f1b
-L_7F1D:
-	ld a,(0db99h)		;7f1d
+	jr cortina_franja_d		;7f1b
+cortina_d12:		; franja derecha 12
+	ld a,(0db99h)		;7f1d   ; 0xDB99
 	ld l,058h		;7f20
 	ld e,078h		;7f22
-	jr L_7EF5		;7f24
-L_7F26:
-	ld a,(0db9bh)		;7f26
+	jr cortina_franja_d		;7f24
+cortina_d13:		; franja derecha 13
+	ld a,(0db9bh)		;7f26   ; 0xDB9B
 	ld l,060h		;7f29
 	ld e,080h		;7f2b
-	jr L_7EF5		;7f2d
-L_7F2F:
-	ld a,(0db9dh)		;7f2f
+	jr cortina_franja_d		;7f2d
+cortina_d14:		; franja derecha 14
+	ld a,(0db9dh)		;7f2f   ; 0xDB9D
 	ld l,068h		;7f32
 	ld e,088h		;7f34
-	jr L_7EF5		;7f36
-L_7F38:
-	ld a,(0db9fh)		;7f38
+	jr cortina_franja_d		;7f36
+cortina_d15:		; franja derecha 15
+	ld a,(0db9fh)		;7f38   ; 0xDB9F
 	ld l,070h		;7f3b
 	ld e,090h		;7f3d
-	jr L_7EF5		;7f3f
-L_7F41:
-	ld (0dbb7h),a		;7f41
+	jr cortina_franja_d		;7f3f
+sin_mira:		; 0xDBB7 = 0xB5DA = A
+	ld (0dbb7h),a		;7f41   ; 0xDBB7
 	ld (0b5dah),a		;7f44
 	ret			;7f47
 
