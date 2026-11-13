@@ -16,79 +16,79 @@
 
 tiro_cada_cuadro:		; motor 0x466F: el estado 0x93C4 (B se cuenta hacia atras con djnz)
 	ld a,(093c4h)		;9000   ; estado 1: empieza
-	ld b,a			;9003
+	ld b,a			;9003   ; B = el estado; cada djnz pasa al siguiente
 	djnz tiro_estado2		;9004
-	ld hl,0945fh		;9006   ; la lista de casillas de los blancos (0x945F)
+	ld hl,0945fh		;9006   ; 0x93C6 = el puntero de la lista
 	ld (093c6h),hl		;9009
 	ld hl,00000h		;900c   ; aciertos y fallos a 0
 	ld (093bch),hl		;900f
-	ld (093beh),hl		;9012
-	ld (093cbh),hl		;9015
-	ld (093cdh),hl		;9018
+	ld (093beh),hl		;9012   ; 0x93BE
+	ld (093cbh),hl		;9015   ; 0x93CB
+	ld (093cdh),hl		;9018   ; 0x93CD
 	ld de,01082h		;901b   ; 0x93CA = nivel (variable 0x1082 del guion)
 	call 053a9h		;901e   ; -> f05 lee_variable
 	ld (093cah),a		;9021
-	jp tiro_siguiente		;9024
+	jp tiro_siguiente		;9024   ; al estado 2
 tiro_estado2:		; sonido 0x940D, cartel de 0x942F y la mano de dibujos (0x92D4); espera 0x20 cuadros
-	djnz tiro_estado3		;9027
+	djnz tiro_estado3		;9027   ; no: estado 3
 	ld hl,0940dh		;9029   ; peticion de sonido
 	call 0c88ch		;902c   ; -> f04 sonido
-	ld de,0942fh		;902f
+	ld de,0942fh		;902f   ; el cartel de 0x942F, en sus dos sitios (0x9281 y 0x9295)
 	call cartel_281		;9032
 	ld de,0942fh		;9035
 	call cartel_295		;9038
-	call tiro_mano		;903b
+	call tiro_mano		;903b   ; la mano (0x92D4)
 	ld a,020h		;903e   ; espera 0x20 cuadros
 	ld (093c8h),a		;9040
-	jp tiro_siguiente		;9043
+	jp tiro_siguiente		;9043   ; al estado 3
 tiro_estado3:		; espera (0x925A)
 	djnz tiro_estado4		;9046
 	jp tiro_cuenta_atras		;9048   ; espera los cuadros de 0x93C8
 tiro_estado4:		; 0x40 cuadros
-	djnz tiro_estado5		;904b
+	djnz tiro_estado5		;904b   ; no: estado 5
 	ld a,040h		;904d   ; espera 0x40 cuadros
 	ld (093c8h),a		;904f
-	jp tiro_siguiente		;9052
+	jp tiro_siguiente		;9052   ; al estado 5
 tiro_estado5:		; sonido 0x94B5, cartel de 0x9435, disparos (0xB5A2) a 0
-	djnz tiro_estado6		;9055
+	djnz tiro_estado6		;9055   ; no: estado 6
 	ld hl,094b5h		;9057   ; peticion de sonido
 	call 0c88ch		;905a   ; -> f04 sonido
-	ld de,09435h		;905d
+	ld de,09435h		;905d   ; el cartel de 0x9435
 	call cartel_281		;9060
 	ld de,09435h		;9063
 	call cartel_295		;9066
 	xor a			;9069   ; 0xB5A2: disparos hechos, a 0
 	ld (0b5a2h),a		;906a
-	ld a,008h		;906d
+	ld a,008h		;906d   ; y 8 cuadros
 	ld (093c8h),a		;906f
 	jp tiro_siguiente		;9072
 tiro_estado6:		; espera
 	djnz tiro_blanco		;9075
 	jp tiro_cuenta_atras		;9077   ; espera
 tiro_blanco:		; estado 7: sale un blanco; a los 0x30 se acaba (0x924C)
-	dec b			;907a
-	jp nz,tiro_espera		;907b
+	dec b			;907a   ; estado 7 (B llega a 1)
+	jp nz,tiro_espera		;907b   ; no: estado 8 (la espera)
 	ld a,(093cbh)		;907e   ; 0x93CB: blancos que han salido (BCD)
 	cp 030h		;9081
-	jp z,tiro_ultimo		;9083
+	jp z,tiro_ultimo		;9083   ; 0x30 blancos: se acaba
 	and a			;9086   ; cada 6 (0, 6, 0x12, 0x18, 0x24) se elige al azar (R) cual sera el distinto
-	jr z,tiro_distinto		;9087
+	jr z,tiro_distinto		;9087   ; el 0
 	cp 006h		;9089
-	jr z,tiro_distinto		;908b
+	jr z,tiro_distinto		;908b   ; el 6
 	cp 012h		;908d
-	jr z,tiro_distinto		;908f
+	jr z,tiro_distinto		;908f   ; el 0x12
 	cp 018h		;9091
-	jr z,tiro_distinto		;9093
+	jr z,tiro_distinto		;9093   ; el 0x18
 	cp 024h		;9095
-	jr nz,tiro_tiempo		;9097
+	jr nz,tiro_tiempo		;9097   ; no es ninguno: sigue
 tiro_distinto:		; 0x93CD = 0x93CB + 0-4 al azar
 	ld (093cdh),a		;9099
 	ld b,a			;909c
 	ld a,r		;909d   ; R: al azar
 	and 007h		;909f
 	cp 005h		;90a1
-	jr c,tiro_distinto2		;90a3
-	sub 003h		;90a5
+	jr c,tiro_distinto2		;90a3   ; de 0 a 4
+	sub 003h		;90a5   ; 5-7 -> 2-4
 tiro_distinto2:		; + el azar, en BCD
 	add a,b			;90a7   ; suma BCD
 	daa			;90a8
@@ -96,28 +96,28 @@ tiro_distinto2:		; + el azar, en BCD
 tiro_tiempo:		; el tiempo del blanco: el del nivel (0x9441) + 0x10 menos un azar (0x9131), / 2
 	ld de,09441h		;90ac   ; tiempo del nivel
 	ld a,(093cah)		;90af
-	call 04144h		;90b2   ; -> f05 tabla_de
+	call 04144h		;90b2   ; -> f05 tabla_de | E = el tiempo del nivel A (0x4144)
 	ld hl,(093c6h)		;90b5   ; la casilla siguiente de la lista
-	ld c,(hl)			;90b8
+	ld c,(hl)			;90b8   ; C = la casilla
 	inc hl			;90b9
-	ld (093c6h),hl		;90ba
+	ld (093c6h),hl		;90ba   ; el puntero a la siguiente
 	ld a,e			;90bd
-	add a,010h		;90be
+	add a,010h		;90be   ; + 0x10
 	ld e,a			;90c0
 	ld a,(093cah)		;90c1   ; la mascara de azar del nivel
 	ld hl,09131h		;90c4
 	call 04173h		;90c7   ; -> f05 suma_hl_a
-	ld a,(hl)			;90ca
+	ld a,(hl)			;90ca   ; B = la mascara
 	ld b,a			;90cb
-	ld a,r		;90cc
+	ld a,r		;90cc   ; R / 4, con la mascara
 	rra			;90ce
 	rra			;90cf
 	and b			;90d0
 	ld b,a			;90d1
 	ld a,e			;90d2
-	sub b			;90d3
-	jr z,tiro_tiempo_min		;90d4
-	jr nc,tiro_tiempo2		;90d6
+	sub b			;90d3   ; tiempo - azar
+	jr z,tiro_tiempo_min		;90d4   ; 0: el minimo
+	jr nc,tiro_tiempo2		;90d6   ; (y si es negativo tambien sigue: el jr nc salta a la linea siguiente)
 tiro_tiempo_min:		; si el azar se lo come todo, el tiempo entero
 	ld a,e			;90d8   ; tiempo sin restar
 tiro_tiempo2:		; 0x93C8 = tiempo / 2
@@ -126,13 +126,13 @@ tiro_tiempo2:		; 0x93C8 = tiempo / 2
 	ld (093c8h),a		;90dc
 	ld a,027h		;90df   ; A = 0x27 (blanco normal) o 0x26 (el distinto)
 	ld b,a			;90e1
-	ld a,(093cbh)		;90e2
+	ld a,(093cbh)		;90e2   ; este blanco es el distinto?
 	ld hl,093cdh		;90e5
 	cp (hl)			;90e8
-	jr z,tiro_es_distinto		;90e9
+	jr z,tiro_es_distinto		;90e9   ; si: el dibujo 0x26
 	ld hl,093ceh		;90eb
-	inc (hl)			;90ee
-	call tiro_ronda		;90ef
+	inc (hl)			;90ee   ; 0x93CE + 1: la ronda
+	call tiro_ronda		;90ef   ; y su dibujo
 	jr tiro_cuenta		;90f2
 tiro_es_distinto:		; este es el distinto: 0x26
 	dec b			;90f4   ; B = 0x26
@@ -146,25 +146,25 @@ tiro_casilla:		; busca una casilla libre (0x9123, 0x9118) a partir de C
 	call tiro_libre		;90ff
 	ld h,c			;9102
 	pop bc			;9103
-	jr c,tiro_pon		;9104
+	jr c,tiro_pon		;9104   ; libre: a ponerlo
 	ld a,h			;9106   ; ocupada: la siguiente (de 9 a 1)
-	cp 00ah		;9107
+	cp 00ah		;9107   ; la siguiente casilla, hasta la 9
 	jr c,tiro_casilla2		;9109
-	ld a,001h		;910b
+	ld a,001h		;910b   ; y vuelta a la 1
 tiro_casilla2:		; C = la casilla siguiente
 	ld c,a			;910d   ; sigue buscando
 	jr tiro_casilla		;910e
 tiro_pon:		; el blanco (A = 0x27 o 0x26) en la casilla (0x61A4)
-	ex de,hl			;9110
-	ld a,b			;9111
+	ex de,hl			;9110   ; HL = la casilla
+	ld a,b			;9111   ; A = el dibujo del blanco
 	call 061a4h		;9112   ; -> f05 objeto_busca | 0x61A4: pone el objeto
-	jp tiro_siguiente		;9115
+	jp tiro_siguiente		;9115   ; al estado 8
 tiro_libre:		; CF segun este libre la casilla HL (0x61A4 con A = 0x25)
 	push bc			;9118
 	push de			;9119
 	ex de,hl			;911a
 	ld a,025h		;911b   ; 0x25: pregunta
-	call 061a4h		;911d   ; -> f05 objeto_busca
+	call 061a4h		;911d   ; -> f05 objeto_busca | CF = libre
 	pop de			;9120
 	pop bc			;9121
 	ret			;9122
@@ -174,7 +174,7 @@ tiro_casilla_azar:		; C = C + 0 o 1 al azar; HL = la palabra C de 0x9449
 	rra			;9126
 	and 001h		;9127
 	add a,c			;9129
-	ld c,a			;912a
+	ld c,a			;912a   ; C = la casilla
 	ld de,09449h		;912b   ; 0x9449: las casillas (0xFDC2-0xFDCA)
 	jp 04144h		;912e   ; -> f05 tabla_de
 
@@ -190,58 +190,58 @@ DATA_leido_9131:
 
 
 tiro_espera:		; estado 8: cuenta 0x93C8; al acabar, otra vez el estado 7
-	djnz tiro_estado9		;9135
+	djnz tiro_estado9		;9135   ; no: estado 9
 	ld hl,093c8h		;9137   ; tiempo del blanco
 	dec (hl)			;913a
-	ret nz			;913b
+	ret nz			;913b   ; quedan cuadros
 	ld hl,093c4h		;913c   ; al estado anterior: otro blanco
 	dec (hl)			;913f
-	ret			;9140
+	ret			;9140   ; al 7: otro blanco
 tiro_estado9:		; espera
 	djnz tiro_fin_cartel		;9141
 	jp tiro_cuenta_atras		;9143   ; espera
 tiro_fin_cartel:		; cartel de 0x943B y 0x20 cuadros
-	djnz tiro_estado_b		;9146
+	djnz tiro_estado_b		;9146   ; no: estado 0x0B
 	ld de,0943bh		;9148   ; el cartel
-	call cartel_281		;914b
+	call cartel_281		;914b   ; en sus dos sitios
 	ld de,0943bh		;914e
 	call cartel_295		;9151
 	ld a,020h		;9154   ; espera 0x20
 	ld (093c8h),a		;9156
-	jp tiro_siguiente		;9159
+	jp tiro_siguiente		;9159   ; al estado siguiente
 tiro_estado_b:		; espera
 	djnz tiro_resultado1		;915c
 	jp tiro_cuenta_atras		;915e   ; espera
 tiro_resultado1:		; el texto de 0x93EF con 0xCF9D y 8 cuadros
-	djnz tiro_estado_d		;9161
+	djnz tiro_estado_d		;9161   ; no: estado 0x0D
 	ld hl,093efh		;9163   ; 6 letras de 0x93EF
 	ld a,006h		;9166
 	call 0cf9dh		;9168   ; -> f04 texto_pinta
 	ld a,008h		;916b   ; espera 8
 	ld (093c8h),a		;916d
-	jp tiro_siguiente		;9170
+	jp tiro_siguiente		;9170   ; al siguiente
 tiro_estado_d:		; espera
 	djnz tiro_resultado2		;9173
 	jp tiro_cuenta_atras		;9175   ; espera
 tiro_resultado2:		; sonido 0x9B4B y el texto de 0x93CF
-	djnz tiro_estado_f		;9178
+	djnz tiro_estado_f		;9178   ; no: estado 0x0F
 	ld hl,09b4bh		;917a   ; peticion de sonido
 	call 0c88ch		;917d   ; -> f04 sonido
 	ld hl,093cfh		;9180   ; 5 letras de 0x93CF
 	ld a,005h		;9183
 	call 0cf9dh		;9185   ; -> f04 texto_pinta
-	ld a,008h		;9188
+	ld a,008h		;9188   ; espera 8
 	ld (093c8h),a		;918a
 	jp tiro_siguiente		;918d
 tiro_estado_f:		; espera
 	djnz tiro_disparos		;9190
 	jp tiro_cuenta_atras		;9192   ; espera
 tiro_disparos:		; los disparos (0xB5A2) en cifras (0x9262, 0x928C) y su texto
-	djnz tiro_estado_11		;9195
+	djnz tiro_estado_11		;9195   ; no: estado 0x11
 	call cifras_disparos		;9197   ; 0xB5A2 en dos cifras en 0x93D9
 	ld hl,093d9h		;919a   ; las cifras a Shift-JIS
 	call cifra_sjis		;919d
-	inc hl			;91a0
+	inc hl			;91a0   ; la segunda cifra
 	inc hl			;91a1
 	call cifra_sjis		;91a2
 	ld hl,09b4bh		;91a5   ; sonido
@@ -249,18 +249,18 @@ tiro_disparos:		; los disparos (0xB5A2) en cifras (0x9262, 0x928C) y su texto
 	ld hl,093d7h		;91ab   ; el texto de 0x93D7
 	ld a,005h		;91ae
 	call 0cf9dh		;91b0   ; -> f04 texto_pinta
-	ld a,008h		;91b3
+	ld a,008h		;91b3   ; espera 8
 	ld (093c8h),a		;91b5
 	jp tiro_siguiente		;91b8
 tiro_estado_11:		; espera
 	djnz tiro_aciertos		;91bb
 	jp tiro_cuenta_atras		;91bd   ; espera
 tiro_aciertos:		; los aciertos (0x93BC) en cifras y su texto
-	djnz tiro_estado_13		;91c0
+	djnz tiro_estado_13		;91c0   ; no: estado 0x13
 	call cifras_aciertos		;91c2   ; 0x93BC en dos cifras en 0x93E1
 	ld hl,093e1h		;91c5
 	call cifra_sjis		;91c8
-	inc hl			;91cb
+	inc hl			;91cb   ; la segunda cifra
 	inc hl			;91cc
 	call cifra_sjis		;91cd
 	ld hl,09b4bh		;91d0   ; sonido
@@ -269,17 +269,17 @@ tiro_aciertos:		; los aciertos (0x93BC) en cifras y su texto
 	ld a,005h		;91d9
 	call 0cf9dh		;91db   ; -> f04 texto_pinta
 	ld a,008h		;91de
-	ld (093c8h),a		;91e0
+	ld (093c8h),a		;91e0   ; espera 8
 	jp tiro_siguiente		;91e3
 tiro_estado_13:		; espera
 	djnz tiro_otros		;91e6
 	jp tiro_cuenta_atras		;91e8   ; espera
 tiro_otros:		; 0x93BD en cifras y su texto
-	djnz tiro_estado_15		;91eb
+	djnz tiro_estado_15		;91eb   ; no: estado 0x15
 	call cifras_otros		;91ed   ; 0x93BD en dos cifras en 0x93E9
 	ld hl,093e9h		;91f0
 	call cifra_sjis		;91f3
-	inc hl			;91f6
+	inc hl			;91f6   ; la segunda
 	inc hl			;91f7
 	call cifra_sjis		;91f8
 	ld hl,09b4bh		;91fb   ; sonido
@@ -287,39 +287,39 @@ tiro_otros:		; 0x93BD en cifras y su texto
 	ld hl,093e7h		;9201   ; el texto de 0x93E7
 	ld a,005h		;9204
 	call 0cf9dh		;9206   ; -> f04 texto_pinta
-	ld a,020h		;9209
+	ld a,020h		;9209   ; espera 0x20
 	ld (093c8h),a		;920b
 	jp tiro_siguiente		;920e
 tiro_estado_15:		; espera
 	djnz tiro_notas		;9211
 	jp tiro_cuenta_atras		;9213   ; espera
 tiro_notas:		; los resultados a las variables del guion y vuelve al motor (0x69E5)
-	djnz tiro_estado_otro		;9216
+	djnz tiro_estado_otro		;9216   ; no: el ultimo estado
 	call nota_nivel		;9218   ; nivel, fallos, nota de los fallos, disparos sobrantes, nota final, 0x93C2, perfecto
-	call nota_fallos		;921b
+	call nota_fallos		;921b   ; fallos
 	call nota_fallos2		;921e
-	call nota_sobran		;9221
-	call nota_final		;9224
+	call nota_sobran		;9221   ; disparos sobrantes
+	call nota_final		;9224   ; la nota
 	call nota_93C2		;9227
-	call perfecto		;922a
+	call perfecto		;922a   ; el perfecto
 	xor a			;922d   ; estado 0 y la mira fuera
 	ld (093c4h),a		;922e
 	ld (0ba00h),a		;9231
 	inc a			;9234   ; 0xDB1D = 1
 	ld (0db1dh),a		;9235
-	jp 069e5h		;9238   ; -> f05 mira_sprites_motor
+	jp 069e5h		;9238   ; -> f05 mira_sprites_motor | y el motor recoge la mira
 tiro_estado_otro:		; 0xDB1D = 0 y la ventana de texto (0x7869, 0x6973)
 	xor a			;923b   ; 0xDB1D = 0
 	ld (0db1dh),a		;923c
 	ld ix,0b600h		;923f   ; la ventana de 0xB600
 	call 07869h		;9243   ; -> f05 ventana_borra
 	call 06973h		;9246   ; -> f05 mira_f0c_pon
-	jp tiro_siguiente		;9249
+	jp tiro_siguiente		;9249   ; al estado siguiente
 tiro_ultimo:		; los 0x30 blancos: 0x93C8 = 0x80 y dos estados mas
 	ld hl,093c8h		;924c   ; espera 0x80
 	ld (hl),080h		;924f
 	ld hl,093c4h		;9251
-	inc (hl)			;9254
+	inc (hl)			;9254   ; + 1, y + 1 en 0x9255: dos estados
 tiro_siguiente:		; 0x93C4 + 1: el estado siguiente
 	ld hl,093c4h		;9255   ; al estado siguiente
 	inc (hl)			;9258
@@ -328,15 +328,15 @@ tiro_cuenta_atras:		; 0x93C8 - 1; a 0, el estado siguiente
 	ld hl,093c8h		;925a   ; cuadros que faltan
 	dec (hl)			;925d
 	ret nz			;925e
-	jp tiro_siguiente		;925f
+	jp tiro_siguiente		;925f   ; a 0: al siguiente
 cifras_disparos:		; HL = 0x93D9, A = 0xB5A2
 	ld hl,093d9h		;9262   ; disparos
 	ld a,(0b5a2h)		;9265
-	jr bcd_a_cifras		;9268
+	jr bcd_a_cifras		;9268   ; a dos cifras
 cifras_aciertos:		; HL = 0x93E1, A = 0x93BC
 	ld hl,093e1h		;926a   ; aciertos
 	ld a,(093bch)		;926d
-	jr bcd_a_cifras		;9270
+	jr bcd_a_cifras		;9270   ; a dos cifras
 cifras_otros:		; HL = 0x93E9, A = 0x93BD
 	ld hl,093e9h		;9272   ; 0x93BD
 	ld a,(093bdh)		;9275
@@ -347,30 +347,30 @@ bcd_a_cifras:		; A (BCD) a dos palabras en (HL): decenas y unidades
 	rra			;927c
 	rra			;927d
 	rra			;927e
-	ld (hl),a			;927f
+	ld (hl),a			;927f   ; (HL) = decenas
 	inc hl			;9280
-	ld (hl),000h		;9281
+	ld (hl),000h		;9281   ; byte alto 0
 	inc hl			;9283
 	ld a,c			;9284   ; unidades
 	and 00fh		;9285
-	ld (hl),a			;9287
+	ld (hl),a			;9287   ; (HL+2) = unidades
 	inc hl			;9288
 	ld (hl),000h		;9289
 	ret			;928b
 cifra_sjis:		; la palabra (HL) = 0x824F (el 0 de Shift-JIS) + cifra; la cifra 0x0A da 0x8040
 	ld a,(hl)			;928c   ; la cifra
 	inc hl			;928d
-	ld b,(hl)			;928e
+	ld b,(hl)			;928e   ; BC = la palabra
 	ld c,a			;928f
 	cp 00ah		;9290   ; 0x0A: 0xFDF1, que suma 0x8040
-	jr nz,cifra_sjis2		;9292
+	jr nz,cifra_sjis2		;9292   ; una cifra: 0x824F + cifra
 	ld bc,0fdf1h		;9294
 cifra_sjis2:		; 0x824F + cifra, guardado al reves en (HL)
 	ex de,hl			;9297
 	ld hl,0824fh		;9298   ; 0x824F es el codigo Shift-JIS del 0
-	add hl,bc			;929b
+	add hl,bc			;929b   ; HL = el codigo
 	ex de,hl			;929c
-	ld (hl),d			;929d
+	ld (hl),d			;929d   ; primero el byte alto
 	dec hl			;929e
 	ld (hl),e			;929f
 	ret			;92a0
@@ -382,16 +382,16 @@ cartel_295:		; el cartel DE en la casilla 0x0295
 cartel:		; dos filas de dos casillas (0x92C3), la segunda 0x20 mas abajo
 	push de			;92a9   ; primera fila
 	push hl			;92aa
-	call cartel_fila		;92ab
+	call cartel_fila		;92ab   ; la primera
 	pop hl			;92ae
 	ld de,00020h		;92af   ; segunda fila
 	add hl,de			;92b2
 	pop de			;92b3
-	inc de			;92b4
+	inc de			;92b4   ; los dibujos siguientes
 	inc de			;92b5
 	push de			;92b6
 	push hl			;92b7
-	call cartel_fila		;92b8
+	call cartel_fila		;92b8   ; la segunda
 	pop hl			;92bb
 	ld de,00020h		;92bc
 	add hl,de			;92bf
@@ -411,7 +411,7 @@ cartel_casilla:		; una casilla (0x4255)
 	pop de			;92ce
 	inc de			;92cf   ; el dibujo siguiente
 	pop bc			;92d0
-	djnz cartel_casilla		;92d1
+	djnz cartel_casilla		;92d1   ; las B
 	ret			;92d3
 tiro_mano:		; 13 pasos de 0x947E y 0x94B6 (0x95A0)
 	ld b,00dh		;92d4   ; 13
@@ -419,14 +419,14 @@ tiro_mano2:		; el paso B de las dos tablas
 	push bc			;92d6
 	ld a,b			;92d7
 	ld hl,0947eh		;92d8   ; 0x947E
-	call dibujo_tabla		;92db
+	call dibujo_tabla		;92db   ; la tabla de 0x947E
 	pop bc			;92de
 	push bc			;92df
 	ld a,b			;92e0
 	ld hl,094b6h		;92e1   ; 0x94B6
-	call dibujo_tabla		;92e4
+	call dibujo_tabla		;92e4   ; y la tabla de 0x94B6
 	pop bc			;92e7
-	djnz tiro_mano2		;92e8
+	djnz tiro_mano2		;92e8   ; B pasos
 	ret			;92ea
 tiro_ronda:		; el dibujo de la ronda 0x93CE (tabla 0x9627, 0x95A0)
 	push af			;92eb
@@ -434,7 +434,7 @@ tiro_ronda:		; el dibujo de la ronda 0x93CE (tabla 0x9627, 0x95A0)
 	push bc			;92ed
 	ld a,(093ceh)		;92ee   ; 0x93CE
 	ld hl,09627h		;92f1
-	call dibujo_tabla		;92f4
+	call dibujo_tabla		;92f4   ; la entrada de la ronda
 	pop bc			;92f7
 	pop de			;92f8
 	pop af			;92f9
@@ -442,7 +442,7 @@ tiro_ronda:		; el dibujo de la ronda 0x93CE (tabla 0x9627, 0x95A0)
 nota_nivel:		; variable 0x1004 = el nivel
 	ld a,(093cah)		;92fb   ; 0x93CA
 	ld de,01004h		;92fe
-	jp 05446h		;9301   ; -> f05 pon_variable
+	jp 05446h		;9301   ; -> f05 pon_variable | 0x1004 = el nivel
 nota_fallos:		; 0x93C3 = 0x19 - 0x93BE; 0x1011 = eso; y 0x01CB = 1 si no hay ningun fallo
 	ld a,(093beh)		;9304   ; 0x19 - 0x93BE
 	ld c,a			;9307
@@ -450,19 +450,19 @@ nota_fallos:		; 0x93C3 = 0x19 - 0x93BE; 0x1011 = eso; y 0x01CB = 1 si no hay nin
 	sub c			;930a
 	ld c,a			;930b
 	and a			;930c
-	ld (093c3h),a		;930d
+	ld (093c3h),a		;930d   ; 0x93C3 = 0x19 - 0x93BE
 	push af			;9310
 	ld a,001h		;9311   ; 0x01CB = 1 si es 0
 	ld de,001cbh		;9313
-	call z,05446h		;9316   ; -> f05 pon_variable
+	call z,05446h		;9316   ; -> f05 pon_variable | 0x01CB = 1
 	pop af			;9319
 	ld de,01011h		;931a
-	jp 05446h		;931d   ; -> f05 pon_variable
+	jp 05446h		;931d   ; -> f05 pon_variable | 0x1011 = 0x93C3
 nota_fallos2:		; variable 0x1012 = 0-5 segun 0x93C3 (0, <3, <8, <0x15, <0x19, 0x19)
 	ld a,(093c3h)		;9320   ; escalones
 	ld c,000h		;9323
 	and a			;9325
-	jr z,nota_fallos3		;9326
+	jr z,nota_fallos3		;9326   ; 0: nota 0
 	inc c			;9328
 	cp 003h		;9329   ; menos de 3
 	jr c,nota_fallos3		;932b
@@ -475,39 +475,39 @@ nota_fallos2:		; variable 0x1012 = 0-5 segun 0x93C3 (0, <3, <8, <0x15, <0x19, 0x
 	inc c			;9337
 	cp 019h		;9338   ; menos de 0x19
 	jr c,nota_fallos3		;933a
-	inc c			;933c
+	inc c			;933c   ; 0x19 o mas: 5
 nota_fallos3:		; 0x1012
 	ld a,c			;933d   ; a la variable
 	ld de,01012h		;933e
-	jp 05446h		;9341   ; -> f05 pon_variable
+	jp 05446h		;9341   ; -> f05 pon_variable | 0x1012 = la nota
 nota_sobran:		; 0x93C1 = disparos - aciertos (BCD); 0x1003 = 0-3 segun eso; 0x0201 = 1 si 0
 	ld a,(093bch)		;9344   ; disparos - aciertos
 	ld c,a			;9347
 	ld a,(0b5a2h)		;9348
 	sub c			;934b
-	daa			;934c
-	ld (093c1h),a		;934d
+	daa			;934c   ; BCD
+	ld (093c1h),a		;934d   ; 0x93C1
 	and a			;9350
 	ld c,000h		;9351   ; escalones: 0, <6, <0x11, el resto
-	jr z,nota_sobran2		;9353
+	jr z,nota_sobran2		;9353   ; 0: nota 0
 	inc c			;9355
 	cp 006h		;9356
 	jr c,nota_sobran2		;9358
 	inc c			;935a
 	cp 011h		;935b
 	jr c,nota_sobran2		;935d
-	inc c			;935f
+	inc c			;935f   ; 0x11 o mas: 3
 nota_sobran2:		; 0x1003 y, si 0, 0x0201 = 1
 	ld a,c			;9360
 	push af			;9361   ; 0x1003
 	ld de,01003h		;9362
-	call 05446h		;9365   ; -> f05 pon_variable
+	call 05446h		;9365   ; -> f05 pon_variable | 0x1003 = la nota
 	pop af			;9368
 	and a			;9369
-	ret nz			;936a
+	ret nz			;936a   ; no es 0: nada mas
 	inc a			;936b
 	ld de,00201h		;936c
-	jp 05446h		;936f   ; -> f05 pon_variable
+	jp 05446h		;936f   ; -> f05 pon_variable | 0x0201 = 1
 nota_final:		; variable 0x1002 = 0-5 segun 0x93BF (y 0x93C1)
 	ld a,(093bfh)		;9372   ; 0x93BF: 4 o mas -> 5
 	cp 004h		;9375
@@ -515,26 +515,26 @@ nota_final:		; variable 0x1002 = 0-5 segun 0x93BF (y 0x93C1)
 	jr nc,nota_final2		;9379
 	dec c			;937b
 	cp 003h		;937c
-	jr z,nota_final2		;937e
+	jr z,nota_final2		;937e   ; 3: 4
 	dec c			;9380
 	cp 002h		;9381
-	jr z,nota_final2		;9383
+	jr z,nota_final2		;9383   ; 2: 3
 	dec c			;9385
 	cp 001h		;9386
-	jr z,nota_final2		;9388
+	jr z,nota_final2		;9388   ; 1: 2
 	dec c			;938a
 	ld a,(093c1h)		;938b   ; 0: segun sobren disparos
 	and a			;938e
-	jr nz,nota_final2		;938f
-	dec c			;9391
+	jr nz,nota_final2		;938f   ; 0 y sobran disparos: 1
+	dec c			;9391   ; 0 y ninguno sobra: 0
 nota_final2:		; 0x1002
 	ld a,c			;9392   ; a la variable
 	ld de,01002h		;9393
-	jp 05446h		;9396   ; -> f05 pon_variable
+	jp 05446h		;9396   ; -> f05 pon_variable | 0x1002 = la nota
 nota_93C2:		; variable 0x01CC = 0x93C2 (lo pone f0C 0x9554)
 	ld a,(093c2h)		;9399   ; 0x93C2
 	ld de,001cch		;939c
-	jp 05446h		;939f   ; -> f05 pon_variable
+	jp 05446h		;939f   ; -> f05 pon_variable | 0x01CC = 0x93C2
 perfecto:		; 0x020C = 1 si 0x93C3 = 0x19, 0x93BF = 5 y 0x93C1 = 5
 	ld a,(093c3h)		;93a2   ; todos los blancos
 	cp 019h		;93a5
@@ -770,10 +770,10 @@ tiro_impactos:		; motor 0x6C59: cada disparo en su ultimo paso (+0x16) contra lo
 tiro_impactos2:		; un disparo
 	ld a,(ix+016h)		;94f4   ; +0x16: el ultimo paso
 	and a			;94f7
-	call nz,tiro_blancos		;94f8
+	call nz,tiro_blancos		;94f8   ; si: el blanco que haya tocado
 	ld de,00018h		;94fb   ; el siguiente
 	add ix,de		;94fe
-	djnz tiro_impactos2		;9500
+	djnz tiro_impactos2		;9500   ; los B
 	ret			;9502
 tiro_blancos:		; los 15 objetos de 0x8E00 con el bit 4 de +0x1D (blanco)
 	ld iy,08e00h		;9503   ; 15 objetos
@@ -781,46 +781,46 @@ tiro_blancos:		; los 15 objetos de 0x8E00 con el bit 4 de +0x1D (blanco)
 tiro_blancos2:		; un objeto
 	push bc			;9509
 	bit 4,(iy+01dh)		;950a   ; blanco?
-	call nz,tiro_toca		;950e
+	call nz,tiro_toca		;950e   ; si: le toca?
 	ld de,00020h		;9511
-	add iy,de		;9514
+	add iy,de		;9514   ; el siguiente objeto
 	pop bc			;9516
 	dec c			;9517
-	jr nz,tiro_blancos2		;9518
+	jr nz,tiro_blancos2		;9518   ; los C
 	ret			;951a
 tiro_toca:		; si el disparo IX cae en la caja del blanco IY (aun sin tocar, bit 3): lo marca, sonido y cuenta
 	bit 3,(iy+01dh)		;951b   ; ya tocado
 	ret nz			;951f
-	ld a,(iy+002h)		;9520   ; caja del blanco en pixeles
+	ld a,(iy+002h)		;9520   ; la caja del blanco en pixeles: Y = (+2 + 1) * 4
 	inc a			;9523
 	add a,a			;9524
 	add a,a			;9525
 	ld l,a			;9526
-	ld a,(iy+001h)		;9527
+	ld a,(iy+001h)		;9527   ; X = +1 * 4
 	add a,a			;952a
 	add a,a			;952b
 	ld h,a			;952c
-	ld a,(iy+004h)		;952d
+	ld a,(iy+004h)		;952d   ; alto = (+4 - 2) * 4
 	dec a			;9530
 	dec a			;9531
 	add a,a			;9532
 	add a,a			;9533
 	ld e,a			;9534
-	ld a,(iy+003h)		;9535
+	ld a,(iy+003h)		;9535   ; ancho = +3 * 4
 	add a,a			;9538
 	add a,a			;9539
 	ld d,a			;953a
-	ld a,e			;953b   ; horizontal
+	ld a,e			;953b   ; VERTICAL: alto del blanco + lo que mide el disparo en Y (+0x14)...
 	add a,(ix+014h)		;953c
 	ld c,a			;953f
-	ld a,e			;9540
+	ld a,e			;9540   ; ...contra el borde de abajo del blanco menos la Y del disparo (+0x12)
 	add a,l			;9541
 	sub (ix+012h)		;9542
 	ld b,a			;9545
 	ld a,c			;9546
 	sub b			;9547
-	ret c			;9548
-	ld a,d			;9549   ; vertical
+	ret c			;9548   ; fuera: no toca
+	ld a,d			;9549   ; HORIZONTAL: igual con el ancho, +0x15 y la X (+0x13)
 	add a,(ix+015h)		;954a
 	ld c,a			;954d
 	ld a,d			;954e
@@ -829,19 +829,19 @@ tiro_toca:		; si el disparo IX cae en la caja del blanco IY (aun sin tocar, bit 
 	ld b,a			;9553
 	ld a,c			;9554
 	sub b			;9555
-	ret c			;9556
+	ret c			;9556   ; fuera: no toca
 	set 3,(iy+01dh)		;9557   ; tocado
-	ld (iy+00dh),001h		;955b
-	ld hl,093bch		;955f   ; aciertos (0x93BC) y fallos (0x93BE); sonido de 0x9939
+	ld (iy+00dh),001h		;955b   ; +0x0D = 1
+	ld hl,093bch		;955f   ; dos contadores: 0x93BC (BCD) y 0x93BE (binario); sonido de 0x9939
 	ld de,093beh		;9562
 	exx			;9565
 	ld hl,09939h		;9566
 	exx			;9569
-	ld c,000h		;956a
+	ld c,000h		;956a   ; C = 0: normal
 	ld a,(iy+007h)		;956c   ; +7 = 5: blanco normal; otro: el distinto (0x93BD, 0x93BF, sonido 0x9BFA)
 	cp 005h		;956f
-	jr z,tiro_cuenta_toque		;9571
-	inc hl			;9573
+	jr z,tiro_cuenta_toque		;9571   ; +7 = 5: los contadores 0x93BC y 0x93BE
+	inc hl			;9573   ; otro: 0x93BD y 0x93BF, y el sonido de 0x9BFA
 	inc de			;9574
 	inc c			;9575
 	exx			;9576
@@ -856,7 +856,7 @@ tiro_cuenta_toque:		; sonido y +1 (BCD) al contador; el distinto pinta su ronda
 	exx			;9582
 	push hl			;9583
 	exx			;9584
-	pop hl			;9585
+	pop hl			;9585   ; HL = el sonido
 	call 0c88ch		;9586   ; -> f04 sonido | peticion de sonido
 	pop iy		;9589
 	pop ix		;958b
@@ -868,26 +868,26 @@ tiro_cuenta_toque:		; sonido y +1 (BCD) al contador; el distinto pinta su ronda
 	daa			;9593
 	ld (hl),a			;9594
 	ex de,hl			;9595
-	inc (hl)			;9596
+	inc (hl)			;9596   ; el segundo contador + 1 (binario)
 	ex de,hl			;9597
 	dec c			;9598
-	ret z			;9599
+	ret z			;9599   ; normal: nada mas
 	ld hl,095bfh		;959a   ; el distinto: dibujo de la ronda (0x95BF)
-	ld a,(093beh)		;959d
+	ld a,(093beh)		;959d   ; A = 0x93BE: la entrada
 dibujo_tabla:		; A = indice de la tabla HL (4 bytes: casilla, dibujos): 2 casillas
 	add a,a			;95a0   ; A * 4
 	add a,a			;95a1
 	call 04173h		;95a2   ; -> f05 suma_hl_a
-	ld c,(hl)			;95a5   ; BC = casilla, DE = dibujos
+	ld c,(hl)			;95a5   ; BC = la casilla
 	inc hl			;95a6
 	ld b,(hl)			;95a7
 	inc hl			;95a8
-	ld e,(hl)			;95a9
+	ld e,(hl)			;95a9   ; DE = los dibujos
 	inc hl			;95aa
 	ld d,(hl)			;95ab
 	push bc			;95ac
 	pop hl			;95ad
-	ld b,002h		;95ae
+	ld b,002h		;95ae   ; 2 casillas
 dibujo_casilla:		; una casilla con 0x4255
 	push bc			;95b0
 	push de			;95b1
@@ -899,7 +899,7 @@ dibujo_casilla:		; una casilla con 0x4255
 	pop de			;95b9
 	inc de			;95ba   ; el dibujo siguiente
 	pop bc			;95bb
-	djnz dibujo_casilla		;95bc
+	djnz dibujo_casilla		;95bc   ; las 2
 	ret			;95be
 
 ; ----------------------------------------------------------------------

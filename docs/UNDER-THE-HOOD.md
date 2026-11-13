@@ -63,7 +63,7 @@ what each one is (and a test checks that none is left unexplained):
 | f44 | 1 | 0x6000 | 4,608 | Konami's debugger, never loaded ([Curiosities](CURIOSITIES.html)) |
 
 In all, 35,104 bytes of code and 27,360 of data inside the modules; 2,194 routines and 18,020 instructions with
-4,412 comments (24.5%), no weak routine (a test keeps watch).
+4,643 comments (25.8%), no weak routine (a test keeps watch).
 
 ## The boot
 

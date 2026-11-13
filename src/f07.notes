@@ -5,7 +5,6 @@
 # variables del guion (0x5446).
 L 0x9000 tiro_cada_cuadro  motor 0x466F: el estado 0x93C4 (B se cuenta hacia atras con djnz)
 C 0x9000 estado 1: empieza
-C 0x9006 la lista de casillas de los blancos (0x945F)
 C 0x900C aciertos y fallos a 0
 C 0x901B 0x93CA = nivel (variable 0x1082 del guion)
 L 0x9027 tiro_estado2  sonido 0x940D, cartel de 0x942F y la mano de dibujos (0x92D4); espera 0x20 cuadros
@@ -128,7 +127,6 @@ C 0x92AF segunda fila
 L 0x92C3 cartel_fila  2 casillas con los dibujos de (DE) (0x4255)
 C 0x92C3 2 casillas
 L 0x92C5 cartel_casilla  una casilla (0x4255)
-C 0x92C9 0x4255: el dibujo A en la casilla HL
 L 0x92D4 tiro_mano  13 pasos de 0x947E y 0x94B6 (0x95A0)
 C 0x92D4 13
 L 0x92D6 tiro_mano2  el paso B de las dos tablas
@@ -170,11 +168,7 @@ L 0x9509 tiro_blancos2  un objeto
 C 0x950A blanco?
 L 0x951B tiro_toca  si el disparo IX cae en la caja del blanco IY (aun sin tocar, bit 3): lo marca, sonido y cuenta
 C 0x951B ya tocado
-C 0x9520 caja del blanco en pixeles
-C 0x953B horizontal
-C 0x9549 vertical
 C 0x9557 tocado
-C 0x955F aciertos (0x93BC) y fallos (0x93BE); sonido de 0x9939
 C 0x956C +7 = 5: blanco normal; otro: el distinto (0x93BD, 0x93BF, sonido 0x9BFA)
 L 0x957B tiro_cuenta_toque  sonido y +1 (BCD) al contador; el distinto pinta su ronda
 C 0x9586 peticion de sonido
@@ -182,7 +176,6 @@ C 0x9590 contador + 1 en BCD
 C 0x959A el distinto: dibujo de la ronda (0x95BF)
 L 0x95A0 dibujo_tabla  A = indice de la tabla HL (4 bytes: casilla, dibujos): 2 casillas
 C 0x95A0 A * 4
-C 0x95A5 BC = casilla, DE = dibujos
 L 0x95B0 dibujo_casilla  una casilla con 0x4255
 C 0x95B4 0x4255
 C 0x92CC la casilla siguiente
@@ -196,6 +189,146 @@ C 0x93AE 0x93C1 = 5
 C 0x93B4 todo: 0x020C = 1
 C 0x95B7 la casilla siguiente
 C 0x95BA el dibujo siguiente
+C 0x9520 la caja del blanco en pixeles: Y = (+2 + 1) * 4
+C 0x9527 X = +1 * 4
+C 0x952D alto = (+4 - 2) * 4
+C 0x9535 ancho = +3 * 4
+C 0x953B VERTICAL: alto del blanco + lo que mide el disparo en Y (+0x14)...
+C 0x9540 ...contra el borde de abajo del blanco menos la Y del disparo (+0x12)
+C 0x9548 fuera: no toca
+C 0x9549 HORIZONTAL: igual con el ancho, +0x15 y la X (+0x13)
+C 0x9556 fuera: no toca
+C 0x9003 B = el estado; cada djnz pasa al siguiente
+C 0x9006 0x93C6 = el puntero de la lista
+C 0x9012 0x93BE
+C 0x9015 0x93CB
+C 0x9018 0x93CD
+C 0x9024 al estado 2
+C 0x9027 no: estado 3
+C 0x902F el cartel de 0x942F, en sus dos sitios (0x9281 y 0x9295)
+C 0x903B la mano (0x92D4)
+C 0x9043 al estado 3
+C 0x904B no: estado 5
+C 0x9052 al estado 5
+C 0x9055 no: estado 6
+C 0x905D el cartel de 0x9435
+C 0x906D y 8 cuadros
+C 0x907A estado 7 (B llega a 1)
+C 0x907B no: estado 8 (la espera)
+C 0x9083 0x30 blancos: se acaba
+C 0x9087 el 0
+C 0x908B el 6
+C 0x908F el 0x12
+C 0x9093 el 0x18
+C 0x9097 no es ninguno: sigue
+C 0x90A3 de 0 a 4
+C 0x90A5 5-7 -> 2-4
+C 0x90B2 E = el tiempo del nivel A (0x4144)
+C 0x90B8 C = la casilla
+C 0x90BA el puntero a la siguiente
+C 0x90BE + 0x10
+C 0x90CA B = la mascara
+C 0x90CC R / 4, con la mascara
+C 0x90D3 tiempo - azar
+C 0x90D4 0: el minimo
+C 0x90D6 (y si es negativo tambien sigue: el jr nc salta a la linea siguiente)
+C 0x90E2 este blanco es el distinto?
+C 0x90E9 si: el dibujo 0x26
+C 0x90EE 0x93CE + 1: la ronda
+C 0x90EF y su dibujo
+C 0x9104 libre: a ponerlo
+C 0x9107 la siguiente casilla, hasta la 9
+C 0x910B y vuelta a la 1
+C 0x9110 HL = la casilla
+C 0x9111 A = el dibujo del blanco
+C 0x9115 al estado 8
+C 0x911D CF = libre
+C 0x912A C = la casilla
+C 0x9135 no: estado 9
+C 0x913B quedan cuadros
+C 0x9140 al 7: otro blanco
+C 0x9146 no: estado 0x0B
+C 0x914B en sus dos sitios
+C 0x9159 al estado siguiente
+C 0x9161 no: estado 0x0D
+C 0x9170 al siguiente
+C 0x9178 no: estado 0x0F
+C 0x9188 espera 8
+C 0x9195 no: estado 0x11
+C 0x91A0 la segunda cifra
+C 0x91B3 espera 8
+C 0x91C0 no: estado 0x13
+C 0x91CB la segunda cifra
+C 0x91E0 espera 8
+C 0x91EB no: estado 0x15
+C 0x91F6 la segunda
+C 0x9209 espera 0x20
+C 0x9216 no: el ultimo estado
+C 0x921B fallos
+C 0x9221 disparos sobrantes
+C 0x9224 la nota
+C 0x922A el perfecto
+C 0x9238 y el motor recoge la mira
+C 0x9249 al estado siguiente
+C 0x9254 + 1, y + 1 en 0x9255: dos estados
+C 0x925F a 0: al siguiente
+C 0x9268 a dos cifras
+C 0x9270 a dos cifras
+C 0x927F (HL) = decenas
+C 0x9281 byte alto 0
+C 0x9287 (HL+2) = unidades
+C 0x928E BC = la palabra
+C 0x9292 una cifra: 0x824F + cifra
+C 0x929B HL = el codigo
+C 0x929D primero el byte alto
+C 0x92AB la primera
+C 0x92B4 los dibujos siguientes
+C 0x92B8 la segunda
+C 0x92C9 0x4255: el dibujo A en la casilla HL
+C 0x92D1 las B
+C 0x92E4 y la tabla de 0x94B6
+C 0x92E8 B pasos
+C 0x92F4 la entrada de la ronda
+C 0x9301 0x1004 = el nivel
+C 0x930D 0x93C3 = 0x19 - 0x93BE
+C 0x9316 0x01CB = 1
+C 0x931D 0x1011 = 0x93C3
+C 0x9326 0: nota 0
+C 0x933C 0x19 o mas: 5
+C 0x9341 0x1012 = la nota
+C 0x934C BCD
+C 0x934D 0x93C1
+C 0x9353 0: nota 0
+C 0x935F 0x11 o mas: 3
+C 0x9365 0x1003 = la nota
+C 0x936A no es 0: nada mas
+C 0x936F 0x0201 = 1
+C 0x937E 3: 4
+C 0x9383 2: 3
+C 0x9388 1: 2
+C 0x938F 0 y sobran disparos: 1
+C 0x9391 0 y ninguno sobra: 0
+C 0x9396 0x1002 = la nota
+C 0x939F 0x01CC = 0x93C2
+C 0x94F8 si: el blanco que haya tocado
+C 0x9500 los B
+C 0x950E si: le toca?
+C 0x9514 el siguiente objeto
+C 0x9518 los C
+C 0x955B +0x0D = 1
+C 0x956A C = 0: normal
+C 0x9585 HL = el sonido
+C 0x9596 el segundo contador + 1 (binario)
+C 0x9599 normal: nada mas
+C 0x959D A = 0x93BE: la entrada
+C 0x95A5 BC = la casilla
+C 0x95A9 DE = los dibujos
+C 0x95AE 2 casillas
+C 0x95BC las 2
+C 0x92DB la tabla de 0x947E
+C 0x955F dos contadores: 0x93BC (BCD) y 0x93BE (binario); sonido de 0x9939
+C 0x9571 +7 = 5: los contadores 0x93BC y 0x93BE
+C 0x9573 otro: 0x93BD y 0x93BF, y el sonido de 0x9BFA
 # --- explica.py: lo que se sabe medido de cada tramo sin nombre (no editar a mano) ---
 D 0x9131 0x9135 leido_9131  lo nombran f07@90C4 (4 bytes)
 D 0x93BC 0x93BD leido_93BC  lo nombran f07@900F, f07@926D, f07@9344, f07@955F (1 bytes)
