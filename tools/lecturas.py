@@ -14,7 +14,7 @@ import sys
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 os.chdir(RAIZ)
-LEE = {"0c356h", "0c36ah", "0c373h", "0c381h", "l6a8eh", "06a8eh"}
+LEE = {"0c356h", "0c36ah", "0c373h", "0c381h", "l6a8eh", "06a8eh", "l_6a8e", "l_c36a", "l_c356", "l_c373", "l_c381", "l_c553", "0c553h"}
 
 
 def lista(m, b, org):
@@ -43,9 +43,10 @@ def lista(m, b, org):
 def main():
     mods = [l.split() for l in sys.argv[1:]] if len(sys.argv) > 1 else None
     sys.path.insert(0, "tools")
-    import cruce
-    for m, (b, org, g) in cruce.MODULOS.items():
-        ins = lista(m, b, org)
+    from modulos import MODULOS
+    for m, v in MODULOS.items():
+        org = v[3]
+        ins = lista(m, "work/%s.bin" % m, org)
         for i, (t, a) in enumerate(ins):
             if a is None:
                 continue
