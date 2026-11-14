@@ -253,3 +253,17 @@ class Musica(unittest.TestCase):
         # sin leer: los 0xFF de fin de canal que van detras de un salto atras, y un tramo de 29
         # bytes de 2_3EF0 detras de una llamada (0xF9) de la que no se vuelve
         self.assertEqual(raros, {"2_3EF0": (493, 521)})
+
+    def test_cada_mp3_dura_lo_que_su_medida(self):
+        """docs/musica: el MP3 de cada musica dura sus cuadros medidos (+ 8 s de fundido si vuelve
+        a empezar). La 1_2321 se publico con 15,6 s de 43,6 por una vuelta falsa (2026-11-14)."""
+        import musica_web
+        ms = musica_web.medidas()
+        if not ms:
+            self.skipTest("falta tools/musicas.py mide")
+        for x in ms:
+            if not musica_web.es_musica(x):
+                continue
+            ruta = os.path.join(RAIZ, "docs", "musica", musica_web.nombre(x))
+            cuadros = x["cuadros"] + (480 if x["vuelta"] is not None else 0)
+            self.assertAlmostEqual(os.path.getsize(ruta) / 8000, cuadros / 60, delta=1.0, msg=ruta)

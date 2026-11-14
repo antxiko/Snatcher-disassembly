@@ -33,7 +33,7 @@ Las m&uacute;sicas est&aacute;n en los ficheros 3E, 3F y 40, uno por disco: regi
 | Disco 2, 0x36DC | 2 | 803 | entrada de 0:25 y bucle de 0:08 | <audio controls preload="none" src="../musica/d2_36DC.mp3"></audio> |
 | Disco 2, 0x3A01 | 2 | 712 | entrada de 0:42 y bucle de 0:42 | <audio controls preload="none" src="../musica/d2_3A01.mp3"></audio> |
 | Disco 2, 0x3CCB | 2 | 547 | entrada de 0:25 y bucle de 0:51 | <audio controls preload="none" src="../musica/d2_3CCB.mp3"></audio> |
-| Disco 2, 0x3EF0 | 2 | 1565 | entrada de 2:58 y bucle de 0:38 | <audio controls preload="none" src="../musica/d2_3EF0.mp3"></audio> |
+| Disco 2, 0x3EF0 | 2 | 1565 | no se repite en 4 minutos (aqu&iacute;, 4 minutos y fundido) | <audio controls preload="none" src="../musica/d2_3EF0.mp3"></audio> |
 | Disco 2, 0x450F | 2 | 1377 | entrada de 0:54 y bucle de 1:48 | <audio controls preload="none" src="../musica/d2_450F.mp3"></audio> |
 | Disco 2, 0x4A72 | 2 | 235 | no se repite en 4 minutos (aqu&iacute;, 4 minutos y fundido) | <audio controls preload="none" src="../musica/d2_4A72.mp3"></audio> |
 | Disco 2, 0x4B5F | 2 | 168 | no se repite en 4 minutos (aqu&iacute;, 4 minutos y fundido) | <audio controls preload="none" src="../musica/d2_4B5F.mp3"></audio> |

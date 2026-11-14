@@ -13,7 +13,8 @@ Lo que se sabe del controlador (listado de f0D) y se usa aqui:
   (desde 0x9DD9, 0x3D bytes cada uno) escriben en el PSG por la BIOS (WRTPSG) y en el SCC+
   (0xB800-0xB8AF con el banco 0x80 en 0xA000: 5 ondas de 32 bytes, periodos, volumenes y canales).
 - Un canal acaba con el byte 0xFF; las musicas vuelven atras con las ordenes 0xFB/0xFC. La vuelta se
-  halla como en el resto de la serie: el cuadro en el que el estado de los 8 canales se repite.
+  halla como en el resto de la serie: el cuadro en el que el estado de los 8 canales se repite
+  (entero, contadores de repeticion incluidos).
 
 Uso: python3 tools/musicas.py lista | mide | mp3 [disco pos ...]
 """
@@ -94,10 +95,10 @@ def toca(datos, numero, maximo=60 * 240):
         estado = bytes(s.scc[o:o + (b - a)])
         if not any(estado[k * 0x3D] for k in range(8)):      # ningun canal en marcha
             return cuadros, None, True
-        e = bytearray(estado)
-        for k in range(8):                      # los contadores de vueltas (0xFB +5, 0xFC +6) no cierran el bucle
-            e[k * 0x3D + 5] = e[k * 0x3D + 6] = 0
-        h = hashlib.sha1(bytes(e)).digest()
+        # El estado ENTERO, con los contadores de las repeticiones (0xFB +5, 0xFC +6): sin ellos una
+        # repeticion a medias parece la vuelta (2026-11-14: la 1_2321 se cortaba en 457 cuadros y el
+        # controlador no llegaba a leer 417 de sus 925 bytes; con ellos, 2137 y la lee entera).
+        h = hashlib.sha1(estado).digest()
         if h in vistos:
             return cuadros, vistos[h], False
         vistos[h] = n + 1

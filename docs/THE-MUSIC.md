@@ -33,7 +33,7 @@ The tunes are in files 3E, 3F and 40, one per disk: records with a two-byte leng
 | Disk 2, 0x36DC | 2 | 803 | a 0:25 intro and a 0:08 loop | <audio controls preload="none" src="musica/d2_36DC.mp3"></audio> |
 | Disk 2, 0x3A01 | 2 | 712 | a 0:42 intro and a 0:42 loop | <audio controls preload="none" src="musica/d2_3A01.mp3"></audio> |
 | Disk 2, 0x3CCB | 2 | 547 | a 0:25 intro and a 0:51 loop | <audio controls preload="none" src="musica/d2_3CCB.mp3"></audio> |
-| Disk 2, 0x3EF0 | 2 | 1565 | a 2:58 intro and a 0:38 loop | <audio controls preload="none" src="musica/d2_3EF0.mp3"></audio> |
+| Disk 2, 0x3EF0 | 2 | 1565 | does not repeat within 4 minutes (here, 4 minutes and a fade) | <audio controls preload="none" src="musica/d2_3EF0.mp3"></audio> |
 | Disk 2, 0x450F | 2 | 1377 | a 0:54 intro and a 1:48 loop | <audio controls preload="none" src="musica/d2_450F.mp3"></audio> |
 | Disk 2, 0x4A72 | 2 | 235 | does not repeat within 4 minutes (here, 4 minutes and a fade) | <audio controls preload="none" src="musica/d2_4A72.mp3"></audio> |
 | Disk 2, 0x4B5F | 2 | 168 | does not repeat within 4 minutes (here, 4 minutes and a fade) | <audio controls preload="none" src="musica/d2_4B5F.mp3"></audio> |

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """La pagina de la MUSICA (docs/THE-MUSIC.md y docs/es/LA-MUSICA.md) y sus MP3 (docs/musica/).
 
-Las medidas salen de tools/musicas.py (work/musicas_*.json y, para las que se midieron otra vez sin
-los contadores de vueltas, work/remide_*.json). Se publican las MUSICAS: las que vuelven a empezar
+Las medidas salen de tools/musicas.py (work/musicas_*.json, con la vuelta medida con el estado entero de
+los canales). Se publican las MUSICAS: las que vuelven a empezar
 con un bucle de 5 s o mas y las que acaban despues de 10 s o mas; lo demas son efectos.
 
 Uso: python3 tools/musica_web.py [mp3]   (con mp3, vuelve a sintetizar los MP3)
@@ -24,9 +24,6 @@ HZ = 60
 def medidas():
     m = {}
     for p in sorted(glob.glob(os.path.join(RAIZ, "work", "musicas_*.json"))):
-        for x in json.load(open(p)):
-            m[(x["disco"], x["pos"])] = x
-    for p in sorted(glob.glob(os.path.join(RAIZ, "work", "remide_*.json"))):
         for x in json.load(open(p)):
             m[(x["disco"], x["pos"])] = x
     return [m[k] for k in sorted(m)]
