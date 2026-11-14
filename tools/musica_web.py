@@ -47,9 +47,14 @@ def seg(c, idioma):
 
 
 def pagina(idioma, ms):
+    """Una pieza por bloque: su titulo, una linea (discos, bytes, como dura) y el reproductor a todo
+    lo ancho, fuera de tablas (dentro de una celda el navegador lo aplasta y no se puede tocar),
+    con ?v= el sha1 del MP3 para que no se quede el viejo en la cache."""
+    import hashlib
     t = MUSICA_TXT[idioma]
     pre = "musica/" if idioma == "en" else "../musica/"
-    L = ["# " + t["titulo"], "", t["intro"], "", "| %s |" % " | ".join(t["columnas"]), "|---|---|---|---|---|"]
+    c = t["columnas"]
+    L = ["# " + t["titulo"], "", t["intro"], ""]
     for x in ms:
         if not es_musica(x):
             continue
@@ -59,12 +64,15 @@ def pagina(idioma, ms):
             como = t["sin_vuelta"]
         else:
             como = t["vuelve"] % (seg(x["vuelta"], idioma), seg(x["cuadros"] - x["vuelta"], idioma))
-        L.append("| %s | %s | %s | %s | <audio controls preload=\"none\" src=\"%s%s\"></audio> |" % (
-            t["pieza"] % (x["disco"], x["pos"]), ", ".join(str(d) for d in x["discos"]), "%d" % x["largo"], como,
-            pre, nombre(x)))
+        mp3 = os.path.join(RAIZ, "docs", "musica", nombre(x))
+        v = hashlib.sha1(open(mp3, "rb").read()).hexdigest()[:8] if os.path.exists(mp3) else ""
+        L += ["## " + t["pieza"] % (x["disco"], x["pos"]), "",
+              "%s: %s &middot; %s: %d &middot; %s" % (c[1], ", ".join(str(d) for d in x["discos"]),
+                                                      c[2], x["largo"], como), "",
+              '<audio controls preload="none" src="%s%s?v=%s"></audio>' % (pre, nombre(x), v), ""]
     ef = [x for x in ms if not es_musica(x)]
     L += ["", t["efectos"] % ", ".join(t["pieza"] % (x["disco"], x["pos"]) for x in ef), "", t["como"], ""]
-    return "\n".join(L) + "\n"
+    return chr(10).join(L) + chr(10)
 
 
 def main():

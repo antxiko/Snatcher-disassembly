@@ -118,8 +118,8 @@ class LasPaginas(unittest.TestCase):
                     self.assertNotIn(os.path.basename(im), DIBUJOS_FUERA)
 
     def test_cada_musica_nombrada_existe_y_todas_se_usan(self):
-        a = re.findall(r'src="musica/([^"]+)"', lee(os.path.join(DOCS, "THE-MUSIC.md")))
-        b = re.findall(r'src="\.\./musica/([^"]+)"', lee(os.path.join(DOCS, "es", "LA-MUSICA.md")))
+        a = re.findall(r'src="musica/([^"?]+)', lee(os.path.join(DOCS, "THE-MUSIC.md")))
+        b = re.findall(r'src="\.\./musica/([^"?]+)', lee(os.path.join(DOCS, "es", "LA-MUSICA.md")))
         self.assertEqual(a, b)
         self.assertEqual(sorted(a), sorted(os.listdir(os.path.join(DOCS, "musica"))))
         self.assertEqual(len(a), 45)
