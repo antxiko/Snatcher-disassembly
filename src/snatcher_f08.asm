@@ -477,7 +477,7 @@ orden_escena_17:		; como la 0x0B, 0xB5AA = 1 y 0x5982
 	ld a,001h		;738d   ; 0xB5AA = 1
 	ld (0b5aah),a		;738f
 	call objetos_capa		;7392   ; la capa
-	call 05982h		;7395   ; -> f05 copia_40_0 | 0x5982
+	call 05982h		;7395   ; -> f05 copia_y0_a_y40 | 0x5982
 	pop hl			;7398
 	ret			;7399
 orden_escena_18:		; borra el recuadro (0x7429) con 0xB5D6 = 1

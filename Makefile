@@ -46,8 +46,17 @@ ficheros:
 	python3 tools/disco.py corta $(WORK)/f
 
 # El trazado de todos los modulos a la vez (cada uno da entradas a los otros).
-trace:
+# cruce.py corta antes los modulos de los discos (tools/modulos.py corta): de ahi
+# salen work/*.bin y work/*.trace.json, que es lo que piden los listados. Sin esta
+# regla, `make` desde un clon limpio paraba sin saber hacer work/f00.trace.json
+# (lo encontro FX, 2026-11).
+trace: $(WORK)/.trazado
+$(WORK)/.trazado: tools/cruce.py tools/modulos.py tools/z80trace.py tools/disco.py \
+                  $(wildcard $(SRC)/*.nocode) $(wildcard $(SRC)/*.entries) \
+                  snatcher1.dsk snatcher2.dsk snatcher3.dsk
 	python3 tools/cruce.py
+	@touch $@
+$(foreach m,$(MODULOS),$(WORK)/$(m).trace.json $(WORK)/$(m).bin): $(WORK)/.trazado ;
 
 huecos:
 	@python3 tools/huecos.py --min 4
@@ -87,7 +96,7 @@ test:
 	@python3 -m unittest discover -s tests -v
 
 clean:
-	rm -f $(WORK)/*.trace.json $(WORK)/*.blocks $(WORK)/*.out.bin $(WORK)/verify_*.log \
+	rm -f $(WORK)/.trazado $(WORK)/*.trace.json $(WORK)/*.blocks $(WORK)/*.out.bin $(WORK)/verify_*.log \
 	      $(WORK)/reensamblado*.dsk $(WORK)/pasmo.err
 
 # LA WEB. Los dibujos los pinta el motor ejecutado desde los discos (tools/dibujos.py, uno por
