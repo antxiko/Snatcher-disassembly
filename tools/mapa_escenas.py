@@ -60,7 +60,7 @@ def mapa():
         quien, frase = "", ""
         for p in n["paginas"]:
             t = tx.get(((0x11 if p & 1 else 0x0E) + d - 1, p))
-            if t:
+            if t and limpia(t):          # las paginas de control (FF3B, FF3C) no tienen frase
                 quien, frase = titulo(limpia(t))
                 break
         png = next((dib[(d, p)] for p in n["dibujos"] if dib.get((d, p))), None)

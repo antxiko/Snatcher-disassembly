@@ -1,7 +1,8 @@
 # Fichero 0x13 (disco 3): paginas de texto, una por bloque; [posicion] = desplazamiento
 # en el fichero (el que pone el guion). Sale de tools/texto.py; hasta 0xF000.
 
-[00001] [pausa 00][メタルギア]「『ＱＵＥＥＮ』病院です」
+[00001] [pausa 00][el guion no lee esto: entra en 00003]
+[00003] [メタルギア]「『ＱＵＥＥＮ』病院です」
 [00021] [メタルギア]「『ＱＵＥＥＮ』病院に着きました」
 [00047] [ランダム]「ここが『ＱＵＥＥＮ』病院か？」[ギリアン]「ランダム、いいのか？今回は危険だぞ[FF30 0001]・・・・生還できるかどうか、万に一つだ」[FF31]
 [000BF] [ランダム]「それだけバウンティ料をはずんでもらうさ」[ギリアン]「・・・もの好きな奴だ、全く」[メタルギア]「[ギリアン]、早く捜査をはじめましょう」

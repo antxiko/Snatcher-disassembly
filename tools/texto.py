@@ -122,10 +122,34 @@ def fin_medido(b, o):
     return None
 
 
-def paginas(b, o, fin):
-    """[(posicion, texto)] de las paginas desde o hasta fin."""
+def apuntadas():
+    """{fichero: posiciones} a las que el guion manda leer una pagina (orden 0x57), escena a
+    escena y menu a menu como el motor (tools/guion.py)."""
+    import guion
+    gr = guion.grafo()
+    r = {f: set() for f in INICIO}
+    for k, n in gr.items():
+        d = int(k.split(":")[0]) - 1
+        for p in n.get("paginas", []):
+            r[(0x11 if p & 1 else 0x0E) + d].add(p)
+        for m in n.get("menus", []):
+            for x in guion.menu(d, m):
+                if isinstance(x, list) and x[0] == 0x57 and x[1]:
+                    q = x[1][0]
+                    r[(0x11 if q & 1 else 0x0E) + d].add(q)
+    return r
+
+
+def paginas(b, o, fin, entradas=()):
+    """[(posicion, texto)] de las paginas desde o hasta fin. Si el guion entra en mitad de una
+    (entradas), se corta ahi: lo de delante sale aparte, marcado como que el guion no lo lee.
+    Pasa en 0E/0F/10 0x0002 y 0x0018 (paginas de control), 12/13 0x0003 (delante, una pausa 0x0000)
+    y 12 0x6639 (delante, la palabra 0x6639). Lo encontro FX (2026-11) al traducir el juego."""
     out, cur, ini = [], [], o
     for i, cl, v, ps in palabras(b[:fin], o):
+        if i in entradas and i != ini:
+            out.append((ini, "".join(cur) + "[el guion no lee esto: entra en %05X]" % i))
+            cur, ini = [], i
         t = legible(cl, v, ps)
         if cl == "ff" and v in (0x2B, 0xFF):
             out.append((ini, "".join(cur) + ("" if v == 0x2B else "[FFFF]")))
@@ -156,11 +180,13 @@ def main(argv):
         os.makedirs(argv[1], exist_ok=True)
         for f in INICIO:
             fin = FIN.get(f, len(fs[f]))
+            if f == 0x0E:
+                entra = apuntadas()
             with open(os.path.join(argv[1], "f%02X.txt" % f), "w", encoding="utf-8", newline="\n") as o:
                 o.write("# Fichero 0x%02X (disco %d): paginas de texto, una por bloque; [posicion] = desplazamiento\n"
                         "# en el fichero (el que pone el guion). Sale de tools/texto.py; hasta 0x%X.\n\n"
                         % (f, (f - 0x0E) % 3 + 1, fin))
-                for p, t in paginas(fs[f], INICIO[f], fin):
+                for p, t in paginas(fs[f], INICIO[f], fin, entra[f]):
                     o.write("[%05X] %s\n" % (p, t.replace("\n", "\n        ")))
         return
     f = int(argv[0], 16)
