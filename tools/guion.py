@@ -10,7 +10,8 @@ Lo que se sabe del motor (f05) y se usa aqui:
   posicion es el desplazamiento en bytes). La cabecera del fichero (0x40 bytes) da 11 entradas.
 - 0x60 p: la escena siguiente = p (f05 0x4D1E, a 0xB540).
 - 0x65 p / 0x73 n p: el dibujo = registro p del fichero 14 + disco (0x4E0E -> 0xB536 -> f08).
-- 0x5F p / 0x6E p: el menu = registro p del fichero 1A + disco (0x500 bytes, f05 0x72DA).
+- 0x5F p / 0x6E p: el menu = registro p del fichero 1A + disco (0x500 bytes, f05 0x72DA); p = 1
+  no es un registro: quita el menu de la pantalla (f05 0x4645).
 - 0x57 p: una pagina: p par, fichero 0E + disco; impar, 11 + disco (f05 0x44EA), 0x400 bytes.
 - 0x78 n: el disco que hace falta (0xFF = el mismo), f05 0x4D79.
 - En los menus, el texto que va delante de las ordenes es el nombre de la opcion; 0x25 separa
@@ -52,7 +53,19 @@ def letra(x):
 PARAMS = {0x09: 0, 0x50: 1, 0x51: 2, 0x52: 2, 0x57: 1, 0x58: 1, 0x59: 1, 0x5A: 1, 0x5F: 1, 0x60: 1,
           0x65: 1, 0x6C: 1, 0x6E: 1, 0x73: 2, 0x75: 1, 0x76: 1, 0x78: 1, 0x7B: 2, 0x7C: 1, 0x7E: 1,
           0x06: 0, 0x0F: 0, 0x10: 0, 0x13: 0, 0x20: 0, 0x21: 0, 0x22: 0, 0x25: 0, 0x26: 0, 0x44: 0,
-          0x61: 0, 0x64: 0, 0x69: 0, 0x00: 0}
+          0x61: 0, 0x64: 0, 0x69: 0, 0x00: 0,
+          # 0x33 y 0x3D (orden_33, f04 0xC75A) acaban en orden_musica (0xC983): una palabra, y
+          # otra mas si la primera es 0xEExx sin ser 0xEEFF (canal y musica). Las cuenta
+          # VARIABLES. Faltaban: lo encontro FX (2026-11) al traducir el juego.
+          0x33: 1, 0x3D: 1}
+VARIABLES = (0x33, 0x3D)
+# Ordenes con una LISTA de palabras que acaba en la orden siguiente (cualquier 0xFFxx: el motor
+# solo mira el byte alto): 0x23, las musicas a cargar (f04 0xC79E -> f0D carga_lista 0x8018), y
+# 0x7F, la precarga (f04 0xCA79, fin en 0xCAB4; 0xFExx = tipo, lo demas posiciones). Sus palabras
+# son posiciones y muchas caen en el rango de las letras (0x8E51...): se toman todas como
+# parametros. Antes salian como texto ("参?ф") y el analizador se descuadraba hasta dar un menu
+# en la posicion 0x0001, que no existe (lo encontro FX, 2026-11).
+LISTAS = (0x23, 0x7F)
 
 
 def fichas(f, o, largo, corta=True):
@@ -69,6 +82,11 @@ def fichas(f, o, largo, corta=True):
         if faltan:
             out[-1][1].append(x)
             faltan -= 1
+            if out[-1][0] in (0x33, 0x3D) and len(out[-1][1]) == 1 and x >> 8 == 0xEE and x != 0xEEFF:
+                faltan = 1                               # 0xEExx: el canal; detras va la musica
+            continue
+        if x >> 8 != 0xFF and out and isinstance(out[-1], list) and out[-1][0] in LISTAS:
+            out[-1][1].append(x)
             continue
         if x >> 8 == 0xFF:
             if txt:
@@ -133,7 +151,9 @@ def saltos(fs, con_etiqueta=False):
             r["dibujos"].append(p[0])
         elif op == 0x73 and len(p) >= 2:
             r["dibujos"].append(p[1])
-        elif op in (0x5F, 0x6E) and p:
+        elif op in (0x5F, 0x6E) and p and p[0] != 1:
+            # el menu 1 no es un registro: el motor no lee nada, borra el menu de la pantalla
+            # (f05 guion_1a 0x4645, uno 0x4669 -> menu_borra 0x48D3). FF5F 0001 = quita el menu.
             r["menus"].append(p[0])
         elif op == 0x57 and p:
             r["paginas"].append(p[0])
