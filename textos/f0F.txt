@@ -874,11 +874,4 @@
 [0B2A2] [メタルギア]「今更、おじけづいてもしょうがないですよ！」
 [0B2D2] [メタルギア]「さぁ、スナッチャ－の本拠地へ向いましょう！」
 [0B304] [メタルギア]「[ギリアン]！そんな時間はありません。クィ－ン病院へ直行しましょう」
-[0B344] [FFFF]
-[0B346] [FFFE]{8300}使う[FF57]c)
-        [FF0F][FF00][FFFF]
-[0B35A] [FF44]見る[FF05]壁[FF57][[FF58][pausa D7]
-        前方[FF09][FF50][pausa D8]ﾟ{01E1}[pausa DA][FF21][FF75]][FF6C][pausa 64][FF75]][FF64][FF33 EF02][FF60]{1AE0}[FF22][FF57][?[FF13][FF0F]調べる[FF05]天井[FF08][pausa 00][FF57][ﾗ[FF58][pausa D8]
-        [FF20][FF57]{62E9}[FF12]
-        地面[FF08][pausa 00][FF57]{5C95}[FF58][pausa D9][FF20][FF57]bS[FF58]{01E1}[FF20][FF57]bﾅ[FF12]
-        [FF09][FF50][pausa D7][FF21]傷[FF57][Y[FF09][FF50]{01E1}[FF21][FF09]
+[0B344] [no es texto: fin de fichero FFFF FFFE y restos de otra version, hasta 0B400]

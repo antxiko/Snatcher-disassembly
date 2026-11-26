@@ -140,13 +140,71 @@ def apuntadas():
     return r
 
 
+def _tiene_texto(x):
+    """Lleva letras japonesas y nada de lo que no es texto ({xxxx}, FFFE, pausa FF)."""
+    jp = sum(1 for c in x if 0x3040 <= ord(c) <= 0x30FF or 0x4E00 <= ord(c) <= 0x9FFF)
+    return jp > 0 and "{" not in x and "[FFFE]" not in x and "[pausa FF]" not in x
+
+
+def restos(b, o, fin):
+    """[(ini, fin)] de los trozos que no son texto: cada FFFF FFFE -la marca de fin de fichero
+    de la herramienta con la que se escribieron los textos- y lo que queda detras de otra
+    version del fichero (pausas, trozos de guion de menu, el final de una pagina repetida) hasta
+    la primera pagina con texto. (Detras de las marcas de 13, 50 de las 54 paginas con texto son
+    copias exactas de paginas de antes; no se sabe si el motor llega a ellas: se dejan.)
+    Medido: 0E 0x66BE (un trozo de guion de menu hasta 0x6802), 13 0xD83B, 0xE579 y 0xE65D, y al
+    final de 0F y 12 (en 10 y 11 la marca cae detras de FIN). Lo encontro FX (2026-11)."""
+    marcas = [i for i in range(o, len(b) - 3, 2) if b[i:i + 4] == bytes([0xFF, 0xFF, 0xFE, 0xFF])]
+    if not marcas:
+        return []
+    vistas, out = set(), []
+    todas = _paginas_crudas(b, o, len(b))
+    for m in marcas:
+        if m >= fin:
+            continue
+        hasta = fin
+        for p, x in todas:
+            if p <= m:
+                vistas.add(x)
+                continue
+            if p > m + 2 and _tiene_texto(x):
+                hasta = min(p, fin)
+                break
+        out.append((m, hasta))
+    return out
+
+
+def _paginas_crudas(b, o, fin):
+    out, cur, ini = [], [], o
+    for i, cl, v, ps in palabras(b[:fin], o):
+        if cl == "ff" and v in (0x2B, 0xFF):
+            out.append((ini, "".join(cur)))
+            cur, ini = [], i + 2
+        else:
+            cur.append(legible(cl, v, ps))
+    return out
+
+
 def paginas(b, o, fin, entradas=()):
     """[(posicion, texto)] de las paginas desde o hasta fin. Si el guion entra en mitad de una
     (entradas), se corta ahi: lo de delante sale aparte, marcado como que el guion no lo lee.
     Pasa en 0E/0F/10 0x0002 y 0x0018 (paginas de control), 12/13 0x0003 (delante, una pausa 0x0000)
     y 12 0x6639 (delante, la palabra 0x6639). Lo encontro FX (2026-11) al traducir el juego."""
     out, cur, ini = [], [], o
+    salta = {a: z for a, z in restos(b, o, fin)}
+    hasta = None
     for i, cl, v, ps in palabras(b[:fin], o):
+        if hasta is not None:
+            if i < hasta:
+                continue
+            cur, ini, hasta = [], i, None
+        if i in salta:
+            if cur:
+                out.append((ini, "".join(cur)))
+            out.append((i, "[no es texto: fin de fichero FFFF FFFE y restos de otra version, hasta %05X]"
+                        % salta[i]))
+            cur, hasta = [], salta[i]
+            continue
         if i in entradas and i != ini:
             out.append((ini, "".join(cur) + "[el guion no lee esto: entra en %05X]" % i))
             cur, ini = [], i

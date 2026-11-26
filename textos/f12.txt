@@ -983,6 +983,4 @@
 [0FB25] [FF3B B5EA 001C][FF3B B5E2 0018][FF3B B5E4 0064]
         
         疑い、全ての闘争はそこからはじまる
-[0FB5F] [FFFF]
-[0FB61] [FFFE][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00]{8878}[pausa FF][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00] x[FF88][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00] 
-        	[pausa 01][pausa 00][pausa 01][pausa 00][pausa 00][pausa 00][pausa 00][pausa 00][FF00][FFFF]
+[0FB5F] [no es texto: fin de fichero FFFF FFFE y restos de otra version, hasta 0FBDD]

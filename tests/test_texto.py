@@ -37,6 +37,24 @@ class LasPaginas(unittest.TestCase):
     def test_cunningham_sin_nada_delante(self):
         self.assertTrue(paginas_de(0x12)[0x6639].startswith("[局長]"))
 
+    def test_los_restos_marcados(self):
+        """Cada FFFF FFFE (fin de fichero de la herramienta) y lo de detras hasta la primera pagina
+        con texto salen como lo que son; ni una entrada del guion cae dentro."""
+        hace_falta_los_discos(self)
+        import disco
+        import texto
+        d = disco.discos()
+        fs = {i: d[dd][s * 512:(s + k) * 512] for i, dd, s, k in disco.ficheros(d)}
+        r = {f: texto.restos(fs[f], texto.INICIO[f], texto.FIN.get(f, len(fs[f]))) for f in texto.INICIO}
+        self.assertEqual(r[0x0E], [(0x66BE, 0x6802)])
+        self.assertEqual(r[0x13], [(0xD83B, 0xDA97), (0xE579, 0xE639), (0xE65D, 0xE851)])
+        entra = texto.apuntadas()
+        for f, tramos in r.items():
+            pags = paginas_de(f)
+            for a, z in tramos:
+                self.assertTrue(pags[a].startswith("[no es texto"), "f%02X %05X" % (f, a))
+                self.assertFalse([p for p in entra[f] if a <= p < z], "f%02X %05X" % (f, a))
+
     def test_cada_traduccion_con_su_frase(self):
         """La tabla de traducciones empareja POR ORDEN con lo que da el mapa: si una frase
         entra o sale, las de detras se corren sin que cambie la cuenta. Unas parejas fijas."""
