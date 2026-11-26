@@ -76,6 +76,23 @@ Neo Kobe («本日のネオ・コウベの天気予報を御伝えします»).
 Cada disco lleva su número en el byte 0x1D de su sector 0 (0, 1 y 2). El cargador (0xC301) lee ese sector y
 lo devuelve; la orden 0x78 del guion dice qué disco hace falta y el motor compara (0x4D79).
 
+## Lo que se teclea
+
+En algunos menús el juego pide escribir algo con el teclado: un teléfono, una contraseña, un nombre. La orden
+0x6A del guion compara lo escrito (0xB750) palabra a palabra con lo que lleva detrás, y cada respuesta buena
+va en su propia 0x6A. Son, entre otras: los teléfonos 691107 y 395644 (los dos, en la posición 0x0724 y
+0x076E del fichero de menús de cada disco), las contraseñas de Napoleón «オワッタ» (0x0CFE) y «テンカ»
+(0x0DE6), y el 815883 de la puerta de la casa de Gibson (disco 3).
+
+Y en el **fichero de personas de la Gaudí** (menús del disco 2, de 0x4414 a 0x45B4), entre los nombres que
+se pueden buscar, hay **dieciséis del equipo de Konami**, en katakana: マツイナオキ, オオタヨシヒコ,
+コジマヒデオ, キノシタトミハル, アダチトシヤ, トヨハラコウジ, オザワマサヒコ, フクイヒロユキ, ミナミヨシキ,
+サクライマサシ, イワモトシュウコ, シクマサノリ, ナカニシヨシカズ, イカリコマサヒロ, ミズタニイク y
+グシケンノリコ. Entre ellos, コジマヒデオ: Hideo Kojima. Cada uno va detrás de su orden 0x6A, como las
+respuestas de verdad.
+
+Lo encontró FX (Félix Espina) al traducir el juego, y aquí está comprobado en los discos.
+
 ## Preguntas abiertas
 
 - **Los objetos.** Hay registros del fichero 14 que no son un fondo sino un objeto que el motor pone encima
@@ -92,3 +109,8 @@ lo devuelve; la orden 0x78 del guion dice qué disco hace falta y el motor compa
 - **El banco 8.** El cargador cargaba el depurador al banco 8, pero el cartucho de Snatcher solo tiene 64 KB
   (bancos 0-7). Quizá el de desarrollo tenía más.
 - Los nombres a partir de 0xFD2F salen de otra tabla del motor (0x7077) y en el mapa no están resueltos.
+- **Las ventanas del texto.** FX midió que la del diálogo (0xB5E0) tiene 30 columnas y el texto empieza en
+  la 7 tras el nombre de quien habla, y que la del menú (0xB600) tiene 10. No está comprobado aquí.
+- **Las páginas repetidas del disco 3.** Detrás de las marcas de fin de fichero (FFFF FFFE) del fichero de
+  textos 0x13, 50 de las 54 páginas con texto son copias exactas de páginas de antes. No se sabe si el motor
+  llega a ellas.

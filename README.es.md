@@ -25,6 +25,13 @@ de 720 KB, con un cartucho de sonido SCC+ de 64 KB de RAM y sin ROM.
 Las imágenes de los discos no se distribuyen. Pon las tuyas en la raíz como `snatcher1.dsk`, `snatcher2.dsk` y
 `snatcher3.dsk` (sha1 en `tools/discos.sha1`) y ejecuta `make`. El detalle, en [Por dentro](docs/es/POR-DENTRO.md).
 
+## Gracias
+
+A **FX** (Félix Espina), que usó este desensamblado para traducir el juego al castellano y pasarlo a ROM, y
+mandó lo que encontró por el camino: `make` no funcionaba desde un clon limpio, al guion le faltaban órdenes
+(0x23, 0x33, 0x3D, 0x7F), algunas páginas de texto se cortaban mal y había restos que no son texto. Está
+arreglado y comprobado, y sus notas comprobadas están en [Curiosidades](docs/es/CURIOSIDADES.md).
+
 ## Legal
 
 El juego es de Konami y de sus titulares. La licencia de `LICENSE` cubre solo las herramientas, los comentarios,

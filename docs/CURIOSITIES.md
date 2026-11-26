@@ -75,6 +75,22 @@ guy*), an «エイリヤン» (*alien*) and «福井さん» (*Fukui-san*), who 
 Each disk carries its number in byte 0x1D of its sector 0 (0, 1 and 2). The loader (0xC301) reads that sector
 and returns it; script order 0x78 says which disk is needed and the engine compares (0x4D79).
 
+## What you type
+
+Some menus ask you to type something on the keyboard: a phone number, a password, a name. Script order 0x6A
+compares what was typed (0xB750) word by word with what follows it, and every right answer has its own 0x6A.
+Among them: the phone numbers 691107 and 395644 (both at positions 0x0724 and 0x076E of each disk's menu
+file), Napoleon's passwords «オワッタ» (0x0CFE) and «テンカ» (0x0DE6), and 815883 for the door of Gibson's
+house (disk 3).
+
+And in the **Gaudi's file of people** (disk 2's menus, from 0x4414 to 0x45B4), among the names you can look
+up, there are **sixteen of Konami's team**, in katakana: マツイナオキ, オオタヨシヒコ, コジマヒデオ,
+キノシタトミハル, アダチトシヤ, トヨハラコウジ, オザワマサヒコ, フクイヒロユキ, ミナミヨシキ, サクライマサシ,
+イワモトシュウコ, シクマサノリ, ナカニシヨシカズ, イカリコマサヒロ, ミズタニイク and グシケンノリコ. Among
+them, コジマヒデオ: Hideo Kojima. Each one follows its own 0x6A order, like the real answers.
+
+FX (Félix Espina) found it while translating the game; it is checked here against the disks.
+
 ## Open questions
 
 - **The objects.** Some records of file 14 are not a background but an object the engine places on top of the
@@ -91,3 +107,7 @@ and returns it; script order 0x78 says which disk is needed and the engine compa
 - **Bank 8.** The loader loaded the debugger into bank 8, but Snatcher's cartridge only has 64 KB (banks 0-7).
   Maybe the development one had more.
 - Names from 0xFD2F on come from another table of the engine (0x7077) and are not resolved on the map.
+- **The text windows.** FX measured that the dialogue one (0xB5E0) has 30 columns and the text starts at
+  column 7 after the speaker's name, and that the menu one (0xB600) has 10. It is not checked here.
+- **The repeated pages of disk 3.** Behind the end-of-file marks (FFFF FFFE) of text file 0x13, 50 of the 54
+  pages with text are exact copies of earlier pages. Whether the engine ever reaches them is not known.

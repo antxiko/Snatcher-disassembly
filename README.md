@@ -25,6 +25,13 @@ disks, with an SCC+ sound cartridge of 64 KB of RAM and no ROM.
 The disk images are not distributed. Put yours in the root as `snatcher1.dsk`, `snatcher2.dsk` and `snatcher3.dsk`
 (sha1 in `tools/discos.sha1`) and run `make`. The details are in [Under the hood](docs/UNDER-THE-HOOD.md).
 
+## Thanks
+
+To **FX** (Félix Espina), who used this disassembly to translate the game into Spanish and turn it into a
+ROM, and sent what he found along the way: `make` did not work from a clean clone, the script reader was
+missing orders (0x23, 0x33, 0x3D, 0x7F), some text pages were cut in the wrong place and there were leftovers
+that are not text. It is fixed and checked, and his checked notes are in [Curiosities](docs/CURIOSITIES.md).
+
 ## Legal
 
 The game belongs to Konami and its rights holders. The licence in `LICENSE` covers only the tools, the comments,

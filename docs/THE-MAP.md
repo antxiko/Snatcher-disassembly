@@ -119,7 +119,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 01E6](#d1-01E6)
+- [Disk 1, scene 01E6](#d1-01E6): 車に乗る (get in the car)
 - [Disk 1, scene 0FCA](#d1-0FCA): ３０１号室に行く (go to room 301)
 - [Disk 1, scene 0FDC](#d1-0FDC): ３０１号室に行く (go to room 301)
 
@@ -212,8 +212,8 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 01E6](#d1-01E6)
-- [Disk 1, scene 1B92](#d1-1B92)
+- [Disk 1, scene 01E6](#d1-01E6): 車に乗る (get in the car)
+- [Disk 1, scene 1B92](#d1-1B92): 店内に入る (go into the shop)
 
 <h3 id="d1-096A">Disk 1, scene 096A</h3>
 
@@ -223,8 +223,8 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 01E6](#d1-01E6)
-- [Disk 1, scene 1B92](#d1-1B92)
+- [Disk 1, scene 01E6](#d1-01E6): 車に乗る (get in the car)
+- [Disk 1, scene 1B92](#d1-1B92): 店内に入る (go into the shop)
 
 <h3 id="d1-09BC">Disk 1, scene 09BC</h3>
 
@@ -236,7 +236,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 01E6](#d1-01E6)
+- [Disk 1, scene 01E6](#d1-01E6): 車に乗る (get in the car)
 - [Disk 1, scene 0FCA](#d1-0FCA): ３０１号室に行く (go to room 301)
 - [Disk 1, scene 0FDC](#d1-0FDC): ３０１号室に行く (go to room 301)
 
@@ -250,7 +250,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 01E6](#d1-01E6)
+- [Disk 1, scene 01E6](#d1-01E6): 車に乗る (get in the car)
 - [Disk 1, scene 1382](#d1-1382)
 - [Disk 1, scene 13D8](#d1-13D8)
 
@@ -264,7 +264,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 0206](#d1-0206)
+- [Disk 1, scene 0206](#d1-0206): 車に乗る (get in the car)
 
 <h3 id="d1-0206">Disk 1, scene 0206</h3>
 
@@ -277,7 +277,7 @@ Leads to:
 Leads to:
 
 - [Disk 1, scene 0000](#d1-0000): 車を降りる (get out of the car)
-- [Disk 1, scene 02B4](#d1-02B4): アウタ−・ヘブン (Outer Heaven) / アルタミラ前 (outside the Altamira) / オウリン病院 (Ourin hospital) / ギリアンの家 (Gillian&#x27;s house) / クィ−ン病院 (Queen hospital) / ＪＵＮＫＥＲ本部 (JUNKER headquarters)
+- [Disk 1, scene 02B4](#d1-02B4): アウタ−・ヘブン (Outer Heaven) / アルタミラ前 (outside the Altamira) / オウリン病院 (Ourin hospital) / ギブスン家 (Gibson&#x27;s house) / ギリアンの家 (Gillian&#x27;s house) / クィ−ン病院 (Queen hospital) / ＪＵＮＫＥＲ本部 (JUNKER headquarters)
 - [Disk 1, scene 06EA](#d1-06EA)
 - [Disk 1, scene 0802](#d1-0802): 車を降りる (get out of the car)
 - [Disk 1, scene 08B6](#d1-08B6): 車を降りる (get out of the car)
@@ -389,7 +389,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 01E6](#d1-01E6)
+- [Disk 1, scene 01E6](#d1-01E6): 車に乗る (get in the car)
 - [Disk 1, scene 0FCA](#d1-0FCA): ３０１号室に行く (go to room 301)
 - [Disk 1, scene 0FDC](#d1-0FDC): ３０１号室に行く (go to room 301)
 
@@ -403,7 +403,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 0206](#d1-0206)
+- [Disk 1, scene 0206](#d1-0206): 車に乗る (get in the car)
 
 <h3 id="d1-0BB0">Disk 1, scene 0BB0</h3>
 
@@ -504,7 +504,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 0206](#d1-0206)
+- [Disk 1, scene 0206](#d1-0206): 車に乗る (get in the car)
 
 <h3 id="d1-0A08">Disk 1, scene 0A08</h3>
 
@@ -516,7 +516,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 01E6](#d1-01E6)
+- [Disk 1, scene 01E6](#d1-01E6): 車に乗る (get in the car)
 - [Disk 1, scene 0FCA](#d1-0FCA): ３０１号室に行く (go to room 301)
 - [Disk 1, scene 0FDC](#d1-0FDC): ３０１号室に行く (go to room 301)
 
@@ -598,7 +598,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 170E](#d1-170E)
+- [Disk 1, scene 170E](#d1-170E): 浴室へ行く (go to the bathroom)
 
 <h3 id="d1-170E">Disk 1, scene 170E</h3>
 
@@ -675,7 +675,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 1AE0](#d1-1AE0)
+- [Disk 1, scene 1AE0](#d1-1AE0): 前方 (ahead)
 
 <h3 id="d1-1AE0">Disk 1, scene 1AE0</h3>
 
@@ -723,7 +723,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 1, scene 12D2](#d1-12D2)
+- [Disk 1, scene 12D2](#d1-12D2): 外に出る (go outside)
 
 <h3 id="d1-12D2">Disk 1, scene 12D2</h3>
 
@@ -848,7 +848,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 17A2](#d2-17A2)
+- [Disk 2, scene 17A2](#d2-17A2): コンピュ−タ−室 (computer room) / デカ部屋 (detectives&#x27; room) / メカニック室 (mechanics room) / 射撃室 (shooting room) / 局長室 (chief&#x27;s office)
 
 <h3 id="d2-17A2">Disk 2, scene 17A2</h3>
 
@@ -872,16 +872,16 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 11E8](#d2-11E8)
-- [Disk 2, scene 1226](#d2-1226)
-- [Disk 2, scene 1300](#d2-1300)
-- [Disk 2, scene 1676](#d2-1676)
-- [Disk 2, scene 169E](#d2-169E)
-- [Disk 2, scene 1800](#d2-1800)
-- [Disk 2, scene 1B2A](#d2-1B2A)
-- [Disk 2, scene 1B6A](#d2-1B6A)
-- [Disk 2, scene 1D62](#d2-1D62)
-- [Disk 2, scene 1D8A](#d2-1D8A)
+- [Disk 2, scene 11E8](#d2-11E8): メカニック室 (mechanics room)
+- [Disk 2, scene 1226](#d2-1226): メカニック室 (mechanics room)
+- [Disk 2, scene 1300](#d2-1300): メカニック室 (mechanics room)
+- [Disk 2, scene 1676](#d2-1676): デカ部屋 (detectives&#x27; room)
+- [Disk 2, scene 169E](#d2-169E): デカ部屋 (detectives&#x27; room)
+- [Disk 2, scene 1800](#d2-1800): 局長室 (chief&#x27;s office)
+- [Disk 2, scene 1B2A](#d2-1B2A): コンピュ−タ−室 (computer room)
+- [Disk 2, scene 1B6A](#d2-1B6A): コンピュ−タ−室 (computer room)
+- [Disk 2, scene 1D62](#d2-1D62): 射撃室 (shooting room)
+- [Disk 2, scene 1D8A](#d2-1D8A): 射撃室 (shooting room)
 
 <h3 id="d2-11E8">Disk 2, scene 11E8</h3>
 
@@ -966,7 +966,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 2176](#d2-2176)
+- [Disk 2, scene 2176](#d2-2176): 外に出る (go outside)
 
 <h3 id="d2-1B6A">Disk 2, scene 1B6A</h3>
 
@@ -978,7 +978,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 2176](#d2-2176)
+- [Disk 2, scene 2176](#d2-2176): 外に出る (go outside)
 
 <h3 id="d2-1D62">Disk 2, scene 1D62</h3>
 
@@ -1165,7 +1165,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 2E46](#d2-2E46)
+- [Disk 2, scene 2E46](#d2-2E46): 車に乗る (get in the car)
 
 <h3 id="d2-01E6">Disk 2, scene 01E6</h3>
 
@@ -1196,7 +1196,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 02B4](#d2-02B4): アウタ−・ヘブン (Outer Heaven) / アルタミラ前 (outside the Altamira) / オウリン病院 (Ourin hospital) / ギリアンの家 (Gillian&#x27;s house) / クィ−ン病院 (Queen hospital) / ＪＵＮＫＥＲ本部 (JUNKER headquarters)
+- [Disk 2, scene 02B4](#d2-02B4): アウタ−・ヘブン (Outer Heaven) / アルタミラ前 (outside the Altamira) / オウリン病院 (Ourin hospital) / ギブスン家 (Gibson&#x27;s house) / ギリアンの家 (Gillian&#x27;s house) / クィ−ン病院 (Queen hospital) / ＪＵＮＫＥＲ本部 (JUNKER headquarters)
 - [Disk 2, scene 06EA](#d2-06EA)
 - [Disk 2, scene 0802](#d2-0802): 車を降りる (get out of the car)
 - [Disk 2, scene 08B6](#d2-08B6): 車を降りる (get out of the car)
@@ -1565,18 +1565,18 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 08F8](#d2-08F8)
-- [Disk 2, scene 0CC8](#d2-0CC8)
-- [Disk 2, scene 0DEA](#d2-0DEA)
-- [Disk 2, scene 14CE](#d2-14CE)
-- [Disk 2, scene 1572](#d2-1572)
-- [Disk 2, scene 1596](#d2-1596)
-- [Disk 2, scene 15EC](#d2-15EC)
-- [Disk 2, scene 1716](#d2-1716)
-- [Disk 2, scene 190A](#d2-190A)
-- [Disk 2, scene 1956](#d2-1956)
-- [Disk 2, scene 19B0](#d2-19B0)
-- [Disk 2, scene 20C6](#d2-20C6)
+- [Disk 2, scene 08F8](#d2-08F8): フロント (front desk)
+- [Disk 2, scene 0CC8](#d2-0CC8): フロント (front desk)
+- [Disk 2, scene 0DEA](#d2-0DEA): フロント (front desk)
+- [Disk 2, scene 14CE](#d2-14CE): メカニック室 (mechanics room)
+- [Disk 2, scene 1572](#d2-1572): デカ部屋 (detectives&#x27; room)
+- [Disk 2, scene 1596](#d2-1596): メカニック室 (mechanics room)
+- [Disk 2, scene 15EC](#d2-15EC): メカニック室 (mechanics room)
+- [Disk 2, scene 1716](#d2-1716): デカ部屋 (detectives&#x27; room)
+- [Disk 2, scene 190A](#d2-190A): 局長室 (chief&#x27;s office)
+- [Disk 2, scene 1956](#d2-1956): 局長室 (chief&#x27;s office)
+- [Disk 2, scene 19B0](#d2-19B0): 局長室 (chief&#x27;s office)
+- [Disk 2, scene 20C6](#d2-20C6): 射撃室 (shooting room)
 
 <h3 id="d2-1CAC">Disk 2, scene 1CAC</h3>
 
@@ -1588,18 +1588,18 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 08F8](#d2-08F8)
-- [Disk 2, scene 0CC8](#d2-0CC8)
-- [Disk 2, scene 0DEA](#d2-0DEA)
-- [Disk 2, scene 14CE](#d2-14CE)
-- [Disk 2, scene 1572](#d2-1572)
-- [Disk 2, scene 1596](#d2-1596)
-- [Disk 2, scene 15EC](#d2-15EC)
-- [Disk 2, scene 1716](#d2-1716)
-- [Disk 2, scene 190A](#d2-190A)
-- [Disk 2, scene 1956](#d2-1956)
-- [Disk 2, scene 19B0](#d2-19B0)
-- [Disk 2, scene 20C6](#d2-20C6)
+- [Disk 2, scene 08F8](#d2-08F8): フロント (front desk)
+- [Disk 2, scene 0CC8](#d2-0CC8): フロント (front desk)
+- [Disk 2, scene 0DEA](#d2-0DEA): フロント (front desk)
+- [Disk 2, scene 14CE](#d2-14CE): メカニック室 (mechanics room)
+- [Disk 2, scene 1572](#d2-1572): デカ部屋 (detectives&#x27; room)
+- [Disk 2, scene 1596](#d2-1596): メカニック室 (mechanics room)
+- [Disk 2, scene 15EC](#d2-15EC): メカニック室 (mechanics room)
+- [Disk 2, scene 1716](#d2-1716): デカ部屋 (detectives&#x27; room)
+- [Disk 2, scene 190A](#d2-190A): 局長室 (chief&#x27;s office)
+- [Disk 2, scene 1956](#d2-1956): 局長室 (chief&#x27;s office)
+- [Disk 2, scene 19B0](#d2-19B0): 局長室 (chief&#x27;s office)
+- [Disk 2, scene 20C6](#d2-20C6): 射撃室 (shooting room)
 
 <h3 id="d2-1DD2">Disk 2, scene 1DD2</h3>
 
@@ -1630,14 +1630,14 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 0802](#d2-0802)
-- [Disk 2, scene 087C](#d2-087C)
-- [Disk 2, scene 133A](#d2-133A)
-- [Disk 2, scene 1378](#d2-1378)
-- [Disk 2, scene 1464](#d2-1464)
-- [Disk 2, scene 16D6](#d2-16D6)
-- [Disk 2, scene 187A](#d2-187A)
-- [Disk 2, scene 1DD2](#d2-1DD2)
+- [Disk 2, scene 0802](#d2-0802): フロント (front desk)
+- [Disk 2, scene 087C](#d2-087C): フロント (front desk)
+- [Disk 2, scene 133A](#d2-133A): メカニック室 (mechanics room)
+- [Disk 2, scene 1378](#d2-1378): メカニック室 (mechanics room)
+- [Disk 2, scene 1464](#d2-1464): メカニック室 (mechanics room)
+- [Disk 2, scene 16D6](#d2-16D6): デカ部屋 (detectives&#x27; room)
+- [Disk 2, scene 187A](#d2-187A): 局長室 (chief&#x27;s office)
+- [Disk 2, scene 1DD2](#d2-1DD2): 射撃室 (shooting room)
 
 <h3 id="d2-20C6">Disk 2, scene 20C6</h3>
 
@@ -1890,7 +1890,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 0A8C](#d2-0A8C)
+- [Disk 2, scene 0A8C](#d2-0A8C): 車を降りる (get out of the car)
 
 <h3 id="d2-00F8">Disk 2, scene 00F8</h3>
 
@@ -1908,7 +1908,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 25A8](#d2-25A8)
+- [Disk 2, scene 25A8](#d2-25A8): 中に入る (go inside)
 
 <h3 id="d2-0118">Disk 2, scene 0118</h3>
 
@@ -1977,10 +1977,10 @@ Leads to:
 Leads to:
 
 - [Disk 2, scene 2894](#d2-2894): 前進する (move forward)
-- [Disk 2, scene 29EA](#d2-29EA)
+- [Disk 2, scene 29EA](#d2-29EA): 後退する (move back)
 - [Disk 2, scene 2A8C](#d2-2A8C): 前進する (move forward)
 - [Disk 2, scene 2BA4](#d2-2BA4)
-- [Disk 2, scene 2C06](#d2-2C06)
+- [Disk 2, scene 2C06](#d2-2C06): 後退する (move back)
 
 <h3 id="d2-2BA4">Disk 2, scene 2BA4</h3>
 
@@ -1993,9 +1993,9 @@ Leads to:
 Leads to:
 
 - [Disk 2, scene 2894](#d2-2894): 前進する (move forward)
-- [Disk 2, scene 29EA](#d2-29EA)
+- [Disk 2, scene 29EA](#d2-29EA): 後退する (move back)
 - [Disk 2, scene 2A8C](#d2-2A8C): 前進する (move forward)
-- [Disk 2, scene 2C06](#d2-2C06)
+- [Disk 2, scene 2C06](#d2-2C06): 後退する (move back)
 
 <h3 id="d2-2CA4">Disk 2, scene 2CA4</h3>
 
@@ -2114,8 +2114,8 @@ Leads to:
 Leads to:
 
 - [Disk 2, scene 2646](#d2-2646): 後退する (move back)
-- [Disk 2, scene 274E](#d2-274E)
-- [Disk 2, scene 2776](#d2-2776)
+- [Disk 2, scene 274E](#d2-274E): 前進する (move forward)
+- [Disk 2, scene 2776](#d2-2776): 前進する (move forward)
 - [Disk 2, scene 2894](#d2-2894): 後退する (move back)
 - [Disk 2, scene 2A8C](#d2-2A8C): 後退する (move back)
 - [Disk 2, scene 2B4A](#d2-2B4A): 前進する (move forward)
@@ -2131,8 +2131,8 @@ Leads to:
 Leads to:
 
 - [Disk 2, scene 2646](#d2-2646): 後退する (move back)
-- [Disk 2, scene 274E](#d2-274E)
-- [Disk 2, scene 2776](#d2-2776)
+- [Disk 2, scene 274E](#d2-274E): 前進する (move forward)
+- [Disk 2, scene 2776](#d2-2776): 前進する (move forward)
 - [Disk 2, scene 2894](#d2-2894): 後退する (move back)
 - [Disk 2, scene 2A8C](#d2-2A8C): 後退する (move back)
 - [Disk 2, scene 2B4A](#d2-2B4A): 前進する (move forward)
@@ -2148,8 +2148,8 @@ Leads to:
 Leads to:
 
 - [Disk 2, scene 2646](#d2-2646): 後退する (move back)
-- [Disk 2, scene 274E](#d2-274E)
-- [Disk 2, scene 2776](#d2-2776)
+- [Disk 2, scene 274E](#d2-274E): 前進する (move forward)
+- [Disk 2, scene 2776](#d2-2776): 前進する (move forward)
 - [Disk 2, scene 2894](#d2-2894): 後退する (move back)
 - [Disk 2, scene 2A8C](#d2-2A8C): 後退する (move back)
 - [Disk 2, scene 2B4A](#d2-2B4A): 前進する (move forward)
@@ -2296,7 +2296,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 2, scene 0EC4](#d2-0EC4): ブ−ス &gt; ブ−ス (booth &gt; booth)
+- [Disk 2, scene 0EC4](#d2-0EC4): ブ−ス &gt; ブ−ス &gt; シャッタ−開ける (booth &gt; booth &gt; open the shutter)
 
 <h3 id="d2-0EC4">Disk 2, scene 0EC4</h3>
 
@@ -2437,7 +2437,7 @@ Leads to:
 - [Disk 2, scene 1CF4](#d2-1CF4): コンピュ−タ室 (computer room)
 - [Disk 2, scene 20EA](#d2-20EA): 射撃室 (shooting room)
 - [Disk 2, scene 238C](#d2-238C): 廊下 (corridor)
-- [Disk 2, scene 23DA](#d2-23DA): 廊下 &gt;  &gt; 机の上のシミ (corridor &gt;  &gt; the stain on the desk)
+- [Disk 2, scene 23DA](#d2-23DA): 廊下 &gt; 机の上のシミ &gt; 机の上のシミ (corridor &gt; the stain on the desk &gt; the stain on the desk)
 
 <h3 id="d2-1AFE">Disk 2, scene 1AFE</h3>
 
@@ -2563,7 +2563,7 @@ The third one; its scene 1C18 asks for disk 1 again.
 Leads to:
 
 - [Disk 3, scene 01E6](#d3-01E6): 車に乗る (get in the car)
-- [Disk 3, scene 1368](#d3-1368)
+- [Disk 3, scene 1368](#d3-1368): 中に入る (go inside)
 
 <h3 id="d3-01E6">Disk 3, scene 01E6</h3>
 
@@ -2675,8 +2675,8 @@ Leads to:
 
 Leads to:
 
-- [Disk 3, scene 01E6](#d3-01E6)
-- [Disk 3, scene 1F86](#d3-1F86)
+- [Disk 3, scene 01E6](#d3-01E6): 車に乗る (get in the car)
+- [Disk 3, scene 1F86](#d3-1F86): 中に入る (go inside)
 
 <h3 id="d3-1402">Disk 3, scene 1402</h3>
 
@@ -2701,7 +2701,7 @@ Leads to:
 Leads to:
 
 - [Disk 3, scene 0000](#d3-0000): 車を降りる (get out of the car)
-- [Disk 3, scene 02B4](#d3-02B4): アウタ−・ヘブン (Outer Heaven) / アルタミラ前 (outside the Altamira) / オウリン病院 (Ourin hospital) / ギリアンの家 (Gillian&#x27;s house) / クィ−ン病院 (Queen hospital) / ＪＵＮＫＥＲ本部 (JUNKER headquarters)
+- [Disk 3, scene 02B4](#d3-02B4): アウタ−・ヘブン (Outer Heaven) / アルタミラ前 (outside the Altamira) / オウリン病院 (Ourin hospital) / ギブスン家 (Gibson&#x27;s house) / ギリアンの家 (Gillian&#x27;s house) / クィ−ン病院 (Queen hospital) / ＪＵＮＫＥＲ本部 (JUNKER headquarters)
 - [Disk 3, scene 06EA](#d3-06EA)
 - [Disk 3, scene 0802](#d3-0802): 車を降りる (get out of the car)
 - [Disk 3, scene 08B6](#d3-08B6): 車を降りる (get out of the car)
@@ -2773,8 +2773,8 @@ Leads to:
 
 Leads to:
 
-- [Disk 3, scene 2008](#d3-2008): おかねさん &gt; 酒 &gt; お面ライダ－ (Okane-san &gt; liquor &gt; Omen Rider)
-- [Disk 3, scene 2064](#d3-2064)
+- [Disk 3, scene 2008](#d3-2008): お面ライダ－ (Omen Rider) / お面ライダ－ &gt; おかねさん &gt; 酒 &gt; お面ライダ－ (Omen Rider &gt; Okane-san &gt; liquor &gt; Omen Rider)
+- [Disk 3, scene 2064](#d3-2064): 外に出る (go outside)
 
 <h3 id="d3-0000">Disk 3, scene 0000</h3>
 
@@ -2822,7 +2822,7 @@ Leads to:
 Leads to:
 
 - [Disk 3, scene 0206](#d3-0206): 車に乗る (get in the car)
-- [Disk 3, scene 11B8](#d3-11B8)
+- [Disk 3, scene 11B8](#d3-11B8): 中に入る (go inside)
 
 <h3 id="d3-08F8">Disk 3, scene 08F8</h3>
 
@@ -2833,7 +2833,7 @@ Leads to:
 Leads to:
 
 - [Disk 3, scene 0206](#d3-0206): 車に乗る (get in the car)
-- [Disk 3, scene 11B8](#d3-11B8)
+- [Disk 3, scene 11B8](#d3-11B8): 中に入る (go inside)
 
 <h3 id="d3-0910">Disk 3, scene 0910</h3>
 
@@ -2852,9 +2852,9 @@ Leads to:
 
 <img src="imagenes/dibujos/d3_046A.png" alt="Disk 3, scene 09C0" width="352" loading="lazy">
 
-> **Gillian**: あっ、あのネオン・サイン！『リトル・ジョン』のメモリ－に残っていたものと同じだ！
+> **Metal Gear**: 『ＱＵＥＥＮ』病院です
 >
-> *Ah, that neon sign! It is the same one left in Little John&#x27;s memory!*
+> *&#x27;QUEEN&#x27; hospital here.*
 
 Leads to:
 
@@ -2930,7 +2930,7 @@ Leads to:
 - [Disk 3, scene 0F86](#d3-0F86)
 - [Disk 3, scene 0FE4](#d3-0FE4): 裏庭へ行く (go to the back yard)
 - [Disk 3, scene 101C](#d3-101C): 裏庭へ行く (go to the back yard)
-- [Disk 3, scene 1168](#d3-1168): チェス盤 &gt; シ−ル (chessboard &gt; sticker)
+- [Disk 3, scene 1168](#d3-1168): チェス盤 &gt; シ−ル &gt;  &gt; パソコン壊す (chessboard &gt; sticker &gt;  &gt; smash the computer)
 
 <h3 id="d3-12EA">Disk 3, scene 12EA</h3>
 
@@ -2968,7 +2968,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 3, scene 01E6](#d3-01E6)
+- [Disk 3, scene 01E6](#d3-01E6): 車に乗る (get in the car)
 
 <h3 id="d3-2064">Disk 3, scene 2064</h3>
 
@@ -2980,8 +2980,8 @@ Leads to:
 
 Leads to:
 
-- [Disk 3, scene 01E6](#d3-01E6)
-- [Disk 3, scene 1F86](#d3-1F86)
+- [Disk 3, scene 01E6](#d3-01E6): 車に乗る (get in the car)
+- [Disk 3, scene 1F86](#d3-1F86): 中に入る (go inside)
 
 <h3 id="d3-0038">Disk 3, scene 0038</h3>
 
@@ -3017,7 +3017,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 3, scene 0EEC](#d3-0EEC)
+- [Disk 3, scene 0EEC](#d3-0EEC): 書斎へ戻る (back to the study)
 
 <h3 id="d3-101C">Disk 3, scene 101C</h3>
 
@@ -3029,7 +3029,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 3, scene 108E](#d3-108E)
+- [Disk 3, scene 108E](#d3-108E): 書斎へ戻る (back to the study)
 
 <h3 id="d3-1168">Disk 3, scene 1168</h3>
 
@@ -3078,7 +3078,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 3, scene 09C0](#d3-09C0)
+- [Disk 3, scene 09C0](#d3-09C0): 外に出る (go outside)
 - [Disk 3, scene 14B2](#d3-14B2): 『扉 １』 (&#x27;Door 1&#x27;)
 - [Disk 3, scene 14D8](#d3-14D8): 『扉 ２』 (&#x27;Door 2&#x27;)
 - [Disk 3, scene 14FE](#d3-14FE): 『扉 ３』 (&#x27;Door 3&#x27;)
@@ -3117,7 +3117,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 3, scene 1590](#d3-1590)
+- [Disk 3, scene 1590](#d3-1590): 外に出る (go outside)
 - [Disk 3, scene 16C4](#d3-16C4)
 
 <h3 id="d3-20CC">Disk 3, scene 20CC</h3>
@@ -3134,9 +3134,9 @@ Leads to:
 
 <h3 id="d3-0A08">Disk 3, scene 0A08</h3>
 
-> **Gillian**: あっ、あのネオン・サイン！『リトル・ジョン』のメモリ－に残っていたものと同じだ！
+> **Metal Gear**: 『ＱＵＥＥＮ』病院です
 >
-> *Ah, that neon sign! It is the same one left in Little John&#x27;s memory!*
+> *&#x27;QUEEN&#x27; hospital here.*
 
 Leads to:
 
@@ -3156,7 +3156,7 @@ Leads to:
 - [Disk 3, scene 0DE6](#d3-0DE6): 居間に戻る (back to the living room)
 - [Disk 3, scene 0FE4](#d3-0FE4): 裏庭へ行く (go to the back yard)
 - [Disk 3, scene 101C](#d3-101C): 裏庭へ行く (go to the back yard)
-- [Disk 3, scene 1168](#d3-1168): チェス盤 &gt; シ−ル (chessboard &gt; sticker)
+- [Disk 3, scene 1168](#d3-1168): チェス盤 &gt; シ−ル &gt;  &gt; パソコン壊す (chessboard &gt; sticker &gt;  &gt; smash the computer)
 
 <h3 id="d3-1254">Disk 3, scene 1254</h3>
 
@@ -3204,7 +3204,7 @@ Leads to:
 
 Leads to:
 
-- [Disk 3, scene 142C](#d3-142C)
+- [Disk 3, scene 142C](#d3-142C): 外に出る (go outside)
 
 <h3 id="d3-16C4">Disk 3, scene 16C4</h3>
 
